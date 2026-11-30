@@ -2737,41 +2737,6 @@ GameState_AppendLivestockStateNames: @ 0x08011934
 
     .section .text.game_state_08011ED8, "ax", %progbits
 
-    .section .text.game_state_08012028, "ax", %progbits
-
-
-
-    thumb_func_start GameScript_RunRuntime
-GameScript_RunRuntime: @ 0x08012028
-    push {r4, lr}
-    sub sp, #0xc
-    adds r4, r0, #0
-    ldr r1, [r1, #4]
-    mov r0, sp
-    bl sub_080D8178
-    ldr r2, [sp]
-    mov r0, sp
-    str r0, [sp, #4]
-    str r2, [sp, #8]
-    adds r1, r0, #0
-    movs r0, #0
-    str r0, [r1]
-    str r2, [r4]
-    ldr r1, [sp]
-    cmp r1, #0
-    beq .L08012058
-    ldr r0, [r1]
-    ldr r2, [r0, #8]
-    adds r0, r1, #0
-    movs r1, #3
-    bl _call_via_r2
-.L08012058:
-    adds r0, r4, #0
-    add sp, #0xc
-    pop {r4}
-    pop {r1}
-    bx r1
-    .align 2, 0
     .section .text.game_state_080120C4, "ax", %progbits
 
     .section .text.game_state_080120E4, "ax", %progbits

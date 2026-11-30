@@ -1871,6 +1871,14 @@ struct GameStateSavedClock
     u16 minute : 6;
 };
 
+EC SmartPtr<AUnk_0800080C> sub_080D8178(GameStateRuntime & runtime);
+
+// 0x08012028
+EC SmartPtr<AUnk_0800080C> SECTION(".text.game_state_08012028") GameScript_RunRuntime(GameStateScript & script)
+{
+    return sub_080D8178(*script.runtime);
+}
+
 // 0x08014318
 EC void SECTION(".text.game_state_08014318") GameScript_SetGameTime(GameStateScript & script, GameTime const & time)
 {
