@@ -8285,7 +8285,8 @@ struct FarmerUpdateVTable
     bool (*change_stamina_and_fatigue)(FarmerEntity * farmer, i32 stamina, i32 fatigue);
     STRUCT_PAD(0x68, 0x6C);
     void (*refresh_after_exhaustion)(FarmerEntity * farmer);
-    STRUCT_PAD(0x70, 0x80);
+    void (*vfunc_70)(FarmerEntity * farmer);
+    STRUCT_PAD(0x74, 0x80);
     void (*vfunc_80)(FarmerEntity * farmer);
 };
 
@@ -8359,6 +8360,7 @@ struct FarmerUpdateActorVTable
 #define FARMER_UPDATE_ACTOR(entity) (reinterpret_cast<FarmerUpdateActorVTable const **>(entity)[5])
 
 EC void TickFarmerPedometer(FarmerEntity * farmer);
+EC void HorseEntity_EndPlay(AEntity * horse);
 EC void DogEntity_TalkIfNearby(AEntity * dog, Location const * location);
 EC void HorseEntity_TalkIfNearby(AEntity * horse, Location const * location);
 EC void ReactToNearbyNpcLocation(AEntity * npc, Location const * location);
@@ -9441,6 +9443,113 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             self->state = 0;
         }
         break;
+    case 18:
+    case 20:
+        if (self->unk_24 == 0)
+            self->state = 4;
+        break;
+    case 19:
+        if (self->unk_24 == 0)
+        {
+            RefreshFarmerHeldItemDisplay(self);
+            self->state = 0x14;
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6B);
+        }
+        break;
+    case 23:
+        if (self->unk_24 == 0)
+        {
+            self->state = 6;
+            func_08032384(*self, 8, true);
+        }
+        break;
+    case 34:
+        if (self->unk_24 == 0)
+        {
+            GameObject * game = self->game_object;
+            AActorEntity * horse = static_cast<AActorEntity *>(FARMER_UPDATE_GAME(game)->get_entity(game, 0x2C));
+            self->x_q16 = horse->x_q16;
+            self->y_q16 = horse->y_q16;
+            self->x_speed_q16 = 0;
+            self->y_speed_q16 = 0;
+            if (self->facing != horse->facing)
+                self->SetAnimFacing(horse->facing);
+            self->state = 7;
+            return;
+        }
+        self->x_speed_q16 = self->ride_x_speed;
+        self->y_speed_q16 = self->ride_y_speed;
+        return;
+    case 35:
+        if (self->unk_24 == 0)
+        {
+            GameObject * game = self->game_object;
+            HorseEntity_EndPlay(FARMER_UPDATE_GAME(game)->get_entity(game, 0x2C));
+            self->state = 0;
+        }
+        break;
+    case 17:
+        if (self->unk_24 == 0)
+        {
+            self->state = 0;
+            self->thrown_item.Launch(0, 0, 0x150000);
+            CheckFarmerCollectionEvents(self);
+        }
+        break;
+    case 15:
+    case 16:
+    case 24:
+        if (self->unk_24 == 0)
+            self->state = 0;
+        break;
+    case 36:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
+        if (self->unk_24 == 0)
+            FARMER_UPDATE_VTABLE(self)->vfunc_70(self);
+        break;
+    case 42:
+        if (self->unk_24 == 0)
+        {
+            self->state = 0x2B;
+            FarmerEventRequest request;
+            DispatchFarmerEvent(self, &request, 0x2B6, 2);
+        }
+        break;
+    case 45:
+        if (self->unk_24 == 0)
+        {
+            self->state = 7;
+            self->motion = 0;
+            switch (self->facing)
+            {
+            case 2:
+            case 3:
+                self->x_speed_q16 = (self->unk_84 << 16) - self->x_q16;
+                break;
+            case 0:
+            case 1:
+                self->y_speed_q16 = (self->unk_84 << 16) - self->y_q16;
+                break;
+            }
+            TickFarmerPedometer(self);
+            return;
+        }
+        switch (self->facing)
+        {
+        case 2:
+        case 3:
+            self->x_speed_q16 = self->unk_80;
+            break;
+        case 0:
+        case 1:
+            self->y_speed_q16 = self->unk_80;
+            break;
+        }
+        return;
     case 57:
         break;
     }

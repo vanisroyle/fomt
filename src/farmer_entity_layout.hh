@@ -117,7 +117,7 @@ struct FarmerEntity : AActorEntity
     u16 icon;
     u16 unk_7E;
     i32 unk_80;
-    STRUCT_PAD(0x84, 0x88);
+    i32 unk_84;
     ThrownItemMotion thrown_item;
     bool item_animation_override;
     u8 unk_A5;
@@ -129,7 +129,9 @@ struct FarmerEntity : AActorEntity
     u8 interaction_target_slot;
     bool unk_B3;
     bool unk_B4;
-    STRUCT_PAD(0xB5, 0xC0);
+    STRUCT_PAD(0xB5, 0xB8);
+    i32 ride_x_speed;
+    i32 ride_y_speed;
     bool consume_animation_active;
     bool unk_C1;
     bool update_paused;
