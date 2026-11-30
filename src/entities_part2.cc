@@ -8318,7 +8318,7 @@ struct FarmerUpdateGameVTable
     u8 (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
     u8 (*water_tile)(GameObject * game, Location const * location, u32 level);
     u8 (*sickle_tile)(GameObject * game, Location const * location);
-    STRUCT_PAD(0xD8, 0xDC);
+    u8 (*water_area_tile)(GameObject * game, Location const * location);
     void (*plant_seed)(GameObject * game, Location const * location, u32 crop);
     STRUCT_PAD(0xE0, 0xE4);
     void (*place_article)(GameObject * game, Location const * location, u8 const * article);
@@ -8359,6 +8359,9 @@ struct FarmerUpdateActorVTable
 #define FARMER_UPDATE_ACTOR(entity) (reinterpret_cast<FarmerUpdateActorVTable const **>(entity)[5])
 
 EC void TickFarmerPedometer(FarmerEntity * farmer);
+EC void DogEntity_TalkIfNearby(AEntity * dog, Location const * location);
+EC void HorseEntity_TalkIfNearby(AEntity * horse, Location const * location);
+EC void ReactToNearbyNpcLocation(AEntity * npc, Location const * location);
 EC u8 const * FindFarmerAreaCell(u8 const * first, u8 const * last, u8 const * value) asm("func_080DC67C");
 EC bool FarmUnkFlag12(void const * farm) asm("GetUnkFlag12__C4Farm");
 EC void FarmMethod08009F80(void * farm) asm("method_08009F80__4Farm");
@@ -9369,6 +9372,73 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         {
             self->state = 0;
             func_0800ED3C(*self->farmer, GetFarmerWateringCanCapacity(self));
+        }
+        break;
+    case 26:
+    {
+        if (!func_0800E94C(*self->farmer))
+        {
+            GainFarmerToolExperience(self, 4, self->unk_78);
+            self->state = 0;
+            return;
+        }
+        i32 a = i8(self->tool_effect.swing.row) + self->tool_effect.swing.columns[0];
+        i32 b = i8(self->tool_effect.swing.last_row) + self->tool_effect.swing.columns[1];
+        i32 dx = a;
+        i32 dy = b;
+        switch (self->facing)
+        {
+        case 0: dx = b; dy = a; break;
+        case 1: dx = -b; dy = -a; break;
+        case 2: dx = -a; break;
+        }
+        GameObject * game = self->game_object;
+        Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+        bool hit_before = self->unk_78;
+        self->unk_78 = FARMER_UPDATE_GAME(game)->water_area_tile(game, &location) || hit_before;
+        func_0800ED54(*self->farmer, 1);
+        if (++self->tool_effect.swing.columns[1] != self->tool_effect.swing.columns[3])
+            return;
+        if (++self->tool_effect.swing.columns[0] == self->tool_effect.swing.columns[2])
+        {
+            GainFarmerToolExperience(self, 4, self->unk_78);
+            self->state = 0;
+            return;
+        }
+        self->tool_effect.swing.columns[1] = 0;
+        return;
+    }
+    case 21:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 5;
+            CancelFarmerItemDisplay(self);
+        }
+        break;
+    case 22:
+        if (self->unk_24 == 0)
+        {
+            GameObject * game = self->game_object;
+            Location location = self->GetLocation();
+            if (self->pet_interaction_flags & 1)
+            {
+                AEntity * dog = FARMER_UPDATE_GAME(game)->get_entity(game, 0x2B);
+                if (dog)
+                    DogEntity_TalkIfNearby(dog, &location);
+            }
+            if (self->pet_interaction_flags & 2)
+            {
+                AEntity * horse = FARMER_UPDATE_GAME(game)->get_entity(game, 0x2C);
+                if (horse)
+                    HorseEntity_TalkIfNearby(horse, &location);
+            }
+            for (u32 slot = 1; slot <= 0x23; slot++)
+            {
+                AEntity * npc = FARMER_UPDATE_GAME(game)->get_entity(game, slot);
+                if (npc)
+                    ReactToNearbyNpcLocation(npc, &location);
+            }
+            self->state = 0;
         }
         break;
     case 57:
