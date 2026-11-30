@@ -8285,6 +8285,8 @@ struct FarmerUpdateVTable
     bool (*change_stamina_and_fatigue)(FarmerEntity * farmer, i32 stamina, i32 fatigue);
     STRUCT_PAD(0x68, 0x6C);
     void (*refresh_after_exhaustion)(FarmerEntity * farmer);
+    STRUCT_PAD(0x70, 0x80);
+    void (*vfunc_80)(FarmerEntity * farmer);
 };
 
 #define FARMER_UPDATE_VTABLE(farmer) (reinterpret_cast<FarmerUpdateVTable const **>(farmer)[5])
@@ -8354,6 +8356,8 @@ struct FarmerUpdateActorVTable
 #define FARMER_UPDATE_ACTOR(entity) (reinterpret_cast<FarmerUpdateActorVTable const **>(entity)[5])
 
 EC void TickFarmerPedometer(FarmerEntity * farmer);
+EC FarmerHeldItemAnimation func_080A3F4C(i32 region, u32 rod_level, void * game_state);
+EC void func_0800F510(HeldItem * held, u32 item);
 EC FarmerToolTarget const farmer_swing_target asm("gUnk_080F1170");
 EC u8 const farmer_swing_offsets[] asm("gUnk_080F1178");
 EC u8 const farmer_area_pattern[] asm("gUnk_080F1230");
@@ -8962,10 +8966,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 return;
             }
             AudioPlayer_StartSong(FindEntitySoundChannel(game), 0x6D);
-            self->unk_54 = 0;
+            self->fishing_timer = 0;
             Location location(map, x, y);
             G1MapRegionRewardRaw reward = GetMapLocationReward(&location, FARMER_UPDATE_GAME(game)->get_time(game) + 0xA);
-            self->fishing_reward = reward.amount;
+            *reinterpret_cast<u32 *>(&self->fishing_bite_wait) = reward.amount;
             self->fishing_region = reward.region;
             FarmerHeldItemAnimation reset;
             reset.Init();
@@ -9138,6 +9142,109 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         break;
     }
+    case 30:
+        if (self->exhaustion_state == 0)
+        {
+            if (input && (input->pressed & 2))
+                goto reel_in;
+            if (!self->fishing_bite_wait)
+                return;
+            if (++self->fishing_timer != self->fishing_bite_wait)
+                return;
+            self->fishing_timer = 0;
+            i32 chance = 30;
+            if (self->tool_level == 6)
+                chance = 60;
+            if (i32(rand() >> 2) % 100 > chance)
+                return;
+            self->state = 0x1F;
+            SetFarmerThrownItemIcon(self, 0xA1, 0);
+            func_08032384(*self, 2, false);
+            self->unk_78 = true;
+            return;
+        }
+    reel_in:
+        self->state = 0x20;
+        SetFarmerThrownItemIcon(self, 0xA2, 1);
+        return;
+    case 31:
+        if (++self->fishing_timer == self->fishing_hook_window)
+        {
+            self->fishing_timer = 0;
+            self->state = 0x1E;
+            SetFarmerThrownItemIcon(self, 0xA0, 0);
+        }
+        if (!input)
+            return;
+        if (!(input->pressed & 2))
+            return;
+        self->held_anim = func_080A3F4C(self->fishing_region, self->tool_level, self->game_state);
+        goto reel_in;
+    case 32:
+    {
+        if (self->unk_24 != 0)
+            return;
+        CancelFarmerItemDisplay(self);
+        GainFarmerToolExperience(self, 5, self->unk_78);
+        u32 caught;
+        if (self->held_anim.unk_0C || !self->held_anim.item.IsEmpty())
+            caught = 1;
+        else
+            caught = 0;
+        if (!caught)
+        {
+            self->state = caught;
+            return;
+        }
+        if (self->held_anim.unk_0C)
+        {
+            FARMER_UPDATE_VTABLE(self)->vfunc_80(self);
+            return;
+        }
+        if (!self->held_anim.unk_0D)
+        {
+            if (self->held_anim.item.IsEmpty())
+            {
+                self->state = 0;
+                return;
+            }
+            func_0800F418(&self->farmer->unk_54, self->held_anim.item);
+        }
+        else
+        {
+            u32 item;
+            switch (self->held_anim.remaining - 0x35)
+            {
+            default: item = 0x103; break;
+            case 1: item = 7; break;
+            case 2: item = 0x141; break;
+            case 3: item = 0x10A; break;
+            case 4: item = 0x69; break;
+            case 5: item = 0xFF; break;
+            }
+            func_0800F510(&self->farmer->unk_54, item);
+        }
+        RefreshFarmerHeldItemDisplay(self);
+        self->state = 0x21;
+        switch (self->facing)
+        {
+        case 2: self->thrown_item.x_speed = -0xA0000; self->thrown_item.y_speed = 0; self->thrown_item.z_speed = 0xC0000; break;
+        case 3: self->thrown_item.x_speed = 0xA0000; self->thrown_item.y_speed = 0; self->thrown_item.z_speed = 0xC0000; break;
+        case 1: self->thrown_item.x_speed = 0; self->thrown_item.y_speed = -0xA0000; self->thrown_item.z_speed = 0xC0000; break;
+        case 0: self->thrown_item.x_speed = 0; self->thrown_item.y_speed = 0xA0000; self->thrown_item.z_speed = 0xC0000; break;
+        }
+        AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6A);
+        return;
+    }
+    case 33:
+        if (self->unk_24 == 0)
+        {
+            FarmerEventRequest request;
+            DispatchFarmerEvent(self, &request, 0x3D0, 0);
+            self->state = 0;
+            self->thrown_item.Launch(0, 0, 0x150000);
+        }
+        break;
     case 57:
         break;
     }

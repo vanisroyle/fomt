@@ -108,9 +108,10 @@ struct FarmerEntity : AActorEntity
     u16 unk_44;
     STRUCT_PAD(0x46, 0x48);
     FarmerToolEffect tool_effect;
-    u8 unk_54;
-    STRUCT_PAD(0x55, 0x58);
-    u32 fishing_reward;
+    u16 fishing_timer;
+    STRUCT_PAD(0x56, 0x58);
+    u16 fishing_bite_wait;
+    u16 fishing_hook_window;
     i32 fishing_region;
     FarmerHeldItemAnimation held_anim;
     bool unk_78;
