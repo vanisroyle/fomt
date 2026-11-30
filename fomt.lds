@@ -102,10 +102,15 @@ SECTIONS
         src/new_game.o(.text.func_08003BB4);
         src/new_game.o(.text.func_08003C28);
         asm/new_game.o(.text.after_08003C28);
+        src/new_game.o(.text.func_08003C80);
         src/new_game.o(.text.func_08003DF0);
         src/new_game.o(.text.func_08003E88);
         src/new_game.o(.text.func_08003EEC);
         asm/new_game.o(.text.after_08003EEC);
+        src/new_game.o(.text.func_08003F9C);
+        asm/new_game.o(.text.after_08003F9C);
+        src/new_game.o(.text.func_080040A0);
+        asm/new_game.o(.text.after_080040A0);
         src/new_game.o(.text.func_08004B58);
         asm/new_game.o(.text.after_08004B58);
         src/new_game.o(.text.func_08004B94);
@@ -119,6 +124,7 @@ SECTIONS
         asm/new_game.o(.text.after_08004C54);
         src/new_game.o(.text.func_080050C8);
         asm/new_game.o(.text.after_080050C8);
+        src/new_game.o(.text.func_080050F8);
         src/new_game.o(.text.func_08005254);
         asm/new_game.o(.text.after_08005254);
         src/new_game.o(.text.func_08005260);
@@ -135,11 +141,13 @@ SECTIONS
         src/new_game.o(.text.func_08005A58);
         src/new_game.o(.text.func_08005B38);
         asm/new_game.o(.text.after_08005B38);
+        src/new_game.o(.text.func_080061A0);
         src/new_game.o(.text.func_08006334);
         asm/new_game.o(.text.after_08006334);
         src/new_game.o(.text.func_08006858);
         src/new_game.o(.text.func_080068CC);
         asm/new_game.o(.text.after_080068CC);
+        src/new_game.o(.text.func_080069F4);
         src/new_game.o(.text.func_08006B90);
         src/new_game.o(.text.func_08006C28);
         asm/new_game.o(.text.after_08006C28);
