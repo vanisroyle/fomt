@@ -369,6 +369,7 @@ SECTIONS
         asm/hardware.o(.text.after_08009744);
         src/hardware.o(.text.OamBuffer_Commit);
         asm/hardware.o(.text.after_0800977C);
+        src/hardware.o(.text.OamBuffer_CommitByPriority);
         src/hardware.o(.text.OamBuffer_Reset);
         asm/hardware.o(.text.after_08009834);
         src/hardware.o(.text.OamBuffer_CommitAndReset);
