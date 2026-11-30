@@ -64,6 +64,33 @@ struct FarmerHeldItemAnimation
     }
 };
 
+union FarmerToolEffect
+{
+    struct
+    {
+        void const * pattern;
+        u8 width;
+        u8 height;
+        u8 unk_06;
+        u8 power;
+    } area;
+
+    struct
+    {
+        bool active;
+        i8 offset;
+        u8 unk_02;
+        u8 unk_03;
+        u8 unk_04;
+        u8 unk_05;
+        u8 unk_06;
+        STRUCT_PAD(0x07, 0x08);
+        i16 unk_08;
+        u8 unk_0A;
+        STRUCT_PAD(0x0B, 0x0C);
+    } swing;
+};
+
 struct FarmerEntity : AActorEntity
 {
     FarmerEntity();
@@ -79,7 +106,12 @@ struct FarmerEntity : AActorEntity
     u8 tool_charge_ticks;
     u8 unk_43;
     u16 unk_44;
-    STRUCT_PAD(0x46, 0x60);
+    STRUCT_PAD(0x46, 0x48);
+    FarmerToolEffect tool_effect;
+    u8 unk_54;
+    STRUCT_PAD(0x55, 0x58);
+    u32 fishing_reward;
+    i32 fishing_region;
     FarmerHeldItemAnimation held_anim;
     bool unk_78;
     u8 pet_interaction_flags;
