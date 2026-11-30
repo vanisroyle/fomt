@@ -62,6 +62,11 @@ struct FarmerHeldItemAnimation
         remaining = 59;
         unk_14 = false;
     }
+
+    bool HasResult() const
+    {
+        return unk_0C || !item.IsEmpty();
+    }
 };
 
 union FarmerToolEffect

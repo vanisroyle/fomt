@@ -8381,6 +8381,10 @@ EC G1MapRegionRewardRaw GetMapLocationReward(Location const * location, u8 const
 EC u32 func_080A45A8(Location const * location);
 EC void ItemCollection_SetExtraItems(void * record, Location const & location);
 
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+// NONMATCHING: case bodies are equivalent but register allocation and tail merging differ;
+// the matching build uses asm/code_entities.s (.text.entities_part2.0802F0EC).
 EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick) ENTITY_CODE(0802F0EC);
 inline bool IsFarmerAnimationFinished(FarmerEntity const * self)
 {
@@ -8409,10 +8413,13 @@ inline void AdjustFarmerToolLocation(FarmerEntity * self, i32 & x, i32 & y, i32 
     }
 }
 
-inline void GainFarmerToolExperience(FarmerEntity * self, u32 tool, bool success)
+inline void GainFarmerToolExperience(FarmerEntity * self, u32 tool)
 {
     if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
-        func_0800EF88(func_0800EB2C(*self->farmer, tool), success ? 100 : 50);
+    {
+        Farmer::ToolLevel & level = func_0800EB2C(*self->farmer, tool);
+        func_0800EF88(level, self->unk_78 ? 100 : 50);
+    }
 }
 
 EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick)
@@ -8820,7 +8827,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 Location location(self->location_map, x, y);
                 self->unk_78 = FARMER_UPDATE_GAME(game)->water_tile(game, &location, self->tool_level);
             }
-            GainFarmerToolExperience(self, 2, self->unk_78);
+            GainFarmerToolExperience(self, 2);
             self->state = 0;
             return;
         }
@@ -8850,7 +8857,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 Location location(self->location_map, x, y);
                 u32 action;
                 self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_c8(game, &location, &action);
-                GainFarmerToolExperience(self, 0, self->unk_78);
+                GainFarmerToolExperience(self, 0);
                 FarmerEntity_PerformAction(self, action);
                 return;
             }
@@ -8920,7 +8927,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     break;
                 }
                 }
-                GainFarmerToolExperience(self, 3, self->unk_78);
+                GainFarmerToolExperience(self, 3);
                 self->state = 0;
                 return;
             }
@@ -8931,7 +8938,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             Location location(self->location_map, x, y);
             u32 action;
             self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_cc(game, &location, &action);
-            GainFarmerToolExperience(self, 3, self->unk_78);
+            GainFarmerToolExperience(self, 3);
             FarmerEntity_PerformAction(self, action);
             return;
         }
@@ -9203,15 +9210,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         if (!IsFarmerAnimationFinished(self))
             return;
         CancelFarmerItemDisplay(self);
-        GainFarmerToolExperience(self, 5, self->unk_78);
-        u32 caught;
-        if (self->held_anim.unk_0C || !self->held_anim.item.IsEmpty())
-            caught = 1;
-        else
-            caught = 0;
-        if (!caught)
+        GainFarmerToolExperience(self, 5);
+        if (!self->held_anim.HasResult())
         {
-            self->state = caught;
+            self->state = 0;
             return;
         }
         if (self->held_anim.unk_0C)
@@ -9219,16 +9221,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             FARMER_UPDATE_VTABLE(self)->vfunc_80(self);
             return;
         }
-        if (!self->held_anim.unk_0D)
-        {
-            if (self->held_anim.item.IsEmpty())
-            {
-                self->state = 0;
-                return;
-            }
-            func_0800F418(&self->farmer->unk_54, self->held_anim.item);
-        }
-        else
+        if (self->held_anim.unk_0D)
         {
             u32 item;
             switch (self->held_anim.remaining - 0x35)
@@ -9241,17 +9234,34 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             case 5: item = 0xFF; break;
             }
             func_0800F510(&self->farmer->unk_54, item);
+            RefreshFarmerHeldItemDisplay(self);
+            self->state = 0x21;
+            switch (self->facing)
+            {
+            case 2: self->thrown_item.Launch(-0xA0000, 0, 0xC0000); break;
+            case 3: self->thrown_item.Launch(0xA0000, 0, 0xC0000); break;
+            case 1: self->thrown_item.Launch(0, -0xA0000, 0xC0000); break;
+            case 0: self->thrown_item.Launch(0, 0xA0000, 0xC0000); break;
+            }
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6A);
+            return;
         }
-        RefreshFarmerHeldItemDisplay(self);
-        self->state = 0x21;
-        switch (self->facing)
+        if (!self->held_anim.item.IsEmpty())
         {
-        case 2: self->thrown_item.x_speed = -0xA0000; self->thrown_item.y_speed = 0; self->thrown_item.z_speed = 0xC0000; break;
-        case 3: self->thrown_item.x_speed = 0xA0000; self->thrown_item.y_speed = 0; self->thrown_item.z_speed = 0xC0000; break;
-        case 1: self->thrown_item.x_speed = 0; self->thrown_item.y_speed = -0xA0000; self->thrown_item.z_speed = 0xC0000; break;
-        case 0: self->thrown_item.x_speed = 0; self->thrown_item.y_speed = 0xA0000; self->thrown_item.z_speed = 0xC0000; break;
+            func_0800F418(&self->farmer->unk_54, self->held_anim.item);
+            RefreshFarmerHeldItemDisplay(self);
+            self->state = 0x21;
+            switch (self->facing)
+            {
+            case 2: self->thrown_item.Launch(-0xA0000, 0, 0xC0000); break;
+            case 3: self->thrown_item.Launch(0xA0000, 0, 0xC0000); break;
+            case 1: self->thrown_item.Launch(0, -0xA0000, 0xC0000); break;
+            case 0: self->thrown_item.Launch(0, 0xA0000, 0xC0000); break;
+            }
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6A);
+            return;
         }
-        AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6A);
+        self->state = 0;
         return;
     }
     case 33:
@@ -9323,7 +9333,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         if (++self->tool_effect.swing.row != self->tool_effect.swing.last_row)
             return;
-        GainFarmerToolExperience(self, 0, self->unk_78);
+        GainFarmerToolExperience(self, 0);
         if (self->tool_effect.swing.special)
             FARMER_UPDATE_VTABLE(self)->vfunc_80(self);
         else if (self->tool_effect.swing.bonus)
@@ -9360,7 +9370,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         if (self->tool_effect.area.limit <= self->tool_effect.area.progress)
         {
-            GainFarmerToolExperience(self, 1, self->unk_78);
+            GainFarmerToolExperience(self, 1);
             if (IsFarmerAnimationFinished(self))
                 self->state = 0;
             else
@@ -9385,7 +9395,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
     {
         if (!func_0800E94C(*self->farmer))
         {
-            GainFarmerToolExperience(self, 4, self->unk_78);
+            GainFarmerToolExperience(self, 4);
             self->state = 0;
             return;
         }
@@ -9408,7 +9418,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             return;
         if (++self->tool_effect.swing.columns[0] == self->tool_effect.swing.columns[2])
         {
-            GainFarmerToolExperience(self, 4, self->unk_78);
+            GainFarmerToolExperience(self, 4);
             self->state = 0;
             return;
         }
@@ -9705,3 +9715,5 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         break;
     }
 }
+
+#endif // NONMATCHING
