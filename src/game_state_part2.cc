@@ -1033,9 +1033,7 @@ static inline void TintOvercastPredawnFrom(DaylightColors & output, DaylightColo
 
     register DaylightColors * dest asm("r0") = out;
     asm("" : "+l"(dest));
-    register DaylightColors const * wash asm("r1");
-    // Pass the filled wash palette to the blender.
-    asm("mov %0, sp" : "=l"(wash));
+    register DaylightColors const * wash asm("r1") = reinterpret_cast<DaylightColors const *>(stack);
     register DaylightColors const * original asm("r2") = &base;
     asm("" : "+l"(original));
     register void (*run)(DaylightColors &, DaylightColors const &, DaylightColors const &, DaylightBlend) asm("r4") = BlendDaylightColors;
@@ -1158,13 +1156,11 @@ static inline void TintOvercastDayFrom(DaylightColors & output, DaylightColors c
     register u16 * cursor asm("r1") = reinterpret_cast<u16 *>(DaylightWashStack());
 
     register u16 * end asm("r4") = reinterpret_cast<u16 *>(DaylightWashStack() + 0x20);
-    asm("" : "+l"(end));
     register DaylightColors * from asm("r7") = out;
     asm("" : "+l"(from) : "h"(out));
     register DaylightTint * next_slot asm("r3") = const_cast<DaylightTint *>(&DaylightStackScratch().tint[11]);
-    register DaylightTint * remembered asm("r10");
-    // Keep the second endpoint's tint parameters for the next blend.
-    asm volatile("mov %0, %1" : "=h"(remembered) : "l"(next_slot));
+    register DaylightTint * remembered asm("r10") = next_slot;
+    asm volatile("" : "+h"(remembered) : "l"(next_slot));
     register u8 * word = DaylightWashStack();
     asm("" : "+l"(word));
     word += 124;
@@ -1191,9 +1187,7 @@ static inline void TintOvercastDayFrom(DaylightColors & output, DaylightColors c
     asm("" : "+l"(params_word));
     register DaylightColors * dest asm("r0") = out;
     asm("" : "+l"(dest));
-    register DaylightColors const * wash asm("r1");
-    // Pass the filled wash palette to the blender.
-    asm("mov %0, sp" : "=l"(wash));
+    register DaylightColors const * wash asm("r1") = reinterpret_cast<DaylightColors const *>(stack);
     register DaylightColors const * original asm("r2") = &base;
 
     register void (*run)(DaylightColors &, DaylightColors const &, DaylightColors const &, DaylightBlend) asm("r4") = BlendDaylightColors;
@@ -5283,9 +5277,9 @@ EC GameStateMapInteraction * InitializePreparedDropSprite(GameStateMapInteractio
 
 static inline void * DropTemporary(GameStateDropWork & work)
 {
-    register void * frame asm("r0");
-    // Address the stack storage shared by temporary item representations.
-    asm volatile("add %0, sp, #12" : "=l"(frame));
+    register u8 * stack asm("sp");
+    asm volatile("" : "=h"(stack));
+    register void * frame asm("r0") = stack + offsetof(GameStateDropWork, terrain);
     return frame;
 }
 
@@ -5360,10 +5354,11 @@ EC SECTION(".text.game_state_c2.0801EE00") u32 GameStateDisplayDroppedItem(GameS
                 goto play_sound;
             }
         }
-        register AudioPlayer * last asm("r0");
-        // Use the last sound player if every player is busy.
-        asm("sub %0, %1, #4\n\tldr %0, [%0]" : "=l"(last) : "l"(end) : "memory");
-        selected = last;
+        {
+            register AudioPlayer ** last_slot asm("r0") = end - 1;
+            register AudioPlayer * last asm("r0") = *last_slot;
+            selected = last;
+        }
     play_sound:
         AudioPlayer_StartSong(selected, 0x6D);
         switch (GetSpecialDropType(target))
