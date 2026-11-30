@@ -1848,8 +1848,42 @@ EC void SECTION(".text.game_state_08016834") GameScript_ClearFarmAnimalActor(Gam
 // 0x080168D4
 EC void GameScript_RelocateSelectedAnimalActor(GameStateScript & script, u32 kind);
 
+struct ClockDisplay;
+struct SavedCalendarDate;
+EC void SetClockDateAndTimeTiles(ClockDisplay & display, SavedCalendarDate const & calendar, unsigned colonVisible);
+
+struct GameStateClockHud
+{
+    u8 window[8];
+    ClockDisplay & GetDisplay() { return *reinterpret_cast<ClockDisplay *>(displayData); }
+    void RefreshDateAndTime(SavedCalendarDate const & calendar, bool colonVisible)
+    {
+        SetClockDateAndTimeTiles(GetDisplay(), calendar, colonVisible);
+    }
+    u8 displayData[4];
+};
+
+struct GameStateSavedClock
+{
+    STRUCT_PAD(0x00, 0x10);
+    u16 calendar;
+    u16 hour : 5;
+    u16 minute : 6;
+};
+
 // 0x08014318
-EC void GameScript_SetGameTime(GameStateScript & script, GameTime const & time);
+EC void SECTION(".text.game_state_08014318") GameScript_SetGameTime(GameStateScript & script, GameTime const & time)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    runtime.scene->SetGameTime(time);
+    if (runtime.textPanel.Get() != nullptr)
+    {
+        GameStateClockHud * clock = reinterpret_cast<GameStateClockHud *>(runtime.textPanel.Get());
+        clock->RefreshDateAndTime(*reinterpret_cast<SavedCalendarDate const *>(runtime.saveData + 0x10),
+            runtime.scene->KeepClockColonVisible() || (reinterpret_cast<GameStateSavedClock const *>(runtime.saveData)->minute & 1));
+    }
+    func_080D7F08(runtime);
+}
 
 struct GameStateMapOverlay;
 
