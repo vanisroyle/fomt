@@ -1618,7 +1618,8 @@ SECTIONS
         asm/code_080C8360.o(.text.g5_after_080CAF6C);
         src/g5_slot_panel_redraw.o(.text.g5_080CB090);
         src/g5_helpers.o(.text.g5_080CB2E8);
-        asm/code_080C8360.o(.text.g5_080CB304);
+        src/g5_slot_entries.o(.text.g5_080CB304);
+        src/g5_slot_entries.o(.text.g5_080CB63C);
         src/g5_drawing.o(.text.g5_080CB948);
         src/g5_special_slot_entry.o(.text.g5_080CBAF0);
         src/g5_special_slot_entry.o(.text.g5_080CBDD4);
@@ -1628,10 +1629,11 @@ SECTIONS
         src/g5_slot_panel_redraw.o(.text.g5_080CC310);
         asm/code_080C8360.o(.text.g5_080CC15C);
         src/g5_helpers.o(.text.g5_080CC70C);
-        asm/code_080C8360.o(.text.g5_080CC728);
+        src/g5_animated_resource_slot_entry.o(.text.g5_080CC728);
         src/g5_resource_slot_entries.o(.text.g5_080CCA40);
         src/g5_drawing.o(.text.g5_080CCD48);
         src/g5_resource_slot_entries.o(.text.g5_080CCE58);
+        src/g5_resource_special_slot_entry.o(.text.g5_080CD14C);
         asm/code_080C8360.o(.text.g5_after_080CCD48);
         src/g5_drawing.o(.text.g5_080CD4D4);
         src/g5_helpers.o(.text.g5_080CD534);
@@ -1678,6 +1680,7 @@ SECTIONS
         src/g5_panels.o(.text.g5_080CFB28);
         asm/code_080C8360.o(.text.g5_after_080CFB28);
         src/g5_map_graphics.o(.text.g5_080CFB5C);
+        src/g5_farm_tilemaps.o(.text.g5_080CFBAC);
         asm/code_080C8360.o(.text.g5_after_080CFB5C);
         src/g5_field_tiles.o(.text.g5_080CFEA8);
         asm/code_080C8360.o(.text.g5_after_080CFEA8);
