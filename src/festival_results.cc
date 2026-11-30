@@ -1,6 +1,7 @@
 #include "prelude.h"
 #include <new>
 #include <stdlib.h>
+#include "sprite_animation.hh"
 #include "sprite_rendering.hh"
 
 struct AnimalFestivalScore
@@ -41,6 +42,111 @@ EC u8 vtable_unk_080E7960[];
 EC FestivalResultsScreen * InitializeFrisbeeScreen(void *, void *, u8);
 EC void RunFrisbeeScreen(FestivalScene **, FestivalResultsScreen *);
 EC const u16 gUnk_080FA174[][10];
+
+struct FestivalResultsAnimatedSprite
+{
+    SpriteAnimator animator;
+    SpriteFrameDrawOptions options;
+    u32 unknown_30;
+};
+
+struct FestivalResultsResource
+{
+    u32 owner;
+    u32 handle;
+};
+
+struct FestivalResultsInitializationState
+{
+    u32 unknown_00;
+    FestivalSceneVtable * vtable;
+    void * game;
+    u32 audioPlayer;
+    u8 animationData[0x30];
+    FestivalResultsAnimatedSprite sprites[2];
+    FestivalResultsResource tiles;
+    FestivalResultsResource palettes;
+    u16 tilemap[32][32];
+    u16 phase;
+};
+
+struct FestivalResultsKeyRepeat
+{
+    u16 delay, interval;
+    FestivalResultsKeyRepeat(u16 delay, u16 interval) : delay(delay), interval(interval) {}
+};
+
+EC void * HardwareContext_InitializeWithKeyRepeat(void *, const FestivalResultsKeyRepeat *);
+EC void * AudioPlayer_Initialize(void *, u32);
+EC SpriteAnimationData * InitSpriteAnimationData(SpriteAnimationData *, const void *);
+EC void * TileHeapOwner_Initialize(void *);
+EC u32 TileHandle_Allocate(void *, u32);
+EC void * ResourceHandles_Initialize(void *);
+EC u32 ResourceHandle_Allocate(void *);
+EC u8 vtable_unk_080E7928[];
+EC const u8 gUnk_08527094[];
+
+inline void InitializeFestivalResultsDrawOptions(SpriteFrameDrawOptions * options)
+{
+    options->offset_x = 0;
+    options->offset_y = 0;
+    options->palette_base = 0;
+    options->tile_base = 0;
+    options->priority = 0;
+    options->object_mode = 0;
+    options->flip = 0;
+    options->affine_index = 0;
+    options->affine_mode = 0;
+    options->mosaic = 0;
+}
+
+EC SECTION(".text.festival_results.0805143C") FestivalResultsScreen * InitializeFestivalResultsScreen(void * memory, void * game)
+{
+    typedef char FestivalResultsInitializationLayout[
+        sizeof(FestivalResultsAnimatedSprite) == 0x34 &&
+        offsetof(FestivalResultsInitializationState, animationData) == 0x10 &&
+        offsetof(FestivalResultsInitializationState, sprites) == 0x40 &&
+        offsetof(FestivalResultsInitializationState, tiles) == 0xa8 &&
+        offsetof(FestivalResultsInitializationState, palettes) == 0xb0 &&
+        offsetof(FestivalResultsInitializationState, tilemap) == 0xb8 &&
+        offsetof(FestivalResultsInitializationState, phase) == 0x8b8 ? 1 : -1];
+    FestivalResultsInitializationState * screen = (FestivalResultsInitializationState *) memory;
+    FestivalResultsKeyRepeat repeat(30, 1);
+    HardwareContext_InitializeWithKeyRepeat(screen, &repeat);
+    screen->vtable = (FestivalSceneVtable *) vtable_unk_080E7928;
+    screen->game = game;
+    AudioPlayer_Initialize(&screen->audioPlayer, 2);
+    SpriteAnimationData * data = (SpriteAnimationData *) screen->animationData;
+    InitSpriteAnimationData(data, gUnk_08527094);
+    {
+        register SpriteAnimator * destination asm("r0") = &screen->sprites[0].animator;
+        register SpriteAnimationSource * animationSource asm("r1") = (SpriteAnimationSource *) data;
+        register u32 animationClip asm("r2") = 0;
+        asm ("" : "+r" (destination), "+r" (animationSource), "+r" (animationClip));
+        register u32 speed asm("r3") = 256;
+        asm ("" : "+r" (speed));
+        InitSpriteAnimator(destination, animationSource, animationClip, speed);
+    }
+    InitializeFestivalResultsDrawOptions(&screen->sprites[0].options);
+    {
+        register SpriteAnimator * destination asm("r0") = &screen->sprites[1].animator;
+        register SpriteAnimationSource * animationSource asm("r1") = (SpriteAnimationSource *) data;
+        register u32 animationClip asm("r2") = 1;
+        asm ("" : "+r" (destination), "+r" (animationSource), "+r" (animationClip));
+        register u32 speed asm("r3") = 256;
+        asm ("" : "+r" (speed));
+        InitSpriteAnimator(destination, animationSource, animationClip, speed);
+    }
+    InitializeFestivalResultsDrawOptions(&screen->sprites[1].options);
+    FestivalResultsResource * tiles = &screen->tiles;
+    TileHeapOwner_Initialize(&tiles->owner);
+    tiles->handle = TileHandle_Allocate(&tiles->owner, 4);
+    FestivalResultsResource * palettes = &screen->palettes;
+    ResourceHandles_Initialize(&palettes->owner);
+    palettes->handle = ResourceHandle_Allocate(&palettes->owner);
+    screen->phase = 0;
+    return (FestivalResultsScreen *) screen;
+}
 
 EC SECTION(".text.festival_results.0805218C") FestivalResultsController * InitializeFestivalResultsController(FestivalResultsController * controller, FestivalScene ** continuation, void * game) // 0x0805218C
 {
@@ -891,6 +997,103 @@ EC SECTION(".text.frisbee.08057E5C") FestivalScene ** RunFrisbeeController(Festi
     controller->continuation = nullptr;
     *result = next;
     return result;
+}
+
+struct __attribute__((packed, aligned(2))) HorseRaceBet
+{
+    i16 tickets;
+    u8 padding02[0x2c - 2];
+};
+
+struct HorseRaceBettingState
+{
+    u8 padding00[0x140a];
+    i16 selectedHorse;
+    u8 padding140c[4];
+    u32 funds;
+    u32 remainingFunds;
+    u8 padding1418[8];
+    i16 totalTickets;
+    u8 padding1422[0x1456 - 0x1422];
+    HorseRaceBet bets[4];
+};
+
+inline u16 GetSelectedHorseTickets(HorseRaceBettingState * state)
+{
+    u32 offset = state->selectedHorse * sizeof(HorseRaceBet);
+    asm ("" : "+r" (offset));
+    u8 * base = (u8 *) state + offset;
+    asm ("" : "+r" (base));
+    return *(i16 *) (base + offsetof(HorseRaceBettingState, bets));
+}
+
+EC SECTION(".text.horse_race.08059780") i32 AdjustHorseRaceBet(HorseRaceBettingState * state, i32 change)
+{
+    typedef char HorseRaceBettingLayout[
+        sizeof(HorseRaceBet) == 0x2c &&
+        offsetof(HorseRaceBettingState, selectedHorse) == 0x140a &&
+        offsetof(HorseRaceBettingState, funds) == 0x1410 &&
+        offsetof(HorseRaceBettingState, remainingFunds) == 0x1414 &&
+        offsetof(HorseRaceBettingState, totalTickets) == 0x1420 &&
+        offsetof(HorseRaceBettingState, bets) == 0x1456 ? 1 : -1];
+    state->totalTickets = 0;
+    i32 horse = 0;
+    register u32 selectedField asm("r2") = offsetof(HorseRaceBettingState, selectedHorse);
+    asm ("" : : "r" (selectedField));
+    register const i16 * selectedHorse asm("r4") = (const i16 *) ((u8 *) state + selectedField);
+    asm ("" : "+r" (selectedHorse));
+    for (; horse <= 3; ++horse)
+    {
+        if (horse != *selectedHorse)
+            state->totalTickets += state->bets[horse].tickets;
+    }
+    register i32 maximum asm("r2") = (state->funds - 50 * state->totalTickets) / 50;
+    asm ("" : "+r" (maximum));
+    if (maximum > 99) maximum = 99;
+    u16 tickets = GetSelectedHorseTickets(state);
+    if ((i16) tickets == maximum && change > 0) tickets = 0;
+    else if (tickets == 0 && change < 0) tickets = maximum;
+    else
+    {
+        register i32 signedTickets asm("r0") = (i16) tickets;
+        asm ("" : "+r" (signedTickets));
+        tickets = signedTickets + change;
+        if ((i16) tickets > maximum) tickets = maximum;
+        if ((i16) tickets < 0) tickets = 0;
+    }
+    asm ("" : : "r" (maximum));
+    register u16 finalTickets asm("r3") = tickets;
+    asm ("" : : "r" (finalTickets));
+    tickets = finalTickets;
+    {
+        register u32 selectedOffset asm("r2") = offsetof(HorseRaceBettingState, selectedHorse);
+        asm ("" : "+r" (selectedOffset));
+        register const i16 * selected asm("r0") = (i16 *) ((u8 *) state + selectedOffset);
+        asm ("" : : "r" (selected));
+        i32 selectedIndex = *selected;
+        asm ("" : : "r" (selectedIndex), "m" (*selected), "r" (selectedOffset), "r" (selectedHorse), "r" (change));
+        u32 offset = selectedIndex * sizeof(HorseRaceBet);
+        asm ("" : "+r" (offset));
+        u8 * base = (u8 *) state + offset;
+        asm ("" : "+r" (base));
+        register u32 ticketOffset asm("r1") = offsetof(HorseRaceBettingState, bets);
+        asm ("" : "+r" (ticketOffset));
+        *(i16 *) (base + ticketOffset) = tickets;
+    }
+    register u32 totalOffset asm("r7") = offsetof(HorseRaceBettingState, totalTickets);
+    register i16 * total asm("r2") = (i16 *) ((u8 *) state + totalOffset);
+    asm ("" : "+r" (total));
+    u32 previousTickets = *(u16 *) total;
+    register i32 selectedTickets asm("r0") = (i16) tickets;
+    asm ("" : "+r" (selectedTickets) : "r" (previousTickets));
+    *total = previousTickets + selectedTickets;
+    register u32 * remaining asm("r4") = &state->remainingFunds;
+    asm ("" : "+r" (remaining));
+    totalOffset -= offsetof(HorseRaceBettingState, totalTickets) - offsetof(HorseRaceBettingState, funds);
+    register u32 * funds asm("r3") = (u32 *) ((u8 *) state + totalOffset);
+    asm ("" : "+r" (funds));
+    *remaining = *funds - 50 * *total;
+    return selectedTickets;
 }
 
 enum HorseRaceDialoguePhase

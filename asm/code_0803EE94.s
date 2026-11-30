@@ -27735,104 +27735,7 @@ DrawMessageGlyphWithColors: @ 0x0804E5AC
 	.align 2, 0
 
 	.section .text.message_rendering.0804EA94
-	thumb_func_start InitializeMessageSpriteAttributes
-InitializeMessageSpriteAttributes: @ 0x0804EA94
-	push {r4, r5, r6, r7, lr}
-	sub sp, #8
-	ldr r7, [sp, #0x1c]
-	movs r4, #0
-	movs r5, #0
-	str r4, [sp]
-	str r5, [sp, #4]
-	movs r4, #0x80
-	lsls r4, r4, #5
-	ldr r6, [sp]
-	orrs r6, r4
-	str r6, [sp]
-	mov r4, sp
-	ldrb r4, [r4]
-	adds r4, r4, r2
-	lsls r4, r4, #0x18
-	lsrs r4, r4, #0x18
-	ldr r5, .L0804EB44 @ =0xFFFFFF00
-	ands r5, r6
-	orrs r5, r4
-	lsls r2, r5, #7
-	lsrs r2, r2, #0x17
-	adds r2, r2, r1
-	ldr r1, .L0804EB48 @ =0x000001FF
-	ands r2, r1
-	lsls r2, r2, #0x10
-	ldr r6, .L0804EB4C @ =0xFE00FFFF
-	ands r6, r5
-	orrs r6, r2
-	ldr r2, [sp, #4]
-	lsls r1, r2, #0x16
-	lsrs r1, r1, #0x16
-	adds r1, r1, r3
-	lsls r1, r1, #0x16
-	lsrs r1, r1, #0x16
-	ldr r3, .L0804EB50 @ =0xFFFFFC00
-	ands r3, r2
-	orrs r3, r1
-	lsls r1, r3, #0x10
-	lsrs r1, r1, #0x1c
-	adds r1, r1, r7
-	lsls r1, r1, #0x10
-	lsrs r1, r1, #0x10
-	movs r2, #0xf
-	ands r1, r2
-	lsls r1, r1, #0xc
-	ldr r4, .L0804EB54 @ =0xFFFF0FFF
-	ands r4, r3
-	orrs r4, r1
-	lsls r1, r4, #0x14
-	lsrs r1, r1, #0x1e
-	ldr r2, [sp, #0x20]
-	adds r1, r1, r2
-	lsls r1, r1, #0x10
-	lsrs r1, r1, #0x10
-	movs r3, #3
-	ands r1, r3
-	lsls r1, r1, #0xa
-	ldr r2, .L0804EB58 @ =0xFFFFF3FF
-	ands r2, r4
-	orrs r2, r1
-	str r2, [sp, #4]
-	lsls r1, r6, #0x10
-	lsrs r1, r1, #0x1e
-	ldr r4, [sp, #0x28]
-	adds r1, r1, r4
-	ands r1, r3
-	lsls r1, r1, #0xe
-	ldr r3, .L0804EB5C @ =0xFFFF3FFF
-	ands r3, r6
-	orrs r3, r1
-	lsrs r2, r3, #0x1e
-	ldr r1, [sp, #0x24]
-	adds r2, r2, r1
-	lsls r2, r2, #0x1e
-	ldr r1, .L0804EB60 @ =0x3FFFFFFF
-	ands r1, r3
-	orrs r1, r2
-	str r1, [sp]
-	ldr r1, [sp]
-	ldr r2, [sp, #4]
-	str r1, [r0]
-	str r2, [r0, #4]
-	add sp, #8
-	pop {r4, r5, r6, r7}
-	pop {r2}
-	bx r2
-	.align 2, 0
-.L0804EB44: .4byte 0xFFFFFF00
-.L0804EB48: .4byte 0x000001FF
-.L0804EB4C: .4byte 0xFE00FFFF
-.L0804EB50: .4byte 0xFFFFFC00
-.L0804EB54: .4byte 0xFFFF0FFF
-.L0804EB58: .4byte 0xFFFFF3FF
-.L0804EB5C: .4byte 0xFFFF3FFF
-.L0804EB60: .4byte 0x3FFFFFFF
+	.section .text.message_rendering.0804EB64
 .L0804EB64:
 	.byte 0xF0, 0xB5, 0x57, 0x46, 0x4E, 0x46, 0x45, 0x46, 0xE0, 0xB4, 0x87, 0xB0
 	.byte 0x06, 0x1C, 0x89, 0x46, 0x17, 0x1C, 0x00, 0x2F, 0x44, 0xD0, 0x00, 0x20, 0x82, 0x46, 0x00, 0x2E
@@ -27856,166 +27759,10 @@ InitializeMessageSpriteAttributes: @ 0x0804EA94
 
 
 	.section .text.message_rendering.0804EC84
-	thumb_func_start FormatMessageInteger
-FormatMessageInteger: @ 0x0804EC84
-	push {r4, r5, r6, r7, lr}
-	mov r7, sb
-	mov r6, r8
-	push {r6, r7}
-	sub sp, #0xc
-	adds r7, r1, #0
-	mov r8, r2
-	lsrs r1, r0, #0x1f
-	mov sb, r1
-	movs r4, #0
-	adds r5, r0, #0
-	cmp r5, #0
-	bge .L0804ECA0
-	rsbs r5, r5, #0
-.L0804ECA0:
-	movs r6, #1
-.L0804ECA2:
-	add r4, sp
-	adds r0, r5, #0
-	movs r1, #0xa
-	bl __modsi3
-	adds r0, #0x30
-	strb r0, [r4]
-	adds r4, r6, #0
-	adds r0, r5, #0
-	movs r1, #0xa
-	bl __divsi3
-	adds r5, r0, #0
-	cmp r5, #0
-	ble .L0804ECC8
-	adds r0, r4, #1
-	adds r6, r0, #0
-	cmp r6, #0xa
-	bls .L0804ECA2
-.L0804ECC8:
-	mov r2, r8
-	cmp r2, #0
-	beq .L0804ECE8
-	cmp r8, r4
-	bhs .L0804ECD6
-	mov r4, r8
-	b .L0804ECE8
-.L0804ECD6:
-	cmp r8, r4
-	bls .L0804ECE8
-	movs r1, #0x20
-.L0804ECDC:
-	mov r2, sp
-	adds r0, r2, r4
-	strb r1, [r0]
-	adds r4, #1
-	cmp r8, r4
-	bhi .L0804ECDC
-.L0804ECE8:
-	mov r0, sb
-	cmp r0, #0
-	beq .L0804ECF8
-	mov r2, sp
-	adds r1, r2, r4
-	movs r0, #0x2d
-	strb r0, [r1]
-	adds r4, #1
-.L0804ECF8:
-	subs r4, #1
-	movs r0, #1
-	rsbs r0, r0, #0
-	cmp r4, r0
-	beq .L0804ED14
-	adds r1, r0, #0
-.L0804ED04:
-	mov r2, sp
-	adds r0, r2, r4
-	ldrb r0, [r0]
-	strb r0, [r7]
-	adds r7, #1
-	subs r4, #1
-	cmp r4, r1
-	bne .L0804ED04
-.L0804ED14:
-	movs r0, #0
-	strb r0, [r7]
-	add sp, #0xc
-	pop {r3, r4}
-	mov r8, r3
-	mov sb, r4
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 
 
 	.section .text.message_rendering.0804F0E0
-	thumb_func_start ClearMessageTextCursor
-ClearMessageTextCursor: @ 0x0804F0E0
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	sub sp, #8
-	adds r3, r0, #0
-	movs r1, #0
-	mov r8, sp
-	movs r0, #2
-	mov sl, r0
-.L0804F0F6:
-	movs r7, #0
-	lsls r0, r1, #2
-	adds r1, #1
-	mov sb, r1
-	adds r6, r0, r3
-	adds r6, #8
-.L0804F102:
-	ldr r5, [r6]
-	lsls r0, r7, #4
-	adds r5, r5, r0
-	adds r4, r5, #0
-	ldm r4!, {r1}
-	movs r0, #4
-	mov r2, r8
-	strh r0, [r2]
-	mov r0, sl
-	strh r0, [r2, #2]
-	ldr r0, [sp]
-	adds r1, #4
-	movs r2, #0
-	str r3, [sp, #4]
-	bl FillMessageTiles
-	ldr r1, [r4, #4]
-	rsbs r0, r1, #0
-	orrs r0, r1
-	lsrs r0, r0, #0x1f
-	strb r0, [r5, #0xc]
-	adds r7, #1
-	ldr r3, [sp, #4]
-	cmp r7, #6
-	ble .L0804F102
-	mov r1, sb
-	cmp r1, #2
-	ble .L0804F0F6
-	movs r0, #0
-	movs r1, #0
-	strh r1, [r3, #0x16]
-	strh r1, [r3, #0x14]
-	movs r1, #1
-	strb r1, [r3, #0x19]
-	strb r1, [r3, #0x1a]
-	strb r0, [r3, #0x1b]
-	add sp, #8
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	.section .text.message_window.0804F288
 	thumb_func_start InitializeMessageWindowState
@@ -30046,62 +29793,6 @@ sub_08050342: @ 0x08050342
 .L08050398: .4byte vtable_unk_080E78F0
 
 	.section .text.message_window.080507F8
-	thumb_func_start DrawMessageChoiceText
-DrawMessageChoiceText: @ 0x080507F8
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r7, r2, #0
-	mov r8, r3
-	ldrb r0, [r1]
-	lsls r1, r0, #0x19
-	lsrs r6, r1, #0x1b
-	lsls r0, r0, #0x1e
-	adds r5, r4, #0
-	adds r5, #0xd0
-	lsrs r0, r0, #0x1e
-	cmp r0, #2
-	bls .L0805081E
-	movs r1, #3
-	bl __umodsi3
-.L0805081E:
-	strh r0, [r5, #0x16]
-	adds r0, r6, #0
-	cmp r0, #0x1b
-	bls .L0805082C
-	movs r1, #0x1c
-	bl __umodsi3
-.L0805082C:
-	strh r0, [r5, #0x14]
-	movs r0, #0
-	strb r0, [r5, #0x19]
-	adds r4, #0xec
-	adds r0, r4, #0
-	adds r1, r7, #0
-	mov r2, r8
-	bl StartMessageScript
-	adds r6, r5, #0
-	adds r5, r4, #0
-	ldr r4, .L08050864 @ =vtable_unk_080E78F0
-.L08050844:
-	str r4, [sp]
-	adds r0, r5, #0
-	adds r1, r6, #0
-	mov r2, sp
-	bl UpdateMessageScript
-	str r4, [sp]
-	cmp r0, #1
-	beq .L08050844
-	add sp, #4
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08050864: .4byte vtable_unk_080E78F0
 	.section .text.message_window.08050868
 	thumb_func_start UpdateMessageChoiceSelection
 UpdateMessageChoiceSelection: @ 0x08050868
@@ -30681,97 +30372,7 @@ DrawMessageFrame: @ 0x08051320
 	.align 2, 0
 .L08051438: .4byte 0x000003FF
 
-	thumb_func_start InitializeFestivalResultsScreen
-InitializeFestivalResultsScreen: @ 0x0805143C
-	push {r4, r5, r6, r7, lr}
-	sub sp, #4
-	adds r7, r0, #0
-	adds r4, r1, #0
-	mov r3, sp
-	movs r1, #0x1e
-	movs r2, #1
-	movs r6, #0
-	movs r5, #0
-	mov r0, sp
-	strh r1, [r0]
-	strh r2, [r3, #2]
-	adds r0, r7, #0
-	mov r1, sp
-	bl HardwareContext_InitializeWithKeyRepeat
-	ldr r0, .L080514F8 @ =vtable_unk_080E7928
-	str r0, [r7, #4]
-	str r4, [r7, #8]
-	adds r0, r7, #0
-	adds r0, #0xc
-	movs r1, #2
-	bl AudioPlayer_Initialize
-	adds r4, r7, #0
-	adds r4, #0x10
-	ldr r1, .L080514FC @ =gUnk_08527094
-	adds r0, r4, #0
-	bl func_0805E6CC
-	adds r0, r7, #0
-	adds r0, #0x40
-	adds r1, r4, #0
-	movs r2, #0
-	movs r3, #0x80
-	lsls r3, r3, #1
-	bl func_0805E824
-	adds r0, r7, #0
-	adds r0, #0x54
-	strh r5, [r0]
-	strh r5, [r0, #2]
-	strh r5, [r0, #4]
-	strh r5, [r0, #6]
-	strh r5, [r0, #8]
-	str r5, [r0, #0xc]
-	strb r6, [r0, #0x10]
-	strb r6, [r0, #0x11]
-	str r5, [r0, #0x14]
-	strb r6, [r0, #0x18]
-	adds r0, #0x20
-	adds r1, r4, #0
-	movs r2, #1
-	movs r3, #0x80
-	lsls r3, r3, #1
-	bl func_0805E824
-	adds r0, r7, #0
-	adds r0, #0x88
-	strh r5, [r0]
-	strh r5, [r0, #2]
-	strh r5, [r0, #4]
-	strh r5, [r0, #6]
-	strh r5, [r0, #8]
-	str r5, [r0, #0xc]
-	strb r6, [r0, #0x10]
-	strb r6, [r0, #0x11]
-	str r5, [r0, #0x14]
-	strb r6, [r0, #0x18]
-	adds r4, #0x98
-	adds r0, r4, #0
-	bl TileHeapOwner_Initialize
-	adds r0, r4, #0
-	movs r1, #4
-	bl func_08007B54
-	str r0, [r4, #4]
-	adds r4, #8
-	adds r0, r4, #0
-	bl ResourceHandles_Initialize
-	adds r0, r4, #0
-	bl func_0800736C
-	str r0, [r4, #4]
-	ldr r1, .L08051500 @ =0x000008B8
-	adds r0, r7, r1
-	strh r5, [r0]
-	adds r0, r7, #0
-	add sp, #4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L080514F8: .4byte vtable_unk_080E7928
-.L080514FC: .4byte gUnk_08527094
-.L08051500: .4byte 0x000008B8
+	.section .text.festival_results.08051504
 
 	thumb_func_start RunFestivalResultsScreen
 RunFestivalResultsScreen: @ 0x08051504
@@ -32654,7 +32255,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0x8e
 	lsls r0, r0, #3
@@ -32662,7 +32263,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r1, #0x8f
 	lsls r1, r1, #3
@@ -32671,7 +32272,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #7
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0x90
 	lsls r2, r2, #3
@@ -32679,7 +32280,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0x91
 	lsls r0, r0, #3
@@ -32688,7 +32289,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #3
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r1, #0x92
 	lsls r1, r1, #3
@@ -32696,7 +32297,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0x93
 	lsls r2, r2, #3
@@ -32705,7 +32306,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #6
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0x94
 	lsls r0, r0, #3
@@ -32713,7 +32314,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r1, #0x95
 	lsls r1, r1, #3
@@ -32722,7 +32323,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #2
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0x96
 	lsls r2, r2, #3
@@ -32730,7 +32331,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0x97
 	lsls r0, r0, #3
@@ -32739,7 +32340,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #2
-	bl func_08007B54
+	bl TileHandle_Allocate
 	b .L08052758
 	.align 2, 0
 .L08052710: .4byte vtable_unk_080E7944
@@ -32768,7 +32369,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0x99
 	lsls r2, r2, #3
@@ -32777,7 +32378,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #3
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0x9a
 	lsls r0, r0, #3
@@ -32786,7 +32387,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #3
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r1, #0x9b
 	lsls r1, r1, #3
@@ -32794,7 +32395,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0x9c
 	lsls r2, r2, #3
@@ -32803,7 +32404,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #3
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0x9d
 	lsls r0, r0, #3
@@ -32818,7 +32419,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #3
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0x9f
 	lsls r2, r2, #3
@@ -32835,7 +32436,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	adds r4, r5, #0
 	adds r4, #8
@@ -32856,7 +32457,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	bl TileHeapOwner_Initialize
 	mov r0, r8
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	mov r2, r8
 	str r0, [r2, #4]
 	movs r0, #0xa9
@@ -32885,7 +32486,7 @@ InitializeFrisbeeScreen: @ 0x080522F8
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r5]
 	adds r5, #8
 	adds r6, #1
@@ -37947,7 +37548,7 @@ InitializeFrisbeeGraphics: @ 0x08055264
 	adds r0, r6, #0
 	bl ResourceHandle_Release
 	adds r0, r6, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r5, #0xc]
 	ldr r1, .L080557A8 @ =gUnk_080FA36C
 	mov r3, sb
@@ -38074,7 +37675,7 @@ InitializeFrisbeeGraphics: @ 0x08055264
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r1, #0xfe
 	lsls r1, r1, #2
@@ -38147,7 +37748,7 @@ InitializeFrisbeeGraphics: @ 0x08055264
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	ldr r1, .L080558C0 @ =0x00000464
 	adds r0, r7, r1
@@ -43106,7 +42707,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xb9
 	lsls r5, r5, #3
@@ -43121,7 +42722,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xbb
 	lsls r5, r5, #3
@@ -43136,7 +42737,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #5
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xbd
 	lsls r5, r5, #3
@@ -43151,7 +42752,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #6
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xbf
 	lsls r5, r5, #3
@@ -43166,7 +42767,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xc1
 	lsls r5, r5, #3
@@ -43174,7 +42775,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	adds r0, r5, #0
 	bl ResourceHandles_Initialize
 	adds r0, r5, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xc2
 	lsls r5, r5, #3
@@ -43183,7 +42784,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #7
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xc3
 	lsls r5, r5, #3
@@ -43191,7 +42792,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	adds r0, r5, #0
 	bl ResourceHandles_Initialize
 	adds r0, r5, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xc4
 	lsls r5, r5, #3
@@ -43199,7 +42800,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	adds r0, r5, #0
 	bl ResourceHandles_Initialize
 	adds r0, r5, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xc5
 	lsls r5, r5, #3
@@ -43208,7 +42809,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xc6
 	lsls r5, r5, #3
@@ -43217,7 +42818,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r5, #0xc7
 	lsls r5, r5, #3
@@ -43232,7 +42833,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #2
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r4, #0xc9
 	lsls r4, r4, #3
@@ -43240,7 +42841,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r4, #0xca
 	lsls r4, r4, #3
@@ -43249,7 +42850,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #3
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0xcb
 	lsls r0, r0, #3
@@ -43260,7 +42861,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	bl TileHeapOwner_Initialize
 	adds r0, r6, #0
 	movs r1, #5
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r6, #4]
 	adds r4, r6, #0
 	adds r4, #8
@@ -43292,7 +42893,7 @@ InitializeHorseRaceScreen: @ 0x0805806C
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r5]
 	adds r5, #8
 	adds r7, #1
@@ -44168,7 +43769,7 @@ RunHorseRaceScreen: @ 0x080588AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0xbb
 	lsls r2, r2, #3
@@ -44177,7 +43778,7 @@ RunHorseRaceScreen: @ 0x080588AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r3, #0xbd
 	lsls r3, r3, #3
@@ -44186,7 +43787,7 @@ RunHorseRaceScreen: @ 0x080588AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	subs r7, #0x28
 	adds r4, r6, r7
@@ -44194,7 +43795,7 @@ RunHorseRaceScreen: @ 0x080588AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0xc7
 	lsls r0, r0, #3
@@ -44203,7 +43804,7 @@ RunHorseRaceScreen: @ 0x080588AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	adds r0, r6, #0
 	bl LoadHorseRaceCourseGraphics
@@ -44741,7 +44342,7 @@ RunHorseRaceScreen: @ 0x080588AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r7, #0xc3
 	lsls r7, r7, #3
@@ -44750,7 +44351,7 @@ RunHorseRaceScreen: @ 0x080588AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0xc4
 	lsls r0, r0, #3
@@ -44759,7 +44360,7 @@ RunHorseRaceScreen: @ 0x080588AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	ldr r2, .L08059444 @ =0x0000140A
 	adds r1, r6, r2
@@ -45181,136 +44782,6 @@ RunHorseRaceScreen: @ 0x080588AC
 	.align 2, 0
 .L08059778: .4byte 0x00001424
 .L0805977C: .4byte 0x00002C1C
-
-	thumb_func_start AdjustHorseRaceBet
-AdjustHorseRaceBet: @ 0x08059780
-	push {r4, r5, r6, r7, lr}
-	adds r5, r0, #0
-	adds r6, r1, #0
-	movs r0, #0xa1
-	lsls r0, r0, #5
-	adds r1, r5, r0
-	movs r0, #0
-	strh r0, [r1]
-	movs r3, #0
-	ldr r2, .L08059804 @ =0x0000140A
-	adds r4, r5, r2
-	ldr r7, .L08059808 @ =0x00001456
-	adds r2, r5, r7
-.L0805979A:
-	movs r7, #0
-	ldrsh r0, [r4, r7]
-	cmp r3, r0
-	beq .L080597AA
-	ldrh r0, [r2]
-	ldrh r7, [r1]
-	adds r0, r0, r7
-	strh r0, [r1]
-.L080597AA:
-	adds r2, #0x2c
-	adds r3, #1
-	cmp r3, #3
-	ble .L0805979A
-	ldr r0, .L0805980C @ =0x00001410
-	adds r2, r5, r0
-	movs r1, #0xa1
-	lsls r1, r1, #5
-	adds r0, r5, r1
-	movs r3, #0
-	ldrsh r1, [r0, r3]
-	movs r0, #0x32
-	muls r1, r0, r1
-	ldr r0, [r2]
-	subs r0, r0, r1
-	movs r1, #0x32
-	bl __udivsi3
-	adds r2, r0, #0
-	cmp r2, #0x63
-	ble .L080597D6
-	movs r2, #0x63
-.L080597D6:
-	ldr r7, .L08059804 @ =0x0000140A
-	adds r0, r5, r7
-	movs r3, #0
-	ldrsh r1, [r0, r3]
-	movs r0, #0x2c
-	muls r0, r1, r0
-	adds r0, r5, r0
-	adds r7, #0x4c
-	adds r0, r0, r7
-	ldrh r3, [r0]
-	movs r1, #0
-	ldrsh r0, [r0, r1]
-	cmp r0, r2
-	bne .L080597F6
-	cmp r6, #0
-	bgt .L0805982A
-.L080597F6:
-	cmp r3, #0
-	bne .L08059810
-	cmp r6, #0
-	bge .L08059810
-	lsls r0, r2, #0x10
-	lsrs r3, r0, #0x10
-	b .L0805982C
-	.align 2, 0
-.L08059804: .4byte 0x0000140A
-.L08059808: .4byte 0x00001456
-.L0805980C: .4byte 0x00001410
-.L08059810:
-	lsls r0, r3, #0x10
-	asrs r0, r0, #0x10
-	adds r0, r0, r6
-	lsls r0, r0, #0x10
-	lsrs r3, r0, #0x10
-	asrs r0, r0, #0x10
-	cmp r0, r2
-	ble .L08059824
-	lsls r0, r2, #0x10
-	lsrs r3, r0, #0x10
-.L08059824:
-	lsls r0, r3, #0x10
-	cmp r0, #0
-	bge .L0805982C
-.L0805982A:
-	movs r3, #0
-.L0805982C:
-	ldr r2, .L0805986C @ =0x0000140A
-	adds r0, r5, r2
-	movs r7, #0
-	ldrsh r1, [r0, r7]
-	movs r0, #0x2c
-	muls r0, r1, r0
-	adds r0, r5, r0
-	ldr r1, .L08059870 @ =0x00001456
-	adds r0, r0, r1
-	strh r3, [r0]
-	movs r7, #0xa1
-	lsls r7, r7, #5
-	adds r2, r5, r7
-	ldrh r1, [r2]
-	lsls r0, r3, #0x10
-	asrs r0, r0, #0x10
-	adds r1, r0, r1
-	strh r1, [r2]
-	ldr r1, .L08059874 @ =0x00001414
-	adds r4, r5, r1
-	subs r7, #0x10
-	adds r3, r5, r7
-	movs r1, #0
-	ldrsh r2, [r2, r1]
-	movs r1, #0x32
-	muls r2, r1, r2
-	ldr r1, [r3]
-	subs r1, r1, r2
-	str r1, [r4]
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L0805986C: .4byte 0x0000140A
-.L08059870: .4byte 0x00001456
-.L08059874: .4byte 0x00001414
 
 
 	@ InitHarvestSpriteReport's row loop in F4 shares the setup's frame.
@@ -54518,14 +53989,14 @@ func_08069F14: @ 0x08069F14
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #1
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	ldr r1, .L0806A138 @ =0x000040B8
 	adds r4, r7, r1
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	ldr r2, .L0806A13C @ =0x000040C0
 	adds r4, r7, r2
@@ -54533,14 +54004,14 @@ func_08069F14: @ 0x08069F14
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #2
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	ldr r0, .L0806A140 @ =0x000040C8
 	adds r4, r7, r0
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	ldr r1, .L0806A144 @ =0x000040D0
 	adds r4, r7, r1
@@ -54643,7 +54114,7 @@ func_08069F14: @ 0x08069F14
 	bl TileHandle_Release
 	adds r0, r4, #0
 	movs r1, #2
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r6]
 	adds r5, r5, r7
 	ldr r1, .L0806A1F0 @ =0x00004120
@@ -54652,7 +54123,7 @@ func_08069F14: @ 0x08069F14
 	adds r0, r5, #0
 	bl ResourceHandle_Release
 	adds r0, r5, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r6, #0x50]
 	adds r6, #8
 	movs r2, #1
@@ -61987,26 +61458,26 @@ func_0806D990: @ 0x0806D990
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #7
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	adds r4, #8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	adds r4, #8
 	adds r0, r4, #0
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #3
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	adds r4, #8
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	lsls r1, r6, #0x1e
 	lsls r6, r6, #0x19
@@ -78385,7 +77856,7 @@ func_080757E8: @ 0x080757E8
 	beq .L080758E8
 	mov r0, sb
 	adds r1, r6, #0
-	bl func_08007B54
+	bl TileHandle_Allocate
 	adds r5, r0, #0
 	cmp r5, #0
 	beq .L08075956
@@ -78424,7 +77895,7 @@ func_080757E8: @ 0x080757E8
 	bl TileHandle_Release
 	mov r0, sb
 	adds r1, r6, #0
-	bl func_08007B54
+	bl TileHandle_Allocate
 	adds r1, r0, #0
 	cmp r1, #0
 	beq .L08075930
@@ -78520,7 +77991,7 @@ func_080757E8: @ 0x080757E8
 	mov r6, sb
 	adds r6, #0x14
 	adds r0, r6, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	adds r5, r0, #0
 	cmp r5, #0
 	beq .L080759F4
@@ -84874,14 +84345,14 @@ func_08078E40: @ 0x08078E40
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	ldr r1, .L0807902C @ =0x00000818
 	adds r4, r6, r1
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r3, #0x82
 	lsls r3, r3, #4
@@ -84890,14 +84361,14 @@ func_08078E40: @ 0x08078E40
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #6
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	ldr r0, .L08079030 @ =0x00000828
 	adds r4, r6, r0
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r1, #0x83
 	lsls r1, r1, #4
@@ -84906,14 +84377,14 @@ func_08078E40: @ 0x08078E40
 	bl TileHeapOwner_Initialize
 	adds r0, r4, #0
 	movs r1, #2
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r4, #4]
 	ldr r3, .L08079034 @ =0x00000838
 	adds r4, r6, r3
 	adds r0, r4, #0
 	bl ResourceHandles_Initialize
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r1, #0xa6
 	lsls r1, r1, #4
@@ -114082,7 +113553,7 @@ func_08088318: @ 0x08088318
 	ldr r2, .L080884D8 @ =0x00000734
 .L080884CA:
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	b .L080884E8
 	.align 2, 0
 .L080884D4: .4byte gUnk_0858BA28
@@ -114092,7 +113563,7 @@ func_08088318: @ 0x08088318
 	ldr r1, .L080884F0 @ =gUnk_086678A0
 	movs r2, #0x35
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 .L080884E8:
 	add sp, #0x10
 	pop {r4, r5, r6, r7}
@@ -114356,7 +113827,7 @@ func_08088688: @ 0x08088688
 	ldr r1, [sp, #8]
 	ldr r2, [sp, #0xc]
 	movs r3, #1
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r4, [r7, #0x78]
 	adds r0, r7, #0
 	mov r1, r8
@@ -114439,7 +113910,7 @@ func_08088688: @ 0x08088688
 	ldr r1, [sp, #8]
 	ldr r2, [sp, #0xc]
 	movs r3, #1
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r4, [r7, #0x78]
 	adds r0, r7, #0
 	mov r1, r8
@@ -114589,7 +114060,7 @@ func_08088688: @ 0x08088688
 	adds r0, r5, #0
 	adds r1, r6, #0
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	adds r0, r7, #0
 	adds r0, #0x94
 	ldr r0, [r0]
@@ -114733,7 +114204,7 @@ func_08088688: @ 0x08088688
 	adds r0, r4, #0
 	adds r1, r6, #0
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	adds r0, r7, #0
 	adds r0, #0x94
 	ldr r0, [r0]
@@ -116766,7 +116237,7 @@ func_08089AD8: @ 0x08089AD8
 	adds r0, r4, #0
 	adds r1, r6, #0
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	ldr r5, [r7, #0x7c]
 	adds r0, r7, #0
 	ldr r1, [sp, #0x20]
@@ -117210,7 +116681,7 @@ func_08089AD8: @ 0x08089AD8
 	adds r0, r4, #0
 	adds r1, r6, #0
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	adds r0, r7, #0
 	adds r0, #0x94
 	ldr r0, [r0]
@@ -117898,7 +117369,7 @@ func_0808A55C: @ 0x0808A55C
 .L0808A5D4:
 	str r5, [r6]
 	ldr r0, [r7, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_08088318
@@ -117940,7 +117411,7 @@ func_0808A55C: @ 0x0808A55C
 .L0808A634:
 	str r4, [r5]
 	ldr r0, [r7, #0x7c]
-	bl func_080CC310
+	bl InventoryMenu_RedrawRightSlotPanel
 	movs r0, #0xc8
 	bl __builtin_new
 	adds r1, r7, #0
@@ -118722,7 +118193,7 @@ func_0808AC28: @ 0x0808AC28
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r4, [r7, #0x78]
 	adds r0, r7, #0
 	mov r1, sb
@@ -118947,7 +118418,7 @@ func_0808AC28: @ 0x0808AC28
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r3, [r7, #0x78]
 	mov r8, r3
 	adds r0, r7, #0
@@ -119172,7 +118643,7 @@ func_0808AC28: @ 0x0808AC28
 	movs r0, #1
 	str r0, [sp]
 	adds r0, r4, #0
-	bl func_080CCA40
+	bl InventoryMenu_SetResourceSlotEntry
 	add r0, sp, #0x1c
 	movs r3, #0x80
 	lsls r3, r3, #1
@@ -119224,7 +118695,7 @@ func_0808AC28: @ 0x0808AC28
 	movs r0, #1
 	str r0, [sp]
 	adds r0, r4, #0
-	bl func_080CCA40
+	bl InventoryMenu_SetResourceSlotEntry
 	add r0, sp, #0x1c
 	movs r1, #0x80
 	lsls r1, r1, #1
@@ -119331,7 +118802,7 @@ func_0808B16C: @ 0x0808B16C
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r4, [r7, #0x78]
 	adds r0, r7, #0
 	mov r1, sb
@@ -119557,7 +119028,7 @@ func_0808B16C: @ 0x0808B16C
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r1, [r7, #0x78]
 	mov r8, r1
 	adds r0, r7, #0
@@ -120148,7 +119619,7 @@ func_0808B16C: @ 0x0808B16C
 	ldr r0, [sp, #0x38]
 	str r0, [sp]
 	adds r0, r4, #0
-	bl func_080CCA40
+	bl InventoryMenu_SetResourceSlotEntry
 	ldr r4, [r7, #0x7c]
 	adds r0, r7, #0
 	mov r1, sb
@@ -120206,7 +119677,7 @@ func_0808B16C: @ 0x0808B16C
 	ldr r0, [sp, #0x38]
 	str r0, [sp]
 	adds r0, r4, #0
-	bl func_080CCA40
+	bl InventoryMenu_SetResourceSlotEntry
 	b .L0808BA4A
 .L0808B9E2:
 	ldr r4, [r5]
@@ -120240,7 +119711,7 @@ func_0808B16C: @ 0x0808B16C
 	ldr r0, [sp, #0x38]
 	str r0, [sp]
 	adds r0, r4, #0
-	bl func_080CCA40
+	bl InventoryMenu_SetResourceSlotEntry
 	ldr r4, [r7, #0x7c]
 	adds r0, r7, #0
 	mov r1, sb
@@ -120252,7 +119723,7 @@ func_0808B16C: @ 0x0808B16C
 	ldr r0, [sp, #0x38]
 	str r0, [sp]
 	adds r0, r4, #0
-	bl func_080CCA40
+	bl InventoryMenu_SetResourceSlotEntry
 .L0808BA4A:
 	add r1, sp, #0x38
 	ldrb r0, [r1]
@@ -120645,7 +120116,7 @@ func_0808BCD0: @ 0x0808BCD0
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 .L0808BD8A:
 	add sp, #0xc
 	pop {r3}
@@ -120869,7 +120340,7 @@ func_0808BDA0: @ 0x0808BDA0
 	ldr r2, .L0808BF70 @ =0x00000734
 .L0808BF62:
 	movs r3, #1
-	bl func_080CCE58
+	bl InventoryMenu_SetAnimatedResourceSpecialSlotEntry
 	b .L0808BF80
 	.align 2, 0
 .L0808BF6C: .4byte gUnk_0858BA28
@@ -120879,7 +120350,7 @@ func_0808BDA0: @ 0x0808BDA0
 	ldr r1, .L0808BF88 @ =gUnk_086678A0
 	movs r2, #0x35
 	movs r3, #1
-	bl func_080CCE58
+	bl InventoryMenu_SetAnimatedResourceSpecialSlotEntry
 .L0808BF80:
 	add sp, #0x10
 	pop {r4, r5, r6, r7}
@@ -121090,7 +120561,7 @@ func_0808C0BC: @ 0x0808C0BC
 .L0808C134:
 	str r5, [r6]
 	ldr r0, [r7, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_0808BCD0
@@ -121132,7 +120603,7 @@ func_0808C0BC: @ 0x0808C0BC
 .L0808C194:
 	str r4, [r5]
 	ldr r0, [r7, #0x7c]
-	bl func_080CC310
+	bl InventoryMenu_RedrawRightSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_0808BDA0
@@ -121916,7 +121387,7 @@ func_0808C664: @ 0x0808C664
 	ldr r2, .L0808C824 @ =0x00000734
 .L0808C816:
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	b .L0808C834
 	.align 2, 0
 .L0808C820: .4byte gUnk_0858BA28
@@ -121926,7 +121397,7 @@ func_0808C664: @ 0x0808C664
 	ldr r1, .L0808C83C @ =gUnk_086678A0
 	movs r2, #0x35
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 .L0808C834:
 	add sp, #0x10
 	pop {r4, r5, r6, r7}
@@ -122187,7 +121658,7 @@ func_0808C9D0: @ 0x0808C9D0
 	ldr r1, [sp, #8]
 	ldr r2, [sp, #0xc]
 	movs r3, #1
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r4, [r7, #0x78]
 	adds r0, r7, #0
 	mov r1, sb
@@ -122270,7 +121741,7 @@ func_0808C9D0: @ 0x0808C9D0
 	ldr r1, [sp, #8]
 	ldr r2, [sp, #0xc]
 	movs r3, #1
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r4, [r7, #0x78]
 	adds r0, r7, #0
 	mov r1, sb
@@ -122410,7 +121881,7 @@ func_0808C9D0: @ 0x0808C9D0
 	adds r0, r4, #0
 	adds r1, r5, #0
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	adds r0, r7, #0
 	adds r0, #0x94
 	ldr r0, [r0]
@@ -122545,7 +122016,7 @@ func_0808C9D0: @ 0x0808C9D0
 	adds r0, r4, #0
 	adds r1, r6, #0
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	adds r0, r7, #0
 	adds r0, #0x94
 	ldr r0, [r0]
@@ -124444,7 +123915,7 @@ func_0808DD54: @ 0x0808DD54
 	adds r0, r4, #0
 	adds r1, r6, #0
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	ldr r5, [r7, #0x7c]
 	adds r0, r7, #0
 	ldr r1, [sp, #0x1c]
@@ -124818,7 +124289,7 @@ func_0808DD54: @ 0x0808DD54
 	adds r0, r4, #0
 	mov r1, r8
 	movs r3, #1
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	adds r0, r7, #0
 	adds r0, #0x94
 	ldr r0, [r0]
@@ -125483,7 +124954,7 @@ func_0808E6FC: @ 0x0808E6FC
 .L0808E774:
 	str r5, [r6]
 	ldr r0, [r7, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_0808C664
@@ -125525,7 +124996,7 @@ func_0808E6FC: @ 0x0808E6FC
 .L0808E7D4:
 	str r4, [r5]
 	ldr r0, [r7, #0x7c]
-	bl func_080CC310
+	bl InventoryMenu_RedrawRightSlotPanel
 	movs r0, #0xc8
 	bl __builtin_new
 	adds r1, r7, #0
@@ -126325,7 +125796,7 @@ func_0808EDCC: @ 0x0808EDCC
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 .L0808EE86:
 	add sp, #0xc
 	pop {r3}
@@ -126634,7 +126105,7 @@ func_0808F080: @ 0x0808F080
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r4, [r7, #0x78]
 	adds r0, r7, #0
 	mov r1, sb
@@ -126859,7 +126330,7 @@ func_0808F080: @ 0x0808F080
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r3, [r7, #0x78]
 	mov r8, r3
 	adds r0, r7, #0
@@ -127020,7 +126491,7 @@ func_0808F080: @ 0x0808F080
 	adds r0, r5, #0
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	adds r0, r7, #0
 	adds r0, #0x94
 	ldr r0, [r0]
@@ -127224,7 +126695,7 @@ func_0808F080: @ 0x0808F080
 	adds r0, r5, #0
 	ldr r1, .L0808F6D0 @ =gUnk_086678A0
 	adds r2, r4, #0
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 	adds r0, r7, #0
 	adds r0, #0x94
 	ldr r0, [r0]
@@ -127625,7 +127096,7 @@ func_0808F784: @ 0x0808F784
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBDD4
+	bl InventoryMenu_SetSpecialSlotEntry
 	ldr r0, [r7, #0x7c]
 	mov r8, r0
 	adds r0, r7, #0
@@ -128400,7 +127871,7 @@ func_0808F784: @ 0x0808F784
 	adds r1, r4, #0
 	adds r2, r5, #0
 	adds r3, r6, #0
-	bl func_080CCA40
+	bl InventoryMenu_SetResourceSlotEntry
 	b .L080908B0
 .L080900F6:
 	adds r1, r7, #0
@@ -129393,7 +128864,7 @@ func_08090960: @ 0x08090960
 .L080909D8:
 	str r5, [r6]
 	ldr r0, [r7, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_0808EDCC
@@ -129435,7 +128906,7 @@ func_08090960: @ 0x08090960
 .L08090A38:
 	str r4, [r5]
 	ldr r0, [r7, #0x7c]
-	bl func_080CC310
+	bl InventoryMenu_RedrawRightSlotPanel
 	movs r0, #0xc8
 	bl __builtin_new
 	adds r1, r7, #0
@@ -130183,7 +129654,7 @@ func_08090FCC: @ 0x08090FCC
 	adds r0, r4, #0
 	adds r1, r5, #0
 	adds r2, r6, #0
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 .L08091082:
 	add sp, #0xc
 	pop {r4, r5, r6, r7}
@@ -130405,7 +129876,7 @@ func_08091094: @ 0x08091094
 	ldr r2, .L08091264 @ =0x00000734
 .L08091256:
 	movs r3, #1
-	bl func_080CCE58
+	bl InventoryMenu_SetAnimatedResourceSpecialSlotEntry
 	b .L08091274
 	.align 2, 0
 .L08091260: .4byte gUnk_0858BA28
@@ -130415,7 +129886,7 @@ func_08091094: @ 0x08091094
 	ldr r1, .L0809127C @ =gUnk_086678A0
 	movs r2, #0x35
 	movs r3, #1
-	bl func_080CCE58
+	bl InventoryMenu_SetAnimatedResourceSpecialSlotEntry
 .L08091274:
 	add sp, #0x10
 	pop {r4, r5, r6, r7}
@@ -130824,7 +130295,7 @@ func_0809152C: @ 0x0809152C
 .L080915A8:
 	str r5, [r6]
 	ldr r0, [r7, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_08090FCC
@@ -130866,7 +130337,7 @@ func_0809152C: @ 0x0809152C
 .L08091608:
 	str r4, [r5]
 	ldr r0, [r7, #0x7c]
-	bl func_080CC310
+	bl InventoryMenu_RedrawRightSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_08091094
@@ -132886,7 +132357,7 @@ func_080926A4: @ 0x080926A4
 	adds r0, r5, #0
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080CBAF0
+	bl InventoryMenu_SetAnimatedSpecialSlotEntry
 .L08092746:
 	add sp, #0xc
 	pop {r4, r5, r6, r7}
@@ -133107,7 +132578,7 @@ func_08092754: @ 0x08092754
 	ldr r2, .L08092924 @ =0x00000734
 .L08092916:
 	movs r3, #1
-	bl func_080CCE58
+	bl InventoryMenu_SetAnimatedResourceSpecialSlotEntry
 	b .L08092934
 	.align 2, 0
 .L08092920: .4byte gUnk_0858BA28
@@ -133117,7 +132588,7 @@ func_08092754: @ 0x08092754
 	ldr r1, .L0809293C @ =gUnk_086678A0
 	movs r2, #0x35
 	movs r3, #1
-	bl func_080CCE58
+	bl InventoryMenu_SetAnimatedResourceSpecialSlotEntry
 .L08092934:
 	add sp, #0x10
 	pop {r4, r5, r6, r7}
@@ -133574,7 +133045,7 @@ func_08092CD0: @ 0x08092CD0
 	movs r2, #0xb0
 	lsls r2, r2, #1
 	movs r3, #1
-	bl func_080CCE58
+	bl InventoryMenu_SetAnimatedResourceSpecialSlotEntry
 	b .L08092D38
 	.align 2, 0
 .L08092CF8: .4byte gUnk_086678A0
@@ -133681,7 +133152,7 @@ func_08092D64: @ 0x08092D64
 .L08092DDC:
 	str r5, [r6]
 	ldr r0, [r7, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_080926A4
@@ -133723,7 +133194,7 @@ func_08092D64: @ 0x08092D64
 .L08092E3C:
 	str r4, [r5]
 	ldr r0, [r7, #0x7c]
-	bl func_080CC310
+	bl InventoryMenu_RedrawRightSlotPanel
 	adds r0, r7, #0
 	mov r1, r8
 	bl func_08092754
@@ -137188,7 +136659,7 @@ func_08094AC0: @ 0x08094AC0
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #2
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r0, #0xba
 	lsls r0, r0, #2
@@ -137203,7 +136674,7 @@ func_08094AC0: @ 0x08094AC0
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #2
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r2, #0xbe
 	lsls r2, r2, #2
@@ -137211,7 +136682,7 @@ func_08094AC0: @ 0x08094AC0
 	adds r0, r5, #0
 	bl ResourceHandles_Initialize
 	adds r0, r5, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r5, #4]
 	movs r3, #0xc0
 	lsls r3, r3, #2
@@ -137220,7 +136691,7 @@ func_08094AC0: @ 0x08094AC0
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #6
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r0, #0xc2
 	lsls r0, r0, #2
@@ -137235,7 +136706,7 @@ func_08094AC0: @ 0x08094AC0
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r2, #0xc6
 	lsls r2, r2, #2
@@ -137244,7 +136715,7 @@ func_08094AC0: @ 0x08094AC0
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #4
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r3, #0xc8
 	lsls r3, r3, #2
@@ -137259,7 +136730,7 @@ func_08094AC0: @ 0x08094AC0
 	bl TileHeapOwner_Initialize
 	adds r0, r5, #0
 	movs r1, #7
-	bl func_08007B54
+	bl TileHandle_Allocate
 	str r0, [r5, #4]
 	movs r2, #0xcd
 	lsls r2, r2, #2
@@ -137839,7 +137310,7 @@ func_080951B4: @ 0x080951B4
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0xc2
 	lsls r2, r2, #2
@@ -137848,7 +137319,7 @@ func_080951B4: @ 0x080951B4
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	adds r0, r6, #0
 	bl func_0809800C
@@ -138731,7 +138202,7 @@ func_080958C0: @ 0x080958C0
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	ldr r4, .L080959A8 @ =0x00002BB0
 	adds r5, r6, r4
@@ -139311,7 +138782,7 @@ func_08095D80: @ 0x08095D80
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0xc2
 	lsls r2, r2, #2
@@ -139320,7 +138791,7 @@ func_08095D80: @ 0x08095D80
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r3, #0xd2
 	lsls r3, r3, #2
@@ -139986,7 +139457,7 @@ func_080962F0: @ 0x080962F0
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r1, #0xc8
 	lsls r1, r1, #2
@@ -139995,7 +139466,7 @@ func_080962F0: @ 0x080962F0
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r2, #0xc2
 	lsls r2, r2, #2
@@ -140004,7 +139475,7 @@ func_080962F0: @ 0x080962F0
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	adds r0, r7, #0
 	bl func_0809964C
@@ -141950,7 +141421,7 @@ func_080972AC: @ 0x080972AC
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	movs r0, #0xd2
 	lsls r0, r0, #2
@@ -142994,7 +142465,7 @@ func_08097AE4: @ 0x08097AE4
 	adds r0, r4, #0
 	bl ResourceHandle_Release
 	adds r0, r4, #0
-	bl func_0800736C
+	bl ResourceHandle_Allocate
 	str r0, [r4, #4]
 	mov r2, r8
 	cmp r2, #0
@@ -144868,7 +144339,7 @@ func_080989DC: @ 0x080989DC
 .L08098A66:
 	str r5, [r6]
 	ldr r0, [r7, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	movs r4, #0
 	movs r0, #0x7c
 	adds r0, r0, r7
@@ -144973,7 +144444,7 @@ func_080989DC: @ 0x080989DC
 .L08098B40:
 	str r4, [r5]
 	ldr r0, [r7, #0x7c]
-	bl func_080CC310
+	bl InventoryMenu_RedrawRightSlotPanel
 	add r0, sp, #8
 	bl __12RucksackItem
 	ldr r3, .L08098BC0 @ =0x0000035D
@@ -145235,7 +144706,7 @@ func_08098CE8: @ 0x08098CE8
 	str r4, [r5]
 	mov r3, r8
 	ldr r0, [r3, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	movs r4, #0
 	movs r0, #0x7c
 	add r0, r8
@@ -146428,7 +145899,7 @@ func_0809964C: @ 0x0809964C
 .L080996D4:
 	str r5, [r6]
 	ldr r0, [r7, #0x78]
-	bl func_080CB090
+	bl InventoryMenu_RedrawLeftSlotPanel
 	movs r5, #0
 	adds r6, r7, #0
 	adds r6, #0x7c
@@ -146553,7 +146024,7 @@ func_0809964C: @ 0x0809964C
 .L080997E2:
 	str r4, [r5]
 	ldr r0, [r7, #0x7c]
-	bl func_080CC310
+	bl InventoryMenu_RedrawRightSlotPanel
 	ldr r4, .L08099A9C @ =gUnk_08750C8C
 	movs r3, #0xc4
 	lsls r3, r3, #2
