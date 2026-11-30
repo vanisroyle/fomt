@@ -612,6 +612,205 @@ inline u32 GetMessagePortraitMinimum()
     return bound.value;
 }
 
+inline u32 MaskHorizontalMessageChoiceButtons(u32 buttons)
+{
+    register u32 horizontal asm("r2") = buttons;
+    horizontal &= 0x30;
+    asm ("" : "+r" (horizontal));
+    return horizontal;
+}
+
+inline u32 MaskMessageChoiceButtons(u32 buttons, u32 mask)
+{
+    register u32 bits asm("r1") = mask;
+    asm ("" : "+r" (bits));
+    u32 held = buttons;
+    held &= bits;
+    return held;
+}
+
+EC SECTION(".text.message_window.08050868") u32 UpdateMessageChoiceSelection(u32 layout, i32 selection, u32 buttons)
+{
+    switch (layout)
+    {
+    case 0:
+    case 5:
+        if (MaskMessageChoiceButtons(buttons, 0xc0))
+        {
+            switch (selection)
+            {
+            case 1: return 2;
+            case 2: return 1;
+            }
+        }
+        else if (MaskHorizontalMessageChoiceButtons(buttons))
+        {
+            return selection;
+        }
+        break;
+    case 1:
+        if (MaskMessageChoiceButtons(buttons, 0x80))
+        {
+            switch (selection)
+            {
+            case 1: return 2;
+            case 2: return 3;
+            case 3: return 1;
+            }
+        }
+        else if (MaskMessageChoiceButtons(buttons, 0x40))
+        {
+            switch (selection)
+            {
+            case 1: return 3;
+            case 2: return 1;
+            case 3: return 2;
+            }
+        }
+        else if (MaskHorizontalMessageChoiceButtons(buttons))
+        {
+            return selection;
+        }
+        break;
+    case 6:
+        if (MaskMessageChoiceButtons(buttons, 0x80))
+        {
+            switch (selection)
+            {
+            case 1: return 2;
+            case 2: return 1;
+            case 3: return 2;
+            }
+        }
+        else if (MaskMessageChoiceButtons(buttons, 0x40))
+        {
+            switch (selection)
+            {
+            case 1: return 2;
+            case 2: return 1;
+            case 3: return 2;
+            }
+        }
+        else if (MaskHorizontalMessageChoiceButtons(buttons))
+        {
+            switch (selection)
+            {
+            case 1: return 3;
+            case 2: return 3;
+            case 3: return 1;
+            }
+        }
+        break;
+    case 2:
+    case 7:
+        if (MaskMessageChoiceButtons(buttons, 0x80))
+        {
+            switch (selection)
+            {
+            case 1: return 2;
+            case 2: return 1;
+            case 3: return 4;
+            case 4: return 3;
+            }
+        }
+        else if (MaskMessageChoiceButtons(buttons, 0x40))
+        {
+            switch (selection)
+            {
+            case 1: return 2;
+            case 2: return 1;
+            case 3: return 4;
+            case 4: return 3;
+            }
+        }
+        else if (MaskHorizontalMessageChoiceButtons(buttons))
+        {
+            switch (selection)
+            {
+            case 1: return 3;
+            case 2: return 4;
+            case 3: return 1;
+            case 4: return 2;
+            }
+        }
+        break;
+    case 3:
+        if (MaskMessageChoiceButtons(buttons, 0x80))
+        {
+            switch (selection)
+            {
+            case 1: return 2;
+            case 2: return 3;
+            case 3: return 1;
+            case 4: return 5;
+            case 5: return 4;
+            }
+        }
+        else if (MaskMessageChoiceButtons(buttons, 0x40))
+        {
+            switch (selection)
+            {
+            case 1: return 3;
+            case 2: return 1;
+            case 3: return 2;
+            case 4: return 5;
+            case 5: return 4;
+            }
+        }
+        else if (MaskHorizontalMessageChoiceButtons(buttons))
+        {
+            switch (selection)
+            {
+            case 1: return 4;
+            case 2: return 5;
+            case 3: return 5;
+            case 4: return 1;
+            case 5: return 2;
+            }
+        }
+        break;
+    case 4:
+        if (MaskMessageChoiceButtons(buttons, 0x80))
+        {
+            switch (selection)
+            {
+            case 1: return 2;
+            case 2: return 3;
+            case 3: return 1;
+            case 4: return 5;
+            case 5: return 6;
+            case 6: return 4;
+            }
+        }
+        else if (MaskMessageChoiceButtons(buttons, 0x40))
+        {
+            switch (selection)
+            {
+            case 1: return 3;
+            case 2: return 1;
+            case 3: return 2;
+            case 4: return 6;
+            case 5: return 4;
+            case 6: return 5;
+            }
+        }
+        else if (MaskHorizontalMessageChoiceButtons(buttons))
+        {
+            switch (selection)
+            {
+            case 1: return 4;
+            case 2: return 5;
+            case 3: return 6;
+            case 4: return 1;
+            case 5: return 2;
+            case 6: return 3;
+            }
+        }
+        break;
+    }
+    return 1;
+}
+
 EC SECTION(".text.message_window.08050AD8") void SetMessageWindowStatePortrait(MessageWindowState * window, u32 portrait)
 {
     if (portrait < GetMessagePortraitMinimum() || portrait >= GetMessagePortraitCount())
