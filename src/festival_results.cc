@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include "sprite_animation.hh"
 #include "sprite_rendering.hh"
+#include "rucksack.hh"
 
 struct AnimalFestivalScore
 {
@@ -1311,4 +1312,107 @@ EC SECTION(".text.horse_race.08059878") void UpdateHorseRaceDialogue(HorseRaceDi
     case 1: case 2: case 4: case 5: case 6:
         break;
     }
+}
+
+struct FrisbeeDogActionState
+{
+    u8 padding00[8];
+    void * game;
+    u8 padding0c[0x2264 - 0xc];
+    i16 gaugeLimit;
+    i16 affection;
+    u8 padding2268[8];
+    i32 throwDistance;
+    u8 padding2274[0x22d8 - 0x2274];
+    i16 gaugeY;
+    u8 padding22da[2];
+    u8 gaugeLimitY;
+    u8 padding22dd[0x2324 - 0x22dd];
+    u8 scoreDisplayMode;
+    u8 padding2325;
+    u8 distraction;
+};
+
+EC const u8 gUnk_080FA246[], gUnk_080FA264[], gUnk_080FA2E8[];
+
+inline u32 FindFrisbeeRewardSlot(void * game)
+{
+    return ((Rucksack *) ((u8 *) game + 0x1c38))->GetFirstFreeItemSlot();
+}
+
+EC SECTION(".text.frisbee.08054D34") u32 ChooseFrisbeeDogAction(FrisbeeDogActionState * state)
+{
+    typedef char CheckFrisbeeDogActionLayout[
+        offsetof(FrisbeeDogActionState, game) == 8 &&
+        offsetof(FrisbeeDogActionState, gaugeLimit) == 0x2264 &&
+        offsetof(FrisbeeDogActionState, affection) == 0x2266 &&
+        offsetof(FrisbeeDogActionState, throwDistance) == 0x2270 &&
+        offsetof(FrisbeeDogActionState, gaugeY) == 0x22d8 &&
+        offsetof(FrisbeeDogActionState, gaugeLimitY) == 0x22dc &&
+        offsetof(FrisbeeDogActionState, scoreDisplayMode) == 0x2324 &&
+        offsetof(FrisbeeDogActionState, distraction) == 0x2326 ? 1 : -1];
+    u32 action = 0;
+    i16 signedAffectionLevel;
+    if (state->scoreDisplayMode == 0)
+    {
+        u16 affectionLevel = state->affection ? (state->affection - 1) / 50 : 0;
+        signedAffectionLevel = (i16) affectionLevel;
+        asm volatile("" : : : "r0", "r1", "r2", "r3", "r4", "r5");
+        u8 distractionValue = state->distraction;
+        u8 distraction = 5;
+        if (distractionValue <= 5) distraction = distractionValue;
+        u8 chance = gUnk_080FA246[distraction + signedAffectionLevel * 6];
+        if (chance > rand() % 100)
+        {
+            state->distraction = 5;
+            return 6;
+        }
+    }
+    if (state->gaugeY == 143) return 7;
+    register i32 chance asm("r4");
+    if (state->gaugeY > state->gaugeLimitY) chance = 100;
+    else if (state->gaugeY > state->gaugeLimitY - 8) chance = 70;
+    else
+    {
+        register i32 lowerLimit asm("r0") = state->gaugeLimitY - 16;
+        asm("" : "+r"(lowerLimit));
+        chance = 0;
+        if (state->gaugeY > lowerLimit) chance = 30;
+    }
+    asm("" : "+r"(chance));
+    u16 gaugeBand = (state->gaugeY - 48) / 8;
+    u16 trainingLevel = state->gaugeLimit ? (state->gaugeLimit - 1) / 25 + 1 : 0;
+    if (chance > rand() % 100)
+    {
+        switch (gUnk_080FA2E8[(i16) trainingLevel + 11 * (i16) gaugeBand])
+        {
+        case 1: action = 1; break;
+        case 2: action = 2; break;
+        case 3:
+        {
+            i32 roll = rand() % 100;
+            action = 2;
+            if (roll <= 69) action = 1;
+            break;
+        }
+        }
+        if (state->scoreDisplayMode == 0 && FindFrisbeeRewardSlot(state->game) != (u32) -1 && state->throwDistance > 299 && state->gaugeLimit > 100 && rand() % 100 <= 4)
+            action = 8;
+    }
+    else
+    {
+        switch (gUnk_080FA264[(i16) trainingLevel + 11 * (i16) gaugeBand])
+        {
+        case 1: action = 3; break;
+        case 2: action = 5; break;
+        case 3:
+        {
+            i32 roll = rand() % 100;
+            action = 4;
+            if (roll <= 69) action = 3;
+            break;
+        }
+        }
+    }
+    return action;
 }
