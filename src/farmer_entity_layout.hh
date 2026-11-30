@@ -69,24 +69,20 @@ union FarmerToolEffect
     struct
     {
         void const * pattern;
-        u8 width;
-        u8 height;
+        u8 progress;
+        u8 limit;
         u8 unk_06;
         u8 power;
     } area;
 
     struct
     {
-        bool active;
-        i8 offset;
-        u8 unk_02;
-        u8 unk_03;
-        u8 unk_04;
-        u8 unk_05;
-        u8 unk_06;
+        u8 row;
+        u8 last_row;
+        u8 columns[5];
         STRUCT_PAD(0x07, 0x08);
-        i16 unk_08;
-        u8 unk_0A;
+        u16 bonus;
+        bool special;
         STRUCT_PAD(0x0B, 0x0C);
     } swing;
 };

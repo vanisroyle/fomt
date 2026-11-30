@@ -8311,12 +8311,14 @@ struct FarmerUpdateGameVTable
     void (*load_entity)(GameObject * game, u32 slot);
     STRUCT_PAD(0x3C, 0x40);
     AEntity * (*get_entity)(GameObject * game, u32 slot);
-    STRUCT_PAD(0x44, 0xC4);
+    STRUCT_PAD(0x44, 0xC0);
+    u32 (*swing_tile)(GameObject * game, Location const * location);
     u8 (*hoe_tile)(GameObject * game, Location const * location, u32 level);
     u8 (*use_tool_c8)(GameObject * game, Location const * location, u32 * action);
     u8 (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
     u8 (*water_tile)(GameObject * game, Location const * location, u32 level);
-    STRUCT_PAD(0xD4, 0xDC);
+    u8 (*sickle_tile)(GameObject * game, Location const * location);
+    STRUCT_PAD(0xD8, 0xDC);
     void (*plant_seed)(GameObject * game, Location const * location, u32 crop);
     STRUCT_PAD(0xE0, 0xE4);
     void (*place_article)(GameObject * game, Location const * location, u8 const * article);
@@ -8324,7 +8326,8 @@ struct FarmerUpdateGameVTable
     u8 (*hoe_map)(GameObject * game, u32 map, u32 level);
     u8 (*water_map)(GameObject * game, u32 map, u32 level);
     void (*vfunc_F4)(GameObject * game);
-    STRUCT_PAD(0xF8, 0x12C);
+    void (*vfunc_F8)(GameObject * game);
+    STRUCT_PAD(0xFC, 0x12C);
     AEntity * (*get_interaction_entity)(GameObject * game, u32 slot);
     STRUCT_PAD(0x130, 0x134);
     u32 (*select_interaction_slot)(GameObject * game, Location const * location, FarmerTargetBounds const * bounds);
@@ -8356,6 +8359,11 @@ struct FarmerUpdateActorVTable
 #define FARMER_UPDATE_ACTOR(entity) (reinterpret_cast<FarmerUpdateActorVTable const **>(entity)[5])
 
 EC void TickFarmerPedometer(FarmerEntity * farmer);
+EC u8 const * FindFarmerAreaCell(u8 const * first, u8 const * last, u8 const * value) asm("func_080DC67C");
+EC bool FarmUnkFlag12(void const * farm) asm("GetUnkFlag12__C4Farm");
+EC void FarmMethod08009F80(void * farm) asm("method_08009F80__4Farm");
+EC void func_0802771C(FarmerEntity * farmer, u32 bonus);
+EC void func_0800ED3C(Farmer & self, unsigned int arg_1);
 EC FarmerHeldItemAnimation func_080A3F4C(i32 region, u32 rod_level, void * game_state);
 EC void func_0800F510(HeldItem * held, u32 item);
 EC FarmerToolTarget const farmer_swing_target asm("gUnk_080F1170");
@@ -8776,13 +8784,13 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             self->tool_effect.area.unk_06 = 1;
             switch (self->tool_level)
             {
-            case 0: self->tool_effect.area.width = 3; self->tool_effect.area.height = 3; self->tool_effect.area.power = 1; break;
-            case 1: self->tool_effect.area.width = 2; self->tool_effect.area.height = 4; self->tool_effect.area.power = 1; break;
-            case 2: self->tool_effect.area.width = 0; self->tool_effect.area.height = 5; self->tool_effect.area.power = 1; break;
-            case 3: self->tool_effect.area.width = 0; self->tool_effect.area.height = 8; self->tool_effect.area.power = 1; break;
-            case 4: self->tool_effect.area.width = 0; self->tool_effect.area.height = 0x18; self->tool_effect.area.power = 2; break;
-            case 5: self->tool_effect.area.width = 0; self->tool_effect.area.height = 0x50; self->tool_effect.area.power = 3; break;
-            case 6: self->tool_effect.area.width = 0; self->tool_effect.area.height = 0xE0; self->tool_effect.area.power = 4; break;
+            case 0: self->tool_effect.area.progress = 3; self->tool_effect.area.limit = 3; self->tool_effect.area.power = 1; break;
+            case 1: self->tool_effect.area.progress = 2; self->tool_effect.area.limit = 4; self->tool_effect.area.power = 1; break;
+            case 2: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 5; self->tool_effect.area.power = 1; break;
+            case 3: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 8; self->tool_effect.area.power = 1; break;
+            case 4: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 0x18; self->tool_effect.area.power = 2; break;
+            case 5: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 0x50; self->tool_effect.area.power = 3; break;
+            case 6: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 0xE0; self->tool_effect.area.power = 4; break;
             }
             self->state = 0x1C;
             return;
@@ -8807,17 +8815,17 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             return;
         }
         case 2:
-            self->tool_effect.swing.unk_02 = 0;
-            self->tool_effect.swing.unk_03 = 0;
+            self->tool_effect.swing.columns[0] = 0;
+            self->tool_effect.swing.columns[1] = 0;
             switch (self->tool_level)
             {
-            case 0: self->tool_effect.swing.active = true; self->tool_effect.swing.offset = 0; self->tool_effect.swing.unk_04 = 1; self->tool_effect.swing.unk_05 = 1; break;
-            case 1: self->tool_effect.swing.active = true; self->tool_effect.swing.offset = -1; self->tool_effect.swing.unk_04 = 1; self->tool_effect.swing.unk_05 = 3; break;
-            case 2: self->tool_effect.swing.active = true; self->tool_effect.swing.offset = -1; self->tool_effect.swing.unk_04 = 2; self->tool_effect.swing.unk_05 = 3; break;
-            case 3: self->tool_effect.swing.active = true; self->tool_effect.swing.offset = -1; self->tool_effect.swing.unk_04 = 3; self->tool_effect.swing.unk_05 = 3; break;
-            case 4: self->tool_effect.swing.active = true; self->tool_effect.swing.offset = -2; self->tool_effect.swing.unk_04 = 3; self->tool_effect.swing.unk_05 = 5; break;
-            case 5: self->tool_effect.swing.active = true; self->tool_effect.swing.offset = -6; self->tool_effect.swing.unk_04 = 6; self->tool_effect.swing.unk_05 = 13; break;
-            case 6: self->tool_effect.swing.active = true; self->tool_effect.swing.offset = -10; self->tool_effect.swing.unk_04 = 12; self->tool_effect.swing.unk_05 = 21; break;
+            case 0: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0; self->tool_effect.swing.columns[2] = 1; self->tool_effect.swing.columns[3] = 1; break;
+            case 1: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFF; self->tool_effect.swing.columns[2] = 1; self->tool_effect.swing.columns[3] = 3; break;
+            case 2: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFF; self->tool_effect.swing.columns[2] = 2; self->tool_effect.swing.columns[3] = 3; break;
+            case 3: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFF; self->tool_effect.swing.columns[2] = 3; self->tool_effect.swing.columns[3] = 3; break;
+            case 4: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFE; self->tool_effect.swing.columns[2] = 3; self->tool_effect.swing.columns[3] = 5; break;
+            case 5: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFA; self->tool_effect.swing.columns[2] = 6; self->tool_effect.swing.columns[3] = 13; break;
+            case 6: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xF6; self->tool_effect.swing.columns[2] = 12; self->tool_effect.swing.columns[3] = 21; break;
             }
             self->state = 0x1A;
             return;
@@ -8836,24 +8844,24 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 FarmerEntity_PerformAction(self, action);
                 return;
             }
-            self->tool_effect.swing.active = indoors;
-            self->tool_effect.swing.unk_08 = indoors;
-            self->tool_effect.swing.unk_0A = 0;
+            self->tool_effect.swing.row = indoors;
+            self->tool_effect.swing.bonus = indoors;
+            self->tool_effect.swing.special = 0;
             FARMER_UPDATE_GAME(self->game_object)->vfunc_F4(self->game_object);
-            self->tool_effect.swing.offset = farmer_swing_offsets[self->tool_level];
+            self->tool_effect.swing.last_row = farmer_swing_offsets[self->tool_level];
             switch (self->tool_level)
             {
             default:
-                self->tool_effect.swing.unk_02 = 0; self->tool_effect.swing.unk_03 = 0; self->tool_effect.swing.unk_04 = 1;
-                self->tool_effect.swing.unk_05 = 0; self->tool_effect.swing.unk_06 = 0;
+                self->tool_effect.swing.columns[0] = 0; self->tool_effect.swing.columns[1] = 0; self->tool_effect.swing.columns[2] = 1;
+                self->tool_effect.swing.columns[3] = 0; self->tool_effect.swing.columns[4] = 0;
                 break;
             case 5:
-                self->tool_effect.swing.unk_02 = 0; self->tool_effect.swing.unk_03 = 1; self->tool_effect.swing.unk_04 = 1;
-                self->tool_effect.swing.unk_05 = 1; self->tool_effect.swing.unk_06 = 0;
+                self->tool_effect.swing.columns[0] = 0; self->tool_effect.swing.columns[1] = 1; self->tool_effect.swing.columns[2] = 1;
+                self->tool_effect.swing.columns[3] = 1; self->tool_effect.swing.columns[4] = 0;
                 break;
             case 6:
-                self->tool_effect.swing.unk_02 = 1; self->tool_effect.swing.unk_03 = 1; self->tool_effect.swing.unk_04 = 1;
-                self->tool_effect.swing.unk_05 = 1; self->tool_effect.swing.unk_06 = 1;
+                self->tool_effect.swing.columns[0] = 1; self->tool_effect.swing.columns[1] = 1; self->tool_effect.swing.columns[2] = 1;
+                self->tool_effect.swing.columns[3] = 1; self->tool_effect.swing.columns[4] = 1;
                 break;
             }
             self->state = 0x19;
@@ -9243,6 +9251,124 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             DispatchFarmerEvent(self, &request, 0x3D0, 0);
             self->state = 0;
             self->thrown_item.Launch(0, 0, 0x150000);
+        }
+        break;
+    case 25:
+    {
+        GameObject * game = self->game_object;
+        for (u32 column = 0; column <= 4; column++)
+        {
+            if (!self->tool_effect.swing.columns[column])
+                continue;
+            i32 forward = self->tool_effect.swing.row + 1;
+            i32 side = column - 2;
+            i32 dx = forward;
+            i32 dy = side;
+            switch (self->facing)
+            {
+            case 0: dx = side; dy = forward; break;
+            case 1: dx = -side; dy = -forward; break;
+            case 2: dx = -forward; break;
+            }
+            Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            FarmerTerrainGrid grid;
+            reinterpret_cast<FarmerDiscardGameVTable const *>(FARMER_UPDATE_GAME(game))->get_grid(&grid, game, location.map);
+            u32 tile_x = location.x / 8;
+            u32 tile_y = location.y / 8;
+            u32 const * tile;
+            if (grid.properties && tile_x <= grid.width && tile_y <= grid.height)
+            {
+                u32 index = tile_y * grid.width + tile_x;
+                if (grid.indices)
+                    index = grid.indices[index];
+                tile = &grid.properties[index];
+            }
+            else
+                tile = 0;
+            if (!tile)
+                continue;
+            if ((*tile & 1) || (*tile & 2))
+            {
+                self->tool_effect.swing.columns[column] = 0;
+                continue;
+            }
+            u32 result = FARMER_UPDATE_GAME(game)->swing_tile(game, &location);
+            if (result == 4 && FarmUnkFlag12(reinterpret_cast<u8 *>(self->game_state) + 0x14))
+                result = 1;
+            switch (result)
+            {
+            case 0:
+            case 1:
+            case 3:
+                break;
+            case 2:
+                self->tool_effect.swing.bonus += rand() % 16 + 5;
+                break;
+            case 4:
+                FarmMethod08009F80(reinterpret_cast<u8 *>(self->game_state) + 0x14);
+                self->tool_effect.swing.special = true;
+                break;
+            }
+            self->unk_78 = self->unk_78 || result;
+        }
+        if (++self->tool_effect.swing.row != self->tool_effect.swing.last_row)
+            return;
+        GainFarmerToolExperience(self, 0, self->unk_78);
+        if (self->tool_effect.swing.special)
+            FARMER_UPDATE_VTABLE(self)->vfunc_80(self);
+        else if (self->tool_effect.swing.bonus)
+            func_0802771C(self, self->tool_effect.swing.bonus);
+        else
+            self->state = 0;
+        FARMER_UPDATE_GAME(game)->vfunc_F8(game);
+        return;
+    }
+    case 28:
+    {
+        if (self->tool_effect.area.unk_06 != self->tool_effect.area.power && self->unk_24 == 0)
+            self->tool_effect.area.unk_06++;
+        u8 const * pattern = static_cast<u8 const *>(self->tool_effect.area.pattern);
+        u8 const * end = pattern + 15 * 15;
+        u8 const * cell = FindFarmerAreaCell(pattern, end, &self->tool_effect.area.progress);
+        if (cell != end)
+        {
+            u32 offset = cell - pattern;
+            i32 a = offset % 15 - 7;
+            i32 b = offset / 15 - 7;
+            i32 dx = a;
+            i32 dy = b;
+            switch (self->facing)
+            {
+            case 0: dx = b; dy = a; break;
+            case 1: dx = -b; dy = -a; break;
+            case 2: dx = -a; break;
+            }
+            Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            GameObject * game = self->game_object;
+            bool hit_before = self->unk_78;
+            self->unk_78 = FARMER_UPDATE_GAME(game)->sickle_tile(game, &location) || hit_before;
+        }
+        if (self->tool_effect.area.limit <= self->tool_effect.area.progress)
+        {
+            GainFarmerToolExperience(self, 1, self->unk_78);
+            if (self->unk_24 == 0)
+                self->state = 0;
+            else
+                self->state = 0x1D;
+            return;
+        }
+        self->tool_effect.area.progress++;
+        return;
+    }
+    case 29:
+        if (self->unk_24 == 0)
+            self->state = 0;
+        break;
+    case 27:
+        if (self->unk_24 == 0)
+        {
+            self->state = 0;
+            func_0800ED3C(*self->farmer, GetFarmerWateringCanCapacity(self));
         }
         break;
     case 57:
