@@ -8913,7 +8913,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     {
                         for (i32 column = 0; column <= 8; column++)
                         {
-                            i32 dx = column - 4;
+                            i32 dx = column + 1;
                             i32 dy = row - 4;
                             switch (self->facing)
                             {
