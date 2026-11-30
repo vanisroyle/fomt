@@ -456,113 +456,6 @@ func_08003788: @ 0x08003788
 .L08003B38: .4byte gUnk_080E8768
 .L08003B3C: .4byte 0x00001BD8
 
-    thumb_func_start func_08003B40
-func_08003B40: @ 0x08003B40
-    push {r4, r5, lr}
-    sub sp, #0x14
-    adds r5, r0, #0
-    bl HardwareContext_GetDisplayRegisters
-    mov r1, sp
-    movs r2, #0x3f
-    strh r2, [r1]
-    adds r0, #0x50
-    strh r2, [r0]
-    adds r0, r5, #0
-    bl HardwareContext_GetDisplayRegisters
-    adds r1, r0, #0
-    add r4, sp, #4
-    movs r0, #0
-    str r0, [sp, #4]
-    str r0, [r4, #4]
-    ldr r0, .L08003B8C @ =gDisplayFadeTaskVtable
-    str r0, [sp, #0xc]
-    add r0, sp, #0x10
-    bl DisplayFade_Initialize
-    ldr r1, .L08003B90 @ =0x00000889
-    add r0, sp, #0x10
-    movs r2, #1
-    movs r3, #1
-    bl DisplayFade_StartIn
-    adds r0, r5, #0
-    bl HardwareContext_GetFrameTasks
-    ldr r1, [r0, #8]
-    ldr r2, [r1, #0x10]
-    adds r1, r4, #0
-    bl _call_via_r2
-    b .L08003B9A
-    .align 2, 0
-.L08003B8C: .4byte gDisplayFadeTaskVtable
-.L08003B90: .4byte 0x00000889
-.L08003B94:
-    adds r0, r5, #0
-    bl HardwareContext_CommitFrame
-.L08003B9A:
-    ldr r1, [sp, #4]
-    rsbs r0, r1, #0
-    orrs r0, r1
-    cmp r0, #0
-    blt .L08003B94
-    adds r0, r4, #0
-    movs r1, #2
-    bl DisplayFadeTask_Destroy
-    add sp, #0x14
-    pop {r4, r5}
-    pop {r0}
-    bx r0
-
-    thumb_func_start func_08003BB4
-func_08003BB4: @ 0x08003BB4
-    push {r4, r5, lr}
-    sub sp, #0x14
-    adds r5, r0, #0
-    bl HardwareContext_GetDisplayRegisters
-    mov r1, sp
-    movs r2, #0x3f
-    strh r2, [r1]
-    adds r0, #0x50
-    strh r2, [r0]
-    adds r0, r5, #0
-    bl HardwareContext_GetDisplayRegisters
-    adds r1, r0, #0
-    add r4, sp, #4
-    movs r0, #0
-    str r0, [sp, #4]
-    str r0, [r4, #4]
-    ldr r0, .L08003C00 @ =gDisplayFadeTaskVtable
-    str r0, [sp, #0xc]
-    add r0, sp, #0x10
-    bl DisplayFade_Initialize
-    ldr r1, .L08003C04 @ =0x00000889
-    add r0, sp, #0x10
-    movs r2, #1
-    movs r3, #1
-    bl DisplayFade_StartOut
-    adds r0, r5, #0
-    bl HardwareContext_GetFrameTasks
-    ldr r1, [r0, #8]
-    ldr r2, [r1, #0x10]
-    adds r1, r4, #0
-    bl _call_via_r2
-    b .L08003C0E
-    .align 2, 0
-.L08003C00: .4byte gDisplayFadeTaskVtable
-.L08003C04: .4byte 0x00000889
-.L08003C08:
-    adds r0, r5, #0
-    bl HardwareContext_CommitFrame
-.L08003C0E:
-    ldr r1, [sp, #4]
-    rsbs r0, r1, #0
-    orrs r0, r1
-    cmp r0, #0
-    blt .L08003C08
-    adds r0, r4, #0
-    movs r1, #2
-    bl DisplayFadeTask_Destroy
-    add sp, #0x14
-    pop {r4, r5}
-    pop {r0}
-    bx r0
 
     .section .text.after_08003C28,"ax",%progbits
     thumb_func_start func_08003C80
@@ -1561,7 +1454,7 @@ func_08004570: @ 0x08004570
     cmp r4, #5
     bls .L08004656
     adds r0, r6, #0
-    bl func_08003B40
+    bl NewGameMenu_FadeIn
     movs r0, #0x8c
     adds r0, r0, r6
     mov sl, r0
@@ -2159,7 +2052,7 @@ func_08004570: @ 0x08004570
     b .L08004674
 .L08004B36:
     adds r0, r6, #0
-    bl func_08003BB4
+    bl NewGameMenu_FadeOut
     ldr r1, [r6, #0xc]
     movs r0, #0
     str r0, [r6, #0xc]
@@ -2178,37 +2071,6 @@ func_08004570: @ 0x08004570
     .section .text.after_08004B58,"ax",%progbits
     .section .text.after_08004B94,"ax",%progbits
     .section .text.after_08004BDC,"ax",%progbits
-    thumb_func_start func_08004C0C
-func_08004C0C: @ 0x08004C0C
-    push {r4, lr}
-    sub sp, #0xc
-    adds r4, r0, #0
-    ldr r1, [r1, #4]
-    mov r0, sp
-    bl func_08004570
-    ldr r2, [sp]
-    mov r0, sp
-    str r0, [sp, #4]
-    str r2, [sp, #8]
-    adds r1, r0, #0
-    movs r0, #0
-    str r0, [r1]
-    str r2, [r4]
-    ldr r1, [sp]
-    cmp r1, #0
-    beq .L08004C3C
-    ldr r0, [r1]
-    ldr r2, [r0, #8]
-    adds r0, r1, #0
-    movs r1, #3
-    bl _call_via_r2
-.L08004C3C:
-    adds r0, r4, #0
-    add sp, #0xc
-    pop {r4}
-    pop {r1}
-    bx r1
-    .align 2, 0
 
     .section .text.after_08004C48,"ax",%progbits
     .section .text.after_08004C54,"ax",%progbits
@@ -2257,7 +2119,7 @@ func_08004C68: @ 0x08004C68
     bl func_08007078
     adds r0, r7, #0
     adds r1, r6, #0
-    bl func_080070D4
+    bl NameEntryScene_Run
     ldr r1, [sp, #0x40]
     cmp r1, #0
     beq .L08004CD8
@@ -2314,7 +2176,7 @@ func_08004C68: @ 0x08004C68
     bl func_08007078
     adds r0, r7, #0
     adds r1, r6, #0
-    bl func_080070D4
+    bl NameEntryScene_Run
     ldr r1, [sp, #0x40]
     cmp r1, #0
     beq .L08004D5C
@@ -2350,7 +2212,7 @@ func_08004C68: @ 0x08004C68
     bl func_08007078
     adds r0, r7, #0
     adds r1, r6, #0
-    bl func_080070D4
+    bl NameEntryScene_Run
     ldr r1, [sp, #0x40]
     cmp r1, #0
     beq .L08004DAE
@@ -2390,7 +2252,7 @@ func_08004C68: @ 0x08004C68
     bl func_0800598C
     adds r0, r7, #0
     adds r1, r6, #0
-    bl func_08005A00
+    bl NewGameChoiceDialogScene_Run
     ldr r1, [sp, #0x40]
     cmp r1, #0
     beq .L08004E08
@@ -3600,144 +3462,12 @@ func_08005278: @ 0x08005278
     .section .text.after_08005800,"ax",%progbits
     .section .text.after_0800598C,"ax",%progbits
     .section .text.after_080059D0,"ax",%progbits
-    thumb_func_start func_08005A00
-func_08005A00: @ 0x08005A00
-    push {r4, lr}
-    sub sp, #0xc
-    adds r4, r0, #0
-    ldr r1, [r1, #4]
-    mov r0, sp
-    bl func_080050F8
-    ldr r2, [sp]
-    mov r0, sp
-    str r0, [sp, #4]
-    str r2, [sp, #8]
-    adds r1, r0, #0
-    movs r0, #0
-    str r0, [r1]
-    str r2, [r4]
-    ldr r1, [sp]
-    cmp r1, #0
-    beq .L08005A30
-    ldr r0, [r1]
-    ldr r2, [r0, #8]
-    adds r0, r1, #0
-    movs r1, #3
-    bl _call_via_r2
-.L08005A30:
-    adds r0, r4, #0
-    add sp, #0xc
-    pop {r4}
-    pop {r1}
-    bx r1
-    .align 2, 0
 
     .section .text.after_08005A3C,"ax",%progbits
 .L08005A4C:
     .byte 0x01, 0x49, 0x40, 0x18
     .byte 0x00, 0x78, 0x70, 0x47, 0x76, 0x1A, 0x00, 0x00
 
-    thumb_func_start func_08005A58
-func_08005A58: @ 0x08005A58
-    push {r4, r5, r6, r7, lr}
-    mov r7, r8
-    push {r7}
-    sub sp, #0x14
-    adds r5, r0, #0
-    mov r8, r1
-    adds r7, r2, #0
-    bl HardwareContext_Initialize
-    ldr r0, .L08005B1C @ =vtable_unk_080E5AB4
-    str r0, [r5, #4]
-    movs r0, #7
-    add r6, sp, #0x10
-    movs r1, #1
-    rsbs r1, r1, #0
-.L08005A76:
-    subs r0, #1
-    cmp r0, r1
-    bne .L08005A76
-    ldr r1, .L08005B20 @ =0x000045F0
-    adds r0, r5, r1
-    movs r1, #1
-    bl AudioPlayer_Initialize
-    ldr r2, .L08005B24 @ =0x000045F4
-    adds r0, r5, r2
-    movs r1, #2
-    bl AudioPlayer_Initialize
-    movs r0, #4
-    bl __builtin_new
-    adds r4, r0, #0
-    add r0, sp, #0xc
-    bl TilePool_Initialize
-    adds r0, r6, #0
-    bl ResourcePool_Initialize
-    movs r0, #0
-    str r0, [sp]
-    add r3, sp, #0xc
-    str r3, [sp, #4]
-    str r6, [sp, #8]
-    adds r0, r4, #0
-    movs r1, #0
-    movs r2, #0xf
-    movs r3, #4
-    bl CreateMessageWindow
-    ldr r4, .L08005B28 @ =0x000045F8
-    adds r1, r5, r4
-    str r0, [r1]
-    adds r0, r6, #0
-    movs r1, #2
-    bl ResourcePool_Destroy
-    add r0, sp, #0xc
-    movs r1, #2
-    bl TilePool_Destroy
-    ldr r6, .L08005B2C @ =0x000045FC
-    adds r0, r5, r6
-    mov r1, r8
-    str r1, [r0]
-    ldr r3, .L08005B30 @ =0x0000461C
-    adds r2, r5, r3
-    adds r1, r2, #0
-    ldr r0, .L08005B34 @ =gUnk_080E8BE4
-    ldm r0!, {r3, r4, r6}
-    stm r1!, {r3, r4, r6}
-    ldrb r0, [r0]
-    strb r0, [r1]
-    cmp r7, #0
-    beq .L08005B0C
-    movs r3, #0
-    ldrb r0, [r7]
-    cmp r0, #0
-    beq .L08005B0C
-    adds r4, r2, #0
-    adds r2, r7, #0
-.L08005AF8:
-    adds r1, r4, r3
-    ldrb r0, [r2]
-    strb r0, [r1]
-    adds r2, #1
-    adds r3, #1
-    cmp r3, #0xc
-    bgt .L08005B0C
-    ldrb r0, [r2]
-    cmp r0, #0
-    bne .L08005AF8
-.L08005B0C:
-    adds r0, r5, #0
-    add sp, #0x14
-    pop {r3}
-    mov r8, r3
-    pop {r4, r5, r6, r7}
-    pop {r1}
-    bx r1
-    .align 2, 0
-.L08005B1C: .4byte vtable_unk_080E5AB4
-.L08005B20: .4byte 0x000045F0
-.L08005B24: .4byte 0x000045F4
-.L08005B28: .4byte 0x000045F8
-.L08005B2C: .4byte 0x000045FC
-.L08005B30: .4byte 0x0000461C
-.L08005B34: .4byte gUnk_080E8BE4
 
     .section .text.after_08005B38,"ax",%progbits
     thumb_func_start func_08005B68
@@ -5565,81 +5295,6 @@ func_080069F4: @ 0x080069F4
     pop {r0}
     bx r0
 
-    thumb_func_start func_08006B90
-func_08006B90: @ 0x08006B90
-    push {r4, r5, lr}
-    sub sp, #4
-    adds r5, r0, #0
-    mov r4, sp
-    ldr r3, .L08006BDC @ =gUnk_080E89B6
-    ldr r1, .L08006BE0 @ =0x00004604
-    adds r0, r5, r1
-    movs r1, #0
-    ldrsb r1, [r0, r1]
-    lsls r1, r1, #1
-    ldr r2, .L08006BE4 @ =0x00004605
-    adds r0, r5, r2
-    movs r2, #0
-    ldrsb r2, [r0, r2]
-    lsls r0, r2, #5
-    subs r0, r0, r2
-    adds r1, r1, r0
-    movs r2, #0x8c
-    lsls r2, r2, #7
-    adds r0, r5, r2
-    ldr r2, [r0]
-    movs r0, #0xba
-    muls r0, r2, r0
-    adds r1, r1, r0
-    adds r1, r1, r3
-    ldrb r1, [r1]
-    strb r1, [r4]
-    ldr r3, .L08006BE8 @ =0x00004610
-    adds r2, r5, r3
-    ldrb r4, [r2]
-    adds r3, #0xc
-    adds r0, r5, r3
-    adds r3, r0, r4
-    ldrb r0, [r3]
-    cmp r0, r1
-    bne .L08006BEC
-    adds r0, r4, #1
-    b .L08006BF2
-    .align 2, 0
-.L08006BDC: .4byte gUnk_080E89B6
-.L08006BE0: .4byte 0x00004604
-.L08006BE4: .4byte 0x00004605
-.L08006BE8: .4byte 0x00004610
-.L08006BEC:
-    strb r1, [r3]
-    ldrb r0, [r2]
-    adds r0, #1
-.L08006BF2:
-    strb r0, [r2]
-    ldr r0, .L08006C1C @ =0x00004610
-    adds r2, r5, r0
-    ldrb r0, [r2]
-    cmp r0, #0xb
-    bls .L08006C12
-    ldr r3, .L08006C20 @ =0x00004604
-    adds r1, r5, r3
-    movs r0, #0xc
-    strb r0, [r1]
-    ldr r0, .L08006C24 @ =0x00004605
-    adds r1, r5, r0
-    movs r0, #6
-    strb r0, [r1]
-    movs r0, #0xb
-    strb r0, [r2]
-.L08006C12:
-    add sp, #4
-    pop {r4, r5}
-    pop {r0}
-    bx r0
-    .align 2, 0
-.L08006C1C: .4byte 0x00004610
-.L08006C20: .4byte 0x00004604
-.L08006C24: .4byte 0x00004605
 
     .section .text.after_08006C28,"ax",%progbits
     .section .text.after_08006C60,"ax",%progbits
@@ -5647,34 +5302,3 @@ func_08006B90: @ 0x08006B90
     .section .text.after_08006ED8,"ax",%progbits
     .section .text.after_08007078,"ax",%progbits
     .section .text.after_080070A4,"ax",%progbits
-    thumb_func_start func_080070D4
-func_080070D4: @ 0x080070D4
-    push {r4, lr}
-    sub sp, #0xc
-    adds r4, r0, #0
-    ldr r1, [r1, #4]
-    mov r0, sp
-    bl func_08005B68
-    ldr r2, [sp]
-    mov r0, sp
-    str r0, [sp, #4]
-    str r2, [sp, #8]
-    adds r1, r0, #0
-    movs r0, #0
-    str r0, [r1]
-    str r2, [r4]
-    ldr r1, [sp]
-    cmp r1, #0
-    beq .L08007104
-    ldr r0, [r1]
-    ldr r2, [r0, #8]
-    adds r0, r1, #0
-    movs r1, #3
-    bl _call_via_r2
-.L08007104:
-    adds r0, r4, #0
-    add sp, #0xc
-    pop {r4}
-    pop {r1}
-    bx r1
-    .align 2, 0
