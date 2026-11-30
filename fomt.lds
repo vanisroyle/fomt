@@ -91,7 +91,7 @@ SECTIONS
         asm/sram_proxy_2.o(.text.tail);
         src/sram_error.o(.text);
         src/scene.o(.text);
-        asm/scene.o(.text);
+        src/scene.o(.text.SceneMain);
         asm/intro_scene.o(.text);
         src/intro_scene.o(.text.func_080036F8);
         asm/intro_scene.o(.text.after_080036F8);
@@ -149,7 +149,8 @@ SECTIONS
         src/new_game.o(.text.func_08007110);
         src/new_game.o(.text.func_0800711C);
         src/hardware.o(.text);
-        asm/hardware.o(.text.handle_alloc);
+        src/hardware.o(.text.ResourceHandle_Allocate);
+        asm/hardware.o(.text.after_0800736C);
         src/hardware.o(.text.ResourceHandle_Release);
         asm/hardware.o(.text.after_080073E0);
         src/hardware.o(.text.handle_retain);
@@ -172,6 +173,8 @@ SECTIONS
         asm/hardware.o(.text.after_08007874);
         src/hardware.o(.text.TileHeapOwner_Destroy);
         asm/hardware.o(.text.after_080079E8);
+        src/hardware.o(.text.TileHandle_Allocate);
+        asm/hardware.o(.text.after_08007B54);
         src/hardware.o(.text.TileHandle_Release);
         asm/hardware.o(.text.after_08007C28);
         src/hardware.o(.text.TileHandle_Retain);
@@ -925,7 +928,7 @@ SECTIONS
         src/npc_side_batch2.o(.text.npc_extra.0803880C);
         src/npc_side_batch12_effects.o(.text.npc_extra.08038820);
         src/npc_side_batch12_effects.o(.text.npc_extra.08038928);
-        asm/code_entities_08034CEC.o(.text.npc_extra.08038A70);
+        src/npc_side_batch15_transition_draw.o(.text.npc_extra.08038A70);
         src/npc_side_batch6.o(.text.npc_extra.08038DF0);
         src/npc_side_batch2.o(.text.npc_extra.08038E90);
         src/npc_side_batch2.o(.text.npc_extra.08038EA0);
@@ -951,7 +954,7 @@ SECTIONS
         src/npc_side_batch8.o(.text.npc_extra.080399C0);
         src/npc_side_batch4.o(.text.npc_extra.08039A30);
         src/npc_side_batch4.o(.text.npc_extra.08039A5C);
-        asm/code_entities_08034CEC.o(.text.npc_extra.08039A60);
+        src/npc_side_batch15_states.o(.text.npc_extra.08039A60);
         src/npc_side_batch2.o(.text.npc_extra.08039D4C);
         src/npc_side_batch4.o(.text.npc_extra.08039D5C);
         src/npc_side_batch4.o(.text.npc_extra.08039D98);
@@ -961,13 +964,13 @@ SECTIONS
         src/npc_side_batch5.o(.text.npc_extra.08039E8C);
         src/npc_side_batch6.o(.text.npc_extra.08039E98);
         src/npc_side_batch5.o(.text.npc_extra.08039F50);
-        asm/code_entities_08034CEC.o(.text.npc_extra.08039F90);
+        src/npc_side_batch15_draw.o(.text.npc_extra.08039F90);
         src/npc_side_batch8.o(.text.npc_extra.0803A144);
         src/npc_side_batch13_movement.o(.text.npc_extra.0803A180);
         src/npc_side_batch2.o(.text.npc_extra.0803A320);
         src/npc_side_batch2.o(.text.npc_extra.0803A334);
         src/npc_side_batch5.o(.text.npc_extra.0803A350);
-        asm/code_entities_08034CEC.o(.text.npc_extra.0803A394);
+        src/npc_side_batch15_activity.o(.text.npc_extra.0803A394);
         src/npc_side_batch5.o(.text.npc_extra.0803A798);
         src/npc_side_batch4.o(.text.npc_extra.0803A804);
         src/npc_side_batch4.o(.text.npc_extra.0803A80C);
@@ -1626,7 +1629,9 @@ SECTIONS
         asm/code_080C8360.o(.text.g5_080CC15C);
         src/g5_helpers.o(.text.g5_080CC70C);
         asm/code_080C8360.o(.text.g5_080CC728);
+        src/g5_resource_slot_entries.o(.text.g5_080CCA40);
         src/g5_drawing.o(.text.g5_080CCD48);
+        src/g5_resource_slot_entries.o(.text.g5_080CCE58);
         asm/code_080C8360.o(.text.g5_after_080CCD48);
         src/g5_drawing.o(.text.g5_080CD4D4);
         src/g5_helpers.o(.text.g5_080CD534);
