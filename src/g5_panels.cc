@@ -10,7 +10,6 @@ EC void func_080CD620(void *);
 EC void ClearMessageWindowButtonMask(void *, u32);
 EC void func_080CDDD4(void *);
 EC void func_080CECE8(void *);
-EC void func_080CE790(void *);
 EC u8 vtable_unk_080E85DC[];
 EC u8 vtable_unk_080E85E8[];
 EC void InitializeMapBuffers(void *);
@@ -60,7 +59,7 @@ EC SECTION(".text.g5_080CE294") void func_080CE2C4(void ** self)
     if (self[0x90 / 4] != nullptr)
         func_080CECE8(self[0x90 / 4]);
     if (self[0x94 / 4] != nullptr)
-        func_080CE790(self[0x94 / 4]);
+        InventoryMenu_DrawPagedPanelSprites((u8 *) self[0x94 / 4]);
     InventoryMenu_UpdateMessageWindow((u8 *) self);
 }
 
