@@ -113614,7 +113614,7 @@ func_080884F4: @ 0x080884F4
 	adds r1, r5, #0
 	ldr r2, .L08088554 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08088560
 	.align 2, 0
 .L08088554: .4byte gUnk_086678A0
@@ -114231,7 +114231,7 @@ func_08088688: @ 0x08088688
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08088B8C
 	.align 2, 0
 .L08088A88: .4byte gUnk_086678A0
@@ -114328,7 +114328,7 @@ func_08088688: @ 0x08088688
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08088B8C
 	.align 2, 0
 .L08088B60: .4byte gUnk_086678A0
@@ -115528,7 +115528,7 @@ sub_080895C2: @ 0x080895C2
 .L080895D2:
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08089AC0
 	.align 2, 0
 .L080895DC: .4byte gUnk_086678A0
@@ -115711,7 +115711,7 @@ sub_080895C2: @ 0x080895C2
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08089AC0
 	.align 2, 0
 .L08089768: .4byte gUnk_086678A0
@@ -115813,7 +115813,7 @@ sub_080895C2: @ 0x080895C2
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08089AC0
 	.align 2, 0
 .L08089850: .4byte gUnk_086678A0
@@ -115859,7 +115859,7 @@ sub_080895C2: @ 0x080895C2
 	mov r0, r8
 	adds r1, r6, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r1, [sp, #0x50]
 	ldr r0, [r1]
 	bl GetInventoryCursorPage
@@ -116050,7 +116050,7 @@ sub_080895C2: @ 0x080895C2
 	adds r1, r5, #0
 	mov r2, sl
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r2, [sp, #0x50]
 	ldr r0, [r2]
 	bl GetInventoryCursorPage
@@ -116081,7 +116081,7 @@ sub_080895C2: @ 0x080895C2
 	adds r1, r5, #0
 	mov r2, sl
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L08089AC0:
 	add r4, sp, #0x30
 	ldrb r0, [r4]
@@ -116551,7 +116551,7 @@ func_08089AD8: @ 0x08089AD8
 	adds r0, r5, #0
 	adds r1, r4, #0
 .L08089EE0:
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L08089EE4:
 	adds r7, #0x90
 	str r7, [sp, #0x34]
@@ -116710,7 +116710,7 @@ func_08089AD8: @ 0x08089AD8
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808A2D8
 	.align 2, 0
 .L0808A044: .4byte gUnk_086678A0
@@ -116775,7 +116775,7 @@ func_08089AD8: @ 0x08089AD8
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808A2D8
 	.align 2, 0
 .L0808A0D4: .4byte gUnk_086678A0
@@ -116923,7 +116923,7 @@ func_08089AD8: @ 0x08089AD8
 	adds r0, r5, #0
 	adds r1, r4, #0
 	mov r2, r8
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808A2D8
 	.align 2, 0
 .L0808A224: .4byte gUnk_086678A0
@@ -117003,7 +117003,7 @@ func_08089AD8: @ 0x08089AD8
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808A2D8:
 	ldr r1, [sp, #0x34]
 	ldr r0, [r1]
@@ -118547,7 +118547,7 @@ func_0808AC28: @ 0x0808AC28
 	ldr r1, [sp, #8]
 	ldr r2, [sp, #0xc]
 	movs r3, #1
-	bl func_080CD14C
+	bl InventoryMenu_SetResourceSpecialSlotEntry
 	ldr r4, [r7, #0x7c]
 	adds r0, r7, #0
 	mov r1, sb
@@ -118631,7 +118631,7 @@ func_0808AC28: @ 0x0808AC28
 	ldr r1, [sp, #8]
 	ldr r2, [sp, #0xc]
 	movs r3, #1
-	bl func_080CD14C
+	bl InventoryMenu_SetResourceSpecialSlotEntry
 	ldr r4, [r7, #0x7c]
 	adds r0, r7, #0
 	mov r1, sb
@@ -120192,7 +120192,7 @@ func_0808BDA0: @ 0x0808BDA0
 	adds r1, r6, #0
 	ldr r2, .L0808BE54 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808BE24:
 	adds r6, #1
 	cmp r6, r7
@@ -121447,7 +121447,7 @@ func_0808C840: @ 0x0808C840
 	adds r1, r5, #0
 	ldr r2, .L0808C8A0 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808C8AC
 	.align 2, 0
 .L0808C8A0: .4byte gUnk_086678A0
@@ -122044,7 +122044,7 @@ func_0808C9D0: @ 0x0808C9D0
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808CEB0
 	.align 2, 0
 .L0808CDBC: .4byte gUnk_086678A0
@@ -122134,7 +122134,7 @@ func_0808C9D0: @ 0x0808C9D0
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808CEB0
 	.align 2, 0
 .L0808CE84: .4byte gUnk_086678A0
@@ -122927,7 +122927,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DD3A
 	.align 2, 0
 .L0808D594: .4byte gUnk_086678A0
@@ -123239,7 +123239,7 @@ func_0808CEC4: @ 0x0808CEC4
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DD3A
 	.align 2, 0
 .L0808D858: .4byte gUnk_086678A0
@@ -123397,7 +123397,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r0, r5, #0
 	adds r1, r4, #0
 	mov r2, r8
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DD3A
 	.align 2, 0
 .L0808D9B4: .4byte gUnk_086678A0
@@ -123507,7 +123507,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DD3A
 	.align 2, 0
 .L0808DAB4: .4byte gUnk_086678A0
@@ -123557,7 +123557,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DBD0
 	.align 2, 0
 .L0808DB2C: .4byte gUnk_086678A0
@@ -123749,7 +123749,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r1, r5, #0
 	mov r2, sb
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r1, [sp, #0x50]
 	ldr r0, [r1]
 	bl GetInventoryCursorPage
@@ -123782,7 +123782,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r1, r5, #0
 	mov r2, sb
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808DD3A:
 	add r3, sp, #0x40
 	ldrb r0, [r3]
@@ -124185,7 +124185,7 @@ func_0808DD54: @ 0x0808DD54
 	adds r0, r5, #0
 	adds r1, r4, #0
 .L0808E0D8:
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808E0DC:
 	adds r7, #0x90
 	str r7, [sp, #0x20]
@@ -124367,7 +124367,7 @@ func_0808DD54: @ 0x0808DD54
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808E426
 	.align 2, 0
 .L0808E278: .4byte gUnk_086678A0
@@ -124487,7 +124487,7 @@ func_0808DD54: @ 0x0808DD54
 	adds r0, r5, #0
 	adds r1, r4, #0
 	mov r2, r8
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808E426
 	.align 2, 0
 .L0808E38C: .4byte gUnk_086678A0
@@ -124554,7 +124554,7 @@ func_0808DD54: @ 0x0808DD54
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808E426:
 	ldr r2, [sp, #0x20]
 	ldr r0, [r2]
@@ -125857,7 +125857,7 @@ func_0808EE9C: @ 0x0808EE9C
 	adds r1, r7, #0
 	ldr r2, .L0808EF10 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808EF1C
 	.align 2, 0
 .L0808EF0C: .4byte 0x00001BD8
@@ -126734,7 +126734,7 @@ func_0808F080: @ 0x0808F080
 	adds r1, r5, #0
 	ldr r2, .L0808F6D0 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808F6A8:
 	mov r4, sl
 	ldr r0, [r4]
@@ -126799,7 +126799,7 @@ func_0808F080: @ 0x0808F080
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808F73E:
 	mov r3, sl
 	ldr r0, [r3]
@@ -128429,7 +128429,7 @@ func_0808F784: @ 0x0808F784
 	adds r1, r5, #0
 .L08090600:
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L080908B0
 	.align 2, 0
 .L08090608: .4byte 0x00001BD8
@@ -128485,7 +128485,7 @@ func_0808F784: @ 0x0808F784
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r4, [sp, #0x70]
 	ldr r0, [r4]
 	adds r0, #0xbc
@@ -128681,7 +128681,7 @@ func_0808F784: @ 0x0808F784
 	adds r1, r5, #0
 	mov r2, sb
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r4, [sp, #0x70]
 	ldr r0, [r4]
 	adds r0, #0xbc
@@ -128717,7 +128717,7 @@ func_0808F784: @ 0x0808F784
 	adds r1, r5, #0
 	mov r2, sb
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L080908B0:
 	add r3, sp, #0x4c
 	ldrb r0, [r3]
@@ -129728,7 +129728,7 @@ func_08091094: @ 0x08091094
 	adds r1, r6, #0
 	ldr r2, .L08091148 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L08091118:
 	adds r6, #1
 	cmp r6, r7
@@ -132430,7 +132430,7 @@ func_08092754: @ 0x08092754
 	adds r1, r6, #0
 	ldr r2, .L08092808 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L080927D8:
 	adds r6, #1
 	cmp r6, r7
@@ -133074,7 +133074,7 @@ func_08092CD0: @ 0x08092CD0
 	movs r0, #1
 	str r0, [sp]
 	adds r0, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L08092D38:
 	ldr r0, [r5, #8]
 	ldr r1, .L08092D5C @ =0x00001AA8
@@ -140563,7 +140563,7 @@ func_08096B88: @ 0x08096B88
 	str r7, [sp]
 	adds r1, r6, #0
 	ldr r2, .L08096C38 @ =gUnk_086678A0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08096C44
 	.align 2, 0
 .L08096C38: .4byte gUnk_086678A0
@@ -144526,7 +144526,7 @@ func_080989DC: @ 0x080989DC
 	str r4, [sp]
 	mov r1, r8
 	ldr r2, .L08098C34 @ =gUnk_086678A0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r0, [sp, #8]
 	str r0, [r6]
 	adds r0, r7, #0
