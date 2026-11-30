@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "item.hh"
 
 #include "entity_actor.hh"
 #include "farm.hh"
@@ -244,7 +245,7 @@ struct GameStateActorEntity : public AActorEntity
     virtual void vfunc_4C();
     virtual void vfunc_50();
     virtual void vfunc_54();
-    virtual void vfunc_58();
+    virtual void HoldFood(Food const & food);
     virtual void vfunc_5C(u32 value, u32 enabled);
     virtual void vfunc_60();
     virtual bool ChangeStaminaAndFatigue(i32 staminaDelta, i32 fatigueDelta);
@@ -741,6 +742,52 @@ EC void GetMapForageObstacle(GameStateMapObstacleRecord & record, u8 * mapState,
 EC void SubtractMapAvailabilityCount(u8 * mapState, u32 index, i32 amount);
 EC u32 GetMapAvailabilityCount(u8 const * mapState, u32 index);
 EC void ClearMapAvailabilityBit(u8 * mapState, u32 index, u32 bit);
+
+struct LearnedRecipe
+{
+    u16 foodId;
+    u16 staminaBonus;
+    i8 fatigueBonus;
+    STRUCT_PAD(0x05, 0x14);
+};
+
+struct RecipeBook;
+EC u32 func_0809AAD4(RecipeBook const & book);
+EC LearnedRecipe func_0809AB08(RecipeBook const & book, u32 index);
+
+static inline Food PickRandomRecipeFood(GameStateRuntime & runtime)
+{
+    RecipeBook const & recipes = *reinterpret_cast<RecipeBook const *>(runtime.saveData + 0x2214);
+    u32 choiceCount = func_0809AAD4(recipes) + 2;
+    u32 choice = rand() % choiceCount;
+    switch (choice)
+    {
+    case 0:
+        return Food(0x3F);
+    case 1:
+        return Food(0x40);
+    default:
+    {
+        u32 recipeIndex = choice - 2;
+        LearnedRecipe recipe = func_0809AB08(*reinterpret_cast<RecipeBook const *>(runtime.saveData + 0x2214), recipeIndex);
+        if (recipe.foodId != 0)
+        {
+            Food cooked(recipe.foodId - 1);
+            cooked.AddBonuses(recipe.staminaBonus, recipe.fatigueBonus);
+            return cooked;
+        }
+        return Food(0x40);
+    }
+    }
+}
+
+// 0x08016DB0
+EC void SECTION(".text.game_state_08016DB0") GameScript_StartRandomRecipeFoodAction(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    runtime.scene->GetActor(0)->HoldFood(PickRandomRecipeFood(runtime));
+    runtime.pendingCommand = 0x19;
+}
 
 // 0x080174C8
 EC bool SECTION(".text.game_state_080174C8") GameState_TryBreakMapObstacle(Farm & farm, u8 * mapState, u32 index, u32 bit, i32 power, bool stoneTool, GameStateMapObstacleResult & result)
@@ -1848,8 +1895,50 @@ EC void SECTION(".text.game_state_08016834") GameScript_ClearFarmAnimalActor(Gam
 // 0x080168D4
 EC void GameScript_RelocateSelectedAnimalActor(GameStateScript & script, u32 kind);
 
+struct ClockDisplay;
+struct SavedCalendarDate;
+EC void SetClockDateAndTimeTiles(ClockDisplay & display, SavedCalendarDate const & calendar, unsigned colonVisible);
+
+struct GameStateClockHud
+{
+    u8 window[8];
+    ClockDisplay & GetDisplay() { return *reinterpret_cast<ClockDisplay *>(displayData); }
+    void RefreshDateAndTime(SavedCalendarDate const & calendar, bool colonVisible)
+    {
+        SetClockDateAndTimeTiles(GetDisplay(), calendar, colonVisible);
+    }
+    u8 displayData[4];
+};
+
+struct GameStateSavedClock
+{
+    STRUCT_PAD(0x00, 0x10);
+    u16 calendar;
+    u16 hour : 5;
+    u16 minute : 6;
+};
+
+EC SmartPtr<AUnk_0800080C> sub_080D8178(GameStateRuntime & runtime);
+
+// 0x08012028
+EC SmartPtr<AUnk_0800080C> SECTION(".text.game_state_08012028") GameScript_RunRuntime(GameStateScript & script)
+{
+    return sub_080D8178(*script.runtime);
+}
+
 // 0x08014318
-EC void GameScript_SetGameTime(GameStateScript & script, GameTime const & time);
+EC void SECTION(".text.game_state_08014318") GameScript_SetGameTime(GameStateScript & script, GameTime const & time)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    runtime.scene->SetGameTime(time);
+    if (runtime.textPanel.Get() != nullptr)
+    {
+        GameStateClockHud * clock = reinterpret_cast<GameStateClockHud *>(runtime.textPanel.Get());
+        clock->RefreshDateAndTime(*reinterpret_cast<SavedCalendarDate const *>(runtime.saveData + 0x10),
+            runtime.scene->KeepClockColonVisible() || (reinterpret_cast<GameStateSavedClock const *>(runtime.saveData)->minute & 1));
+    }
+    func_080D7F08(runtime);
+}
 
 struct GameStateMapOverlay;
 
@@ -2957,4 +3046,66 @@ EC SECTION(".text.game_state_08014410") void GameScript_QueueSceneVariant25(Game
     runtime.pendingSceneFactory = reinterpret_cast<GameStateSceneFactory *>(
         new GameStateSavedSceneBooleanFactory<vtable_unk_080E5D34>(factory, runtime.saveData, enabled));
     runtime.pendingCommand = 0x18;
+}
+
+
+// Owning scene pointer; the private copy constructor makes it return through memory.
+struct GameStateSceneHandle
+{
+    struct MoveSource
+    {
+        MoveSource(GameStateObject ** source, GameStateObject * pointer) : source(source), pointer(pointer) {}
+
+        GameStateObject ** source;
+        GameStateObject * pointer;
+    };
+
+    explicit GameStateSceneHandle(GameStateObject * pointer) : pointer(pointer) {}
+    ~GameStateSceneHandle() { delete pointer; }
+
+    GameStateObject * Release()
+    {
+        GameStateObject * owned = pointer;
+        MoveSource move(&pointer, owned);
+        pointer = nullptr;
+        return owned;
+    }
+
+private:
+    GameStateSceneHandle(GameStateSceneHandle &);
+    GameStateObject * pointer;
+};
+
+struct GameStateSavedHour
+{
+    u16 hour : 5;
+    u16 minute : 6;
+};
+
+static inline void ReplaceScene(GameStateObject * & scene, GameStateObject * next)
+{
+    if (next != scene)
+        delete scene;
+    scene = next;
+}
+
+EC void SaveData_RunDayUpdate(u8 * saveData);
+EC GameStateSceneHandle GameStateCreateMapObject(u8 * saveData, GameStateScript * script, bool restoreEvents);
+
+// 0x08014AF8
+EC void SECTION(".text.game_state_08014AF8") GameScript_RebuildMapScene(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    ReplaceScene(runtime.scene, nullptr);
+    SaveData_RunDayUpdate(runtime.saveData);
+    GameStateObject * & scene = runtime.scene;
+    ReplaceScene(scene, GameStateCreateMapObject(runtime.saveData, runtime.script, false).Release());
+    runtime.scene->vfunc_138();
+    GameStateActorEntity * player = runtime.scene->GetActor(0);
+    if (gActiveGameScene->status.hasReturnLocation)
+    {
+        u32 hour = (u32) (gActiveGameScene->status.savedTime << 27) >> 27;
+        u32 hoursSlept = (hour <= 5 ? 6 : 30) - hour;
+        player->ChangeStaminaAndFatigue(hoursSlept * 7, -(hoursSlept * 2));
+    }
 }

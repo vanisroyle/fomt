@@ -11,7 +11,7 @@ extern char gNewGameChoiceDialogTaskVtable[] __asm__("vtable_unk_080E5A98");
 extern char gNameEntrySceneTaskVtable[] __asm__("vtable_unk_080E5AB4");
 
 EC void * __builtin_new(size_t size);
-EC NewGameRenderTask * NameEntryScene_CreateTask(void * storage, void * promptText, u32 initialNameAddress) __asm__("func_08005A58");
+EC NewGameRenderTask * NameEntryScene_CreateTask(void * storage, void * promptText, u32 initialNameAddress);
 EC void Scene_DestroyBase(void * self, int destructorFlags);
 EC NewGameRenderTask * NewGameMenu_CreateTask(void * storage, void * gameData, void * transitionOwner) __asm__("func_080041DC");
 EC NewGameRenderTask * NewGameChoiceDialog_CreateTask(void * storage, void * farmerName, void * packedBirthday, u32 farmNameAddress, u32 dogNameAddress) __asm__("func_08004EFC");
@@ -50,7 +50,7 @@ struct ALIGN(4) NameEntrySceneKeySnapshot
 EC u32 NameEntryScene_GetRepeatedKeyBits(void * self) __asm__("HardwareContext_GetRepeatedKeys");
 EC void AudioPlayer_StartSong(void * player, u16 song);
 EC void NameEntryScene_MoveCursor(NameEntrySceneTask * self) __asm__("func_080069F4");
-EC void NameEntryScene_InsertCharacter(NameEntrySceneTask * self) __asm__("func_08006B90");
+EC void NameEntryScene_InsertCharacter(NameEntrySceneTask * self);
 
 EC void NameEntryScene_HandleInput(NameEntrySceneTask * self) SECTION(".text.func_08006CDC");
 EC void NameEntryScene_HandleInput(NameEntrySceneTask * self)
@@ -570,6 +570,340 @@ EC char * NameEntrySceneTask_GetEnteredName(NameEntrySceneTask * self)
 {
     return self->enteredName;
 }
+
+EC void RunNewGameMenuTask(AUnk_0800080C ** result, NewGameRenderTask * task) asm("func_08004570");
+EC void RunNewGameChoiceDialogTask(AUnk_0800080C ** result, NewGameChoiceDialogTask * task) asm("func_080050F8");
+EC void RunNameEntryTask(AUnk_0800080C ** result, NameEntrySceneTask * task) asm("func_08005B68");
+
+// These entry points use the compiler's hidden return slot for the next scene.
+#define DEFINE_NEW_GAME_SCENE_RUN(name, section, Scene, runTask) \
+EC SECTION(section) AUnk_0800080C ** name(AUnk_0800080C ** result, Scene * scene) \
+{ \
+    struct \
+    { \
+        AUnk_0800080C * next; \
+        AUnk_0800080C ** source; \
+        AUnk_0800080C * released; \
+    } work; \
+    runTask(&work.next, scene->task); \
+    register AUnk_0800080C * next asm("r2") = work.next; \
+    asm("" : "+l"(next)); \
+    register AUnk_0800080C ** source asm("r0") = &work.next; \
+    asm("" : "+l"(source)); \
+    work.source = source; \
+    work.released = next; \
+    asm("" : : "m"(work.source), "m"(work.released)); \
+    register AUnk_0800080C ** clear asm("r1") = source; \
+    asm("" : "+l"(clear)); \
+    *clear = nullptr; \
+    *result = next; \
+    asm("" : : "m"(work.next)); \
+    AUnk_0800080C * leftover = *reinterpret_cast<AUnk_0800080C * volatile *>(&work.next); \
+    if (leftover != nullptr) \
+    { \
+        delete leftover; \
+    } \
+    return result; \
+}
+
+DEFINE_NEW_GAME_SCENE_RUN(NewGameMenuScene_Run, ".text.func_08004C0C", NewGameSceneTaskOwner, RunNewGameMenuTask)
+DEFINE_NEW_GAME_SCENE_RUN(NewGameChoiceDialogScene_Run, ".text.func_08005A00", NewGameChoiceDialogScene, RunNewGameChoiceDialogTask)
+DEFINE_NEW_GAME_SCENE_RUN(NameEntryScene_Run, ".text.func_080070D4", NameEntryScene, RunNameEntryTask)
+
+#undef DEFINE_NEW_GAME_SCENE_RUN
+
+asm(".pushsection .text.func_08004C0C, \"ax\"\n\t"
+    ".balign 4, 0\n\t"
+    ".popsection\n\t"
+    ".pushsection .text.func_08005A00, \"ax\"\n\t"
+    ".balign 4, 0\n\t"
+    ".popsection\n\t"
+    ".pushsection .text.func_080070D4, \"ax\"\n\t"
+    ".balign 4, 0\n\t"
+    ".popsection\n\t");
+
+extern u8 gNameEntryKeyboardCharacters[] asm("gUnk_080E89B6");
+EC void NameEntryScene_InsertCharacter(NameEntrySceneTask * self) SECTION(".text.func_08006B90");
+EC void NameEntryScene_InsertCharacter(NameEntrySceneTask * self)
+{
+    u8 key;
+    register NameEntrySceneTask * task asm("r5") = self;
+    asm("" : "+l"(task));
+    register u8 * keySlot asm("r4") = &key;
+    asm("" : "+l"(keySlot));
+    register u8 const * keyboard asm("r3") = gNameEntryKeyboardCharacters;
+    asm("" : "+l"(keyboard));
+    register int column asm("r1") = task->cursorColumn;
+    asm("" : "+l"(column));
+    column *= 2;
+    asm("" : "+l"(column));
+    register int row asm("r2") = task->cursorRow;
+    asm("" : "+l"(row));
+    register int rowOffset asm("r0") = row * 32;
+    asm("" : "+l"(rowOffset));
+    rowOffset -= row;
+    asm("" : "+l"(rowOffset));
+    column += rowOffset;
+    asm("" : "+l"(column));
+    register u32 page asm("r2") = task->keyboardPage;
+    asm("" : "+l"(page));
+    column += page * 186;
+    asm("" : "+l"(column));
+    register u32 characterAddress asm("r1") = static_cast<u32>(column);
+    asm("" : "+l"(characterAddress));
+    characterAddress += reinterpret_cast<u32>(keyboard);
+    asm("" : "+l"(characterAddress));
+    register u32 character asm("r1") = *reinterpret_cast<u8 const *>(characterAddress);
+    asm("" : "+l"(character));
+    *keySlot = character;
+    asm("" : : "m"(*keySlot));
+    register u32 indexOffset asm("r3") = offsetof(NameEntrySceneTask, charIndex);
+    asm("" : "+l"(indexOffset));
+    register u8 * indexPtr asm("r2") = reinterpret_cast<u8 *>(task) + indexOffset;
+    asm("" : "+l"(indexPtr));
+    register u32 index asm("r4") = *indexPtr;
+    asm("" : "+l"(index));
+    indexOffset += offsetof(NameEntrySceneTask, enteredName) - offsetof(NameEntrySceneTask, charIndex);
+    asm("" : "+l"(indexOffset));
+    register u8 * name asm("r0") = reinterpret_cast<u8 *>(task) + indexOffset;
+    asm("" : "+l"(name));
+    register u8 * slot asm("r3") = name + index;
+    asm("" : "+l"(slot));
+    register u32 next asm("r0");
+    if (*slot == character)
+        next = index + 1;
+    else
+    {
+        *slot = character;
+        next = *indexPtr + 1;
+    }
+    asm("" : "+l"(next));
+    *indexPtr = next;
+    asm("" : : "m"(*indexPtr));
+    register u32 finalOffset asm("r0") = offsetof(NameEntrySceneTask, charIndex);
+    asm("" : "+l"(finalOffset));
+    indexPtr = reinterpret_cast<u8 *>(task) + finalOffset;
+    asm("" : "+l"(indexPtr));
+    if (*indexPtr > 11)
+    {
+        register u32 columnOffset asm("r3") = offsetof(NameEntrySceneTask, cursorColumn);
+        asm("" : "+l"(columnOffset));
+        register u8 * columnPtr asm("r1") = reinterpret_cast<u8 *>(task) + columnOffset;
+        asm("" : "+l"(columnPtr));
+        *columnPtr = 12;
+        register u32 rowOffset asm("r0") = offsetof(NameEntrySceneTask, cursorRow);
+        asm("" : "+l"(rowOffset));
+        register u8 * rowPtr asm("r1") = reinterpret_cast<u8 *>(task) + rowOffset;
+        asm("" : "+l"(rowPtr));
+        *rowPtr = 6;
+        *indexPtr = 11;
+    }
+}
+
+struct MenuFade { void * state; };
+struct MenuFadeTask;
+struct MenuFrameTasks;
+struct MenuFrameTaskVtable
+{
+    u32 slots[4];
+    void (*append)(MenuFrameTasks *, MenuFadeTask *);
+};
+struct MenuFrameTasks
+{
+    u32 links[2];
+    MenuFrameTaskVtable * vtable;
+};
+struct MenuFadeTask
+{
+    void * previousLink;
+    void * next;
+    MenuFrameTaskVtable * vtable;
+    MenuFade fade;
+};
+struct MenuDisplayRegisters
+{
+    STRUCT_PAD(0, 0x50);
+    u16 blendControl;
+};
+EC void DisplayFade_Initialize(MenuFade *, MenuDisplayRegisters *);
+EC void DisplayFade_StartIn(MenuFade *, i16, u32, u32);
+EC void DisplayFade_StartOut(MenuFade *, i16, u32, u32);
+EC void DisplayFadeTask_Destroy(MenuFadeTask *, u32);
+EC void HardwareContext_CommitFrame(void *);
+EC MenuFrameTaskVtable gDisplayFadeTaskVtable;
+
+#define DEFINE_NEW_GAME_MENU_FADE(name, section, startFade) \
+template <void (*start)(MenuFade *, i16, u32, u32)> \
+static inline void name##Impl(void * context) \
+{ \
+    struct \
+    { \
+        u16 blendControl; \
+        MenuFadeTask task; \
+    } work; \
+    register MenuDisplayRegisters * display asm("r0") = static_cast<MenuDisplayRegisters *>(HardwareContext_GetDisplayRegisters(context)); \
+    asm("" : "+l"(display)); \
+    register u16 * blendSlot asm("r1") = &work.blendControl; \
+    asm("" : "+l"(blendSlot)); \
+    register u32 blend asm("r2") = 0x3f; \
+    asm("" : "+l"(blend)); \
+    *blendSlot = blend; \
+    asm("" : : "m"(*blendSlot)); \
+    display->blendControl = blend; \
+    register MenuDisplayRegisters * registers asm("r1") = static_cast<MenuDisplayRegisters *>(HardwareContext_GetDisplayRegisters(context)); \
+    asm("" : "+l"(registers)); \
+    register MenuFadeTask * task asm("r4") = &work.task; \
+    asm("" : "+l"(task)); \
+    register u32 zero asm("r0") = 0; \
+    asm("" : "+l"(zero)); \
+    work.task.previousLink = reinterpret_cast<void *>(zero); \
+    task->next = reinterpret_cast<void *>(zero); \
+    work.task.vtable = &gDisplayFadeTaskVtable; \
+    DisplayFade_Initialize(&work.task.fade, registers); \
+    register u32 speed asm("r1") = 0x889; \
+    start(&work.task.fade, speed, 1, 1); \
+    MenuFrameTasks * tasks = static_cast<MenuFrameTasks *>(HardwareContext_GetFrameTasks(context)); \
+    tasks->vtable->append(tasks, task); \
+    for (;;) \
+    { \
+        register u32 previous asm("r1") = reinterpret_cast<u32>(work.task.previousLink); \
+        asm("" : "+l"(previous)); \
+        register u32 nonzero asm("r0") = -previous; \
+        asm("" : "+l"(nonzero)); \
+        nonzero |= previous; \
+        asm("" : "+l"(nonzero)); \
+        if (static_cast<i32>(nonzero) >= 0) \
+            break; \
+        HardwareContext_CommitFrame(context); \
+    } \
+    DisplayFadeTask_Destroy(task, 2); \
+} \
+EC SECTION(section) void name(void * context) \
+{ \
+    name##Impl<startFade>(context); \
+}
+
+DEFINE_NEW_GAME_MENU_FADE(NewGameMenu_FadeIn, ".text.func_08003B40", DisplayFade_StartIn)
+DEFINE_NEW_GAME_MENU_FADE(NewGameMenu_FadeOut, ".text.func_08003BB4", DisplayFade_StartOut)
+
+#undef DEFINE_NEW_GAME_MENU_FADE
+
+struct NameEntryTilePool { void * state; };
+struct NameEntryResourcePool { void * state; };
+EC void HardwareContext_Initialize(void *);
+EC void AudioPlayer_Initialize(u32 *, u32);
+EC void TilePool_Initialize(NameEntryTilePool *);
+EC void ResourcePool_Initialize(NameEntryResourcePool *);
+EC void TilePool_Destroy(NameEntryTilePool *, u32);
+EC void ResourcePool_Destroy(NameEntryResourcePool *, u32);
+EC void * CreateNameEntryMessageWindow(void *, u32, u32, u32) asm("CreateMessageWindow");
+extern char gNameEntryDefaultName[] asm("gUnk_080E8BE4");
+
+#define KEEP(v) asm("" : "+l"(v))
+#define KEEP_HIGH(v) asm("" : "+h"(v))
+
+EC SECTION(".text.func_08005A58") NewGameRenderTask * NameEntryScene_CreateTask(void * storage, void * promptText, u32 initialNameAddress)
+{
+    struct NameEntrySetupWork
+    {
+        u32 parameter;
+        NameEntryTilePool * windowTiles;
+        NameEntryResourcePool * windowResources;
+        NameEntryTilePool tiles;
+        NameEntryResourcePool resources;
+    } work;
+    asm(".ifnc \"%0\", \"[sp]\"\n\t.error \"Name entry stack arguments moved\"\n\t.endif" : : "m"(work.parameter));
+    register NameEntrySceneTask * task asm("r5") = static_cast<NameEntrySceneTask *>(storage);
+    KEEP(task);
+    register void * prompt asm("r8") = promptText;
+    KEEP_HIGH(prompt);
+    char const * name = reinterpret_cast<char const *>(initialNameAddress);
+    HardwareContext_Initialize(storage);
+    reinterpret_cast<void **>(task)[1] = gNameEntrySceneTaskVtable;
+    register int delay asm("r0") = 7;
+    KEEP(delay);
+    register NameEntryResourcePool * palettes asm("r6") = &work.resources;
+    KEEP(palettes);
+    register int complete asm("r1") = -1;
+    KEEP(complete);
+    do
+    {
+        --delay;
+        KEEP(delay);
+    } while (delay != complete);
+    AudioPlayer_Initialize(&task->textSound, 1);
+    register u32 inputOffset asm("r2") = offsetof(NameEntrySceneTask, inputSound);
+    KEEP(inputOffset);
+    AudioPlayer_Initialize(reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(task) + inputOffset), 2);
+    register void * windowStorage asm("r4") = __builtin_new(4);
+    KEEP(windowStorage);
+    register NameEntryTilePool * tileInit asm("r0");
+    // Reload the tile-pool address from its fixed stack slot.
+    asm volatile("add %0, sp, %2" : "=l"(tileInit) : "m"(work.tiles), "i"(offsetof(NameEntrySetupWork, tiles)));
+    TilePool_Initialize(tileInit);
+    ResourcePool_Initialize(palettes);
+    work.parameter = 0;
+    register NameEntryTilePool * tileArgument asm("r3");
+    // Pass the address of the local tile pool in the outgoing argument area.
+    asm volatile("add %0, sp, %2" : "=l"(tileArgument) : "m"(work.tiles), "i"(offsetof(NameEntrySetupWork, tiles)));
+    work.windowTiles = tileArgument;
+    work.windowResources = palettes;
+    asm("" : : "m"(work.parameter), "m"(work.windowTiles), "m"(work.windowResources));
+    void * window = CreateNameEntryMessageWindow(windowStorage, 0, 15, 4);
+    register u32 dialogOffset asm("r4") = offsetof(NameEntrySceneTask, dialog);
+    KEEP(dialogOffset);
+    register void ** dialogSlot asm("r1") = reinterpret_cast<void **>(reinterpret_cast<u8 *>(task) + dialogOffset);
+    KEEP(dialogSlot);
+    *dialogSlot = window;
+    ResourcePool_Destroy(palettes, 2);
+    // Reload the tile pool's address for destruction.
+    asm volatile("add %0, sp, %2" : "=l"(tileInit) : "m"(work.tiles), "i"(offsetof(NameEntrySetupWork, tiles)));
+    TilePool_Destroy(tileInit, 2);
+    register u32 promptOffset asm("r6") = offsetof(NameEntrySceneTask, promptTextAddress);
+    KEEP(promptOffset);
+    register void ** promptSlot asm("r0") = reinterpret_cast<void **>(reinterpret_cast<u8 *>(task) + promptOffset);
+    KEEP(promptSlot);
+    register void * promptLow asm("r1") = prompt;
+    KEEP(promptLow);
+    *promptSlot = promptLow;
+    register u32 nameOffset asm("r3") = offsetof(NameEntrySceneTask, enteredName);
+    KEEP(nameOffset);
+    register char * entered asm("r2") = reinterpret_cast<char *>(task) + nameOffset;
+    KEEP(entered);
+    register char * destination asm("r1") = entered;
+    KEEP(destination);
+    register char const * source asm("r0") = gNameEntryDefaultName;
+    KEEP(source);
+    // Copy the three aligned words, then the trailing terminator.
+    asm volatile("ldmia %1!, {r3,r4,r6}\n\t"
+        "stmia %0!, {r3,r4,r6}\n\t"
+        "ldrb %1, [%1]\n\t"
+        "strb %1, [%0]" : "+&l"(destination), "+&l"(source) : : "r3", "r4", "r6", "memory");
+    asm("" : "+l"(name));
+    if (name != nullptr)
+    {
+        register int index asm("r3") = 0;
+        KEEP(index);
+        unsigned int first = *reinterpret_cast<u8 const volatile *>(name);
+        if (first != 0)
+        {
+            register char * out asm("r4") = entered;
+            KEEP(out);
+            register char const * in asm("r2") = name;
+            KEEP(in);
+            do
+            {
+                out[index] = *in;
+                ++in;
+                ++index;
+            } while (index <= 12 && *in != 0);
+        }
+    }
+    return reinterpret_cast<NewGameRenderTask *>(task);
+}
+
+#undef KEEP
+#undef KEEP_HIGH
 
 EC void func_08006ED8(NameEntrySceneTask * self) ALIAS(NameEntryScene_UpdateConfirmationDialog);
 EC void func_08005800(NewGameChoiceDialogTask * self) ALIAS(NewGameChoiceDialog_Update);

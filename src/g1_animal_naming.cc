@@ -4,7 +4,7 @@
 #include "new_game.hh"
 
 EC char gUnk_08104E0C[], gUnk_08104E14[], gUnk_08104E1C[], gUnk_08104E24[], gUnk_08104E30[], gUnk_08104E38[];
-EC G1SceneOwner func_080070D4(NameEntryScene *);
+EC G1SceneOwner RunNameEntryScene(NameEntryScene *) asm("NameEntryScene_Run");
 EC G1NamedNpcState * GetActiveScheduleNpc(G1NpcSchedule *);
 EC void SetNamedNpcName(G1NamedNpcState *, char const *);
 EC void func_0800E9A8(void *, char const *);
@@ -34,7 +34,7 @@ EC SECTION(".text.g1_080A3CF4") G1SceneOwner RunAnimalNamingScene(G1AnimalNaming
         return G1SceneOwner(next);
     }
     G1NamingGame game(prompt);
-    func_080070D4(game.GetScene());
+    RunNameEntryScene(game.GetScene());
     Animal * animal;
     switch (self->target_kind)
     {
