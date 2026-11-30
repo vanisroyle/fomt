@@ -3047,3 +3047,65 @@ EC SECTION(".text.game_state_08014410") void GameScript_QueueSceneVariant25(Game
         new GameStateSavedSceneBooleanFactory<vtable_unk_080E5D34>(factory, runtime.saveData, enabled));
     runtime.pendingCommand = 0x18;
 }
+
+
+// Owning scene pointer; the private copy constructor makes it return through memory.
+struct GameStateSceneHandle
+{
+    struct MoveSource
+    {
+        MoveSource(GameStateObject ** source, GameStateObject * pointer) : source(source), pointer(pointer) {}
+
+        GameStateObject ** source;
+        GameStateObject * pointer;
+    };
+
+    explicit GameStateSceneHandle(GameStateObject * pointer) : pointer(pointer) {}
+    ~GameStateSceneHandle() { delete pointer; }
+
+    GameStateObject * Release()
+    {
+        GameStateObject * owned = pointer;
+        MoveSource move(&pointer, owned);
+        pointer = nullptr;
+        return owned;
+    }
+
+private:
+    GameStateSceneHandle(GameStateSceneHandle &);
+    GameStateObject * pointer;
+};
+
+struct GameStateSavedHour
+{
+    u16 hour : 5;
+    u16 minute : 6;
+};
+
+static inline void ReplaceScene(GameStateObject * & scene, GameStateObject * next)
+{
+    if (next != scene)
+        delete scene;
+    scene = next;
+}
+
+EC void SaveData_RunDayUpdate(u8 * saveData);
+EC GameStateSceneHandle GameStateCreateMapObject(u8 * saveData, GameStateScript * script, bool restoreEvents);
+
+// 0x08014AF8
+EC void SECTION(".text.game_state_08014AF8") GameScript_RebuildMapScene(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    ReplaceScene(runtime.scene, nullptr);
+    SaveData_RunDayUpdate(runtime.saveData);
+    GameStateObject * & scene = runtime.scene;
+    ReplaceScene(scene, GameStateCreateMapObject(runtime.saveData, runtime.script, false).Release());
+    runtime.scene->vfunc_138();
+    GameStateActorEntity * player = runtime.scene->GetActor(0);
+    if (gActiveGameScene->status.hasReturnLocation)
+    {
+        u32 hour = (u32) (gActiveGameScene->status.savedTime << 27) >> 27;
+        u32 hoursSlept = (hour <= 5 ? 6 : 30) - hour;
+        player->ChangeStaminaAndFatigue(hoursSlept * 7, -(hoursSlept * 2));
+    }
+}
