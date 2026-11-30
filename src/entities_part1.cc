@@ -1405,7 +1405,7 @@ EC FarmerEntity * FarmerEntity_Init(FarmerEntity * self, GameObject * game, void
     self->update_paused = false;
     self->exhaustion_state = 0;
     self->unk_C4 = false;
-    self->unk_C5 = false;
+    self->input_block_frames = 0;
     FarmerEntityInitNoOp(self);
     u16 anim = SelectFarmerAnimation(self);
     if (self->anim_id != anim)

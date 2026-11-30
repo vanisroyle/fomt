@@ -8274,3 +8274,124 @@ after_step_sound:
 
 #undef FARMER_IDLE_ACTOR
 #undef FARMER_IDLE_GAME
+
+struct FarmerUpdateVTable
+{
+    STRUCT_PAD(0x00, 0x64);
+    bool (*change_stamina_and_fatigue)(FarmerEntity * farmer, i32 stamina, i32 fatigue);
+    STRUCT_PAD(0x68, 0x6C);
+    void (*vfunc_6C)(FarmerEntity * farmer);
+};
+
+#define FARMER_UPDATE_VTABLE(farmer) (reinterpret_cast<FarmerUpdateVTable const **>(farmer)[5])
+
+inline void DispatchFarmerEvent(FarmerEntity * farmer, FarmerEventRequest * request, u32 id, u32 mode)
+{
+    GameObject * game = farmer->game_object;
+    request->id = id;
+    request->argument = 0;
+    (*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event(game, request, mode);
+}
+
+struct FarmerUpdateFrame
+{
+    STRUCT_PAD(0x00, 0x30);
+    FarmerEventRequest exhausted_event;
+    FarmerEventRequest menu_event;
+    u8 held_article;
+};
+
+EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick) ENTITY_CODE(0802F0EC);
+EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick)
+{
+    FarmerUpdateFrame frame;
+    self->x_speed_q16 = 0;
+    self->y_speed_q16 = 0;
+    if (self->input_block_frames)
+    {
+        self->input_block_frames--;
+        input = 0;
+    }
+    self->unk_C1 = false;
+    switch (self->state)
+    {
+    case 0:
+        HandleFarmerIdleInput(self, input);
+        self->unk_C1 = self->state == 0;
+        break;
+    case 1:
+        HandleFarmerInteractionInput(self, input);
+        break;
+    case 2:
+        HandleFarmerToolChargeInput(self, input);
+        break;
+    case 3:
+        HandleFarmerPetInteractionInput(self, input);
+        self->unk_C1 = self->state == 3;
+        break;
+    case 4:
+        HandleFarmerHeldItemInput(self, input);
+        break;
+    case 5:
+        HandleFarmerToolCycleInput(self, input);
+        break;
+    case 6:
+        UpdateFarmerTurnInput(self, input);
+        self->unk_C1 = self->state == 6;
+        break;
+    case 7:
+        UpdateFarmerMovementInput(self, input);
+        break;
+    case 8:
+        if (self->exhaustion_state)
+        {
+            if (self->exhaustion_state == 0x2A)
+            {
+                DispatchFarmerEvent(self, &frame.exhausted_event, 0x2B6, 2);
+                self->exhaustion_state = 0;
+                FARMER_UPDATE_VTABLE(self)->vfunc_6C(self);
+                return;
+            }
+            self->exhaustion_state = 0;
+        }
+        if (input && (input->repeated & 1))
+        {
+            DispatchFarmerEvent(self, &frame.menu_event, 0x56, 0);
+            return;
+        }
+        if (self->unk_3D)
+            self->unk_3D--;
+        if (stamina_tick)
+            FARMER_UPDATE_VTABLE(self)->change_stamina_and_fatigue(self, 1, -1);
+        break;
+    case 12:
+        if (self->unk_24 == 0)
+        {
+            self->state = 0;
+            self->last_discarded_item_kind = 1;
+            self->last_discard_special = false;
+            self->last_discarded_item_id = 0x35;
+        }
+        break;
+    case 14:
+        if (self->unk_24 == 0)
+        {
+            self->state = 0;
+            HeldItem * held = &self->farmer->unk_54;
+            if (!func_0800F190(held))
+            {
+                if (func_0800F204(held) == HeldItem::KIND_ARTICLE)
+                {
+                    frame.held_article = ReadHeldArticleId(held);
+                    if (reinterpret_cast<Article *>(&frame.held_article)->GetId() == 0x35)
+                        func_0800ED2C(*self->farmer);
+                }
+                func_0800F390(&self->farmer->unk_54);
+            }
+            CancelFarmerItemDisplay(self);
+        }
+        break;
+    case 57:
+        break;
+    }
+}

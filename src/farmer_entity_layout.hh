@@ -106,7 +106,7 @@ struct FarmerEntity : AActorEntity
     bool update_paused;
     u8 exhaustion_state;
     bool unk_C4;
-    bool unk_C5;
+    u8 input_block_frames;
 };
 
 #endif
