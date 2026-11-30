@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "item.hh"
 
 #include "entity_actor.hh"
 #include "farm.hh"
@@ -244,7 +245,7 @@ struct GameStateActorEntity : public AActorEntity
     virtual void vfunc_4C();
     virtual void vfunc_50();
     virtual void vfunc_54();
-    virtual void vfunc_58();
+    virtual void HoldFood(Food const & food);
     virtual void vfunc_5C(u32 value, u32 enabled);
     virtual void vfunc_60();
     virtual bool ChangeStaminaAndFatigue(i32 staminaDelta, i32 fatigueDelta);
@@ -741,6 +742,52 @@ EC void GetMapForageObstacle(GameStateMapObstacleRecord & record, u8 * mapState,
 EC void SubtractMapAvailabilityCount(u8 * mapState, u32 index, i32 amount);
 EC u32 GetMapAvailabilityCount(u8 const * mapState, u32 index);
 EC void ClearMapAvailabilityBit(u8 * mapState, u32 index, u32 bit);
+
+struct LearnedRecipe
+{
+    u16 foodId;
+    u16 staminaBonus;
+    i8 fatigueBonus;
+    STRUCT_PAD(0x05, 0x14);
+};
+
+struct RecipeBook;
+EC u32 func_0809AAD4(RecipeBook const & book);
+EC LearnedRecipe func_0809AB08(RecipeBook const & book, u32 index);
+
+static inline Food PickRandomRecipeFood(GameStateRuntime & runtime)
+{
+    RecipeBook const & recipes = *reinterpret_cast<RecipeBook const *>(runtime.saveData + 0x2214);
+    u32 choiceCount = func_0809AAD4(recipes) + 2;
+    u32 choice = rand() % choiceCount;
+    switch (choice)
+    {
+    case 0:
+        return Food(0x3F);
+    case 1:
+        return Food(0x40);
+    default:
+    {
+        u32 recipeIndex = choice - 2;
+        LearnedRecipe recipe = func_0809AB08(*reinterpret_cast<RecipeBook const *>(runtime.saveData + 0x2214), recipeIndex);
+        if (recipe.foodId != 0)
+        {
+            Food cooked(recipe.foodId - 1);
+            cooked.AddBonuses(recipe.staminaBonus, recipe.fatigueBonus);
+            return cooked;
+        }
+        return Food(0x40);
+    }
+    }
+}
+
+// 0x08016DB0
+EC void SECTION(".text.game_state_08016DB0") GameScript_StartRandomRecipeFoodAction(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    runtime.scene->GetActor(0)->HoldFood(PickRandomRecipeFood(runtime));
+    runtime.pendingCommand = 0x19;
+}
 
 // 0x080174C8
 EC bool SECTION(".text.game_state_080174C8") GameState_TryBreakMapObstacle(Farm & farm, u8 * mapState, u32 index, u32 bit, i32 power, bool stoneTool, GameStateMapObstacleResult & result)
