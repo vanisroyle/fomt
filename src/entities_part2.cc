@@ -8382,6 +8382,11 @@ EC u32 func_080A45A8(Location const * location);
 EC void ItemCollection_SetExtraItems(void * record, Location const & location);
 
 EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick) ENTITY_CODE(0802F0EC);
+inline bool IsFarmerAnimationFinished(FarmerEntity const * self)
+{
+    return self->unk_24 == 0;
+}
+
 inline AEntity * GetFarmerToolTarget(FarmerEntity * self)
 {
     u32 slot = self->interaction_target_slot;
@@ -8474,7 +8479,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             FARMER_UPDATE_VTABLE(self)->change_stamina_and_fatigue(self, 1, -1);
         break;
     case 12:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 0;
             self->last_discarded_item_kind = 1;
@@ -8483,7 +8488,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         break;
     case 14:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 0;
             HeldItem * held = &self->farmer->unk_54;
@@ -8501,7 +8506,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         break;
     case 13:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 0;
             HeldItem * held = &self->farmer->unk_54;
@@ -8622,7 +8627,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             motion->z_speed = 0;
             motion->z_velocity = 0;
         }
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 0;
             RucksackItem item = func_0800F294(&self->farmer->unk_54);
@@ -9195,7 +9200,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         goto reel_in;
     case 32:
     {
-        if (self->unk_24 != 0)
+        if (!IsFarmerAnimationFinished(self))
             return;
         CancelFarmerItemDisplay(self);
         GainFarmerToolExperience(self, 5, self->unk_78);
@@ -9250,7 +9255,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         return;
     }
     case 33:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             FarmerEventRequest request;
             DispatchFarmerEvent(self, &request, 0x3D0, 0);
@@ -9330,7 +9335,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
     }
     case 28:
     {
-        if (self->tool_effect.area.unk_06 != self->tool_effect.area.power && self->unk_24 == 0)
+        if (self->tool_effect.area.unk_06 != self->tool_effect.area.power && IsFarmerAnimationFinished(self))
             self->tool_effect.area.unk_06++;
         u8 const * pattern = static_cast<u8 const *>(self->tool_effect.area.pattern);
         u8 const * end = pattern + 15 * 15;
@@ -9356,7 +9361,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         if (self->tool_effect.area.limit <= self->tool_effect.area.progress)
         {
             GainFarmerToolExperience(self, 1, self->unk_78);
-            if (self->unk_24 == 0)
+            if (IsFarmerAnimationFinished(self))
                 self->state = 0;
             else
                 self->state = 0x1D;
@@ -9366,11 +9371,11 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         return;
     }
     case 29:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
             self->state = 0;
         break;
     case 27:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 0;
             func_0800ED3C(*self->farmer, GetFarmerWateringCanCapacity(self));
@@ -9418,7 +9423,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         break;
     case 22:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             GameObject * game = self->game_object;
             Location location = self->GetLocation();
@@ -9445,11 +9450,11 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         break;
     case 18:
     case 20:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
             self->state = 4;
         break;
     case 19:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             RefreshFarmerHeldItemDisplay(self);
             self->state = 0x14;
@@ -9457,14 +9462,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         break;
     case 23:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 6;
             func_08032384(*self, 8, true);
         }
         break;
     case 34:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             GameObject * game = self->game_object;
             AActorEntity * horse = static_cast<AActorEntity *>(FARMER_UPDATE_GAME(game)->get_entity(game, 0x2C));
@@ -9481,7 +9486,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         self->y_speed_q16 = self->ride_y_speed;
         return;
     case 35:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             GameObject * game = self->game_object;
             HorseEntity_EndPlay(FARMER_UPDATE_GAME(game)->get_entity(game, 0x2C));
@@ -9489,7 +9494,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         break;
     case 17:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 0;
             self->thrown_item.Launch(0, 0, 0x150000);
@@ -9499,7 +9504,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
     case 15:
     case 16:
     case 24:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
             self->state = 0;
         break;
     case 36:
@@ -9508,11 +9513,11 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
     case 39:
     case 40:
     case 41:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
             FARMER_UPDATE_VTABLE(self)->vfunc_70(self);
         break;
     case 42:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 0x2B;
             FarmerEventRequest request;
@@ -9520,7 +9525,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         break;
     case 45:
-        if (self->unk_24 == 0)
+        if (IsFarmerAnimationFinished(self))
         {
             self->state = 7;
             self->motion = 0;
@@ -9550,7 +9555,153 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             break;
         }
         return;
+    case 44:
+    {
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0;
+            self->motion = 0;
+            switch (self->facing)
+            {
+            case 2:
+            case 3:
+                self->x_speed_q16 = (self->unk_84 << 16) - self->x_q16;
+                break;
+            case 0:
+            case 1:
+                self->y_speed_q16 = (self->unk_84 << 16) - self->y_q16;
+                break;
+            }
+            if (self->thrown_item.active == true)
+                self->thrown_item.z_speed = 0x150000;
+            TickFarmerPedometer(self);
+            return;
+        }
+        u32 frames = self->unk_24;
+        if (frames <= 16)
+        {
+            switch (self->facing)
+            {
+            case 2:
+            case 3:
+                self->x_speed_q16 = self->unk_80;
+                break;
+            case 0:
+            case 1:
+                self->y_speed_q16 = self->unk_80;
+                break;
+            }
+        }
+        if (self->thrown_item.active != true)
+            return;
+        i32 height = self->thrown_item.z_speed;
+        i32 new_height = height;
+        switch (frames)
+        {
+        case 16:
+        case 4:
+            new_height = 0x1D0000;
+            break;
+        case 12:
+            new_height = 0x210000;
+            break;
+        }
+        if (new_height == height)
+            return;
+        self->thrown_item.z_speed = new_height;
+        return;
+    }
+    case 46:
+        if (IsFarmerAnimationFinished(self))
+        {
+            RefreshFarmerHeldItemDisplay(self);
+            self->state = 0;
+        }
+        break;
+    case 47:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 0x30;
+            self->unk_3D = 30;
+            self->thrown_item.Launch(0, 0, 0x150000);
+        }
+        break;
+    case 48:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 0xF;
+            CancelFarmerItemDisplay(self);
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x65);
+        }
+        break;
+    case 49:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0x32;
+            self->unk_3D = 30;
+        }
+        break;
+    case 50:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 0x33;
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6B);
+        }
+        break;
+    case 51:
+        if (IsFarmerAnimationFinished(self))
+            self->state = 0;
+        break;
+    case 54:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0x38;
+            self->unk_3D = 30;
+        }
+        break;
+    case 56:
+        if (--self->unk_3D == 0)
+        {
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x65);
+            self->thrown_item.active = false;
+            self->state = 0xF;
+        }
+        break;
+    case 55:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0x39;
+            self->unk_3D = 30;
+        }
+        break;
     case 57:
+        if (--self->unk_3D == 0)
+        {
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x66);
+            self->thrown_item.active = false;
+            self->state = 0x10;
+        }
+        break;
+    case 52:
+        if (--self->unk_3D == 0)
+        {
+            CheckFarmerCollectionEvents(self);
+            FARMER_UPDATE_VTABLE(self)->vfunc_70(self);
+        }
+        break;
+    case 53:
+        if (IsFarmerOnSpecialTerrain(self))
+        {
+            switch (self->facing)
+            {
+            case 0: self->y_speed_q16 = u32(-0x10000); return;
+            case 1: self->y_speed_q16 = 0x10000; return;
+            case 3: self->x_speed_q16 = u32(-0x10000); return;
+            case 2: self->x_speed_q16 = 0x10000; return;
+            }
+        }
+        else
+            self->state = 0;
         break;
     }
 }
