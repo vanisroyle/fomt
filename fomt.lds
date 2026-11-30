@@ -1678,6 +1678,7 @@ SECTIONS
         src/g5_panels.o(.text.g5_080CFB28);
         asm/code_080C8360.o(.text.g5_after_080CFB28);
         src/g5_map_graphics.o(.text.g5_080CFB5C);
+        src/g5_farm_tilemaps.o(.text.g5_080CFBAC);
         asm/code_080C8360.o(.text.g5_after_080CFB5C);
         src/g5_field_tiles.o(.text.g5_080CFEA8);
         asm/code_080C8360.o(.text.g5_after_080CFEA8);
