@@ -117,7 +117,7 @@ struct FarmerEntity : AActorEntity
     FarmerHeldItemAnimation held_anim;
     bool unk_78;
     u8 pet_interaction_flags;
-    bool unk_7A;
+    bool tool_action_finished;
     u8 unk_7B;
     u16 icon;
     u16 unk_7E;
@@ -138,7 +138,7 @@ struct FarmerEntity : AActorEntity
     i32 ride_x_speed;
     i32 ride_y_speed;
     bool consume_animation_active;
-    bool unk_C1;
+    bool idle_this_frame;
     bool update_paused;
     u8 exhaustion_state;
     bool unk_C4;

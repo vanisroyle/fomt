@@ -6001,6 +6001,12 @@ EC FarmerHeldItemAnimation * GetFarmerHeldItemAnimation(FarmerEntity * farmer)
     return &farmer->held_anim;
 }
 
+EC bool IsFarmerIdleThisFrame(FarmerEntity const * farmer) ENTITY_CODE(0803202C);
+EC bool IsFarmerIdleThisFrame(FarmerEntity const * farmer)
+{
+    return farmer->idle_this_frame;
+}
+
 EC bool WasFarmerDiscardedItemSpecial(FarmerEntity const * farmer) ENTITY_CODE(08032034);
 EC bool WasFarmerDiscardedItemSpecial(FarmerEntity const * farmer)
 {
@@ -6023,6 +6029,12 @@ EC u8 GetFarmerTargetCowSlot(FarmerEntity const * farmer) ENTITY_CODE(0803204C);
 EC u8 GetFarmerTargetCowSlot(FarmerEntity const * farmer)
 {
     return farmer->target_cow_slot;
+}
+
+EC bool IsFarmerToolActionFinished(FarmerEntity const * farmer) ENTITY_CODE(08032054);
+EC bool IsFarmerToolActionFinished(FarmerEntity const * farmer)
+{
+    return farmer->tool_action_finished;
 }
 
 EC bool IsFarmerState7Or45(FarmerEntity const * farmer) ENTITY_CODE(0803205C);
@@ -8431,12 +8443,12 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         self->input_block_frames--;
         input = 0;
     }
-    self->unk_C1 = false;
+    self->idle_this_frame = false;
     switch (self->state)
     {
     case 0:
         HandleFarmerIdleInput(self, input);
-        self->unk_C1 = self->state == 0;
+        self->idle_this_frame = self->state == 0;
         break;
     case 1:
         HandleFarmerInteractionInput(self, input);
@@ -8446,7 +8458,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         break;
     case 3:
         HandleFarmerPetInteractionInput(self, input);
-        self->unk_C1 = self->state == 3;
+        self->idle_this_frame = self->state == 3;
         break;
     case 4:
         HandleFarmerHeldItemInput(self, input);
@@ -8456,7 +8468,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         break;
     case 6:
         UpdateFarmerTurnInput(self, input);
-        self->unk_C1 = self->state == 6;
+        self->idle_this_frame = self->state == 6;
         break;
     case 7:
         UpdateFarmerMovementInput(self, input);
@@ -8679,7 +8691,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         if (--self->unk_3D == 0)
         {
             self->state = 0;
-            self->unk_7A = true;
+            self->tool_action_finished = true;
             CancelFarmerItemDisplay(self);
             Farmer * farmer = self->farmer;
             Tool tool = func_0800E550(*farmer, farmer->unk_5C.GetTool());
