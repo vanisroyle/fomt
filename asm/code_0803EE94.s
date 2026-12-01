@@ -29805,28 +29805,6 @@ sub_08050342: @ 0x08050342
 
 	.section .text.message_window.08050EBC
 
-	thumb_func_start SetMessageWindowButtonMask
-SetMessageWindowButtonMask: @ 0x08050EBC
-	push {r4, lr}
-	ldr r3, [r0]
-	movs r0, #0xaa
-	lsls r0, r0, #3
-	adds r3, r3, r0
-	ldrb r4, [r3]
-	lsls r0, r4, #0x1a
-	lsrs r0, r0, #0x1a
-	orrs r1, r0
-	movs r2, #0x3f
-	ands r1, r2
-	movs r2, #0x40
-	rsbs r2, r2, #0
-	ands r2, r4
-	orrs r2, r1
-	strb r2, [r3]
-	pop {r4}
-	pop {r1}
-	bx r1
-	.align 2, 0
 	.section .text.message_window.08050EE4
 .L08050EE4:
 	.byte 0x70, 0xB5, 0x04, 0x9E, 0x00, 0x24, 0x04, 0x60, 0x44, 0x60, 0x13, 0x4C
