@@ -950,7 +950,7 @@ SECTIONS
         src/npc_side_batch6.o(.text.npc_extra.08038098);
         src/npc_side_batch2.o(.text.npc_extra.080380EC);
         src/npc_side_batch2.o(.text.npc_extra.08038108);
-        asm/code_entities_08034CEC.o(.text.npc_extra.08038110);
+        src/npc_side_batch17_jump.o(.text.npc_extra.08038110);
         src/npc_side_batch2.o(.text.npc_extra.08038300);
         src/npc_side_batch2.o(.text.npc_extra.08038320);
         src/npc_side_batch2.o(.text.npc_extra.08038334);
