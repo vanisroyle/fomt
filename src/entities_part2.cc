@@ -9957,6 +9957,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         return;
     case 44:
     {
+        ThrownItemMotion * active_motion = &self->thrown_item;
         if (IsFarmerAnimationFinished(self))
         {
             self->state = 0;
@@ -9972,9 +9973,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 self->y_speed_q16 = (i16(self->unk_84) << 16) - self->y_q16;
                 break;
             }
-            ThrownItemMotion & motion = self->thrown_item;
-            if (motion.IsActive())
-                motion.z_speed = 0x150000;
+            if (active_motion->IsActive())
+                active_motion->z_speed = 0x150000;
             TickFarmerPedometer(self);
             return;
         }
@@ -9993,7 +9993,6 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 break;
             }
         }
-        ThrownItemMotion * active_motion = &self->thrown_item;
         if (!active_motion->IsActive())
             return;
         i32 height = active_motion->z_speed;
