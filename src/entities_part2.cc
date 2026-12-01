@@ -9881,8 +9881,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         if (IsFarmerAnimationFinished(self))
         {
             self->state = 0x2B;
+            GameObject * game = self->game_object;
+            FarmerEventDispatch const * dispatch =
+                &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
             FarmerEventRequest request;
-            DispatchFarmerEvent(self, &request, 0x2B6, 2);
+            FarmerEventRequest * args = &request;
+            args->id = 0x2B6;
+            args->argument = 0;
+            (*dispatch)(game, args, 2);
         }
         break;
     case 45:
