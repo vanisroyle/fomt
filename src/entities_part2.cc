@@ -10107,7 +10107,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
     case 53:
         if (IsFarmerOnSpecialTerrain(self))
         {
-            switch (self->facing)
+            u8 facing = self->facing;
+            switch (facing)
             {
             case 0: self->y_speed_q16 = u32(-0x10000); return;
             case 1: self->y_speed_q16 = 0x10000; return;
