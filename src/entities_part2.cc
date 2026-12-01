@@ -8592,7 +8592,7 @@ struct FarmerUpdateGameVTable
     AEntity * (*get_entity)(GameObject * game, u32 slot);
     STRUCT_PAD(0x44, 0xC0);
     u32 (*swing_tile)(GameObject * game, Location const * location);
-    u8 (*hoe_tile)(GameObject * game, Location const & location, u32 level);
+    bool (*hoe_tile)(GameObject * game, Location const & location, u32 level);
     bool (*use_tool_c8)(GameObject * game, Location const & location, u32 * action);
     bool (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
     bool (*water_tile)(GameObject * game, Location const & location, u32 level);
@@ -9129,11 +9129,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             return;
         case 1:
         {
-            bool & hit = self->unk_78;
             if (self->tool_level > 4)
             {
                 GameObject * game = self->game_object;
-                hit = FARMER_UPDATE_GAME(game)->water_map(game, self->location_map, self->tool_level);
+                self->unk_78 = FARMER_UPDATE_GAME(game)->water_map(game, self->location_map, self->tool_level);
             }
             else
             {
@@ -9141,13 +9140,17 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 i32 y = i16(self->y_q16 >> 16);
                 AdjustFarmerToolLocation(self, x, y, 16);
                 GameObject * game = self->game_object;
-                hit = FARMER_UPDATE_GAME(game)->water_tile(game, Location(self->location_map, x, y), self->tool_level);
+                self->unk_78 = FARMER_UPDATE_GAME(game)->water_tile(game, Location(self->location_map, x, y), self->tool_level);
             }
             if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
             {
-                Farmer::ToolLevel & level = func_0800EB2C(*self->farmer, 2);
-                func_0800EF88(level, hit ? 100 : 50);
+                experience_farmer = self->farmer;
+                experience_tool = 2;
+            gain_experience_and_idle:
+                Farmer::ToolLevel & level = func_0800EB2C(*experience_farmer, experience_tool);
+                func_0800EF88(level, self->unk_78 ? 100 : 50);
             }
+        idle_after_tool:
             self->state = 0;
             return;
         }
@@ -9263,9 +9266,11 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 GameObject * game = self->game_object;
                 self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, x, y), self->tool_level);
             }
-            GainFarmerToolExperience(self, 3);
-            self->state = 0;
-            return;
+            if (reinterpret_cast<u8 *>(self->game_state)[0x34C4])
+                goto idle_after_tool;
+            experience_farmer = self->farmer;
+            experience_tool = 3;
+            goto gain_experience_and_idle;
         }
         case 5:
         {
