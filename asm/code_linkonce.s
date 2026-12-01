@@ -1,8 +1,8 @@
 
 	.INCLUDE "asm/macro.inc"
 	.SYNTAX UNIFIED
+	.section .text.linkonce.before_animal_assignment.080D3BC0, "ax", %progbits
 
-	.section ".text.code_080D3BC0"
 
 	thumb_func_start func_080D3BC0
 func_080D3BC0: @ 0x080D3BC0
@@ -89,21 +89,8 @@ func_080D3C24: @ 0x080D3C24
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_080D3C60
-func_080D3C60: @ 0x080D3C60
-	push {lr}
-	bl func_0800080C
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.before_animal_assignment.080D3C78, "ax", %progbits
 
-	thumb_func_start func_080D3C6C
-func_080D3C6C: @ 0x080D3C6C
-	push {lr}
-	bl func_0800080C
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	thumb_func_start func_080D3C78
 func_080D3C78: @ 0x080D3C78
@@ -519,13 +506,7 @@ func_080D4004: @ 0x080D4004
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_080D4040
-func_080D4040: @ 0x080D4040
-	push {lr}
-	bl func_0800080C
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.before_animal_assignment.080D404C, "ax", %progbits
 
 	thumb_func_start func_080D404C
 func_080D404C: @ 0x080D404C
@@ -5602,8 +5583,8 @@ func_080D67C8: @ 0x080D67C8
 	.align 2, 0
 .L080D6844: .4byte 0xFFFFFC00
 .L080D6848: .4byte 0xFFE01FFF
+	.section .text.linkonce.after_animal_assignment.080D68C0, "ax", %progbits
 
-	.section ".text.code_080D68C0"
 
 	thumb_func_start func_080D68C0
 func_080D68C0: @ 0x080D68C0
@@ -6238,13 +6219,8 @@ func_080D6C58: @ 0x080D6C58
 .L080D6D84: .4byte 0x00000524
 .L080D6D88: .4byte gActiveGameScene
 
-	thumb_func_start func_080D6D8C
-func_080D6D8C: @ 0x080D6D8C
-	push {lr}
-	bl func_0800080C
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_animal_assignment.080D6D98, "ax", %progbits
+
 
 	thumb_func_start ResourceHandleEntries_InitializeFreeList
 ResourceHandleEntries_InitializeFreeList: @ 0x080D6D98
@@ -7792,29 +7768,8 @@ func_080D782C: @ 0x080D782C
 	bx r1
 	.align 2, 0
 
-	thumb_func_start func_080D7868
-func_080D7868: @ 0x080D7868
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_animal_assignment.080D788C, "ax", %progbits
 
-	thumb_func_start func_080D7874
-func_080D7874: @ 0x080D7874
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080D7880
-func_080D7880: @ 0x080D7880
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
 .L080D788C:
 	.byte 0x70, 0xB5, 0x81, 0xB0
 	.byte 0x06, 0x1C, 0x6D, 0x46, 0x01, 0x24, 0x01, 0x20, 0x28, 0xF7, 0x46, 0xFE, 0x04, 0x40, 0x2C, 0x80
@@ -8016,29 +7971,6 @@ func_080D7B04: @ 0x080D7B04
 .L080D7B24: .4byte vtable_unk_080E5B54
 .L080D7B28: .4byte gUnk_03000410
 
-	thumb_func_start func_080D7B2C
-func_080D7B2C: @ 0x080D7B2C
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080D7B38
-func_080D7B38: @ 0x080D7B38
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080D7B44
-func_080D7B44: @ 0x080D7B44
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	.section .text.linkonce.before_npc_wrappers.080D7CFC, "ax", %progbits
 
@@ -14500,16 +14432,7 @@ func_080DB238: @ 0x080DB238
 	.align 2, 0
 .L080DB2E4: .4byte 0xFF0000FF
 .L080DB2E8: .4byte 0x000003FF
-
-	.section .text.linkonce.before_npc_wrappers.080DB314, "ax", %progbits
-
-	thumb_func_start func_080DB314
-func_080DB314: @ 0x080DB314
-	push {lr}
-	bl func_0800080C
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.before_npc_wrappers.080DB320, "ax", %progbits
 
 	thumb_func_start func_080DB320
 func_080DB320: @ 0x080DB320
@@ -15650,16 +15573,7 @@ func_080DC158: @ 0x080DC158
 	pop {r1}
 	bx r1
 	.align 2, 0
-
-	.section .text.linkonce.before_npc_wrappers.080DC1C8, "ax", %progbits
-
-	thumb_func_start func_080DC1C8
-func_080DC1C8: @ 0x080DC1C8
-	push {lr}
-	bl func_0800080C
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.before_npc_wrappers.080DC1D4, "ax", %progbits
 
 	thumb_func_start func_080DC1D4
 func_080DC1D4: @ 0x080DC1D4
@@ -15697,8 +15611,8 @@ func_080DC1D4: @ 0x080DC1D4
 	pop {r1}
 	bx r1
 	.align 2, 0
-
 	.section .text.linkonce.before_npc_wrappers.080DC244, "ax", %progbits
+
 
 	thumb_func_start func_080DC244
 func_080DC244: @ 0x080DC244
@@ -15735,13 +15649,7 @@ func_080DC244: @ 0x080DC244
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_080DC288
-func_080DC288: @ 0x080DC288
-	push {lr}
-	bl func_0800080C
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.before_npc_wrappers.080DC294, "ax", %progbits
 
 	thumb_func_start func_080DC294
 func_080DC294: @ 0x080DC294
@@ -16347,8 +16255,8 @@ func_080DC96C: @ 0x080DC96C
 .L080DC9A8:
 	.byte 0x00, 0xB5, 0x58, 0xF7, 0x01, 0xFA, 0x01, 0xBC
 	.byte 0x00, 0x47, 0x00, 0x00, 0x00, 0xB5, 0x58, 0xF7, 0xFB, 0xF9, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00
-
 	.section .text.linkonce.after_npc_wrappers.080DCB7C, "ax", %progbits
+
 
 	thumb_func_start func_080DCB7C
 func_080DCB7C: @ 0x080DCB7C
@@ -17409,13 +17317,8 @@ func_080DD3D4: @ 0x080DD3D4
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_080DD404
-func_080DD404: @ 0x080DD404
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DD410, "ax", %progbits
+
 
 	thumb_func_start func_080DD410
 func_080DD410: @ 0x080DD410
@@ -17535,13 +17438,8 @@ func_080DD460: @ 0x080DD460
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_080DD4E4
-func_080DD4E4: @ 0x080DD4E4
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DD4F0, "ax", %progbits
+
 
 	thumb_func_start func_080DD4F0
 func_080DD4F0: @ 0x080DD4F0
@@ -17626,13 +17524,8 @@ func_080DD540: @ 0x080DD540
 	.align 2, 0
 .L080DD584: .4byte 0x000009A9
 
-	thumb_func_start func_080DD588
-func_080DD588: @ 0x080DD588
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DD594, "ax", %progbits
+
 
 	thumb_func_start func_080DD594
 func_080DD594: @ 0x080DD594
@@ -17891,13 +17784,8 @@ func_080DD5E4: @ 0x080DD5E4
 	.align 2, 0
 .L080DD784: .4byte 0x000008F9
 
-	thumb_func_start func_080DD788
-func_080DD788: @ 0x080DD788
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DD794, "ax", %progbits
+
 
 	thumb_func_start func_080DD794
 func_080DD794: @ 0x080DD794
@@ -18008,13 +17896,8 @@ func_080DD7E4: @ 0x080DD7E4
 	.align 2, 0
 .L080DD85C: .4byte 0x0000065C
 
-	thumb_func_start func_080DD860
-func_080DD860: @ 0x080DD860
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DD86C, "ax", %progbits
+
 
 	thumb_func_start func_080DD86C
 func_080DD86C: @ 0x080DD86C
@@ -18126,13 +18009,8 @@ func_080DD8BC: @ 0x080DD8BC
 	.align 2, 0
 .L080DD934: .4byte 0x0000087B
 
-	thumb_func_start func_080DD938
-func_080DD938: @ 0x080DD938
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DD944, "ax", %progbits
+
 
 	thumb_func_start func_080DD944
 func_080DD944: @ 0x080DD944
@@ -18516,13 +18394,8 @@ func_080DD9CC: @ 0x080DD9CC
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_080DDC18
-func_080DDC18: @ 0x080DDC18
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DDC24, "ax", %progbits
+
 
 	thumb_func_start func_080DDC24
 func_080DDC24: @ 0x080DDC24
@@ -18824,13 +18697,8 @@ func_080DDC78: @ 0x080DDC78
 	pop {r0}
 	bx r0
 
-	thumb_func_start func_080DDE68
-func_080DDE68: @ 0x080DDE68
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DDE74, "ax", %progbits
+
 
 	thumb_func_start func_080DDE74
 func_080DDE74: @ 0x080DDE74
@@ -18915,13 +18783,8 @@ func_080DDEC4: @ 0x080DDEC4
 	.align 2, 0
 .L080DDF08: .4byte 0x00000806
 
-	thumb_func_start func_080DDF0C
-func_080DDF0C: @ 0x080DDF0C
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DDF18, "ax", %progbits
+
 
 	thumb_func_start func_080DDF18
 func_080DDF18: @ 0x080DDF18
@@ -19006,13 +18869,8 @@ func_080DDF68: @ 0x080DDF68
 	.align 2, 0
 .L080DDFAC: .4byte 0x000003DB
 
-	thumb_func_start func_080DDFB0
-func_080DDFB0: @ 0x080DDFB0
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DDFBC, "ax", %progbits
+
 
 	thumb_func_start func_080DDFBC
 func_080DDFBC: @ 0x080DDFBC
@@ -19095,13 +18953,8 @@ func_080DE00C: @ 0x080DE00C
 	pop {r0}
 	bx r0
 
-	thumb_func_start func_080DE050
-func_080DE050: @ 0x080DE050
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DE05C, "ax", %progbits
+
 
 	thumb_func_start func_080DE05C
 func_080DE05C: @ 0x080DE05C
@@ -19213,13 +19066,7 @@ func_080DE0AC: @ 0x080DE0AC
 	.align 2, 0
 .L080DE124: .4byte 0x000009BA
 
-	thumb_func_start func_080DE128
-func_080DE128: @ 0x080DE128
-	push {lr}
-	bl DestroyActivityRenderSprite
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DE134, "ax", %progbits
 
 	thumb_func_start func_080DE134
 func_080DE134: @ 0x080DE134
@@ -24229,8 +24076,8 @@ func_080E0908: @ 0x080E0908
 .L080E09A4: .4byte vtable_unk_080E7708
 .L080E09A8: .4byte vtable_unk_080E7714
 .L080E09AC: .4byte vtable_unk_080E7728
-
 	.section .text.linkonce.after_npc_wrappers.080E09E4, "ax", %progbits
+
 
 	thumb_func_start func_080E09E4
 func_080E09E4: @ 0x080E09E4
@@ -24317,21 +24164,8 @@ func_080E0A08: @ 0x080E0A08
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_080E0A7C
-func_080E0A7C: @ 0x080E0A7C
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080E0A94, "ax", %progbits
 
-	thumb_func_start func_080E0A88
-func_080E0A88: @ 0x080E0A88
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	thumb_func_start func_080E0A94
 func_080E0A94: @ 0x080E0A94
@@ -24678,13 +24512,7 @@ func_080E0D50: @ 0x080E0D50
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_080E0D64
-func_080E0D64: @ 0x080E0D64
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080E0D70, "ax", %progbits
 
 	thumb_func_start DestroyClockDisplayData
 DestroyClockDisplayData: @ 0x080E0D70
@@ -24835,16 +24663,8 @@ func_080E0E80: @ 0x080E0E80
 	pop {r4, r5, r6, r7}
 	pop {r1}
 	bx r1
+	.section .text.linkonce.after_script_search.080E0EFC, "ax", %progbits
 
-	.section ".text.code_080E0EF0"
-
-	thumb_func_start func_080E0EF0
-func_080E0EF0: @ 0x080E0EF0
-	push {lr}
-	bl _._13AScriptEngine
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	thumb_func_start func_080E0EFC
 func_080E0EFC: @ 0x080E0EFC
@@ -25005,29 +24825,8 @@ func_080E0F90: @ 0x080E0F90
 	.align 2, 0
 .L080E1014: .4byte 0x06010000
 
-	thumb_func_start func_080E1018
-func_080E1018: @ 0x080E1018
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_script_search.080E103C, "ax", %progbits
 
-	thumb_func_start func_080E1024
-func_080E1024: @ 0x080E1024
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080E1030
-func_080E1030: @ 0x080E1030
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	thumb_func_start func_080E103C
 func_080E103C: @ 0x080E103C
@@ -25117,13 +24916,7 @@ func_080E105C: @ 0x080E105C
 	.align 2, 0
 .L080E10DC: .4byte vtable_unk_080E7908
 
-	thumb_func_start func_080E10E0
-func_080E10E0: @ 0x080E10E0
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_script_search.080E10EC, "ax", %progbits
 
 	thumb_func_start func_080E10EC
 func_080E10EC: @ 0x080E10EC
@@ -29598,8 +29391,8 @@ func_080E3494: @ 0x080E3494
 	pop {r4, r5, r6}
 	pop {r1}
 	bx r1
-
 	.section .text.linkonce.after_farm_report.080E3504, "ax", %progbits
+
 
 	thumb_func_start func_080E3504
 func_080E3504: @ 0x080E3504
@@ -30163,29 +29956,8 @@ func_080E3910: @ 0x080E3910
 	movs r0, #1
 	bx lr
 
-	thumb_func_start func_080E3914
-func_080E3914: @ 0x080E3914
-	push {lr}
-	bl StopJoybus
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E3938, "ax", %progbits
 
-	thumb_func_start func_080E3920
-func_080E3920: @ 0x080E3920
-	push {lr}
-	bl StartJoybus
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080E392C
-func_080E392C: @ 0x080E392C
-	push {lr}
-	bl Joybus_UpdateTransfers
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	thumb_func_start func_080E3938
 func_080E3938: @ 0x080E3938
@@ -30332,13 +30104,7 @@ func_080E39EC: @ 0x080E39EC
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_080E3A44
-func_080E3A44: @ 0x080E3A44
-	push {lr}
-	bl func_080D06A8
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E3A50, "ax", %progbits
 
 	thumb_func_start func_080E3A50
 func_080E3A50: @ 0x080E3A50
@@ -31328,16 +31094,8 @@ func_080E41B0: @ 0x080E41B0
 	pop {r4, r5}
 	pop {r0}
 	bx r0
+	.section .text.linkonce.after_farm_report.080E4244, "ax", %progbits
 
-	.section .text.linkonce.after_farm_report.080E4238, "ax", %progbits
-
-	thumb_func_start func_080E4238
-func_080E4238: @ 0x080E4238
-	push {lr}
-	bl TaskNode_Destroy
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	thumb_func_start func_080E4244
 func_080E4244: @ 0x080E4244
@@ -34235,11 +33993,3 @@ func_080E596C: @ 0x080E596C
 	bx r0
 	.align 2, 0
 .L080E59BC: .4byte vtable_unk_080E5A28
-
-	thumb_func_start func_080E59C0
-func_080E59C0: @ 0x080E59C0
-	push {lr}
-	bl DestroyMapBuffers
-	pop {r0}
-	bx r0
-.align 2, 0
