@@ -1387,7 +1387,7 @@ EC FarmerEntity * FarmerEntity_Init(FarmerEntity * self, GameObject * game, void
     self->held_anim.Init();
     self->unk_78 = false;
     self->pet_interaction_flags = 0;
-    self->unk_7A = false;
+    self->tool_action_finished = false;
     self->icon = 0xFFFF;
     self->unk_80 = 0;
     self->thrown_item.Init();
@@ -1401,11 +1401,11 @@ EC FarmerEntity * FarmerEntity_Init(FarmerEntity * self, GameObject * game, void
     self->unk_B3 = false;
     self->unk_B4 = false;
     self->consume_animation_active = false;
-    self->unk_C1 = false;
+    self->idle_this_frame = false;
     self->update_paused = false;
     self->exhaustion_state = 0;
     self->unk_C4 = false;
-    self->unk_C5 = false;
+    self->input_block_frames = 0;
     FarmerEntityInitNoOp(self);
     u16 anim = SelectFarmerAnimation(self);
     if (self->anim_id != anim)
@@ -1502,7 +1502,7 @@ EC bool FarmerEntity_IsExhaustionAnimationPending(FarmerEntity const * self)
 EC void func_08025018(FarmerEntity * self, u32 argument) ENTITY_CODE(08025018);
 EC void func_08025018(FarmerEntity * self, u32 argument)
 {
-    self->unk_C1 = false;
+    self->idle_this_frame = false;
     if (!self->update_paused)
     {
         if (self->consume_animation_active)
