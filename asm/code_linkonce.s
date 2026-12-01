@@ -4682,6 +4682,7 @@ func_080D7F9C: @ 0x080D7F9C
 .L080D8174: .4byte 0x00001BD8
 	.endif
 
+	.ifndef NONMATCHING
 	thumb_func_start sub_080D8178
 sub_080D8178: @ 0x080D8178
 	push {r4, r5, r6, r7, lr}
@@ -10455,6 +10456,7 @@ func_080DB0CC:
 	bx r1
 	.align 2, 0
 .L080DB0E8: .4byte 0x000004DC
+	.endif
 
 	.ifndef NONMATCHING
 	.section .text.linkonce.before_npc_wrappers.080DB238, "ax", %progbits
@@ -11766,6 +11768,7 @@ func_080DDC78: @ 0x080DDC78
 	bx r0
 
 	.endif
+	.ifndef NONMATCHING
 	.section .text.linkonce.after_npc_wrappers.080DE298, "ax", %progbits
 
 	thumb_func_start func_080DE298
@@ -15430,6 +15433,7 @@ sub_080DFE84: @ 0x080DFE84
 	bx r1
 	.align 2, 0
 
+	.endif
 	.ifndef NONMATCHING
 	thumb_func_start func_080E0094
 func_080E0094: @ 0x080E0094
