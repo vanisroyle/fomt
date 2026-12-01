@@ -74,6 +74,7 @@
 
     .section .text.entities_part2.0802F0EC,"ax",%progbits
 
+    .ifndef NONMATCHING
     thumb_func_start func_0802F0EC
 func_0802F0EC: @ 0x0802F0EC
     push {r4, r5, r6, r7, lr}
@@ -1399,6 +1400,7 @@ func_0802F0EC: @ 0x0802F0EC
     ldr r3, .L0802FC10 @ =0x0000034F
     movs r4, #0
     str r3, [sp, #0x64]
+    .endif
 
     thumb_func_start sub_0802FBFC
 sub_0802FBFC: @ 0x0802FBFC

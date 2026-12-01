@@ -656,6 +656,7 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D7118") void AllocationTre
         self->empty = 0;
     }
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_animal_assignment.080D7118,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_animal_assignment.080D7240") void AllocationTreeFourLeafSubtree_MarkRangeEmpty(LinkonceAllocationNode<2> * self, u32 start, u32 count)
@@ -764,6 +765,7 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D734C") void AllocationTre
         self->empty = first->empty && AllocationBranchChildIsEmpty(self);
     }
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_animal_assignment.080D734C,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_animal_assignment.080D73E4") u32 AllocationTreeLeafPair_AllocateBlock(LinkonceAllocationNode<1> * self, u32 order)
@@ -1489,6 +1491,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4438") MapTileCacheSnapshot * C
         register MapTileCacheLayer * destinationLayer asm("r1") = layer;
         register MapTileCacheLayer const * sourceLayer asm("r0") = incoming;
         asm("" : "+l"(destinationLayer), "+l"(sourceLayer));
+        // Copy the layer in three-word transfers, advancing both pointers.
         asm volatile(
             "ldmia %0!, {r5, r6, r7}\n\tstmia %1!, {r5, r6, r7}\n\t"
             "ldmia %0!, {r5, r6, r7}\n\tstmia %1!, {r5, r6, r7}\n\t"
@@ -1523,6 +1526,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4438") MapTileCacheSnapshot * C
     asm volatile("" : "=l"(savedLayerCopyRegisters));
     return output;
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_farm_report.080E4438,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC void GameState_Destroy(void *, u32) ALIAS(DestroyExpandedSaveState);

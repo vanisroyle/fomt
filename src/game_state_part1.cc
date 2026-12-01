@@ -976,7 +976,7 @@ EC void SECTION(".text.game_state_08011934") GameState_AppendLivestockStateNames
     for (u32 i = 0; i < capacity; i++)
     {
         Chicken const * animal = self->saveData->farm.coop.GetChicken(i);
-        if (animal == nullptr || GetLivestockStatus(animal) != state)
+        if (animal == nullptr || animal->method_0809B514() != state)
             continue;
         if (first)
             first = 0;
@@ -994,7 +994,7 @@ EC void SECTION(".text.game_state_08011934") GameState_AppendLivestockStateNames
     for (u32 i = 0; i < capacity; i++)
     {
         Cow const * animal = self->saveData->farm.barn.GetCow(i);
-        if (animal == nullptr || GetLivestockStatus(animal) != state)
+        if (animal == nullptr || animal->method_0809B514() != state)
             continue;
         if (first)
             first = 0;
@@ -1011,7 +1011,7 @@ EC void SECTION(".text.game_state_08011934") GameState_AppendLivestockStateNames
     for (u32 i = 0; i < capacity; i++)
     {
         Sheep const * animal = self->saveData->farm.barn.GetSheep(i);
-        if (animal == nullptr || GetLivestockStatus(animal) != state)
+        if (animal == nullptr || animal->method_0809B514() != state)
             continue;
         if (first)
             first = 0;
@@ -2469,7 +2469,7 @@ EC void SECTION(".text.game_state_080168D4") GameScript_RelocateSelectedAnimalAc
             actor->vfunc_20();
         if (actor == nullptr)
             return;
-        actor->SetLocation(2, 0x2F0, 0x84);
+        actor->AEntity::SetLocation(2, 0x2F0, 0x84);
         break;
     case 1:
     case 2:
@@ -2487,7 +2487,7 @@ EC void SECTION(".text.game_state_080168D4") GameScript_RelocateSelectedAnimalAc
         if (actor == nullptr)
             return;
         Vec2 position = barn->method_0800D074(index);
-        actor->SetLocation(0x25, position.x, position.y);
+        actor->AEntity::SetLocation(0x25, position.x, position.y);
         break;
     }
     case 3:
@@ -2505,7 +2505,7 @@ EC void SECTION(".text.game_state_080168D4") GameScript_RelocateSelectedAnimalAc
         if (actor == nullptr)
             return;
         Vec2 position = coop->method_0800C6F0(index);
-        actor->SetLocation(0x11, position.x, position.y);
+        actor->AEntity::SetLocation(0x11, position.x, position.y);
         break;
     }
     case 4:
@@ -2517,7 +2517,7 @@ EC void SECTION(".text.game_state_080168D4") GameScript_RelocateSelectedAnimalAc
             actor->vfunc_20();
         if (actor == nullptr)
             return;
-        actor->SetLocation(2, 0x17E, 0x52);
+        actor->AEntity::SetLocation(2, 0x17E, 0x52);
         break;
     }
 }
@@ -2963,17 +2963,19 @@ struct GameStateTransitionIconSpec
     u32 : 16;
 };
 
+extern u8 const vtable_unk_080E5EC4[];
 extern u8 const vtable_unk_080E6038[];
 extern u8 const vtable_unk_080E602C[];
 EC void InitializeMapSceneContents(void * contents, void ** contentsRef);
 EC u32 GameStateGetTimeOfDayBand(GameStateMapSceneInitView const & scene, u32 hour);
 EC u32 func_0800E324(u8 const * state);
-EC void func_0800E924(void * out, Farmer const & farmer);
 EC u32 GetMapTimePalette(u32 hour, u32 minute, u32 variant, u32 band);
 EC void LoadMapAtLocation(u32 * map_view, void const * location, u32 band, u32 amount, u32 complement);
 EC void * __builtin_vec_new(u32 size);
+EC void * __builtin_new(u32 size);
+EC void GameStateMap_BuildFarmTerrain(u32 * terrain, Farm * farm, u8 flag);
 EC bool HasPendingScriptEvents(u8 const * events);
-EC u32 GameScript_IsMusicActive(void * script);
+EC u32 GameScript_IsMusicActive(GameStateScript & script);
 EC void GameStateRefreshMapMusic(GameStateMapSceneInitView & scene);
 EC void * InitializeFixedSpriteOverlay(void * storage, GameStateMapSceneInitView & scene);
 EC void DestroyFixedSpriteOverlay(void * overlay, u32 flags);
@@ -2990,7 +2992,7 @@ EC void InitializeMapSpriteSinglePalette(void * storage, GameStateMapSceneInitVi
 EC void GameStateEnableEntities(GameStateMapSceneInitView & scene);
 EC void GameStateDisableEntities(GameStateMapSceneInitView & scene);
 
-EC GameStateMapSceneInitView * SECTION(".text.game_state_080175B4") GameStateMapScene_Initialize(
+EC SECTION(".text.game_state_080175B4") GameStateMapSceneInitView * GameStateMapScene_Initialize(
     GameStateMapSceneInitView * scene, u8 * state, void * script, void ** viewRef, u8 restoreEvents)
 {
     scene->vtable = vtable_unk_080E6038;
@@ -3026,14 +3028,14 @@ EC GameStateMapSceneInitView * SECTION(".text.game_state_080175B4") GameStateMap
         scene->transition_icons[i] = nullptr;
     scene->day_update_requested = false;
 
-    u8 position[0x10];
-    func_0800E924(position, *reinterpret_cast<Farmer const *>(state + 0x1BD8));
+    ActorLocation position = func_0800E924(*reinterpret_cast<Farmer const *>(state + 0x1BD8));
     LoadMapAtLocation(
-        scene->map_view, position, scene->daylight_band, scene->daylight_amount, 0x1E - scene->daylight_amount);
+        scene->map_view, &position, scene->daylight_band, scene->daylight_amount, 0x1E - scene->daylight_amount);
     if (scene->map_view[0] != 2)
         GameStateMap_BuildFarmTerrain(reinterpret_cast<u32 *>(scene->farm_terrain),
             reinterpret_cast<Farm *>(state + 0x14), func_0800E324(state + 0x10) == 3);
-    if (restoreEvents && !(HasPendingScriptEvents(state + 0x214C) && (u8) GameScript_IsMusicActive(scene->script)))
+    if (restoreEvents && !(HasPendingScriptEvents(state + 0x214C) &&
+        (u8) GameScript_IsMusicActive(*reinterpret_cast<GameStateScript *>(scene->script))))
         GameStateRefreshMapMusic(*scene);
 
     void * overlay = InitializeFixedSpriteOverlay(__builtin_new(0xA0), *scene);
@@ -3094,8 +3096,8 @@ EC GameStateMapSceneInitView * SECTION(".text.game_state_080175B4") GameStateMap
         void * cell = reinterpret_cast<u8 *>(scene) + 0xDE4;
         void ** methods = *reinterpret_cast<void ***>(cell);
         GameStateTransitionIconClip clip;
-        reinterpret_cast<GameStateTransitionIconLoader>(methods[3])(&clip, cell, spec->resource);
-        reinterpret_cast<GameStateTransitionIconApplier>(methods[4])(icon + 0x28, cell, *clip.keyframes);
+        (*reinterpret_cast<GameStateTransitionIconLoader *>(methods + 3))(&clip, cell, spec->resource);
+        (*reinterpret_cast<GameStateTransitionIconApplier *>(methods + 4))(icon + 0x28, cell, *clip.keyframes);
         icon[0x48] = spec->kind;
         void * previous = scene->transition_icons[i];
         if (icon != previous && previous != nullptr)
@@ -3621,10 +3623,15 @@ EC void NAKED SECTION(".text.game_state_080175B4") GameStateMapScene_Initialize(
 // 0x080179CC
 #if defined(NONMATCHING) && NONMATCHING != 0
 
-extern u8 const vtable_unk_080E5EC4[];
+struct G1NpcRoster;
+struct SavedScriptEvents;
 extern u8 const vtable_unk_080E61A0[];
 EC void __builtin_vec_delete(void * data);
 EC void __builtin_delete(void * data);
+EC void func_0800ED2C(Farmer & self);
+EC u32 func_080A45A8(Location const * location);
+EC void ApplyRosterLitteringPenalty(G1NpcRoster * roster, Location const * location, SavedScriptEvents const * state);
+EC void DestroyGameStateMapOverlay(GameStateMapOverlay * overlay, u32 flags);
 EC void DestroyMapSceneContents(void * contents, u32 flags);
 EC GameStateAudioList * GameStateGetAudioList(GameStateMapSceneCleanupView & scene);
 EC void GameStateQueueScriptEvent(GameStateMapSceneCleanupView & scene, GameStateScriptEvent const & event, u32 queue);
@@ -4149,6 +4156,7 @@ struct GameStateDialogueResourcePool
     void * state;
 };
 
+EC void * __builtin_new(u32 size);
 EC void TilePool_Initialize(GameStateDialogueTilePool * pool);
 EC void TilePool_Destroy(GameStateDialogueTilePool * pool, u32 mode);
 EC void ResourcePool_Initialize(GameStateDialogueResourcePool * pool);

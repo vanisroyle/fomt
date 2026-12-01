@@ -1347,9 +1347,11 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D6A80") u8 * CopySavedRuck
     asm("" : "+l"(output), "+l"(input));
     register u32 zero asm("r0") = 0;
     register u32 * itemSlot asm("r2") = reinterpret_cast<u32 *>(output);
+    // Clear the destination item count and advance to the item array.
     asm("stmia %0!, {%1}" : "+l"(itemSlot) : "l"(zero) : "memory");
     register u32 const * itemStart asm("r0") = reinterpret_cast<u32 const *>(input);
     register u32 itemCount asm("r5");
+    // Load the source item count and advance to the item array.
     asm("ldmia %0!, {%1}" : "+l"(itemStart), "=l"(itemCount) : : "memory");
     register u32 const * itemEnd asm("r1") = reinterpret_cast<u32 const *>(itemCount * 4 + reinterpret_cast<u32>(itemStart));
     asm("" : "+l"(itemEnd));
@@ -1601,15 +1603,18 @@ EC SECTION(".text.linkonce.after_farm_report.080E21E0") void RebalanceMenuResour
 }
 LINKONCE_END(".text.linkonce.after_farm_report.080E21E0")
 
+// Load a resource byte offset from the scene's Thumb literal pool.
+#define LOAD_SCENE_RESOURCE_OFFSET(output, offset) asm("ldr %0, =" #offset : "=l"(output))
+
 EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack11Scene(u8 * scene, u32 flags)
 {
     register u8 * context asm("r5") = scene;
     u32 releaseFlags = flags;
     asm("" : "+l"(context), "+l"(releaseFlags));
     register u32 offset asm("r1");
-    asm("ldr %0, =0x888" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x888);
     DestroyTileResourcePack11(reinterpret_cast<TileResource *>(context + offset), 2);
-    asm("ldr %0, =0x82C" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x82C);
     TaskNode_Destroy(context + offset, 2);
     offset = 0x820;
     asm("" : "+l"(offset));
@@ -1623,7 +1628,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x7e4" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x7e4);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -1638,7 +1643,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x7bc" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x7bc);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -1670,7 +1675,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         }
     }
 
-    asm("ldr %0, =0x6f4" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x6f4);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -1683,7 +1688,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x6f4" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x6f4);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -1719,7 +1724,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         }
     }
 
-    asm("ldr %0, =0x62c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x62c);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -1732,7 +1737,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x62c" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x62c);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -1768,7 +1773,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         }
     }
 
-    asm("ldr %0, =0x564" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x564);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -1781,7 +1786,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x564" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x564);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -1817,7 +1822,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         }
     }
 
-    asm("ldr %0, =0x52c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x52c);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -1832,7 +1837,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x504" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x504);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -1847,7 +1852,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x4dc" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x4dc);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -1862,7 +1867,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x4b4" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x4b4);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -1877,7 +1882,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x48c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x48c);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -1892,7 +1897,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x464" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x464);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -1907,7 +1912,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x43c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x43c);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -1928,7 +1933,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
             (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
     }
 
-    asm("ldr %0, =0x434" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x434);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -1949,7 +1954,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
             (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
     }
 
-    asm("ldr %0, =0x42c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x42c);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -1970,7 +1975,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
             (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
     }
 
-    asm("ldr %0, =0x424" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x424);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -1991,7 +1996,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
             (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
     }
 
-    asm("ldr %0, =0x41c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x41c);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -2005,13 +2010,12 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
     register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
     asm("" : "+l"(slot));
     void * window = *slot;
-    register void * messageWindow asm("r0") = window;
-    register u8 * savedContext asm("r5") = context;
-    register u32 savedFlags asm("r7") = releaseFlags;
-    asm volatile("cmp %0, #0\n\tbeq 1f\n\tmov r1, #3\n\tbl DestroyMessageWindow\n1:\n\tadd r0, %1, #0\n\tadd r1, %2, #0\n\tbl HardwareContext_Destroy"
-        : "+l"(messageWindow) : "l"(savedContext), "l"(savedFlags) : "r1", "r2", "r3", "lr", "cc", "memory");
+    if (window)
+        DestroyMessageWindow(window, 3);
+    HardwareContext_Destroy(context, releaseFlags);
 }
 
+// Flush scene resource offsets into the final literal pool.
 asm(".pushsection .text.linkonce.after_farm_report.080E4564,\"ax\",%progbits\n.ltorg\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFestivalHardwareScene(u8 * scene, u32 flags)
@@ -2021,7 +2025,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
     asm("" : "+l"(context), "+l"(releaseFlags));
     register u32 offset asm("r1");
 
-    asm("ldr %0, =0xaec" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0xaec);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2034,7 +2038,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0xaec" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0xaec);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2045,14 +2049,14 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         }
     }
 
-    asm("ldr %0, =0xac8" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0xac8);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0xaa4" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0xaa4);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -2069,14 +2073,14 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0xa7c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0xa7c);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0xa34" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0xa34);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2089,7 +2093,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0xa34" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0xa34);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2110,7 +2114,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x9e8" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x9e8);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2123,7 +2127,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x9e8" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x9e8);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2134,7 +2138,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         }
     }
 
-    asm("ldr %0, =0x9e4" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x9e4);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -2151,21 +2155,21 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x9bc" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x9bc);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x998" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x998);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x994" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x994);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -2182,14 +2186,14 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x96c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x96c);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x924" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x924);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2202,7 +2206,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x924" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x924);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2213,7 +2217,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         }
     }
 
-    asm("ldr %0, =0x91c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x91c);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2226,7 +2230,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x91c" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x91c);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2237,14 +2241,14 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         }
     }
 
-    asm("ldr %0, =0x8f8" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x8f8);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x8f4" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x8f4);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
@@ -2261,14 +2265,14 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x8cc" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x8cc);
     {
         register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(slot));
         __builtin_delete(*slot);
     }
 
-    asm("ldr %0, =0x884" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x884);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2281,7 +2285,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x884" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x884);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2292,7 +2296,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         }
     }
 
-    asm("ldr %0, =0x87c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x87c);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2305,7 +2309,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x87c" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x87c);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2345,7 +2349,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         }
     }
 
-    asm("ldr %0, =0x7b4" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x7b4);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2358,7 +2362,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x7b4" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x7b4);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2369,7 +2373,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         }
     }
 
-    asm("ldr %0, =0x7ac" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x7ac);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2382,7 +2386,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x7ac" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x7ac);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2393,7 +2397,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         }
     }
 
-    asm("ldr %0, =0x7a4" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x7a4);
     {
         register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
         asm("" : "+l"(start), "+l"(offset));
@@ -2406,7 +2410,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             if (start != cursor)
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x7a4" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x7a4);
                 register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
                 asm("" : "+l"(first));
                 do
@@ -2430,7 +2434,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             (*reinterpret_cast<ResourceDestroy **>(child + 8))[3](child, 3);
     }
 
-    asm("ldr %0, =0x79c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x79c);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -2453,7 +2457,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
     }
 
-    asm("ldr %0, =0x794" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x794);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -2476,7 +2480,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
     }
 
-    asm("ldr %0, =0x78c" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x78c);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -2499,7 +2503,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
     }
 
-    asm("ldr %0, =0x784" : "=l"(offset));
+    LOAD_SCENE_RESOURCE_OFFSET(offset, 0x784);
     {
         register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
         asm("" : "+l"(slot));
@@ -2523,7 +2527,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
     }
 
     register u32 childOffset asm("r0");
-    asm("ldr %0, =0x77C" : "=l"(childOffset));
+    LOAD_SCENE_RESOURCE_OFFSET(childOffset, 0x77C);
     register TileResource * last asm("r4") = reinterpret_cast<TileResource *>(context + childOffset);
     asm("" : "+l"(last));
     register u8 * child asm("r1") = *reinterpret_cast<u8 **>(last);
@@ -2532,7 +2536,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
         (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
 
     {
-        asm("ldr %0, =0x73c" : "=l"(offset));
+        LOAD_SCENE_RESOURCE_OFFSET(offset, 0x73c);
         register TileResource * first asm("r0") = reinterpret_cast<TileResource *>(context + offset);
         asm("" : "+l"(first));
         if (first)
@@ -2552,7 +2556,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
     }
 
     {
-        asm("ldr %0, =0x72c" : "=l"(offset));
+        LOAD_SCENE_RESOURCE_OFFSET(offset, 0x72c);
         register TileResource * first asm("r0") = reinterpret_cast<TileResource *>(context + offset);
         asm("" : "+l"(first));
         if (first)
@@ -2562,10 +2566,11 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
             last = reinterpret_cast<TileResource *>(context + offset);
             asm("" : "+l"(last));
 
+            // Branch over the literal pool without changing the range comparison flags.
             asm volatile("cmp %0, %1\n\tb 1f\n\t.ltorg\n1:\n\tbeq 2f" : : "l"(first), "l"(last) : "cc", "memory");
             {
                 register u32 startOffset asm("r0");
-                asm("ldr %0, =0x72C" : "=l"(startOffset));
+                LOAD_SCENE_RESOURCE_OFFSET(startOffset, 0x72C);
                 register TileResource * stop asm("r6") = reinterpret_cast<TileResource *>(context + startOffset);
                 asm("" : "+l"(stop));
 
@@ -2576,13 +2581,14 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
                     ResourceHandles_Destroy(last, 2);
                 } while (stop != last);
             }
+            // Skip the release loop when the resource range is empty.
             asm volatile("2:" : : : "memory");
         }
     }
 
     {
         register u32 singleOffset asm("r1");
-        asm("ldr %0, =0x724" : "=l"(singleOffset));
+        LOAD_SCENE_RESOURCE_OFFSET(singleOffset, 0x724);
         last = reinterpret_cast<TileResource *>(context + singleOffset);
         asm("" : "+l"(last));
 
@@ -2592,7 +2598,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
 
     {
         register u32 singleOffset asm("r0");
-        asm("ldr %0, =0x71c" : "=l"(singleOffset));
+        LOAD_SCENE_RESOURCE_OFFSET(singleOffset, 0x71c);
         last = reinterpret_cast<TileResource *>(context + singleOffset);
         asm("" : "+l"(last));
 
@@ -2608,14 +2614,15 @@ EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFesti
     register void ** windowSlot asm("r0") = reinterpret_cast<void **>(context + windowOffset);
     asm("" : "+l"(windowSlot));
     void * window = *windowSlot;
-    register void * messageWindow asm("r0") = window;
-    register u8 * savedContext asm("r5") = context;
-    register u32 savedFlags asm("r7") = releaseFlags;
-    asm volatile("cmp %0, #0\n\tbeq 1f\n\tmov r1, #3\n\tbl DestroyMessageWindow\n1:\n\tadd r0, %1, #0\n\tadd r1, %2, #0\n\tbl HardwareContext_Destroy"
-        : "+l"(messageWindow) : "l"(savedContext), "l"(savedFlags) : "r1", "r2", "r3", "lr", "cc", "memory");
+    if (window)
+        DestroyMessageWindow(window, 3);
+    HardwareContext_Destroy(context, releaseFlags);
 }
 
+// Flush scene resource offsets into the final literal pool.
 asm(".pushsection .text.linkonce.after_farm_report.080E4940,\"ax\",%progbits\n.ltorg\n.popsection");
+
+#undef LOAD_SCENE_RESOURCE_OFFSET
 
 EC SECTION(".text.linkonce.after_farm_report.080E4D50") void DestroyResourcePack9Scene(u8 * scene, u32 flags)
 {

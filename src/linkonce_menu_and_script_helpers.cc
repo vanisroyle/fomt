@@ -586,6 +586,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
         asm("" : "+l"(rows));
         register u32 zero asm("r2") = 0;
         i32 initialY;
+        // Load the first row's signed Y coordinate using a register offset.
         asm("ldrsh %0, [%1, %2]" : "=l"(initialY) : "l"(rows), "l"(zero));
         register i32 top asm("r0") = initialY + 48;
         asm("" : "+l"(top));
@@ -599,6 +600,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
         asm("" : "+l"(scroll));
         register u32 zeroThreshold asm("r2");
         register i32 scrollY asm("r1");
+        // Load the signed scroll position and retain the zero offset.
         asm("mov %1, #0\n\tldrsh %0, [%2, %1]" : "=l"(scrollY), "=&l"(zeroThreshold) : "l"(scroll));
         if (top < scrollY)
         {
@@ -651,6 +653,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
             cursorOffset += rowOffset;
             asm("" : "+l"(cursorOffset));
             register FarmReportSpriteRow * row asm("r5");
+            // Add the scaled row offset to the scene base address.
             asm("add %0, %1, %2" : "=l"(row) : "l"(cursorOffset), "l"(context));
             do
             {
@@ -658,11 +661,13 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
                 register u32 zeroY asm("r3") = 0;
                 asm("" : "+l"(zeroY));
                 register i32 yPosition asm("r1");
+                // Load the current row's signed Y coordinate.
                 asm("ldrsh %0, [%1, %2]" : "=l"(yPosition) : "l"(row), "l"(zeroY));
                 register i16 * scrollBase asm("r2") = viewport;
                 asm("" : "+l"(scrollBase));
                 register u32 zeroScroll asm("r3") = 0;
                 register i32 bottom asm("r0");
+                // Load the signed scroll position for the clipping test.
                 asm("ldrsh %0, [%1, %2]" : "=l"(bottom) : "l"(scrollBase), "l"(zeroScroll));
                 if (yPosition <= bottom + 160)
                 {
@@ -670,11 +675,13 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
                     asm("" : "+l"(oam));
                     register u32 zeroRow asm("r0") = 0;
                     register i32 y asm("r2");
+                    // Sign-extend the row's Y coordinate before clipping.
                     asm("ldrsh %0, [%1, %2]" : "=l"(y) : "l"(row), "l"(zeroRow));
                     register i16 * scrollPtr asm("r1") = viewport;
                     asm("" : "+l"(scrollPtr));
                     register u32 zeroViewport asm("r3") = 0;
                     register i32 scrolledY asm("r0");
+                    // Load the signed scroll position for the sprite coordinate.
                     asm("ldrsh %0, [%1, %2]" : "=l"(scrolledY) : "l"(scrollPtr), "l"(zeroViewport));
                     y -= scrolledY;
 
@@ -721,6 +728,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
         asm("" : "+l"(rows));
         register u32 zero asm("r1") = 0;
         i32 initialY;
+        // Load the first row's signed Y coordinate using a register offset.
         asm("ldrsh %0, [%1, %2]" : "=l"(initialY) : "l"(rows), "l"(zero));
         register i32 top asm("r0") = initialY + 48;
         asm("" : "+l"(top));
@@ -734,6 +742,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
         asm("" : "+l"(scroll));
         register u32 zeroThreshold asm("r3");
         register i32 scrollY asm("r1");
+        // Load the signed scroll position and retain the zero offset.
         asm("mov %1, #0\n\tldrsh %0, [%2, %1]" : "=l"(scrollY), "=&l"(zeroThreshold) : "l"(scroll));
         if (top < scrollY)
         {
@@ -781,6 +790,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
             cursorOffset += rowOffset;
             asm("" : "+l"(cursorOffset));
             register FarmReportSpriteRow * row asm("r6");
+            // Add the scaled row offset to the scene base address.
             asm("add %0, %1, %2" : "=l"(row) : "l"(cursorOffset), "l"(context));
             do
             {
@@ -788,11 +798,13 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
                 register u32 zeroY asm("r3") = 0;
                 asm("" : "+l"(zeroY));
                 register i32 yPosition asm("r1");
+                // Load the current row's signed Y coordinate.
                 asm("ldrsh %0, [%1, %2]" : "=l"(yPosition) : "l"(row), "l"(zeroY));
                 register i16 * scrollBase asm("r2") = viewport;
                 asm("" : "+l"(scrollBase));
                 register u32 zeroScroll asm("r3") = 0;
                 register i32 bottom asm("r0");
+                // Load the signed scroll position for the clipping test.
                 asm("ldrsh %0, [%1, %2]" : "=l"(bottom) : "l"(scrollBase), "l"(zeroScroll));
                 if (yPosition <= bottom + 160)
                 {
@@ -800,11 +812,13 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
                     asm("" : "+l"(oam));
                     register u32 zeroRow asm("r0") = 0;
                     register i32 y asm("r2");
+                    // Sign-extend the row's Y coordinate before clipping.
                     asm("ldrsh %0, [%1, %2]" : "=l"(y) : "l"(row), "l"(zeroRow));
                     register i16 * scrollPtr asm("r1") = viewport;
                     asm("" : "+l"(scrollPtr));
                     register u32 zeroViewport asm("r3") = 0;
                     register i32 scrolledY asm("r0");
+                    // Load the signed scroll position for the sprite coordinate.
                     asm("ldrsh %0, [%1, %2]" : "=l"(scrolledY) : "l"(scrollPtr), "l"(zeroViewport));
                     y -= scrolledY;
 
@@ -843,13 +857,15 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
 
     return true;
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_childhood_memory.080E1A70,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_childhood_memory.080E1C70") bool DrawHarvestSpriteReportRows(u8 * scene)
 {
     register u8 * context asm("r7");
     register u8 * display asm("r0") = scene;
-    asm volatile("add %0, %1, #0\n\tbl func_08076EA8" : "=l"(context), "+l"(display) : : "r1", "r2", "r3", "lr", "cc", "memory");
+    context = display;
+    DrawFarmReportPanel(context);
 
     register u32 indexSeed asm("r0") = 0;
     asm("" : "+l"(indexSeed));
@@ -861,6 +877,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1C70") bool DrawHarvestSpr
     asm("" : "+l"(rows));
     register u32 zero asm("r2") = 0;
     i32 initialY;
+    // Load the first row's signed Y coordinate using a register offset.
     asm("ldrsh %0, [%1, %2]" : "=l"(initialY) : "l"(rows), "l"(zero));
     register i32 top asm("r0") = initialY + 48;
     asm("" : "+l"(top));
@@ -874,6 +891,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1C70") bool DrawHarvestSpr
     asm("" : "+l"(scroll));
     register u32 zeroThreshold asm("r2");
     register i32 scrollY asm("r1");
+    // Load the signed scroll position and retain the zero offset.
     asm("mov %1, #0\n\tldrsh %0, [%2, %1]" : "=l"(scrollY), "=&l"(zeroThreshold) : "l"(scroll));
     if (top < scrollY)
     {
@@ -920,17 +938,20 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1C70") bool DrawHarvestSpr
         cursorOffset += rowOffset;
         asm("" : "+l"(cursorOffset));
         register FarmReportSpriteRow * row asm("r5");
+        // Add the scaled row offset to the scene base address.
         asm("add %0, %1, %2" : "=l"(row) : "l"(cursorOffset), "l"(context));
         do
         {
             register u32 zeroY asm("r3") = 0;
             asm("" : "+l"(zeroY));
             register i32 yPosition asm("r1");
+            // Load the current row's signed Y coordinate.
             asm("ldrsh %0, [%1, %2]" : "=l"(yPosition) : "l"(row), "l"(zeroY));
             register i16 * scrollBase asm("r2") = viewport;
             asm("" : "+l"(scrollBase));
             register u32 zeroScroll asm("r3") = 0;
             register i32 bottom asm("r0");
+            // Load the signed scroll position for the clipping test.
             asm("ldrsh %0, [%1, %2]" : "=l"(bottom) : "l"(scrollBase), "l"(zeroScroll));
             if (yPosition <= bottom + 160)
             {
@@ -938,11 +959,13 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1C70") bool DrawHarvestSpr
                 asm("" : "+l"(oam));
                 register u32 zeroRow asm("r0") = 0;
                 register i32 y asm("r2");
+                // Sign-extend the row's Y coordinate before clipping.
                 asm("ldrsh %0, [%1, %2]" : "=l"(y) : "l"(row), "l"(zeroRow));
                 register i16 * scrollPtr asm("r1") = viewport;
                 asm("" : "+l"(scrollPtr));
                 register u32 zeroViewport asm("r3") = 0;
                 register i32 scrolledY asm("r0");
+                // Load the signed scroll position for the sprite coordinate.
                 asm("ldrsh %0, [%1, %2]" : "=l"(scrolledY) : "l"(scrollPtr), "l"(zeroViewport));
                 y -= scrolledY;
                 FarmReportSpriteAttributes returned = BuildFarmReportSpriteAttributes(row->tile, y, 5, 1, 1, 0, 0);
@@ -981,6 +1004,7 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1C70") bool DrawHarvestSpr
     asm volatile("" : "=l"(savedRegisters));
     return true;
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_childhood_memory.080E1C70,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC void DestroyFarmReportTask(void *, u32) asm("func_08075DEC");
@@ -1071,6 +1095,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E1E28") void DestroyFarmReportSc
         (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
     HardwareContext_Destroy(scene, destructionFlags);
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_farm_report.080E1E28,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E1FAC") void DestroyFarmReportWindowResourcePairs(u8 * panel, u32 flags)
@@ -1214,6 +1239,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E2390") MenuResourceInsertResult
                 register MenuResourceKey const * keyForCall asm("r7") = key;
                 register MenuResourceNode * hintForCall asm("r5") = hint;
                 register MenuResourceNode * parentForCall asm("r4") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
                 asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportResourceNode"
                     :
                     : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1246,6 +1272,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E2390") MenuResourceInsertResult
             register MenuResourceKey const * keyForCall asm("r7") = item;
             register MenuResourceNode * hintForCall asm("r5") = hint;
             register MenuResourceNode * parentForCall asm("r4") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
             asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportResourceNode"
                 :
                 : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1266,6 +1293,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E2390") MenuResourceInsertResult
     }
     return result;
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_farm_report.080E2390,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E28BC") MenuResourceInsertResult * InsertUniqueFarmReportDetailResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
@@ -1325,6 +1353,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E28BC") MenuResourceInsertResult
                 register MenuResourceKey const * keyForCall asm("r7") = key;
                 register MenuResourceNode * hintForCall asm("r5") = hint;
                 register MenuResourceNode * parentForCall asm("r4") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
                 asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportDetailResourceNode"
                     :
                     : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1357,6 +1386,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E28BC") MenuResourceInsertResult
             register MenuResourceKey const * keyForCall asm("r7") = item;
             register MenuResourceNode * hintForCall asm("r5") = hint;
             register MenuResourceNode * parentForCall asm("r4") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
             asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportDetailResourceNode"
                 :
                 : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1377,6 +1407,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E28BC") MenuResourceInsertResult
     }
     return result;
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_farm_report.080E28BC,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E4304") MenuResourceInsertResult * InsertUniqueMapTileCacheResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
@@ -1436,6 +1467,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4304") MenuResourceInsertResult
                 register MenuResourceKey const * keyForCall asm("r7") = key;
                 register MenuResourceNode * hintForCall asm("r5") = hint;
                 register MenuResourceNode * parentForCall asm("r4") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
                 asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertSelectionMenuResourceNode"
                     :
                     : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1468,6 +1500,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4304") MenuResourceInsertResult
             register MenuResourceKey const * keyForCall asm("r7") = item;
             register MenuResourceNode * hintForCall asm("r5") = hint;
             register MenuResourceNode * parentForCall asm("r4") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
             asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertSelectionMenuResourceNode"
                 :
                 : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1488,6 +1521,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E4304") MenuResourceInsertResult
     }
     return result;
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_farm_report.080E4304,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E55B0") MenuResourceInsertResult * InsertUniqueScanlineMenuResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
@@ -1547,6 +1581,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E55B0") MenuResourceInsertResult
                 register MenuResourceKey const * keyForCall asm("r7") = key;
                 register MenuResourceNode * hintForCall asm("r5") = hint;
                 register MenuResourceNode * parentForCall asm("r4") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
                 asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertScanlineMenuResourceNode"
                     :
                     : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1579,6 +1614,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E55B0") MenuResourceInsertResult
             register MenuResourceKey const * keyForCall asm("r7") = item;
             register MenuResourceNode * hintForCall asm("r5") = hint;
             register MenuResourceNode * parentForCall asm("r4") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
             asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertScanlineMenuResourceNode"
                 :
                 : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1599,6 +1635,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E55B0") MenuResourceInsertResult
     }
     return result;
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_farm_report.080E55B0,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E2294") MenuResourceNode ** InsertFarmReportResourceNode(MenuResourceNode ** result, MenuResourceIndex * tree, MenuResourceNode * hint, MenuResourceNode * position, MenuResourceKey const * input, u32 forceRight)
