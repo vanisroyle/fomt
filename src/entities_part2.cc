@@ -8740,9 +8740,10 @@ inline void ImpregnateTargetCow(FarmerEntity * self, u32 tool)
         &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
     FarmerEventRequest request;
     FarmerEventRequest * args = &request;
+    u32 no_argument = 0;
     args->id = result;
-    args->argument = 0;
-    (*dispatch)(game, args, 0);
+    args->argument = no_argument;
+    (*dispatch)(game, args, no_argument);
     self->farmer->unk_5C.SubtractAmount(1);
     self->state = 0;
 }
@@ -9474,9 +9475,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
             FarmerEventRequest request;
             FarmerEventRequest * args = &request;
+            u32 no_argument = 0;
             args->id = result;
-            args->argument = 0;
-            (*dispatch)(game, args, 0);
+            args->argument = no_argument;
+            (*dispatch)(game, args, no_argument);
             self->farmer->unk_5C.SubtractAmount(1);
             self->state = 0;
             return;
