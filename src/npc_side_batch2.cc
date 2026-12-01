@@ -349,20 +349,20 @@ EC Box GetLaunchedSpriteBounds(AEntity * self)
     return Box(x, y, 8, 8);
 }
 
-EC void func_08038110(AEntity * self);
+EC void UpdateJumpingNpcPhysics(AEntity * self);
 EC void UpdateLaunchedSideSprite(AEntity * self) NPC_EXTRA_CODE(08038300);
 EC void UpdateLaunchedSideSprite(AEntity * self)
 {
     if (self->unk_10.Get() != nullptr)
         self->unk_10.Get()->vfunc_0C();
-    func_08038110(self);
+    UpdateJumpingNpcPhysics(self);
 }
 
 EC void RefreshLaunchedSideSprite(AEntity * self, u32 value) NPC_EXTRA_CODE(08038320);
 EC void RefreshLaunchedSideSprite(AEntity * self, u32 value)
 {
     self->AEntity::vfunc_2C(value);
-    func_08038110(self);
+    UpdateJumpingNpcPhysics(self);
 }
 
 EC void * InitializeLaunchedSpriteRenderer(void * sprite, AEntity * self);
