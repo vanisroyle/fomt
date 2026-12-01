@@ -14,7 +14,8 @@ INCLUDE_DIRS := \
 SRC_DIR = src
 ASM_DIR = asm
 DATA_ASM_DIR = asm/data
-BUILD_DIR = build
+NONMATCHING ?= 0
+BUILD_DIR = build$(if $(filter-out 0,$(NONMATCHING)),-nonmatching)
 PYTHON ?= python3
 SCRIPTS_OVERFLOW_FROM ?= 1329
 VIETNAMESE_FONT ?= 0
@@ -59,10 +60,23 @@ CFLAGS   := -g -mthumb-interwork -Wimplicit -Wparentheses -Werror -O2 -fhex-asm
 CXXFLAGS := -quiet -fno-exceptions -fno-rtti -fvtable-thunks $(CFLAGS)
 ASFLAGS  := $(INCFLAGS) -I . -I include -mcpu=arm7tdmi
 
+ifneq ($(NONMATCHING),0)
+CPPFLAGS += -DNONMATCHING=$(NONMATCHING)
+ASFLAGS += --defsym NONMATCHING=1
+endif
+
 ROM := $(BUILD_NAME).gba
 ELF := $(ROM:.gba=.elf)
 MAP := $(ROM:.gba=.map)
 LDS := $(BUILD_NAME).lds
+
+# The nonmatching build compiles C bodies in place of matched asm, so code
+# sizes drift from the original ROM layout; relax the layout ASSERTs.
+ifeq ($(NONMATCHING),0)
+ROM_LDS := $(LDS)
+else
+ROM_LDS := $(BUILD_DIR)/$(BUILD_NAME).lds
+endif
 
 C_SRCS := $(wildcard $(SRC_DIR)/*.c $(SRC_DIR)/rt/*.c)
 C_OBJS := $(C_SRCS:%.c=$(BUILD_DIR)/%.o)
@@ -87,20 +101,22 @@ $(shell mkdir -p $(SUBDIRS))
 # ===========
 
 compare: $(ROM)
+ifeq ($(NONMATCHING),0)
 	sha1sum -c $(BUILD_NAME).sha1
+endif
 
 .PHONY: compare
 
 # The generator checks all editable inputs and only replaces changed outputs.
 $(BUILD_DIR)/assets/scripts.s: FORCE
-	@$(PYTHON) tools/assets/fomt_assets.py build --overflow-from $(SCRIPTS_OVERFLOW_FROM)
+	@$(PYTHON) tools/assets/fomt_assets.py build --overflow-from $(SCRIPTS_OVERFLOW_FROM) --output $(BUILD_DIR)/assets
 
 $(BUILD_DIR)/asm/data/data_080F1A80.o $(BUILD_DIR)/asm/data/data_0813B288.o: $(BUILD_DIR)/assets/scripts.s
 
 FONT_BINS := $(addprefix $(BUILD_DIR)/assets/font-,small.bin large.bin single.bin double.bin)
 
 $(BUILD_DIR)/assets/fonts.stamp: FORCE
-	@$(PYTHON) tools/assets/font_assets.py build $(if $(filter 1,$(VIETNAMESE_FONT)),--halfwidth,)
+	@$(PYTHON) tools/assets/font_assets.py build $(if $(filter 1,$(VIETNAMESE_FONT)),--halfwidth,) --output $(BUILD_DIR)/assets
 
 $(BUILD_DIR)/assets/vietnamese-mode.inc: $(BUILD_DIR)/assets/fonts.stamp
 	@test -f $@
@@ -115,7 +131,7 @@ $(FONT_BINS): $(BUILD_DIR)/assets/fonts.stamp
 $(BUILD_DIR)/asm/data/data_0813B288.o: $(BUILD_DIR)/assets/fonts.stamp $(FONT_BINS)
 
 $(BUILD_DIR)/assets/graphics.stamp: FORCE
-	@$(PYTHON) tools/assets/graphics_assets.py build
+	@$(PYTHON) tools/assets/graphics_assets.py build --output $(BUILD_DIR)/assets
 
 GRAPHICS_PRODUCTS := $(BUILD_DIR)/assets/graphics.s $(foreach part,tiles palette map,$(BUILD_DIR)/assets/graphics-$(part)-slot.bin $(BUILD_DIR)/assets/graphics-$(part)-overflow.bin)
 GRAPHICS_PRODUCTS += $(BUILD_DIR)/assets/graphics-portraits.bin
@@ -128,7 +144,7 @@ $(BUILD_DIR)/asm/data/data_0813B288.o: $(BUILD_DIR)/assets/graphics.stamp $(GRAP
 $(BUILD_DIR)/asm/data/data_080F9EB8.o: $(BUILD_DIR)/assets/graphics.stamp
 
 $(BUILD_DIR)/assets/audio.stamp: FORCE
-	@$(PYTHON) tools/assets/audio_assets.py build $(if $(AUDIO_OVERFLOW_SONG),--overflow-song $(AUDIO_OVERFLOW_SONG),)
+	@$(PYTHON) tools/assets/audio_assets.py build $(if $(AUDIO_OVERFLOW_SONG),--overflow-song $(AUDIO_OVERFLOW_SONG),) --output $(BUILD_DIR)/assets
 
 AUDIO_ASM := $(addprefix $(BUILD_DIR)/assets/audio-,bank.s voices.s table.s)
 
@@ -138,7 +154,7 @@ $(AUDIO_ASM): $(BUILD_DIR)/assets/audio.stamp
 $(BUILD_DIR)/src/sound_data.o $(BUILD_DIR)/asm/data/data_080F9EB8.o $(BUILD_DIR)/asm/data/data_0813B288.o: $(BUILD_DIR)/assets/audio.stamp $(AUDIO_ASM)
 
 $(BUILD_DIR)/assets/text-tables.stamp: FORCE $(BUILD_DIR)/assets/fonts.stamp $(BUILD_DIR)/assets/scripts.s
-	@$(PYTHON) tools/assets/text_tables.py build
+	@$(PYTHON) tools/assets/text_tables.py build --output $(BUILD_DIR)/assets
 
 $(BUILD_DIR)/src/item.o $(BUILD_DIR)/asm/data/data_080E8610.o $(BUILD_DIR)/asm/data/data_080F0348.o $(BUILD_DIR)/asm/data/data_080F9EB8.o: $(BUILD_DIR)/assets/text-tables.stamp
 $(BUILD_DIR)/src/item.o: ASFLAGS += -L
@@ -165,12 +181,19 @@ FORCE:
 # ROM from ELF
 %.gba: %.elf
 	$(OBJCOPY) -O binary $< $@
+ifeq ($(NONMATCHING),0)
 	@$(PYTHON) tools/assets/text_tables.py verify --built "$@" --elf "$<" || { rm -f "$@"; exit 1; }
+endif
+
+ifneq ($(NONMATCHING),0)
+$(ROM_LDS): $(LDS)
+	@sed 's/^\s*ASSERT(/ASSERT(1 || /' $(LDS) > $@
+endif
 
 # ELF
-$(ELF): $(ALL_OBJS) $(LDS)
-	@echo "LD $(LDS) $(ALL_OBJS:$(BUILD_DIR)/%=%)"
-	@cd $(BUILD_DIR) && $(LD) -T ../$(LDS) -Map ../$(MAP) -L../tools/agbcc/lib -lgcc -lc $(ALL_OBJS:$(BUILD_DIR)/%=%) -o ../$@
+$(ELF): $(ALL_OBJS) $(ROM_LDS)
+	@echo "LD $(ROM_LDS) $(ALL_OBJS:$(BUILD_DIR)/%=%)"
+	@cd $(BUILD_DIR) && $(LD) -T ../$(ROM_LDS) -Map ../$(MAP) -L../tools/agbcc/lib -lgcc -lc $(ALL_OBJS:$(BUILD_DIR)/%=%) -o ../$@
 	@$(STRIP) -N .gcc2_compiled. $(ELF)
 
 # C dependency file
