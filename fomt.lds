@@ -1793,6 +1793,8 @@ SECTIONS
         *(.gnu.linkonce.t.push_back__t8FixedVec2Z9ToolStackUl8G9ToolStack);
         *(.gnu.linkonce.t.push_front__t8FixedVec2Z9ToolStackUl8G9ToolStack);
         asm/code_linkonce.o(.text.code_080D7CFC);
+        *(.text.linkonce.npc_destructors);
+        asm/code_linkonce.o(.text.code_080DCB7C);
         *(.gnu.linkonce.t.__lower_bound__H4ZPC12JumpTableEntZiZ28ScriptJumpTableSearchCompareZl_X01T0RCX11X21PX31_X01);
         asm/code_linkonce.o(.text.code_080E0EF0);
         *(.text.medal_exchange.080E1844);

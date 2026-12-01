@@ -515,135 +515,201 @@ vtable_unk_080E6958:
 
 	.global vtable_unk_080E6998
 vtable_unk_080E6998:
-	.incbin "baserom.gba", 0xE6998, 0x40
+	.incbin "baserom.gba", 0xE6998, 0x8
+	.4byte DestroyUnscheduledNpcThree
+	.incbin "baserom.gba", 0xE69A4, 0x34
 
 	.global vtable_unk_080E69D8
 vtable_unk_080E69D8:
-	.incbin "baserom.gba", 0xE69D8, 0x40
+	.incbin "baserom.gba", 0xE69D8, 0x8
+	.4byte DestroyUnscheduledNpcTwo
+	.incbin "baserom.gba", 0xE69E4, 0x34
 
 	.global vtable_unk_080E6A18
 vtable_unk_080E6A18:
-	.incbin "baserom.gba", 0xE6A18, 0x40
+	.incbin "baserom.gba", 0xE6A18, 0x8
+	.4byte DestroyUnscheduledNpcOne
+	.incbin "baserom.gba", 0xE6A24, 0x34
 
 	.global vtable_unk_080E6A58
 vtable_unk_080E6A58:
-	.incbin "baserom.gba", 0xE6A58, 0x40
+	.incbin "baserom.gba", 0xE6A58, 0x8
+	.4byte DestroyScheduledNpc30
+	.incbin "baserom.gba", 0xE6A64, 0x34
 
 	.global vtable_unk_080E6A98
 vtable_unk_080E6A98:
-	.incbin "baserom.gba", 0xE6A98, 0x40
+	.incbin "baserom.gba", 0xE6A98, 0x8
+	.4byte DestroyScheduledNpc29
+	.incbin "baserom.gba", 0xE6AA4, 0x34
 
 	.global vtable_unk_080E6AD8
 vtable_unk_080E6AD8:
-	.incbin "baserom.gba", 0xE6AD8, 0x40
+	.incbin "baserom.gba", 0xE6AD8, 0x8
+	.4byte DestroyCarpenterNpc
+	.incbin "baserom.gba", 0xE6AE4, 0x34
 
 	.global vtable_unk_080E6B18
 vtable_unk_080E6B18:
-	.incbin "baserom.gba", 0xE6B18, 0x40
+	.incbin "baserom.gba", 0xE6B18, 0x8
+	.4byte DestroyScheduledNpc27
+	.incbin "baserom.gba", 0xE6B24, 0x34
 
 	.global vtable_unk_080E6B58
 vtable_unk_080E6B58:
-	.incbin "baserom.gba", 0xE6B58, 0x40
+	.incbin "baserom.gba", 0xE6B58, 0x8
+	.4byte DestroyScheduledNpc26
+	.incbin "baserom.gba", 0xE6B64, 0x34
 
 	.global vtable_unk_080E6B98
 vtable_unk_080E6B98:
-	.incbin "baserom.gba", 0xE6B98, 0x40
+	.incbin "baserom.gba", 0xE6B98, 0x8
+	.4byte DestroyScheduledNpc25
+	.incbin "baserom.gba", 0xE6BA4, 0x34
 
 	.global vtable_unk_080E6BD8
 vtable_unk_080E6BD8:
-	.incbin "baserom.gba", 0xE6BD8, 0x40
+	.incbin "baserom.gba", 0xE6BD8, 0x8
+	.4byte DestroyScheduledNpc24
+	.incbin "baserom.gba", 0xE6BE4, 0x34
 
 	.global vtable_unk_080E6C18
 vtable_unk_080E6C18:
-	.incbin "baserom.gba", 0xE6C18, 0x40
+	.incbin "baserom.gba", 0xE6C18, 0x8
+	.4byte DestroyScheduledNpc23
+	.incbin "baserom.gba", 0xE6C24, 0x34
 
 	.global vtable_unk_080E6C58
 vtable_unk_080E6C58:
-	.incbin "baserom.gba", 0xE6C58, 0x40
+	.incbin "baserom.gba", 0xE6C58, 0x8
+	.4byte DestroyScheduledNpc22
+	.incbin "baserom.gba", 0xE6C64, 0x34
 
 	.global vtable_unk_080E6C98
 vtable_unk_080E6C98:
-	.incbin "baserom.gba", 0xE6C98, 0x40
+	.incbin "baserom.gba", 0xE6C98, 0x8
+	.4byte DestroyScheduledNpc21
+	.incbin "baserom.gba", 0xE6CA4, 0x34
 
 	.global vtable_unk_080E6CD8
 vtable_unk_080E6CD8:
-	.incbin "baserom.gba", 0xE6CD8, 0x40
+	.incbin "baserom.gba", 0xE6CD8, 0x8
+	.4byte DestroyScheduledNpc20
+	.incbin "baserom.gba", 0xE6CE4, 0x34
 
 	.global vtable_unk_080E6D18
 vtable_unk_080E6D18:
-	.incbin "baserom.gba", 0xE6D18, 0x40
+	.incbin "baserom.gba", 0xE6D18, 0x8
+	.4byte DestroyScheduledNpc19
+	.incbin "baserom.gba", 0xE6D24, 0x34
 
 	.global vtable_unk_080E6D58
 vtable_unk_080E6D58:
-	.incbin "baserom.gba", 0xE6D58, 0x40
+	.incbin "baserom.gba", 0xE6D58, 0x8
+	.4byte DestroyScheduledNpc18
+	.incbin "baserom.gba", 0xE6D64, 0x34
 
 	.global vtable_unk_080E6D98
 vtable_unk_080E6D98:
-	.incbin "baserom.gba", 0xE6D98, 0x40
+	.incbin "baserom.gba", 0xE6D98, 0x8
+	.4byte DestroyScheduledNpc17
+	.incbin "baserom.gba", 0xE6DA4, 0x34
 
 	.global vtable_unk_080E6DD8
 vtable_unk_080E6DD8:
-	.incbin "baserom.gba", 0xE6DD8, 0x40
+	.incbin "baserom.gba", 0xE6DD8, 0x8
+	.4byte DestroyScheduledNpc16
+	.incbin "baserom.gba", 0xE6DE4, 0x34
 
 	.global vtable_unk_080E6E18
 vtable_unk_080E6E18:
-	.incbin "baserom.gba", 0xE6E18, 0x40
+	.incbin "baserom.gba", 0xE6E18, 0x8
+	.4byte DestroyScheduledNpc15
+	.incbin "baserom.gba", 0xE6E24, 0x34
 
 	.global vtable_unk_080E6E58
 vtable_unk_080E6E58:
-	.incbin "baserom.gba", 0xE6E58, 0x40
+	.incbin "baserom.gba", 0xE6E58, 0x8
+	.4byte DestroyScheduledNpc14
+	.incbin "baserom.gba", 0xE6E64, 0x34
 
 	.global vtable_unk_080E6E98
 vtable_unk_080E6E98:
-	.incbin "baserom.gba", 0xE6E98, 0x40
+	.incbin "baserom.gba", 0xE6E98, 0x8
+	.4byte DestroyScheduledNpc13
+	.incbin "baserom.gba", 0xE6EA4, 0x34
 
 	.global vtable_unk_080E6ED8
 vtable_unk_080E6ED8:
-	.incbin "baserom.gba", 0xE6ED8, 0x40
+	.incbin "baserom.gba", 0xE6ED8, 0x8
+	.4byte DestroyScheduledNpc12
+	.incbin "baserom.gba", 0xE6EE4, 0x34
 
 	.global vtable_unk_080E6F18
 vtable_unk_080E6F18:
-	.incbin "baserom.gba", 0xE6F18, 0x40
+	.incbin "baserom.gba", 0xE6F18, 0x8
+	.4byte DestroyScheduledNpc11
+	.incbin "baserom.gba", 0xE6F24, 0x34
 
 	.global vtable_unk_080E6F58
 vtable_unk_080E6F58:
-	.incbin "baserom.gba", 0xE6F58, 0x40
+	.incbin "baserom.gba", 0xE6F58, 0x8
+	.4byte DestroyScheduledNpc10
+	.incbin "baserom.gba", 0xE6F64, 0x34
 
 	.global vtable_unk_080E6F98
 vtable_unk_080E6F98:
-	.incbin "baserom.gba", 0xE6F98, 0x40
+	.incbin "baserom.gba", 0xE6F98, 0x8
+	.4byte DestroyScheduledNpc09
+	.incbin "baserom.gba", 0xE6FA4, 0x34
 
 	.global vtable_unk_080E6FD8
 vtable_unk_080E6FD8:
-	.incbin "baserom.gba", 0xE6FD8, 0x40
+	.incbin "baserom.gba", 0xE6FD8, 0x8
+	.4byte DestroyScheduledNpc08
+	.incbin "baserom.gba", 0xE6FE4, 0x34
 
 	.global vtable_unk_080E7018
 vtable_unk_080E7018:
-	.incbin "baserom.gba", 0xE7018, 0x40
+	.incbin "baserom.gba", 0xE7018, 0x8
+	.4byte DestroyScheduledNpc07
+	.incbin "baserom.gba", 0xE7024, 0x34
 
 	.global vtable_unk_080E7058
 vtable_unk_080E7058:
-	.incbin "baserom.gba", 0xE7058, 0x40
+	.incbin "baserom.gba", 0xE7058, 0x8
+	.4byte DestroyScheduledNpc06
+	.incbin "baserom.gba", 0xE7064, 0x34
 
 	.global vtable_unk_080E7098
 vtable_unk_080E7098:
-	.incbin "baserom.gba", 0xE7098, 0x40
+	.incbin "baserom.gba", 0xE7098, 0x8
+	.4byte DestroyScheduledNpc05
+	.incbin "baserom.gba", 0xE70A4, 0x34
 
 	.global vtable_unk_080E70D8
 vtable_unk_080E70D8:
-	.incbin "baserom.gba", 0xE70D8, 0x40
+	.incbin "baserom.gba", 0xE70D8, 0x8
+	.4byte DestroyScheduledNpc04
+	.incbin "baserom.gba", 0xE70E4, 0x34
 
 	.global vtable_unk_080E7118
 vtable_unk_080E7118:
-	.incbin "baserom.gba", 0xE7118, 0x40
+	.incbin "baserom.gba", 0xE7118, 0x8
+	.4byte DestroyScheduledNpc03
+	.incbin "baserom.gba", 0xE7124, 0x34
 
 	.global vtable_unk_080E7158
 vtable_unk_080E7158:
-	.incbin "baserom.gba", 0xE7158, 0x40
+	.incbin "baserom.gba", 0xE7158, 0x8
+	.4byte DestroyScheduledNpc02
+	.incbin "baserom.gba", 0xE7164, 0x34
 
 	.global vtable_unk_080E7198
 vtable_unk_080E7198:
-	.incbin "baserom.gba", 0xE7198, 0x40
+	.incbin "baserom.gba", 0xE7198, 0x8
+	.4byte DestroyScheduledNpc01
+	.incbin "baserom.gba", 0xE71A4, 0x34
 
 	.global __vt_10ANpcEntity
 __vt_10ANpcEntity:
@@ -651,19 +717,27 @@ __vt_10ANpcEntity:
 
 	.global vtable_unk_080E7218
 vtable_unk_080E7218:
-	.incbin "baserom.gba", 0xE7218, 0x44
+	.incbin "baserom.gba", 0xE7218, 0x8
+	.4byte DestroyMovingNpcVariantSix
+	.incbin "baserom.gba", 0xE7224, 0x38
 
 	.global vtable_unk_080E725C
 vtable_unk_080E725C:
-	.incbin "baserom.gba", 0xE725C, 0x44
+	.incbin "baserom.gba", 0xE725C, 0x8
+	.4byte DestroyMovingNpcVariantSeven
+	.incbin "baserom.gba", 0xE7268, 0x38
 
 	.global vtable_unk_080E72A0
 vtable_unk_080E72A0:
-	.incbin "baserom.gba", 0xE72A0, 0x44
+	.incbin "baserom.gba", 0xE72A0, 0x8
+	.4byte DestroyDirectedMovingNpcOne
+	.incbin "baserom.gba", 0xE72AC, 0x38
 
 	.global vtable_unk_080E72E4
 vtable_unk_080E72E4:
-	.incbin "baserom.gba", 0xE72E4, 0x44
+	.incbin "baserom.gba", 0xE72E4, 0x8
+	.4byte DestroyDirectedMovingNpcTwo
+	.incbin "baserom.gba", 0xE72F0, 0x38
 
 	.global vtable_unk_080E7328
 vtable_unk_080E7328:
