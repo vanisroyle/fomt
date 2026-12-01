@@ -8847,11 +8847,12 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 break;
             case HeldItem::KIND_ARTICLE:
             {
-                u8 article = ReadHeldArticleId(held);
+                u8 article[1];
+                article[0] = ReadHeldArticleId(held);
                 func_0800F390(&self->farmer->unk_54);
                 GameObject * game = self->game_object;
                 Location location(self->location_map, x, y);
-                FARMER_UPDATE_GAME(game)->place_article(game, &location, &article);
+                FARMER_UPDATE_GAME(game)->place_article(game, &location, article);
                 break;
             }
             case HeldItem::KIND_2:
@@ -8965,8 +8966,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             }
             case HeldItem::KIND_ARTICLE:
             {
-                u8 article = ReadHeldArticleId(&self->farmer->unk_54);
-                self->last_discarded_item_id = reinterpret_cast<Article *>(&article)->GetId();
+                u8 article[1];
+                article[0] = ReadHeldArticleId(&self->farmer->unk_54);
+                self->last_discarded_item_id = reinterpret_cast<Article *>(article)->GetId();
                 break;
             }
             }
