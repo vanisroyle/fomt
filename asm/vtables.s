@@ -42,7 +42,8 @@ vtable_unk_080E5A4C:
 
 	.global vtable_unk_080E5A5C
 vtable_unk_080E5A5C:
-	.incbin "baserom.gba", 0xE5A5C, 0xC
+	.incbin "baserom.gba", 0xE5A5C, 0x8
+	.4byte DestroySceneTransitionMessage
 
 	.global vtable_unk_080E5A68
 vtable_unk_080E5A68:
@@ -80,7 +81,8 @@ vtable_unk_080E5AC0:
 
 	.global vtable_unk_080E5AD0
 vtable_unk_080E5AD0:
-	.incbin "baserom.gba", 0xE5AD0, 0xC
+	.incbin "baserom.gba", 0xE5AD0, 0x8
+	.4byte RunDmaCommandVectorTask
 	.4byte DestroyDmaCommitTask
 
 	.global vtable_unk_080E5AE0
@@ -180,7 +182,7 @@ vtable_unk_080E5C24:
 vtable_unk_080E5C34:
 	.incbin "baserom.gba", 0xE5C34, 0x8
 	.4byte DestroyGameScriptSceneVariant20Factory
-	.incbin "baserom.gba", 0xE5C40, 0x4
+	.4byte CreateMapScriptScene
 
 	.global vtable_unk_080E5C44
 vtable_unk_080E5C44:
@@ -198,31 +200,31 @@ vtable_unk_080E5C54:
 vtable_unk_080E5C64:
 	.incbin "baserom.gba", 0xE5C64, 0x8
 	.4byte DestroyScriptSceneFactoryWithByteArgument
-	.incbin "baserom.gba", 0xE5C70, 0x4
+	.4byte CreateScriptSceneWithByteArgument
 
 	.global vtable_unk_080E5C74
 vtable_unk_080E5C74:
 	.incbin "baserom.gba", 0xE5C74, 0x8
 	.4byte DestroyScriptSceneFactoryWithWordArgument
-	.incbin "baserom.gba", 0xE5C80, 0x4
+	.4byte CreateScriptSceneWithWordArgument
 
 	.global vtable_unk_080E5C84
 vtable_unk_080E5C84:
 	.incbin "baserom.gba", 0xE5C84, 0x8
 	.4byte DestroyAlternateScriptSceneFactoryWithWordArgument
-	.incbin "baserom.gba", 0xE5C90, 0x4
+	.4byte CreateFirstAlternateScriptSceneWithWordArgument
 
 	.global vtable_unk_080E5C94
 vtable_unk_080E5C94:
 	.incbin "baserom.gba", 0xE5C94, 0x8
 	.4byte DestroyGameScriptSceneVariant21Factory
-	.incbin "baserom.gba", 0xE5CA0, 0x4
+	.4byte CreateSecondAlternateScriptSceneWithWordArgument
 
 	.global vtable_unk_080E5CA4
 vtable_unk_080E5CA4:
 	.incbin "baserom.gba", 0xE5CA4, 0x8
 	.4byte DestroyGameScriptSceneVariant24Factory
-	.incbin "baserom.gba", 0xE5CB0, 0x4
+	.4byte CreateAlternateMapScriptScene
 
 	.global vtable_unk_080E5CB4
 vtable_unk_080E5CB4:
@@ -1060,7 +1062,9 @@ vtable_unk_080E76BC:
 
 	.global vtable_unk_080E76D4
 vtable_unk_080E76D4:
-	.incbin "baserom.gba", 0xE76D4, 0x14
+	.incbin "baserom.gba", 0xE76D4, 0xC
+	.4byte UpdateAllScriptSpriteLayers
+	.incbin "baserom.gba", 0xE76E4, 0x4
 
 	.global gGameScriptTextVariablesVTable
 gGameScriptTextVariablesVTable:
@@ -1072,7 +1076,7 @@ gGameScriptTextVariablesVTable:
 vtable_unk_080E76F8:
 	.incbin "baserom.gba", 0xE76F8, 0x8
 	.4byte DestroyScriptValueSubstitutionsBase
-	.incbin "baserom.gba", 0xE7704, 0x4
+	.4byte ClearScriptTextValue
 
 	.global vtable_unk_080E7708
 vtable_unk_080E7708:
@@ -1295,11 +1299,15 @@ vtable_unk_080E7A08:
 
 	.global vtable_unk_080E7A18
 vtable_unk_080E7A18:
-	.incbin "baserom.gba", 0xE7A18, 0x10
+	.incbin "baserom.gba", 0xE7A18, 0x8
+	.4byte DestroyDoubleQueueFarmReportPanel
+	.incbin "baserom.gba", 0xE7A24, 0x4
 
 	.global gHarvestSpriteReportVTable
 gHarvestSpriteReportVTable:
-	.incbin "baserom.gba", 0xE7A28, 0x10
+	.incbin "baserom.gba", 0xE7A28, 0x8
+	.4byte DestroySingleQueueFarmReportPanel
+	.incbin "baserom.gba", 0xE7A34, 0x4
 
 	.global gSheepReportVTable
 gSheepReportVTable:
@@ -1434,7 +1442,8 @@ vtable_unk_080E7BC0:
 
 	.global vtable_unk_080E7BD0
 vtable_unk_080E7BD0:
-	.incbin "baserom.gba", 0xE7BD0, 0xC
+	.incbin "baserom.gba", 0xE7BD0, 0x8
+	.4byte DestroyMenuPanelWithTileResources
 
 	.global vtable_unk_080E7BDC
 vtable_unk_080E7BDC:
@@ -1606,7 +1615,7 @@ vtable_unk_080E7DF4:
 	.4byte JoybusScene_IsReady
 	.4byte JoybusSceneTransferIsReady
 	.4byte JoybusSceneHasUnexpectedTransferWord
-	.incbin "baserom.gba", 0xE7E50, 0x4
+	.4byte JoybusSceneTransferCanContinue
 	.4byte DestroyJoybusSceneFromLinkInterface
 	.incbin "baserom.gba", 0xE7E58, 0x8
 	.4byte ShowJoybusFirstPrompt
@@ -1617,7 +1626,7 @@ vtable_unk_080E7DF4:
 	.4byte ShowJoybusThirdPrompt
 	.incbin "baserom.gba", 0xE7E8C, 0x10
 	.4byte ShowJoybusTransferPrompt
-	.incbin "baserom.gba", 0xE7EA0, 0x4
+	.4byte PollJoybusTransferPrompt
 	.4byte IgnoreJoybusSceneIdleTick
 	.incbin "baserom.gba", 0xE7EA8, 0x8
 	.4byte ShowAlternateJoybusFirstPrompt
@@ -1628,7 +1637,7 @@ vtable_unk_080E7DF4:
 	.4byte IgnoreAlternateJoybusSceneTransferTick
 	.incbin "baserom.gba", 0xE7ED0, 0x1C
 	.4byte ShowAlternateJoybusTransferPrompt
-	.incbin "baserom.gba", 0xE7EF0, 0x4
+	.4byte PollAlternateJoybusTransferPrompt
 	.4byte IgnoreAlternateJoybusSceneIdleTick
 	.4byte ReadJoybusSceneHeldKeys
 	.4byte ReadJoybusScenePressedKeys
@@ -1653,7 +1662,7 @@ vtable_unk_080E7F0C:
 	.4byte JoybusScene_IsReady
 	.4byte JoybusSceneTransferIsReady
 	.4byte JoybusSceneHasUnexpectedTransferWord
-	.incbin "baserom.gba", 0xE7F68, 0x4
+	.4byte JoybusSceneTransferCanContinue
 	.4byte DestroyJoybusLink
 	.incbin "baserom.gba", 0xE7F70, 0xA8
 
