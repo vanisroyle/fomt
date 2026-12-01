@@ -2709,91 +2709,131 @@ gUnk_08107104:
 
 	.global gUnk_0810710C
 gUnk_0810710C:
-	.incbin "baserom.gba", 0x10710C, 0x8
+	.incbin "baserom.gba", 0x10710C, 0x4
+	.4byte gMapAnimationFrames_086EB7B8
 
 	.global gUnk_08107114
 gUnk_08107114:
-	.incbin "baserom.gba", 0x107114, 0xC
+	.incbin "baserom.gba", 0x107114, 0x4
+	.4byte gMapAnimationFrames_086E4984
+	.incbin "baserom.gba", 0x10711C, 0x4
 
 	.global gUnk_08107120
 gUnk_08107120:
-	.incbin "baserom.gba", 0x107120, 0xC
+	.incbin "baserom.gba", 0x107120, 0x4
+	.4byte gMapAnimationFrames_086E8784
+	.incbin "baserom.gba", 0x107128, 0x4
 
 	.global gUnk_0810712C
 gUnk_0810712C:
-	.incbin "baserom.gba", 0x10712C, 0xC
+	.incbin "baserom.gba", 0x10712C, 0x4
+	.4byte gMapAnimationFrames_086E613C
+	.incbin "baserom.gba", 0x107134, 0x4
 
 	.global gUnk_08107138
 gUnk_08107138:
-	.incbin "baserom.gba", 0x107138, 0xC
+	.incbin "baserom.gba", 0x107138, 0x4
+	.4byte gMapAnimationFrames_086E9EB4
+	.incbin "baserom.gba", 0x107140, 0x4
 
 	.global gUnk_08107144
 gUnk_08107144:
-	.incbin "baserom.gba", 0x107144, 0x8
+	.incbin "baserom.gba", 0x107144, 0x4
+	.4byte gMapAnimationFrames_086E5EF8
 
 	.global gUnk_0810714C
 gUnk_0810714C:
-	.incbin "baserom.gba", 0x10714C, 0x8
+	.incbin "baserom.gba", 0x10714C, 0x4
+	.4byte gMapAnimationFrames_086E9C70
 
 	.global gUnk_08107154
 gUnk_08107154:
-	.incbin "baserom.gba", 0x107154, 0x8
+	.incbin "baserom.gba", 0x107154, 0x4
+	.4byte gMapAnimationFrames_086E2CAC
 
 	.global gUnk_0810715C
 gUnk_0810715C:
-	.incbin "baserom.gba", 0x10715C, 0xC
+	.incbin "baserom.gba", 0x10715C, 0x4
+	.4byte gMapAnimationFrames_086F6270
+	.incbin "baserom.gba", 0x107164, 0x4
 
 	.global gUnk_08107168
 gUnk_08107168:
-	.incbin "baserom.gba", 0x107168, 0xC
+	.incbin "baserom.gba", 0x107168, 0x4
+	.4byte gMapAnimationFrames_086F6DF4
+	.incbin "baserom.gba", 0x107170, 0x4
 
 	.global gUnk_08107174
 gUnk_08107174:
-	.incbin "baserom.gba", 0x107174, 0xC
+	.incbin "baserom.gba", 0x107174, 0x4
+	.4byte gMapAnimationFrames_086F8678
+	.incbin "baserom.gba", 0x10717C, 0x4
 
 	.global gUnk_08107180
 gUnk_08107180:
-	.incbin "baserom.gba", 0x107180, 0xC
+	.incbin "baserom.gba", 0x107180, 0x4
+	.4byte gMapAnimationFrames_086F91FC
+	.incbin "baserom.gba", 0x107188, 0x4
 
 	.global gUnk_0810718C
 gUnk_0810718C:
-	.incbin "baserom.gba", 0x10718C, 0xC
+	.incbin "baserom.gba", 0x10718C, 0x4
+	.4byte gMapAnimationFrames_086DCCA8
+	.incbin "baserom.gba", 0x107194, 0x4
 
 	.global gUnk_08107198
 gUnk_08107198:
-	.incbin "baserom.gba", 0x107198, 0xC
+	.incbin "baserom.gba", 0x107198, 0x4
+	.4byte gMapAnimationFrames_086DCEAC
+	.incbin "baserom.gba", 0x1071A0, 0x4
 
 	.global gUnk_081071A4
 gUnk_081071A4:
-	.incbin "baserom.gba", 0x1071A4, 0xC
+	.incbin "baserom.gba", 0x1071A4, 0x4
+	.4byte gMapAnimationFrames_086DCB84
+	.incbin "baserom.gba", 0x1071AC, 0x4
 
 	.global gUnk_081071B0
 gUnk_081071B0:
-	.incbin "baserom.gba", 0x1071B0, 0xC
+	.incbin "baserom.gba", 0x1071B0, 0x4
+	.4byte gMapAnimationFrames_086DDE0C
+	.incbin "baserom.gba", 0x1071B8, 0x4
 
 	.global gUnk_081071BC
 gUnk_081071BC:
-	.incbin "baserom.gba", 0x1071BC, 0xC
+	.incbin "baserom.gba", 0x1071BC, 0x4
+	.4byte gMapAnimationFrames_086DE010
+	.incbin "baserom.gba", 0x1071C4, 0x4
 
 	.global gUnk_081071C8
 gUnk_081071C8:
-	.incbin "baserom.gba", 0x1071C8, 0xC
+	.incbin "baserom.gba", 0x1071C8, 0x4
+	.4byte gMapAnimationFrames_086DDCE8
+	.incbin "baserom.gba", 0x1071D0, 0x4
 
 	.global gUnk_081071D4
 gUnk_081071D4:
-	.incbin "baserom.gba", 0x1071D4, 0xC
+	.incbin "baserom.gba", 0x1071D4, 0x4
+	.4byte gMapAnimationFrames_086E0054
+	.incbin "baserom.gba", 0x1071DC, 0x4
 
 	.global gUnk_081071E0
 gUnk_081071E0:
-	.incbin "baserom.gba", 0x1071E0, 0xC
+	.incbin "baserom.gba", 0x1071E0, 0x4
+	.4byte gMapAnimationFrames_086E2EF0
+	.incbin "baserom.gba", 0x1071E8, 0x4
 
 	.global gUnk_081071EC
 gUnk_081071EC:
-	.incbin "baserom.gba", 0x1071EC, 0xC
+	.incbin "baserom.gba", 0x1071EC, 0x4
+	.4byte gMapAnimationFrames_086E1928
+	.incbin "baserom.gba", 0x1071F4, 0x4
 
 	.global gUnk_081071F8
 gUnk_081071F8:
-	.incbin "baserom.gba", 0x1071F8, 0xC
+	.incbin "baserom.gba", 0x1071F8, 0x4
+	.4byte gMapAnimationFrames_086EBAA8
+	.incbin "baserom.gba", 0x107200, 0x4
 
 	.global gUnk_08107204
 gUnk_08107204:
@@ -2825,11 +2865,15 @@ gUnk_0810730C:
 
 	.global gUnk_08107338
 gUnk_08107338:
-	.incbin "baserom.gba", 0x107338, 0xC
+	.incbin "baserom.gba", 0x107338, 0x4
+	.4byte gMapAnimationFrames_086EF090
+	.incbin "baserom.gba", 0x107340, 0x4
 
 	.global gUnk_08107344
 gUnk_08107344:
-	.incbin "baserom.gba", 0x107344, 0x44
+	.incbin "baserom.gba", 0x107344, 0x4
+	.4byte gMapAnimationFrames_086EED8C
+	.incbin "baserom.gba", 0x10734C, 0x3C
 
 	.global gUnk_08107388
 gUnk_08107388:

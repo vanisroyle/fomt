@@ -195,11 +195,20 @@ gUnk_086DC54C:
 
 	.global gUnk_086DC57C
 gUnk_086DC57C:
-	.incbin "baserom.gba", 0x6DC57C, 0x70C
+	.incbin "baserom.gba", 0x6DC57C, 0x608
+	.global gMapAnimationFrames_086DCB84
+gMapAnimationFrames_086DCB84:
+	.incbin "baserom.gba", 0x6DCB84, 0x104
 
 	.global gUnk_086DCC88
 gUnk_086DCC88:
-	.incbin "baserom.gba", 0x6DCC88, 0xA08
+	.incbin "baserom.gba", 0x6DCC88, 0x20
+	.global gMapAnimationFrames_086DCCA8
+gMapAnimationFrames_086DCCA8:
+	.incbin "baserom.gba", 0x6DCCA8, 0x204
+	.global gMapAnimationFrames_086DCEAC
+gMapAnimationFrames_086DCEAC:
+	.incbin "baserom.gba", 0x6DCEAC, 0x7E4
 
 	.global gUnk_086DD690
 gUnk_086DD690:
@@ -211,15 +220,54 @@ gUnk_086DD6B0:
 
 	.global gUnk_086DD6E0
 gUnk_086DD6E0:
-	.incbin "baserom.gba", 0x6DD6E0, 0x70C
+	.incbin "baserom.gba", 0x6DD6E0, 0x608
+	.global gMapAnimationFrames_086DDCE8
+gMapAnimationFrames_086DDCE8:
+	.incbin "baserom.gba", 0x6DDCE8, 0x104
 
 	.global gUnk_086DDDEC
 gUnk_086DDDEC:
-	.incbin "baserom.gba", 0x6DDDEC, 0xA08
+	.incbin "baserom.gba", 0x6DDDEC, 0x20
+	.global gMapAnimationFrames_086DDE0C
+gMapAnimationFrames_086DDE0C:
+	.incbin "baserom.gba", 0x6DDE0C, 0x204
+	.global gMapAnimationFrames_086DE010
+gMapAnimationFrames_086DE010:
+	.incbin "baserom.gba", 0x6DE010, 0x7E4
 
 	.global gUnk_086DE7F4
 gUnk_086DE7F4:
-	.incbin "baserom.gba", 0x6DE7F4, 0xC4E8
+	.incbin "baserom.gba", 0x6DE7F4, 0x1860
+	.global gMapAnimationFrames_086E0054
+gMapAnimationFrames_086E0054:
+	.incbin "baserom.gba", 0x6E0054, 0x18D4
+	.global gMapAnimationFrames_086E1928
+gMapAnimationFrames_086E1928:
+	.incbin "baserom.gba", 0x6E1928, 0x1384
+	.global gMapAnimationFrames_086E2CAC
+gMapAnimationFrames_086E2CAC:
+	.incbin "baserom.gba", 0x6E2CAC, 0x244
+	.global gMapAnimationFrames_086E2EF0
+gMapAnimationFrames_086E2EF0:
+	.incbin "baserom.gba", 0x6E2EF0, 0x1A94
+	.global gMapAnimationFrames_086E4984
+gMapAnimationFrames_086E4984:
+	.incbin "baserom.gba", 0x6E4984, 0x1574
+	.global gMapAnimationFrames_086E5EF8
+gMapAnimationFrames_086E5EF8:
+	.incbin "baserom.gba", 0x6E5EF8, 0x244
+	.global gMapAnimationFrames_086E613C
+gMapAnimationFrames_086E613C:
+	.incbin "baserom.gba", 0x6E613C, 0x2648
+	.global gMapAnimationFrames_086E8784
+gMapAnimationFrames_086E8784:
+	.incbin "baserom.gba", 0x6E8784, 0x14EC
+	.global gMapAnimationFrames_086E9C70
+gMapAnimationFrames_086E9C70:
+	.incbin "baserom.gba", 0x6E9C70, 0x244
+	.global gMapAnimationFrames_086E9EB4
+gMapAnimationFrames_086E9EB4:
+	.incbin "baserom.gba", 0x6E9EB4, 0xE28
 
 	.global gUnk_086EACDC
 gUnk_086EACDC:
@@ -253,9 +301,30 @@ gUnk_086EAD84:
 gUnk_086EAD8C:
 	.include "build/assets/graphics-ui-block-6EAD8C.s"
 
+	.global gMapAnimationFrames_086EB7B8
+	.set gMapAnimationFrames_086EB7B8, gUnk_086EAD8C + 0xA2C
+	.global gMapAnimationFrames_086EBAA8
+	.set gMapAnimationFrames_086EBAA8, gUnk_086EAD8C + 0xD1C
+	.global gMapAnimationFrames_086EF090
+	.set gMapAnimationFrames_086EF090, gUnk_086EAD8C + 0x4304
+	.global gMapAnimationFrames_086EED8C
+	.set gMapAnimationFrames_086EED8C, gUnk_086EAD8C + 0x4000
+
 	.global gUnk_086F2FAC
 gUnk_086F2FAC:
-	.incbin "baserom.gba", 0x6F2FAC, 0x7AD4
+	.incbin "baserom.gba", 0x6F2FAC, 0x32C4
+	.global gMapAnimationFrames_086F6270
+gMapAnimationFrames_086F6270:
+	.incbin "baserom.gba", 0x6F6270, 0xB84
+	.global gMapAnimationFrames_086F6DF4
+gMapAnimationFrames_086F6DF4:
+	.incbin "baserom.gba", 0x6F6DF4, 0x1884
+	.global gMapAnimationFrames_086F8678
+gMapAnimationFrames_086F8678:
+	.incbin "baserom.gba", 0x6F8678, 0xB84
+	.global gMapAnimationFrames_086F91FC
+gMapAnimationFrames_086F91FC:
+	.incbin "baserom.gba", 0x6F91FC, 0x1884
 
 	.global gUnk_086FAA80
 gUnk_086FAA80:
