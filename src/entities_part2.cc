@@ -9084,8 +9084,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 }
                 if (func_080A45A8(&location) != 2)
                     return;
+                GameObject * event_game = self->game_object;
+                FarmerEventDispatch const * dispatch =
+                    &(*reinterpret_cast<FarmerEventGameVTable const **>(event_game))->dispatch_event;
                 FarmerEventRequest request;
-                DispatchFarmerEvent(self, &request, 0x34F, 0);
+                FarmerEventRequest * args = &request;
+                args->id = 0x34F;
+                args->argument = 0;
+                (*dispatch)(event_game, args, 0);
                 return;
             }
             }
