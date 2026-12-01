@@ -930,6 +930,702 @@ struct GameStateFrameTaskDispatch
 EC GameStateFrameTaskDispatch & VBlankDispatcher_GetTasks(void * dispatcher);
 EC void VBlankDispatcher_Wait(void * dispatcher);
 
+// 0x080159B0
+struct GameStateMineCellList
+{
+    u32 cells[12];
+};
+
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+EC u32 GenerateMineFloor(void * mineField, u32 * cells, u32 count, u32 mineType, u32 floor, u16 * out);
+
+static void GameStateMineCollectCells(GameStateRuntime * runtime, u32 kind, u32 mineType, u32 floor,
+    GameStateMineCellList & cells, u32 & count)
+{
+    void * entity = reinterpret_cast<void *>(
+        GameStateUpdateVtable(runtime->scene)[0x40 / 4](runtime->scene, kind, 0));
+    if (entity == nullptr)
+        return;
+    u16 mapId = reinterpret_cast<u16 *>(entity)[2];
+    bool valid = false;
+    if (mineType == 0)
+    {
+        if (mapId > 0x33 && mapId <= 0x133 && floor == mapId - 0x34)
+            valid = true;
+    }
+    else if (mineType == 1)
+    {
+        if (mapId > 0x133 && mapId <= 0x233 && floor == mapId - 0x134)
+            valid = true;
+    }
+    if (!valid)
+        return;
+    i16 rect[4];
+    GameStateEntityMethodTable(entity)[3](rect, reinterpret_cast<u32>(entity), 0);
+    u8 packed[4][2];
+    packed[0][0] = (rect[0] < 0 ? rect[0] + 7 : rect[0]) >> 3;
+    packed[0][1] = (rect[1] < 0 ? rect[1] + 7 : rect[1]) >> 3;
+    packed[1][0] = (rect[2] < 0 ? rect[2] + 7 : rect[2]) >> 3;
+    packed[1][1] = (rect[1] < 0 ? rect[1] + 7 : rect[1]) >> 3;
+    packed[2][0] = (rect[0] < 0 ? rect[0] + 7 : rect[0]) >> 3;
+    packed[2][1] = (rect[3] < 0 ? rect[3] + 7 : rect[3]) >> 3;
+    packed[3][0] = (rect[2] < 0 ? rect[2] + 7 : rect[2]) >> 3;
+    packed[3][1] = (rect[3] < 0 ? rect[3] + 7 : rect[3]) >> 3;
+    for (u32 i = 0; i < 4; ++i)
+    {
+        if (count <= 0xB)
+        {
+            cells.cells[count] = *reinterpret_cast<u32 *>(packed[i]);
+            ++count;
+        }
+    }
+}
+
+EC void SECTION(".text.game_state_080159B0") GameScript_GenerateMineFloor(GameStateScript & script, u32 mineType, u32 floor)
+{
+    GameStateRuntime * runtime = script.runtime;
+    GameStateMineCellList cells;
+    u32 count = 0;
+    GameStateMineCollectCells(runtime, 0x4A, mineType, floor, cells, count);
+    GameStateMineCollectCells(runtime, 0x2B, mineType, floor, cells, count);
+    GameStateMineCollectCells(runtime, 0x4B, mineType, floor, cells, count);
+    u16 result;
+    GenerateMineFloor(runtime->saveData + 0x2E58, count != 0 ? cells.cells : nullptr, count, mineType, floor, &result);
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_080159B0") GameScript_GenerateMineFloor(GameStateScript & script, u32 mineType, u32 floor)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, r8\n\
+        push {r7}\n\
+        sub sp, #0x88\n\
+        adds r5, r1, #0\n\
+        adds r6, r2, #0\n\
+        ldr r7, [r0, #4]\n\
+        movs r0, #0\n\
+        str r0, [sp, #8]\n\
+        adds r0, r7, #0\n\
+        adds r0, #0xa8\n\
+        ldr r0, [r0]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        movs r1, #0x4a\n\
+        bl _call_via_r2\n\
+        adds r3, r0, #0\n\
+        cmp r3, #0\n\
+        bne .L080159DA\n\
+        b .L08015B1A\n\
+        .L080159DA:\n\
+        ldrh r1, [r3, #4]\n\
+        cmp r5, #0\n\
+        bne .L080159FC\n\
+        cmp r1, #0x33\n\
+        ble .L080159FC\n\
+        ldr r0, .L080159F8 @ =0x00000133\n\
+        cmp r1, r0\n\
+        bgt .L080159FC\n\
+        adds r0, r1, #0\n\
+        subs r0, #0x34\n\
+        cmp r6, r0\n\
+        bne .L08015A16\n\
+        movs r1, #1\n\
+        b .L08015A18\n\
+        .align 2, 0\n\
+        .L080159F8: .4byte 0x00000133\n\
+        .L080159FC:\n\
+        cmp r5, #1\n\
+        bne .L08015A16\n\
+        ldr r0, .L08015B50 @ =0x00000133\n\
+        cmp r1, r0\n\
+        ble .L08015A16\n\
+        ldr r0, .L08015B54 @ =0x00000233\n\
+        cmp r1, r0\n\
+        bgt .L08015A16\n\
+        ldr r2, .L08015B58 @ =0xFFFFFECC\n\
+        adds r0, r1, r2\n\
+        movs r1, #1\n\
+        cmp r6, r0\n\
+        beq .L08015A18\n\
+        .L08015A16:\n\
+        movs r1, #0\n\
+        .L08015A18:\n\
+        cmp r1, #0\n\
+        beq .L08015B1A\n\
+        ldr r1, [r3, #0x14]\n\
+        add r4, sp, #0x3c\n\
+        adds r0, r4, #0\n\
+        ldr r2, [r1, #0xc]\n\
+        adds r1, r3, #0\n\
+        bl _call_via_r2\n\
+        movs r1, #0\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015A34\n\
+        adds r0, #7\n\
+        .L08015A34:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #2\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015A40\n\
+        adds r1, #7\n\
+        .L08015A40:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x44\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015A66\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015A60\n\
+        ldr r0, [sp, #0x44]\n\
+        str r0, [r1]\n\
+        .L08015A60:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015A66:\n\
+        movs r1, #4\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015A70\n\
+        adds r0, #7\n\
+        .L08015A70:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #2\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015A7C\n\
+        adds r1, #7\n\
+        .L08015A7C:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x48\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015AA2\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015A9C\n\
+        ldr r0, [sp, #0x48]\n\
+        str r0, [r1]\n\
+        .L08015A9C:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015AA2:\n\
+        movs r1, #0\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015AAC\n\
+        adds r0, #7\n\
+        .L08015AAC:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #6\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015AB8\n\
+        adds r1, #7\n\
+        .L08015AB8:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x4c\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015ADE\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015AD8\n\
+        ldr r0, [sp, #0x4c]\n\
+        str r0, [r1]\n\
+        .L08015AD8:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015ADE:\n\
+        movs r1, #4\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015AE8\n\
+        adds r0, #7\n\
+        .L08015AE8:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #6\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015AF4\n\
+        adds r1, #7\n\
+        .L08015AF4:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x50\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015B1A\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015B14\n\
+        ldr r0, [sp, #0x50]\n\
+        str r0, [r1]\n\
+        .L08015B14:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015B1A:\n\
+        adds r4, r7, #0\n\
+        adds r4, #0xa8\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        movs r1, #0x2b\n\
+        bl _call_via_r2\n\
+        adds r3, r0, #0\n\
+        mov r8, r4\n\
+        cmp r3, #0\n\
+        bne .L08015B34\n\
+        b .L08015C7A\n\
+        .L08015B34:\n\
+        ldrh r1, [r3, #4]\n\
+        cmp r5, #0\n\
+        bne .L08015B5C\n\
+        cmp r1, #0x33\n\
+        ble .L08015B5C\n\
+        ldr r0, .L08015B50 @ =0x00000133\n\
+        cmp r1, r0\n\
+        bgt .L08015B5C\n\
+        adds r0, r1, #0\n\
+        subs r0, #0x34\n\
+        cmp r6, r0\n\
+        bne .L08015B76\n\
+        movs r1, #1\n\
+        b .L08015B78\n\
+        .align 2, 0\n\
+        .L08015B50: .4byte 0x00000133\n\
+        .L08015B54: .4byte 0x00000233\n\
+        .L08015B58: .4byte 0xFFFFFECC\n\
+        .L08015B5C:\n\
+        cmp r5, #1\n\
+        bne .L08015B76\n\
+        ldr r0, .L08015CAC @ =0x00000133\n\
+        cmp r1, r0\n\
+        ble .L08015B76\n\
+        ldr r0, .L08015CB0 @ =0x00000233\n\
+        cmp r1, r0\n\
+        bgt .L08015B76\n\
+        ldr r2, .L08015CB4 @ =0xFFFFFECC\n\
+        adds r0, r1, r2\n\
+        movs r1, #1\n\
+        cmp r6, r0\n\
+        beq .L08015B78\n\
+        .L08015B76:\n\
+        movs r1, #0\n\
+        .L08015B78:\n\
+        cmp r1, #0\n\
+        beq .L08015C7A\n\
+        ldr r1, [r3, #0x14]\n\
+        add r4, sp, #0x54\n\
+        adds r0, r4, #0\n\
+        ldr r2, [r1, #0xc]\n\
+        adds r1, r3, #0\n\
+        bl _call_via_r2\n\
+        movs r1, #0\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015B94\n\
+        adds r0, #7\n\
+        .L08015B94:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #2\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015BA0\n\
+        adds r1, #7\n\
+        .L08015BA0:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x5c\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015BC6\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015BC0\n\
+        ldr r0, [sp, #0x5c]\n\
+        str r0, [r1]\n\
+        .L08015BC0:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015BC6:\n\
+        movs r1, #4\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015BD0\n\
+        adds r0, #7\n\
+        .L08015BD0:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #2\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015BDC\n\
+        adds r1, #7\n\
+        .L08015BDC:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x60\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015C02\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015BFC\n\
+        ldr r0, [sp, #0x60]\n\
+        str r0, [r1]\n\
+        .L08015BFC:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015C02:\n\
+        movs r1, #0\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015C0C\n\
+        adds r0, #7\n\
+        .L08015C0C:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #6\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015C18\n\
+        adds r1, #7\n\
+        .L08015C18:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x64\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015C3E\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015C38\n\
+        ldr r0, [sp, #0x64]\n\
+        str r0, [r1]\n\
+        .L08015C38:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015C3E:\n\
+        movs r1, #4\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015C48\n\
+        adds r0, #7\n\
+        .L08015C48:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #6\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015C54\n\
+        adds r1, #7\n\
+        .L08015C54:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x68\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015C7A\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015C74\n\
+        ldr r0, [sp, #0x68]\n\
+        str r0, [r1]\n\
+        .L08015C74:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015C7A:\n\
+        mov r1, r8\n\
+        ldr r0, [r1]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        movs r1, #0x4b\n\
+        bl _call_via_r2\n\
+        adds r3, r0, #0\n\
+        cmp r3, #0\n\
+        bne .L08015C90\n\
+        b .L08015DD6\n\
+        .L08015C90:\n\
+        ldrh r1, [r3, #4]\n\
+        cmp r5, #0\n\
+        bne .L08015CB8\n\
+        cmp r1, #0x33\n\
+        ble .L08015CB8\n\
+        ldr r0, .L08015CAC @ =0x00000133\n\
+        cmp r1, r0\n\
+        bgt .L08015CB8\n\
+        adds r0, r1, #0\n\
+        subs r0, #0x34\n\
+        cmp r6, r0\n\
+        bne .L08015CD2\n\
+        movs r1, #1\n\
+        b .L08015CD4\n\
+        .align 2, 0\n\
+        .L08015CAC: .4byte 0x00000133\n\
+        .L08015CB0: .4byte 0x00000233\n\
+        .L08015CB4: .4byte 0xFFFFFECC\n\
+        .L08015CB8:\n\
+        cmp r5, #1\n\
+        bne .L08015CD2\n\
+        ldr r0, .L08015E20 @ =0x00000133\n\
+        cmp r1, r0\n\
+        ble .L08015CD2\n\
+        ldr r0, .L08015E24 @ =0x00000233\n\
+        cmp r1, r0\n\
+        bgt .L08015CD2\n\
+        ldr r2, .L08015E28 @ =0xFFFFFECC\n\
+        adds r0, r1, r2\n\
+        movs r1, #1\n\
+        cmp r6, r0\n\
+        beq .L08015CD4\n\
+        .L08015CD2:\n\
+        movs r1, #0\n\
+        .L08015CD4:\n\
+        cmp r1, #0\n\
+        beq .L08015DD6\n\
+        ldr r1, [r3, #0x14]\n\
+        add r4, sp, #0x6c\n\
+        adds r0, r4, #0\n\
+        ldr r2, [r1, #0xc]\n\
+        adds r1, r3, #0\n\
+        bl _call_via_r2\n\
+        movs r1, #0\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015CF0\n\
+        adds r0, #7\n\
+        .L08015CF0:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #2\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015CFC\n\
+        adds r1, #7\n\
+        .L08015CFC:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x74\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015D22\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015D1C\n\
+        ldr r0, [sp, #0x74]\n\
+        str r0, [r1]\n\
+        .L08015D1C:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015D22:\n\
+        movs r1, #4\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015D2C\n\
+        adds r0, #7\n\
+        .L08015D2C:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #2\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015D38\n\
+        adds r1, #7\n\
+        .L08015D38:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x78\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015D5E\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015D58\n\
+        ldr r0, [sp, #0x78]\n\
+        str r0, [r1]\n\
+        .L08015D58:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015D5E:\n\
+        movs r1, #0\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015D68\n\
+        adds r0, #7\n\
+        .L08015D68:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #6\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015D74\n\
+        adds r1, #7\n\
+        .L08015D74:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x7c\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015D9A\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015D94\n\
+        ldr r0, [sp, #0x7c]\n\
+        str r0, [r1]\n\
+        .L08015D94:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015D9A:\n\
+        movs r1, #4\n\
+        ldrsh r0, [r4, r1]\n\
+        cmp r0, #0\n\
+        bge .L08015DA4\n\
+        adds r0, #7\n\
+        .L08015DA4:\n\
+        asrs r2, r0, #3\n\
+        movs r0, #6\n\
+        ldrsh r1, [r4, r0]\n\
+        cmp r1, #0\n\
+        bge .L08015DB0\n\
+        adds r1, #7\n\
+        .L08015DB0:\n\
+        asrs r1, r1, #3\n\
+        add r0, sp, #0x80\n\
+        strb r2, [r0]\n\
+        strb r1, [r0, #1]\n\
+        ldr r0, [sp, #8]\n\
+        cmp r0, #0xb\n\
+        bhi .L08015DD6\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        cmp r1, #0\n\
+        beq .L08015DD0\n\
+        ldr r0, [sp, #0x80]\n\
+        str r0, [r1]\n\
+        .L08015DD0:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #1\n\
+        str r0, [sp, #8]\n\
+        .L08015DD6:\n\
+        ldr r2, [sp, #8]\n\
+        movs r3, #0\n\
+        add r4, sp, #0xc\n\
+        cmp r2, #0\n\
+        beq .L08015DE2\n\
+        adds r3, r4, #0\n\
+        .L08015DE2:\n\
+        adds r0, r7, #0\n\
+        adds r0, #0x8c\n\
+        ldr r1, [r0]\n\
+        ldr r0, .L08015E2C @ =0x00002E58\n\
+        adds r1, r1, r0\n\
+        str r3, [sp]\n\
+        str r2, [sp, #4]\n\
+        add r0, sp, #0x84\n\
+        adds r2, r5, #0\n\
+        adds r3, r6, #0\n\
+        bl GenerateMineFloor\n\
+        ldr r0, [sp, #8]\n\
+        lsls r0, r0, #2\n\
+        adds r0, #4\n\
+        mov r1, sp\n\
+        adds r1, r1, r0\n\
+        adds r1, #8\n\
+        adds r0, r4, #0\n\
+        cmp r0, r1\n\
+        beq .L08015E12\n\
+        .L08015E0C:\n\
+        adds r0, #4\n\
+        cmp r0, r1\n\
+        bne .L08015E0C\n\
+        .L08015E12:\n\
+        add sp, #0x88\n\
+        pop {r3}\n\
+        mov r8, r3\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L08015E20: .4byte 0x00000133\n\
+        .L08015E24: .4byte 0x00000233\n\
+        .L08015E28: .4byte 0xFFFFFECC\n\
+        .L08015E2C: .4byte 0x00002E58");
+}
+
+#endif
+
 // 0x08017C30
 struct GameStateClockWord
 {
