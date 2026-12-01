@@ -1798,9 +1798,9 @@ SECTIONS
         *(.gnu.linkonce.t.__lower_bound__H4ZPC12JumpTableEntZiZ28ScriptJumpTableSearchCompareZl_X01T0RCX11X21PX31_X01);
         *(SORT_BY_NAME(.text.linkonce.after_script_search.*));
         *(.text.medal_exchange.080E1844);
-        asm/code_linkonce.o(.text.code_080E18A4);
+        *(SORT_BY_NAME(.text.linkonce.after_medal_exchange.*));
         *(.text.childhood_memory.080E19A4);
-        asm/code_linkonce.o(.text.code_080E19F8);
+        *(SORT_BY_NAME(.text.linkonce.after_childhood_memory.*));
         *(SORT_BY_NAME(.text.farm_report_callbacks.*));
         *(SORT_BY_NAME(.text.linkonce.after_farm_report.*));
 
