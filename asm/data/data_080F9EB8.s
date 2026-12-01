@@ -24,7 +24,7 @@ gUnk_080F9F3C:
 
 	.global gUnk_080F9F70
 gUnk_080F9F70:
-	.incbin "baserom.gba", 0xF9F70, 0x4
+	.4byte gMenuFrameTiles
 
 	.global gUnk_080F9F74
 gUnk_080F9F74:
@@ -32,7 +32,7 @@ gUnk_080F9F74:
 
 	.global gUnk_080F9F78
 gUnk_080F9F78:
-	.incbin "baserom.gba", 0xF9F78, 0x4
+	.4byte gMenuFramePalette
 
 	.global gUnk_080F9F7C
 gUnk_080F9F7C:
