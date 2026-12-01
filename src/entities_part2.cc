@@ -8735,8 +8735,14 @@ inline void ImpregnateTargetCow(FarmerEntity * self, u32 tool)
             }
         }
     }
+    GameObject * game = self->game_object;
+    FarmerEventDispatch const * dispatch =
+        &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
     FarmerEventRequest request;
-    DispatchFarmerEvent(self, &request, result, 0);
+    FarmerEventRequest * args = &request;
+    args->id = result;
+    args->argument = 0;
+    (*dispatch)(game, args, 0);
     self->farmer->unk_5C.SubtractAmount(1);
     self->state = 0;
 }
@@ -8812,8 +8818,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         if (input && (input->repeated & 1))
         {
+            GameObject * game = self->game_object;
+            FarmerEventDispatch const * dispatch =
+                &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
             FarmerEventRequest request;
-            DispatchFarmerEvent(self, &request, 0x56, 0);
+            FarmerEventRequest * args = &request;
+            args->id = 0x56;
+            args->argument = 0;
+            (*dispatch)(game, args, 0);
             return;
         }
         if (self->unk_3D)
@@ -9050,8 +9062,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     u32 event = FARMER_UPDATE_ACTOR(target)->get_interaction_event(target);
                     if (!event)
                         return;
+                    GameObject * game = self->game_object;
+                    FarmerEventDispatch const * dispatch =
+                        &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
                     FarmerEventRequest request;
-                    DispatchFarmerEvent(self, &request, event, 0);
+                    FarmerEventRequest * args = &request;
+                    args->id = event;
+                    args->argument = 0;
+                    (*dispatch)(game, args, 0);
                     return;
                 }
                 switch (self->facing)
@@ -9440,8 +9458,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 FARMER_UPDATE_ACTOR(target)->use_tool[6](target);
                 result = 2;
             }
+            GameObject * game = self->game_object;
+            FarmerEventDispatch const * dispatch =
+                &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
             FarmerEventRequest request;
-            DispatchFarmerEvent(self, &request, result, 0);
+            FarmerEventRequest * args = &request;
+            args->id = result;
+            args->argument = 0;
+            (*dispatch)(game, args, 0);
             self->farmer->unk_5C.SubtractAmount(1);
             self->state = 0;
             return;
