@@ -3978,8 +3978,10 @@ EC void DrawFarmerEffectGraphics(FarmerEffectGraphics * graphics, ItemDisplayRen
     ItemDisplayResources resources;
     u32 actor_clip[2];
     u32 icon_clip[2];
-    resources.tile_uploads = render->tile_uploads;
-    resources.sprite_queue = render->sprite_queue;
+    __typeof__(render->tile_uploads) tile_uploads = render->tile_uploads;
+    __typeof__(render->sprite_queue) sprite_queue = render->sprite_queue;
+    resources.tile_uploads = tile_uploads;
+    resources.sprite_queue = sprite_queue;
 
     u32 region = ClassifySideEntityFarmRegion(map, x, y);
     reinterpret_cast<u8 *>(graphics)[0x8B] = region;
