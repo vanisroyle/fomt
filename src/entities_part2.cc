@@ -8607,7 +8607,7 @@ struct FarmerUpdateGameVTable
     STRUCT_PAD(0xE0, 0xE4);
     void (*place_article)(GameObject * game, Location const * location, u8 const * article);
     STRUCT_PAD(0xE8, 0xEC);
-    u8 (*hoe_map)(GameObject * game, u32 map, u32 level);
+    bool (*hoe_map)(GameObject * game, u32 map, u32 level);
     bool (*water_map)(GameObject * game, u32 map, u32 level);
     void (*vfunc_F4)(GameObject * game);
     void (*vfunc_F8)(GameObject * game);
@@ -9233,15 +9233,13 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 FarmerEntity_PerformAction(self, tool_action);
                 return;
             }
-            switch (self->tool_level)
-            {
-            case 6:
+            if (self->tool_level == 6)
             {
                 GameObject * game = self->game_object;
                 self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_map(game, self->location_map, self->tool_level);
-                break;
             }
-            case 5:
+            else if (self->tool_level == 5)
+            {
                 for (i32 row = 0; row <= 8; row++)
                 {
                     for (i32 column = 0; column <= 8; column++)
@@ -9259,16 +9257,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                         self->unk_78 = self->unk_78 || hit;
                     }
                 }
-                break;
-            default:
+            }
+            else
             {
                 i32 x = i16(self->x_q16 >> 16);
                 i32 y = i16(self->y_q16 >> 16);
                 AdjustFarmerToolLocation(self, x, y, 16);
                 GameObject * game = self->game_object;
                 self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, x, y), self->tool_level);
-                break;
-            }
             }
             GainFarmerToolExperience(self, 3);
             self->state = 0;
