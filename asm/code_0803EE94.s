@@ -29794,328 +29794,6 @@ sub_08050342: @ 0x08050342
 
 	.section .text.message_window.080507F8
 	.section .text.message_window.08050868
-	thumb_func_start UpdateMessageChoiceSelection
-UpdateMessageChoiceSelection: @ 0x08050868
-	push {lr}
-	adds r3, r1, #0
-	cmp r0, #7
-	bls .L08050872
-	b .L08050AD0
-.L08050872:
-	lsls r0, r0, #2
-	ldr r1, .L0805087C @ =.L08050880
-	adds r0, r0, r1
-	ldr r0, [r0]
-	mov pc, r0
-	.align 2, 0
-.L0805087C: .4byte .L08050880
-.L08050880: @ jump table
-	.4byte .L080508A0 @ case 0
-	.4byte .L080508B2 @ case 1
-	.4byte .L08050930 @ case 2
-	.4byte .L0805097E @ case 3
-	.4byte .L08050A18 @ case 4
-	.4byte .L080508A0 @ case 5
-	.4byte .L080508FA @ case 6
-	.4byte .L08050930 @ case 7
-.L080508A0:
-	movs r1, #0xc0
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L080508EC
-.L080508AA:
-	cmp r3, #1
-	bne .L080508B0
-	b .L08050AC8
-.L080508B0:
-	b .L08050AD0
-.L080508B2:
-	movs r1, #0x80
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L080508C8
-	cmp r3, #2
-	bne .L080508C2
-	b .L08050ACC
-.L080508C2:
-	cmp r3, #2
-	ble .L080508AA
-	b .L08050AD0
-.L080508C8:
-	movs r1, #0x40
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L080508EC
-	cmp r3, #2
-	bne .L080508D8
-	b .L08050AD0
-.L080508D8:
-	cmp r3, #2
-	bgt .L080508E4
-.L080508DC:
-	cmp r3, #1
-	bne .L080508E2
-	b .L08050ACC
-.L080508E2:
-	b .L08050AD0
-.L080508E4:
-	cmp r3, #3
-	beq .L080508EA
-	b .L08050AD0
-.L080508EA:
-	b .L08050AC8
-.L080508EC:
-	movs r0, #0x30
-	ands r2, r0
-	cmp r2, #0
-	bne .L080508F6
-	b .L08050AD0
-.L080508F6:
-	adds r0, r3, #0
-	b .L08050AD2
-.L080508FA:
-	movs r1, #0x80
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L08050910
-.L08050904:
-	cmp r3, #2
-	bne .L0805090A
-	b .L08050AD0
-.L0805090A:
-	cmp r3, #2
-	ble .L080508AA
-	b .L080508E4
-.L08050910:
-	movs r1, #0x40
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	bne .L08050904
-	movs r0, #0x30
-	ands r2, r0
-	cmp r2, #0
-	bne .L08050924
-	b .L08050AD0
-.L08050924:
-	cmp r3, #2
-	bne .L0805092A
-	b .L08050ACC
-.L0805092A:
-	cmp r3, #2
-	ble .L080508DC
-	b .L08050AD0
-.L08050930:
-	movs r1, #0x80
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L08050952
-.L0805093A:
-	cmp r3, #2
-	bne .L08050940
-	b .L08050AD0
-.L08050940:
-	cmp r3, #2
-	ble .L080508AA
-	cmp r3, #3
-	bne .L0805094A
-	b .L08050ABC
-.L0805094A:
-	cmp r3, #4
-	beq .L08050950
-	b .L08050AD0
-.L08050950:
-	b .L08050ACC
-.L08050952:
-	movs r1, #0x40
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	bne .L0805093A
-	movs r0, #0x30
-	ands r2, r0
-	cmp r2, #0
-	bne .L08050966
-	b .L08050AD0
-.L08050966:
-	cmp r3, #2
-	bne .L0805096C
-	b .L08050ABC
-.L0805096C:
-	cmp r3, #2
-	ble .L080508DC
-	cmp r3, #3
-	bne .L08050976
-	b .L08050AD0
-.L08050976:
-	cmp r3, #4
-	beq .L0805097C
-	b .L08050AD0
-.L0805097C:
-	b .L08050AC8
-.L0805097E:
-	movs r1, #0x80
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L080509B4
-	subs r0, r3, #1
-	cmp r0, #4
-	bls .L08050990
-	b .L08050AD0
-.L08050990:
-	lsls r0, r0, #2
-	ldr r1, .L0805099C @ =.L080509A0
-	adds r0, r0, r1
-	ldr r0, [r0]
-	mov pc, r0
-	.align 2, 0
-.L0805099C: .4byte .L080509A0
-.L080509A0: @ jump table
-	.4byte .L08050AC8 @ case 0
-	.4byte .L08050ACC @ case 1
-	.4byte .L08050AD0 @ case 2
-	.4byte .L08050AC0 @ case 3
-	.4byte .L08050ABC @ case 4
-.L080509B4:
-	movs r1, #0x40
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L080509E8
-	subs r0, r3, #1
-	cmp r0, #4
-	bls .L080509C6
-	b .L08050AD0
-.L080509C6:
-	lsls r0, r0, #2
-	ldr r1, .L080509D0 @ =.L080509D4
-	adds r0, r0, r1
-	ldr r0, [r0]
-	mov pc, r0
-	.align 2, 0
-.L080509D0: .4byte .L080509D4
-.L080509D4: @ jump table
-	.4byte .L08050ACC @ case 0
-	.4byte .L08050AD0 @ case 1
-	.4byte .L08050AC8 @ case 2
-	.4byte .L08050AC0 @ case 3
-	.4byte .L08050ABC @ case 4
-.L080509E8:
-	movs r0, #0x30
-	ands r2, r0
-	cmp r2, #0
-	beq .L08050AD0
-	subs r0, r3, #1
-	cmp r0, #4
-	bhi .L08050AD0
-	lsls r0, r0, #2
-	ldr r1, .L08050A00 @ =.L08050A04
-	adds r0, r0, r1
-	ldr r0, [r0]
-	mov pc, r0
-	.align 2, 0
-.L08050A00: .4byte .L08050A04
-.L08050A04: @ jump table
-	.4byte .L08050ABC @ case 0
-	.4byte .L08050AC0 @ case 1
-	.4byte .L08050AC0 @ case 2
-	.4byte .L08050AD0 @ case 3
-	.4byte .L08050AC8 @ case 4
-.L08050A18:
-	movs r1, #0x80
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L08050A50
-	subs r0, r3, #1
-	cmp r0, #5
-	bhi .L08050AD0
-	lsls r0, r0, #2
-	ldr r1, .L08050A34 @ =.L08050A38
-	adds r0, r0, r1
-	ldr r0, [r0]
-	mov pc, r0
-	.align 2, 0
-.L08050A34: .4byte .L08050A38
-.L08050A38: @ jump table
-	.4byte .L08050AC8 @ case 0
-	.4byte .L08050ACC @ case 1
-	.4byte .L08050AD0 @ case 2
-	.4byte .L08050AC0 @ case 3
-	.4byte .L08050AC4 @ case 4
-	.4byte .L08050ABC @ case 5
-.L08050A50:
-	movs r1, #0x40
-	adds r0, r2, #0
-	ands r0, r1
-	cmp r0, #0
-	beq .L08050A88
-	subs r0, r3, #1
-	cmp r0, #5
-	bhi .L08050AD0
-	lsls r0, r0, #2
-	ldr r1, .L08050A6C @ =.L08050A70
-	adds r0, r0, r1
-	ldr r0, [r0]
-	mov pc, r0
-	.align 2, 0
-.L08050A6C: .4byte .L08050A70
-.L08050A70: @ jump table
-	.4byte .L08050ACC @ case 0
-	.4byte .L08050AD0 @ case 1
-	.4byte .L08050AC8 @ case 2
-	.4byte .L08050AC4 @ case 3
-	.4byte .L08050ABC @ case 4
-	.4byte .L08050AC0 @ case 5
-.L08050A88:
-	movs r0, #0x30
-	ands r2, r0
-	cmp r2, #0
-	beq .L08050AD0
-	subs r0, r3, #1
-	cmp r0, #5
-	bhi .L08050AD0
-	lsls r0, r0, #2
-	ldr r1, .L08050AA0 @ =.L08050AA4
-	adds r0, r0, r1
-	ldr r0, [r0]
-	mov pc, r0
-	.align 2, 0
-.L08050AA0: .4byte .L08050AA4
-.L08050AA4: @ jump table
-	.4byte .L08050ABC @ case 0
-	.4byte .L08050AC0 @ case 1
-	.4byte .L08050AC4 @ case 2
-	.4byte .L08050AD0 @ case 3
-	.4byte .L08050AC8 @ case 4
-	.4byte .L08050ACC @ case 5
-.L08050ABC:
-	movs r0, #4
-	b .L08050AD2
-.L08050AC0:
-	movs r0, #5
-	b .L08050AD2
-.L08050AC4:
-	movs r0, #6
-	b .L08050AD2
-.L08050AC8:
-	movs r0, #2
-	b .L08050AD2
-.L08050ACC:
-	movs r0, #3
-	b .L08050AD2
-.L08050AD0:
-	movs r0, #1
-.L08050AD2:
-	pop {r1}
-	bx r1
-	.align 2, 0
 
 	.section .text.message_window.08050C70
 .L08050C70:
@@ -30220,396 +29898,10 @@ SetMessageWindowButtonMask: @ 0x08050EBC
 	.byte 0x49, 0x42, 0x11, 0x40, 0xED, 0x01, 0x7F, 0x22, 0x11, 0x40, 0x29, 0x43, 0x41, 0x75, 0x30, 0xBC
 	.byte 0x02, 0xBC, 0x08, 0x47, 0xE0, 0x78, 0x0E, 0x08, 0xFF, 0x3F, 0x00, 0x00, 0x00, 0xC0, 0xFF, 0xFF
 
-	.section .text.festival_results.08051320
-	thumb_func_start DrawMessageFrame
-DrawMessageFrame: @ 0x08051320
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	sub sp, #0xc
-	mov sl, r0
-	adds r6, r1, #0
-	adds r7, r2, #0
-	mov ip, r3
-	movs r1, #0x1f
-	ands r6, r1
-	adds r0, r6, r3
-	cmp r0, #0x20
-	bls .L08051344
-	movs r0, #0x20
-	subs r0, r0, r6
-	mov ip, r0
-.L08051344:
-	ands r7, r1
-	ldr r1, [sp, #0x2c]
-	adds r0, r7, r1
-	cmp r0, #0x20
-	bls .L08051354
-	movs r0, #0x20
-	subs r0, r0, r7
-	str r0, [sp, #0x2c]
-.L08051354:
-	ldr r2, .L08051438 @ =0x000003FF
-	adds r1, r2, #0
-	ldr r0, [sp, #0x30]
-	adds r4, r0, #0
-	ands r4, r1
-	ldr r0, [sp, #0x34]
-	lsls r0, r0, #0xc
-	movs r2, #0xf0
-	lsls r2, r2, #8
-	adds r1, r2, #0
-	ands r0, r1
-	orrs r4, r0
-	lsls r0, r7, #6
-	mov r1, sl
-	adds r5, r1, r0
-	adds r0, r4, #1
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	mov r8, r0
-	adds r0, r4, #4
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	mov sb, r0
-	lsls r2, r6, #1
-	adds r3, r5, r2
-	strh r4, [r3]
-	adds r3, #2
-	mov r0, ip
-	adds r1, r6, r0
-	lsls r0, r1, #1
-	subs r0, #2
-	adds r0, r5, r0
-	str r1, [sp, #8]
-	ldr r1, [sp, #0x2c]
-	adds r7, r7, r1
-	str r2, [sp]
-.L0805139C:
-	mov r2, r8
-	strh r2, [r3]
-	adds r3, #2
-	cmp r3, r0
-	bne .L0805139C
-	mov r0, sb
-	strh r0, [r3]
-	adds r5, #0x40
-	adds r0, r4, #2
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	mov sb, r0
-	adds r0, r4, #3
-	lsls r0, r0, #0x10
-	lsrs r6, r0, #0x10
-	adds r0, r4, #0
-	adds r0, #8
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	mov r8, r0
-	lsls r0, r7, #6
-	subs r0, #0x40
-	mov r1, sl
-	adds r2, r1, r0
-	adds r0, r4, #5
-	mov ip, r0
-	adds r1, r4, #7
-	mov sl, r1
-	adds r4, #6
-	str r4, [sp, #4]
-	ldr r7, [sp]
-	ldr r1, [sp, #8]
-	lsls r0, r1, #1
-	subs r4, r0, #2
-.L080513E0:
-	adds r0, r5, r7
-	mov r1, sb
-	strh r1, [r0]
-	adds r0, #2
-	adds r1, r5, r4
-	adds r3, r5, #0
-	adds r3, #0x40
-.L080513EE:
-	strh r6, [r0]
-	adds r0, #2
-	cmp r0, r1
-	bne .L080513EE
-	mov r1, r8
-	strh r1, [r0]
-	adds r5, r3, #0
-	cmp r3, r2
-	bne .L080513E0
-	mov r2, sl
-	lsls r0, r2, #0x10
-	lsrs r4, r0, #0x10
-	ldr r1, [sp, #4]
-	lsls r0, r1, #0x10
-	lsrs r5, r0, #0x10
-	ldr r0, [sp]
-	adds r2, r3, r0
-	mov r1, ip
-	strh r1, [r2]
-	adds r2, #2
-	ldr r1, [sp, #8]
-	lsls r0, r1, #1
-	subs r0, #2
-	adds r0, r3, r0
-.L0805141E:
-	strh r4, [r2]
-	adds r2, #2
-	cmp r2, r0
-	bne .L0805141E
-	strh r5, [r2]
-	add sp, #0xc
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08051438: .4byte 0x000003FF
 
 	.section .text.festival_results.08051504
 
-	thumb_func_start RunFestivalResultsScreen
-RunFestivalResultsScreen: @ 0x08051504
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	sub sp, #0x14
-	mov sb, r0
-	adds r6, r1, #0
-	adds r0, r6, #0
-	bl HardwareContext_ForceBlank
-	adds r0, r6, #0
-	bl HardwareContext_GetDisplayRegisters
-	mov r1, sp
-	movs r2, #0x3f
-	strh r2, [r1]
-	adds r0, #0x50
-	strh r2, [r0]
-	movs r0, #0x10
-	bl __builtin_new
-	adds r4, r0, #0
-	adds r0, r6, #0
-	bl HardwareContext_GetDisplayRegisters
-	adds r1, r0, #0
-	movs r5, #0
-	str r5, [r4]
-	str r5, [r4, #4]
-	ldr r0, .L080515A0 @ =gDisplayFadeTaskVtable
-	str r0, [r4, #8]
-	adds r0, r4, #0
-	adds r0, #0xc
-	bl DisplayFade_Initialize
-	str r4, [sp, #4]
-	adds r0, r6, #0
-	bl LoadFestivalResultsGraphics
-	ldr r0, [sp, #4]
-	ldr r1, .L080515A4 @ =0x00000889
-	adds r0, #0xc
-	movs r2, #1
-	movs r3, #1
-	bl DisplayFade_StartIn
-	adds r0, r6, #0
-	bl HardwareContext_GetFrameTasks
-	ldr r2, [r0, #8]
-	ldr r1, [sp, #4]
-	ldr r2, [r2, #0x10]
-	bl _call_via_r2
-	ldr r1, .L080515A8 @ =0x000008BC
-	adds r0, r6, r1
-	str r5, [r0]
-	movs r7, #0
-	add r3, sp, #8
-	mov r8, r3
-	add r0, sp, #0xc
-	mov sl, r0
-	adds r5, r6, r1
-.L08051584:
-	adds r0, r6, #0
-	bl HardwareContext_CommitFrame
-	adds r0, r6, #0
-	bl HardwareContext_UpdateKeys
-	ldr r0, [r5]
-	cmp r0, #1
-	beq .L080515C8
-	cmp r0, #1
-	bgt .L080515AC
-	cmp r0, #0
-	beq .L080515B6
-	b .L0805169A
-	.align 2, 0
-.L080515A0: .4byte gDisplayFadeTaskVtable
-.L080515A4: .4byte 0x00000889
-.L080515A8: .4byte 0x000008BC
-.L080515AC:
-	cmp r0, #2
-	beq .L08051664
-	cmp r0, #3
-	beq .L0805168C
-	b .L0805169A
-.L080515B6:
-	ldr r0, [sp, #4]
-	ldr r1, [r0]
-	rsbs r0, r1, #0
-	orrs r0, r1
-	cmp r0, #0
-	blt .L0805169A
-	movs r0, #1
-	str r0, [r5]
-	b .L0805169A
-.L080515C8:
-	adds r0, r6, #0
-	bl HardwareContext_GetHeldKeys
-	movs r1, #0x80
-	ands r0, r1
-	lsls r0, r0, #0x18
-	lsrs r4, r0, #0x18
-	cmp r4, #0
-	beq .L080515F8
-	ldr r3, .L080515F4 @ =0x000008B8
-	adds r1, r6, r3
-	ldrh r0, [r1]
-	adds r0, #4
-	strh r0, [r1]
-	lsls r0, r0, #0x10
-	asrs r0, r0, #0x10
-	cmp r0, #0x20
-	ble .L08051618
-	movs r0, #0x20
-	strh r0, [r1]
-	b .L08051618
-	.align 2, 0
-.L080515F4: .4byte 0x000008B8
-.L080515F8:
-	adds r0, r6, #0
-	bl HardwareContext_GetHeldKeys
-	movs r1, #0x40
-	ands r0, r1
-	cmp r0, #0
-	beq .L08051618
-	ldr r0, .L08051660 @ =0x000008B8
-	adds r1, r6, r0
-	ldrh r0, [r1]
-	subs r0, #4
-	strh r0, [r1]
-	lsls r0, r0, #0x10
-	cmp r0, #0
-	bge .L08051618
-	strh r4, [r1]
-.L08051618:
-	movs r4, #0
-	adds r0, r6, #0
-	bl HardwareContext_GetPressedKeys
-	movs r1, #2
-	ands r0, r1
-	cmp r0, #0
-	bne .L08051636
-	adds r0, r6, #0
-	bl HardwareContext_GetPressedKeys
-	movs r1, #8
-	ands r0, r1
-	cmp r0, #0
-	beq .L08051638
-.L08051636:
-	movs r4, #1
-.L08051638:
-	cmp r4, #0
-	beq .L0805164A
-	adds r0, r6, #0
-	adds r0, #0xc
-	movs r1, #0xc6
-	bl AudioPlayer_StartSong
-	movs r0, #2
-	str r0, [r5]
-.L0805164A:
-	adds r0, r6, #0
-	bl HardwareContext_GetDisplayRegisters
-	mov r2, sp
-	ldr r3, .L08051660 @ =0x000008B8
-	adds r1, r6, r3
-	ldrh r1, [r1]
-	strh r1, [r2]
-	strh r1, [r0, #0x16]
-	b .L0805169A
-	.align 2, 0
-.L08051660: .4byte 0x000008B8
-.L08051664:
-	ldr r0, [sp, #4]
-	adds r0, #0xc
-	ldr r1, .L08051688 @ =0x00000889
-	movs r2, #1
-	movs r3, #1
-	bl DisplayFade_StartOut
-	adds r0, r6, #0
-	bl HardwareContext_GetFrameTasks
-	ldr r2, [r0, #8]
-	ldr r1, [sp, #4]
-	ldr r2, [r2, #0x10]
-	bl _call_via_r2
-	movs r0, #3
-	str r0, [r5]
-	b .L0805169A
-	.align 2, 0
-.L08051688: .4byte 0x00000889
-.L0805168C:
-	ldr r0, [sp, #4]
-	ldr r1, [r0]
-	rsbs r0, r1, #0
-	orrs r0, r1
-	cmp r0, #0
-	blt .L0805169A
-	movs r7, #1
-.L0805169A:
-	adds r0, r6, #0
-	bl DrawFestivalResultsFrame
-	cmp r7, #0
-	bne .L080516A6
-	b .L08051584
-.L080516A6:
-	movs r0, #0
-	str r0, [sp, #8]
-	mov r1, r8
-	str r1, [sp, #0xc]
-	mov r3, sl
-	str r0, [r3, #4]
-	str r0, [r1]
-	mov r1, sb
-	str r0, [r1]
-	ldr r1, [sp, #8]
-	cmp r1, #0
-	beq .L080516CA
-	ldr r0, [r1]
-	ldr r2, [r0, #8]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L080516CA:
-	ldr r1, [sp, #4]
-	cmp r1, #0
-	beq .L080516DC
-	ldr r0, [r1, #8]
-	ldr r2, [r0, #0xc]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L080516DC:
-	mov r0, sb
-	add sp, #0x14
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.festival_results.080516F0
 
 	thumb_func_start LoadFestivalResultsGraphics
 LoadFestivalResultsGraphics: @ 0x080516F0
@@ -36504,499 +35796,7 @@ UpdateFrisbeeGame: @ 0x08053960
 .L08054D30: .4byte 0x0000042C
 
 	.section .text.frisbee.08054D34
-	thumb_func_start ChooseFrisbeeDogAction
-ChooseFrisbeeDogAction: @ 0x08054D34
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	adds r6, r0, #0
-	movs r0, #0
-	mov r8, r0
-	ldr r1, .L08054D64 @ =0x00002324
-	adds r0, r6, r1
-	ldrb r0, [r0]
-	cmp r0, #0
-	bne .L08054DB0
-	ldr r2, .L08054D68 @ =0x00002266
-	adds r1, r6, r2
-	movs r2, #0
-	ldrsh r0, [r1, r2]
-	cmp r0, #0
-	beq .L08054D6C
-	subs r0, #1
-	movs r1, #0x32
-	bl __divsi3
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	b .L08054D6E
-	.align 2, 0
-.L08054D64: .4byte 0x00002324
-.L08054D68: .4byte 0x00002266
-.L08054D6C:
-	movs r0, #0
-.L08054D6E:
-	adds r7, r0, #0
-	ldr r0, .L08054DA8 @ =0x00002326
-	adds r5, r6, r0
-	ldrb r0, [r5]
-	movs r3, #5
-	cmp r0, #5
-	bhi .L08054D7E
-	adds r3, r0, #0
-.L08054D7E:
-	ldr r2, .L08054DAC @ =gUnk_080FA246
-	lsls r1, r7, #0x10
-	asrs r1, r1, #0x10
-	lsls r0, r1, #1
-	adds r0, r0, r1
-	lsls r0, r0, #1
-	adds r0, r3, r0
-	adds r0, r0, r2
-	ldrb r4, [r0]
-	bl rand
-	movs r1, #0x64
-	bl __modsi3
-	cmp r4, r0
-	ble .L08054DB0
-	movs r0, #5
-	strb r0, [r5]
-	movs r0, #6
-	b .L08054F34
-	.align 2, 0
-.L08054DA8: .4byte 0x00002326
-.L08054DAC: .4byte gUnk_080FA246
-.L08054DB0:
-	ldr r2, .L08054DC0 @ =0x000022D8
-	adds r1, r6, r2
-	movs r2, #0
-	ldrsh r0, [r1, r2]
-	cmp r0, #0x8f
-	bne .L08054DC4
-	movs r0, #7
-	b .L08054F34
-	.align 2, 0
-.L08054DC0: .4byte 0x000022D8
-.L08054DC4:
-	movs r0, #0
-	ldrsh r2, [r1, r0]
-	ldr r1, .L08054DD8 @ =0x000022DC
-	adds r0, r6, r1
-	ldrb r1, [r0]
-	cmp r2, r1
-	ble .L08054DDC
-	movs r4, #0x64
-	b .L08054DF4
-	.align 2, 0
-.L08054DD8: .4byte 0x000022DC
-.L08054DDC:
-	adds r0, r1, #0
-	subs r0, #8
-	cmp r2, r0
-	ble .L08054DE8
-	movs r4, #0x46
-	b .L08054DF4
-.L08054DE8:
-	adds r0, r1, #0
-	subs r0, #0x10
-	movs r4, #0
-	cmp r2, r0
-	ble .L08054DF4
-	movs r4, #0x1e
-.L08054DF4:
-	ldr r2, .L08054E28 @ =0x000022D8
-	adds r0, r6, r2
-	movs r2, #0
-	ldrsh r1, [r0, r2]
-	adds r0, r1, #0
-	subs r0, #0x30
-	cmp r0, #0
-	bge .L08054E06
-	adds r0, #7
-.L08054E06:
-	lsls r0, r0, #0xd
-	lsrs r7, r0, #0x10
-	ldr r0, .L08054E2C @ =0x00002264
-	adds r1, r6, r0
-	movs r2, #0
-	ldrsh r0, [r1, r2]
-	cmp r0, #0
-	beq .L08054E30
-	subs r0, #1
-	movs r1, #0x19
-	bl __divsi3
-	adds r0, #1
-	lsls r0, r0, #0x10
-	lsrs r5, r0, #0x10
-	b .L08054E32
-	.align 2, 0
-.L08054E28: .4byte 0x000022D8
-.L08054E2C: .4byte 0x00002264
-.L08054E30:
-	movs r5, #0
-.L08054E32:
-	bl rand
-	movs r1, #0x64
-	bl __modsi3
-	cmp r4, r0
-	ble .L08054EE8
-	ldr r3, .L08054E64 @ =gUnk_080FA2E8
-	lsls r0, r5, #0x10
-	asrs r0, r0, #0x10
-	lsls r1, r7, #0x10
-	asrs r1, r1, #0x10
-	movs r2, #0xb
-	muls r1, r2, r1
-	adds r0, r0, r1
-	adds r0, r0, r3
-	ldrb r0, [r0]
-	cmp r0, #2
-	beq .L08054E6E
-	cmp r0, #2
-	bgt .L08054E68
-	cmp r0, #1
-	beq .L08054E86
-	b .L08054E8A
-	.align 2, 0
-.L08054E64: .4byte gUnk_080FA2E8
-.L08054E68:
-	cmp r0, #3
-	beq .L08054E74
-	b .L08054E8A
-.L08054E6E:
-	movs r1, #2
-	mov r8, r1
-	b .L08054E8A
-.L08054E74:
-	bl rand
-	movs r1, #0x64
-	bl __modsi3
-	movs r2, #2
-	mov r8, r2
-	cmp r0, #0x45
-	bgt .L08054E8A
-.L08054E86:
-	movs r0, #1
-	mov r8, r0
-.L08054E8A:
-	ldr r1, .L08054ED4 @ =0x00002324
-	adds r0, r6, r1
-	ldrb r0, [r0]
-	cmp r0, #0
-	bne .L08054F32
-	ldr r0, [r6, #8]
-	ldr r2, .L08054ED8 @ =0x00001C38
-	adds r0, r0, r2
-	bl GetFirstFreeItemSlot__C8Rucksack
-	movs r1, #1
-	rsbs r1, r1, #0
-	cmp r0, r1
-	beq .L08054F32
-	ldr r1, .L08054EDC @ =0x00002270
-	adds r0, r6, r1
-	ldr r1, [r0]
-	ldr r0, .L08054EE0 @ =0x0000012B
-	cmp r1, r0
-	ble .L08054F32
-	ldr r2, .L08054EE4 @ =0x00002264
-	adds r0, r6, r2
-	movs r1, #0
-	ldrsh r0, [r0, r1]
-	cmp r0, #0x64
-	ble .L08054F32
-	bl rand
-	movs r1, #0x64
-	bl __modsi3
-	cmp r0, #4
-	bgt .L08054F32
-	movs r2, #8
-	mov r8, r2
-	b .L08054F32
-	.align 2, 0
-.L08054ED4: .4byte 0x00002324
-.L08054ED8: .4byte 0x00001C38
-.L08054EDC: .4byte 0x00002270
-.L08054EE0: .4byte 0x0000012B
-.L08054EE4: .4byte 0x00002264
-.L08054EE8:
-	ldr r3, .L08054F0C @ =gUnk_080FA264
-	lsls r0, r5, #0x10
-	asrs r0, r0, #0x10
-	lsls r1, r7, #0x10
-	asrs r1, r1, #0x10
-	movs r2, #0xb
-	muls r1, r2, r1
-	adds r0, r0, r1
-	adds r0, r0, r3
-	ldrb r0, [r0]
-	cmp r0, #2
-	beq .L08054F16
-	cmp r0, #2
-	bgt .L08054F10
-	cmp r0, #1
-	beq .L08054F2E
-	b .L08054F32
-	.align 2, 0
-.L08054F0C: .4byte gUnk_080FA264
-.L08054F10:
-	cmp r0, #3
-	beq .L08054F1C
-	b .L08054F32
-.L08054F16:
-	movs r1, #5
-	mov r8, r1
-	b .L08054F32
-.L08054F1C:
-	bl rand
-	movs r1, #0x64
-	bl __modsi3
-	movs r2, #4
-	mov r8, r2
-	cmp r0, #0x45
-	bgt .L08054F32
-.L08054F2E:
-	movs r0, #3
-	mov r8, r0
-.L08054F32:
-	mov r0, r8
-.L08054F34:
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-
 	.section .text.frisbee.080550AC
-	thumb_func_start UploadFrisbeeBackground
-UploadFrisbeeBackground: @ 0x080550AC
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	sub sp, #0x1c
-	adds r5, r0, #0
-	movs r4, #0x11
-	cmp r1, #0
-	ble .L080550D6
-	ldr r3, .L08055160 @ =0x00003046
-	ldr r2, .L08055164 @ =0x00003047
-	ldr r6, .L08055168 @ =0x0000219E
-	adds r0, r5, r6
-.L080550C8:
-	strh r3, [r0]
-	strh r2, [r0, #2]
-	subs r1, #0x19
-	subs r0, #0x40
-	subs r4, #1
-	cmp r1, #0
-	bgt .L080550C8
-.L080550D6:
-	lsls r0, r4, #3
-	adds r0, #8
-	ldr r7, .L0805516C @ =0x000022DC
-	adds r1, r5, r7
-	strb r0, [r1]
-	lsls r1, r4, #6
-	ldr r6, .L08055170 @ =0x00001D5E
-	adds r3, r5, r6
-	adds r2, r3, r1
-	ldr r0, .L08055174 @ =0x0000304A
-	strh r0, [r2]
-	movs r0, #0xeb
-	lsls r0, r0, #5
-	adds r2, r5, r0
-	adds r1, r2, r1
-	ldr r0, .L08055178 @ =0x0000304B
-	strh r0, [r1]
-	subs r4, #1
-	lsls r1, r4, #6
-	adds r3, r3, r1
-	subs r0, #3
-	strh r0, [r3]
-	adds r2, r2, r1
-	adds r0, #1
-	strh r0, [r2]
-	subs r4, #1
-	cmp r4, #5
-	ble .L08055124
-	ldr r2, .L0805517C @ =0x00003044
-	ldr r1, .L08055180 @ =0x00003045
-	lsls r0, r4, #6
-	adds r0, r0, r6
-	adds r0, r0, r5
-.L08055118:
-	strh r2, [r0]
-	strh r1, [r0, #2]
-	subs r0, #0x40
-	subs r4, #1
-	cmp r4, #5
-	bgt .L08055118
-.L08055124:
-	adds r0, r5, #0
-	bl HardwareContext_GetDmaQueue
-	adds r6, r0, #0
-	ldr r2, .L08055184 @ =0x00001D5A
-	adds r1, r5, r2
-	mov r0, sp
-	ldr r2, .L08055188 @ =0x0600F000
-	movs r3, #0xa0
-	lsls r3, r3, #3
-	bl DmaCommand_InitializeCopy
-	mov sb, sp
-	ldr r1, [r6, #4]
-	ldr r0, [r6, #0xc]
-	cmp r1, r0
-	beq .L0805518C
-	cmp r1, #0
-	beq .L08055156
-	adds r0, r1, #0
-	mov r1, sp
-	ldm r1!, {r3, r4, r5}
-	stm r0!, {r3, r4, r5}
-	ldr r1, [r1]
-	str r1, [r0]
-.L08055156:
-	ldr r0, [r6, #4]
-	adds r0, #0x10
-	str r0, [r6, #4]
-	b .L08055252
-	.align 2, 0
-.L08055160: .4byte 0x00003046
-.L08055164: .4byte 0x00003047
-.L08055168: .4byte 0x0000219E
-.L0805516C: .4byte 0x000022DC
-.L08055170: .4byte 0x00001D5E
-.L08055174: .4byte 0x0000304A
-.L08055178: .4byte 0x0000304B
-.L0805517C: .4byte 0x00003044
-.L08055180: .4byte 0x00003045
-.L08055184: .4byte 0x00001D5A
-.L08055188: .4byte 0x0600F000
-.L0805518C:
-	mov sl, r1
-	movs r0, #1
-	str r0, [sp, #0x14]
-	ldr r1, [r6]
-	mov r7, sl
-	subs r0, r7, r1
-	asrs r4, r0, #4
-	str r4, [sp, #0x10]
-	add r2, sp, #0x14
-	add r0, sp, #0x10
-	cmp r4, #1
-	bhs .L080551A6
-	adds r0, r2, #0
-.L080551A6:
-	ldr r0, [r0]
-	adds r0, r4, r0
-	cmp r0, #0
-	beq .L080551C6
-	lsls r4, r0, #4
-	adds r0, r4, #0
-	bl malloc
-	mov r8, r4
-	cmp r0, #0
-	bne .L080551C2
-	mov r0, r8
-	bl func_080D3BC0
-.L080551C2:
-	ldr r1, [r6]
-	b .L080551CA
-.L080551C6:
-	movs r0, #0
-	mov r8, r0
-.L080551CA:
-	adds r4, r0, #0
-	str r4, [sp, #0x18]
-	adds r2, r1, #0
-	adds r3, r4, #0
-	cmp r2, sl
-	beq .L080551EE
-.L080551D6:
-	cmp r3, #0
-	beq .L080551E6
-	adds r0, r3, #0
-	adds r1, r2, #0
-	ldm r1!, {r4, r5, r7}
-	stm r0!, {r4, r5, r7}
-	ldr r1, [r1]
-	str r1, [r0]
-.L080551E6:
-	adds r2, #0x10
-	adds r3, #0x10
-	cmp r2, sl
-	bne .L080551D6
-.L080551EE:
-	adds r4, r3, #0
-	ldr r0, [sp, #0x14]
-	cmp r0, #1
-	bne .L0805520A
-	cmp r4, #0
-	beq .L08055206
-	adds r0, r4, #0
-	mov r1, sb
-	ldm r1!, {r2, r3, r5}
-	stm r0!, {r2, r3, r5}
-	ldr r1, [r1]
-	str r1, [r0]
-.L08055206:
-	adds r4, #0x10
-	b .L0805522C
-.L0805520A:
-	adds r3, r0, #0
-	adds r2, r4, #0
-	cmp r3, #0
-	beq .L0805522A
-.L08055212:
-	cmp r2, #0
-	beq .L08055222
-	adds r0, r2, #0
-	mov r1, sb
-	ldm r1!, {r4, r5, r7}
-	stm r0!, {r4, r5, r7}
-	ldr r1, [r1]
-	str r1, [r0]
-.L08055222:
-	subs r3, #1
-	adds r2, #0x10
-	cmp r3, #0
-	bne .L08055212
-.L0805522A:
-	adds r4, r2, #0
-.L0805522C:
-	ldr r2, [r6, #4]
-	ldr r1, [r6]
-	adds r0, r1, #0
-	cmp r1, r2
-	beq .L0805523C
-.L08055236:
-	adds r0, #0x10
-	cmp r0, r2
-	bne .L08055236
-.L0805523C:
-	cmp r1, #0
-	beq .L08055246
-	adds r0, r1, #0
-	bl free
-.L08055246:
-	ldr r0, [sp, #0x18]
-	add r0, r8
-	ldr r7, [sp, #0x18]
-	str r7, [r6]
-	str r4, [r6, #4]
-	str r0, [r6, #0xc]
-.L08055252:
-	add sp, #0x1c
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-
 	.section .text.frisbee.08055264
 	thumb_func_start InitializeFrisbeeGraphics
 InitializeFrisbeeGraphics: @ 0x08055264
@@ -113614,7 +112414,7 @@ func_080884F4: @ 0x080884F4
 	adds r1, r5, #0
 	ldr r2, .L08088554 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08088560
 	.align 2, 0
 .L08088554: .4byte gUnk_086678A0
@@ -113685,7 +112485,7 @@ func_080885AC: @ 0x080885AC
 	ldr r2, [r4]
 	adds r0, r5, #0
 	adds r1, r6, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L08088658
 .L080885DA:
 	cmp r1, #8
@@ -114231,7 +113031,7 @@ func_08088688: @ 0x08088688
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08088B8C
 	.align 2, 0
 .L08088A88: .4byte gUnk_086678A0
@@ -114328,7 +113128,7 @@ func_08088688: @ 0x08088688
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08088B8C
 	.align 2, 0
 .L08088B60: .4byte gUnk_086678A0
@@ -115528,7 +114328,7 @@ sub_080895C2: @ 0x080895C2
 .L080895D2:
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08089AC0
 	.align 2, 0
 .L080895DC: .4byte gUnk_086678A0
@@ -115711,7 +114511,7 @@ sub_080895C2: @ 0x080895C2
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08089AC0
 	.align 2, 0
 .L08089768: .4byte gUnk_086678A0
@@ -115813,7 +114613,7 @@ sub_080895C2: @ 0x080895C2
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08089AC0
 	.align 2, 0
 .L08089850: .4byte gUnk_086678A0
@@ -115859,7 +114659,7 @@ sub_080895C2: @ 0x080895C2
 	mov r0, r8
 	adds r1, r6, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r1, [sp, #0x50]
 	ldr r0, [r1]
 	bl GetInventoryCursorPage
@@ -116050,7 +114850,7 @@ sub_080895C2: @ 0x080895C2
 	adds r1, r5, #0
 	mov r2, sl
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r2, [sp, #0x50]
 	ldr r0, [r2]
 	bl GetInventoryCursorPage
@@ -116081,7 +114881,7 @@ sub_080895C2: @ 0x080895C2
 	adds r1, r5, #0
 	mov r2, sl
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L08089AC0:
 	add r4, sp, #0x30
 	ldrb r0, [r4]
@@ -116551,7 +115351,7 @@ func_08089AD8: @ 0x08089AD8
 	adds r0, r5, #0
 	adds r1, r4, #0
 .L08089EE0:
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L08089EE4:
 	adds r7, #0x90
 	str r7, [sp, #0x34]
@@ -116710,7 +115510,7 @@ func_08089AD8: @ 0x08089AD8
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808A2D8
 	.align 2, 0
 .L0808A044: .4byte gUnk_086678A0
@@ -116775,7 +115575,7 @@ func_08089AD8: @ 0x08089AD8
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808A2D8
 	.align 2, 0
 .L0808A0D4: .4byte gUnk_086678A0
@@ -116923,7 +115723,7 @@ func_08089AD8: @ 0x08089AD8
 	adds r0, r5, #0
 	adds r1, r4, #0
 	mov r2, r8
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808A2D8
 	.align 2, 0
 .L0808A224: .4byte gUnk_086678A0
@@ -117003,7 +115803,7 @@ func_08089AD8: @ 0x08089AD8
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808A2D8:
 	ldr r1, [sp, #0x34]
 	ldr r0, [r1]
@@ -118547,7 +117347,7 @@ func_0808AC28: @ 0x0808AC28
 	ldr r1, [sp, #8]
 	ldr r2, [sp, #0xc]
 	movs r3, #1
-	bl func_080CD14C
+	bl InventoryMenu_SetResourceSpecialSlotEntry
 	ldr r4, [r7, #0x7c]
 	adds r0, r7, #0
 	mov r1, sb
@@ -118631,7 +117431,7 @@ func_0808AC28: @ 0x0808AC28
 	ldr r1, [sp, #8]
 	ldr r2, [sp, #0xc]
 	movs r3, #1
-	bl func_080CD14C
+	bl InventoryMenu_SetResourceSpecialSlotEntry
 	ldr r4, [r7, #0x7c]
 	adds r0, r7, #0
 	mov r1, sb
@@ -120192,7 +118992,7 @@ func_0808BDA0: @ 0x0808BDA0
 	adds r1, r6, #0
 	ldr r2, .L0808BE54 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808BE24:
 	adds r6, #1
 	cmp r6, r7
@@ -120426,7 +119226,7 @@ func_0808BF8C: @ 0x0808BF8C
 	ldr r2, [r4]
 	adds r0, r6, #0
 	adds r1, r5, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L0808C084
 .L0808C01E:
 	adds r5, r6, #0
@@ -121447,7 +120247,7 @@ func_0808C840: @ 0x0808C840
 	adds r1, r5, #0
 	ldr r2, .L0808C8A0 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808C8AC
 	.align 2, 0
 .L0808C8A0: .4byte gUnk_086678A0
@@ -121516,7 +120316,7 @@ func_0808C8F4: @ 0x0808C8F4
 	ldr r2, [r4]
 	adds r0, r5, #0
 	adds r1, r6, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L0808C9A0
 .L0808C922:
 	cmp r1, #8
@@ -122044,7 +120844,7 @@ func_0808C9D0: @ 0x0808C9D0
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808CEB0
 	.align 2, 0
 .L0808CDBC: .4byte gUnk_086678A0
@@ -122134,7 +120934,7 @@ func_0808C9D0: @ 0x0808C9D0
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808CEB0
 	.align 2, 0
 .L0808CE84: .4byte gUnk_086678A0
@@ -122927,7 +121727,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r0, r5, #0
 	adds r1, r4, #0
 	adds r2, r6, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DD3A
 	.align 2, 0
 .L0808D594: .4byte gUnk_086678A0
@@ -123239,7 +122039,7 @@ func_0808CEC4: @ 0x0808CEC4
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DD3A
 	.align 2, 0
 .L0808D858: .4byte gUnk_086678A0
@@ -123397,7 +122197,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r0, r5, #0
 	adds r1, r4, #0
 	mov r2, r8
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DD3A
 	.align 2, 0
 .L0808D9B4: .4byte gUnk_086678A0
@@ -123507,7 +122307,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DD3A
 	.align 2, 0
 .L0808DAB4: .4byte gUnk_086678A0
@@ -123557,7 +122357,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808DBD0
 	.align 2, 0
 .L0808DB2C: .4byte gUnk_086678A0
@@ -123749,7 +122549,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r1, r5, #0
 	mov r2, sb
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r1, [sp, #0x50]
 	ldr r0, [r1]
 	bl GetInventoryCursorPage
@@ -123782,7 +122582,7 @@ func_0808CEC4: @ 0x0808CEC4
 	adds r1, r5, #0
 	mov r2, sb
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808DD3A:
 	add r3, sp, #0x40
 	ldrb r0, [r3]
@@ -124185,7 +122985,7 @@ func_0808DD54: @ 0x0808DD54
 	adds r0, r5, #0
 	adds r1, r4, #0
 .L0808E0D8:
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808E0DC:
 	adds r7, #0x90
 	str r7, [sp, #0x20]
@@ -124367,7 +123167,7 @@ func_0808DD54: @ 0x0808DD54
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808E426
 	.align 2, 0
 .L0808E278: .4byte gUnk_086678A0
@@ -124487,7 +123287,7 @@ func_0808DD54: @ 0x0808DD54
 	adds r0, r5, #0
 	adds r1, r4, #0
 	mov r2, r8
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808E426
 	.align 2, 0
 .L0808E38C: .4byte gUnk_086678A0
@@ -124554,7 +123354,7 @@ func_0808DD54: @ 0x0808DD54
 	str r0, [sp]
 	adds r0, r5, #0
 	adds r1, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808E426:
 	ldr r2, [sp, #0x20]
 	ldr r0, [r2]
@@ -125857,7 +124657,7 @@ func_0808EE9C: @ 0x0808EE9C
 	adds r1, r7, #0
 	ldr r2, .L0808EF10 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L0808EF1C
 	.align 2, 0
 .L0808EF0C: .4byte 0x00001BD8
@@ -126734,7 +125534,7 @@ func_0808F080: @ 0x0808F080
 	adds r1, r5, #0
 	ldr r2, .L0808F6D0 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808F6A8:
 	mov r4, sl
 	ldr r0, [r4]
@@ -126799,7 +125599,7 @@ func_0808F080: @ 0x0808F080
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L0808F73E:
 	mov r3, sl
 	ldr r0, [r3]
@@ -128429,7 +127229,7 @@ func_0808F784: @ 0x0808F784
 	adds r1, r5, #0
 .L08090600:
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L080908B0
 	.align 2, 0
 .L08090608: .4byte 0x00001BD8
@@ -128485,7 +127285,7 @@ func_0808F784: @ 0x0808F784
 	adds r0, r6, #0
 	adds r1, r5, #0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r4, [sp, #0x70]
 	ldr r0, [r4]
 	adds r0, #0xbc
@@ -128681,7 +127481,7 @@ func_0808F784: @ 0x0808F784
 	adds r1, r5, #0
 	mov r2, sb
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r4, [sp, #0x70]
 	ldr r0, [r4]
 	adds r0, #0xbc
@@ -128717,7 +127517,7 @@ func_0808F784: @ 0x0808F784
 	adds r1, r5, #0
 	mov r2, sb
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L080908B0:
 	add r3, sp, #0x4c
 	ldrb r0, [r3]
@@ -129728,7 +128528,7 @@ func_08091094: @ 0x08091094
 	adds r1, r6, #0
 	ldr r2, .L08091148 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L08091118:
 	adds r6, #1
 	cmp r6, r7
@@ -129962,7 +128762,7 @@ func_08091280: @ 0x08091280
 	ldr r2, [r4]
 	adds r0, r6, #0
 	adds r1, r5, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L08091378
 .L08091312:
 	adds r5, r6, #0
@@ -132430,7 +131230,7 @@ func_08092754: @ 0x08092754
 	adds r1, r6, #0
 	ldr r2, .L08092808 @ =gUnk_086678A0
 	adds r3, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L080927D8:
 	adds r6, #1
 	cmp r6, r7
@@ -132664,7 +131464,7 @@ func_08092940: @ 0x08092940
 	ldr r2, [r4]
 	adds r0, r6, #0
 	adds r1, r5, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L08092A38
 .L080929D2:
 	adds r5, r6, #0
@@ -133074,7 +131874,7 @@ func_08092CD0: @ 0x08092CD0
 	movs r0, #1
 	str r0, [sp]
 	adds r0, r4, #0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 .L08092D38:
 	ldr r0, [r5, #8]
 	ldr r1, .L08092D5C @ =0x00001AA8
@@ -140563,7 +139363,7 @@ func_08096B88: @ 0x08096B88
 	str r7, [sp]
 	adds r1, r6, #0
 	ldr r2, .L08096C38 @ =gUnk_086678A0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	b .L08096C44
 	.align 2, 0
 .L08096C38: .4byte gUnk_086678A0
@@ -144526,7 +143326,7 @@ func_080989DC: @ 0x080989DC
 	str r4, [sp]
 	mov r1, r8
 	ldr r2, .L08098C34 @ =gUnk_086678A0
-	bl func_080CC728
+	bl InventoryMenu_SetAnimatedResourceSlotEntry
 	ldr r0, [sp, #8]
 	str r0, [r6]
 	adds r0, r7, #0

@@ -65,6 +65,7 @@ EC void PruneInactivePanelDrawCommands(u8 * panel); // 0x080CAF6C
 EC void QueuePanelTileDraw(u8 * panel, void * destination, u16 tile, u32 width, u32 height, u16 palette, u32 stride); // 0x080CAE60
 EC void QueuePanelNumberDraw(u8 * panel, u32 value, void * destination, u16 style, u16 palette, u32 stride); // 0x080CAEEC
 EC u8 * InventoryMenu_InitializePagedDrawPanel(u8 * panel, void * owner); // 0x080CE2FC
+EC void InventoryMenu_DrawPagedPanelSprites(u8 * panel); // 0x080CE790
 EC void DestroyPagedPanelDrawCommands(u8 * panel, u32 flags); // 0x080CE3DC
 EC void QueuePagedPanelTileDraw(u8 * panel, void * destination, u16 tile, u32 width, u32 height, u16 palette, u32 stride); // 0x080CE480
 EC void QueuePagedPanelNumberDraw(u8 * panel, u32 value, void * destination, u16 style, u16 palette, u32 stride); // 0x080CE510
@@ -82,5 +83,9 @@ EC void InventoryMenu_SetAnimatedResourceSpecialSlotEntry(u8 * panel, void const
 // Left-side slots use fixed BG tiles/palettes; animated IDs use the low 16 bits.
 EC void InventoryMenu_SetSlotEntry(u8 * panel, u32 slot, u32 tile_data, u32 palette_data, u32 value); // 0x080CB63C
 EC void InventoryMenu_SetAnimatedSlotEntry(u8 * panel, u32 slot, void const * data, u32 animation, u32 value); // 0x080CB304
+
+// Right-side entries upload into their allocated OBJ tiles and palettes.
+EC void InventoryMenu_SetAnimatedResourceSlotEntry(u8 * panel, u32 slot, void const * data, u32 animation, u32 value); // 0x080CC728
+EC void InventoryMenu_SetResourceSpecialSlotEntry(u8 * panel, u32 tile_data, u32 palette_data, u32 value); // 0x080CD14C
 
 #endif

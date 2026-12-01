@@ -1,8 +1,11 @@
 #include "prelude.h"
+#include "item.hh"
 
 #include "entity_actor.hh"
 #include "farm.hh"
 #include "coop.hh"
+#include "barn.hh"
+#include "held_item.hh"
 #include "message_script.hh"
 #include "script_engine.hh"
 #include "scene.hh"
@@ -244,7 +247,7 @@ struct GameStateActorEntity : public AActorEntity
     virtual void vfunc_4C();
     virtual void vfunc_50();
     virtual void vfunc_54();
-    virtual void vfunc_58();
+    virtual void HoldFood(Food const & food);
     virtual void vfunc_5C(u32 value, u32 enabled);
     virtual void vfunc_60();
     virtual bool ChangeStaminaAndFatigue(i32 staminaDelta, i32 fatigueDelta);
@@ -403,6 +406,8 @@ struct GameStateTextPanel
 };
 
 EC void DestroyMessageWindow(void * dialogue, u32 mode);
+EC void DisplayFade_StartIn(void * self, i16 step, u32 blend_mode, u32 mosaic_enabled);
+EC void DisplayFade_StartOut(void * self, i16 step, u32 blend_mode, u32 mosaic_enabled);
 
 struct GameStateDialogueOwner
 {
@@ -741,6 +746,52 @@ EC void GetMapForageObstacle(GameStateMapObstacleRecord & record, u8 * mapState,
 EC void SubtractMapAvailabilityCount(u8 * mapState, u32 index, i32 amount);
 EC u32 GetMapAvailabilityCount(u8 const * mapState, u32 index);
 EC void ClearMapAvailabilityBit(u8 * mapState, u32 index, u32 bit);
+
+struct LearnedRecipe
+{
+    u16 foodId;
+    u16 staminaBonus;
+    i8 fatigueBonus;
+    STRUCT_PAD(0x05, 0x14);
+};
+
+struct RecipeBook;
+EC u32 func_0809AAD4(RecipeBook const & book);
+EC LearnedRecipe func_0809AB08(RecipeBook const & book, u32 index);
+
+static inline Food PickRandomRecipeFood(GameStateRuntime & runtime)
+{
+    RecipeBook const & recipes = *reinterpret_cast<RecipeBook const *>(runtime.saveData + 0x2214);
+    u32 choiceCount = func_0809AAD4(recipes) + 2;
+    u32 choice = rand() % choiceCount;
+    switch (choice)
+    {
+    case 0:
+        return Food(0x3F);
+    case 1:
+        return Food(0x40);
+    default:
+    {
+        u32 recipeIndex = choice - 2;
+        LearnedRecipe recipe = func_0809AB08(*reinterpret_cast<RecipeBook const *>(runtime.saveData + 0x2214), recipeIndex);
+        if (recipe.foodId != 0)
+        {
+            Food cooked(recipe.foodId - 1);
+            cooked.AddBonuses(recipe.staminaBonus, recipe.fatigueBonus);
+            return cooked;
+        }
+        return Food(0x40);
+    }
+    }
+}
+
+// 0x08016DB0
+EC void SECTION(".text.game_state_08016DB0") GameScript_StartRandomRecipeFoodAction(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    runtime.scene->GetActor(0)->HoldFood(PickRandomRecipeFood(runtime));
+    runtime.pendingCommand = 0x19;
+}
 
 // 0x080174C8
 EC bool SECTION(".text.game_state_080174C8") GameState_TryBreakMapObstacle(Farm & farm, u8 * mapState, u32 index, u32 bit, i32 power, bool stoneTool, GameStateMapObstacleResult & result)
@@ -1848,8 +1899,50 @@ EC void SECTION(".text.game_state_08016834") GameScript_ClearFarmAnimalActor(Gam
 // 0x080168D4
 EC void GameScript_RelocateSelectedAnimalActor(GameStateScript & script, u32 kind);
 
+struct ClockDisplay;
+struct SavedCalendarDate;
+EC void SetClockDateAndTimeTiles(ClockDisplay & display, SavedCalendarDate const & calendar, unsigned colonVisible);
+
+struct GameStateClockHud
+{
+    u8 window[8];
+    ClockDisplay & GetDisplay() { return *reinterpret_cast<ClockDisplay *>(displayData); }
+    void RefreshDateAndTime(SavedCalendarDate const & calendar, bool colonVisible)
+    {
+        SetClockDateAndTimeTiles(GetDisplay(), calendar, colonVisible);
+    }
+    u8 displayData[4];
+};
+
+struct GameStateSavedClock
+{
+    STRUCT_PAD(0x00, 0x10);
+    u16 calendar;
+    u16 hour : 5;
+    u16 minute : 6;
+};
+
+EC SmartPtr<AUnk_0800080C> sub_080D8178(GameStateRuntime & runtime);
+
+// 0x08012028
+EC SmartPtr<AUnk_0800080C> SECTION(".text.game_state_08012028") GameScript_RunRuntime(GameStateScript & script)
+{
+    return sub_080D8178(*script.runtime);
+}
+
 // 0x08014318
-EC void GameScript_SetGameTime(GameStateScript & script, GameTime const & time);
+EC void SECTION(".text.game_state_08014318") GameScript_SetGameTime(GameStateScript & script, GameTime const & time)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    runtime.scene->SetGameTime(time);
+    if (runtime.textPanel.Get() != nullptr)
+    {
+        GameStateClockHud * clock = reinterpret_cast<GameStateClockHud *>(runtime.textPanel.Get());
+        clock->RefreshDateAndTime(*reinterpret_cast<SavedCalendarDate const *>(runtime.saveData + 0x10),
+            runtime.scene->KeepClockColonVisible() || (reinterpret_cast<GameStateSavedClock const *>(runtime.saveData)->minute & 1));
+    }
+    func_080D7F08(runtime);
+}
 
 struct GameStateMapOverlay;
 
@@ -2957,4 +3050,278 @@ EC SECTION(".text.game_state_08014410") void GameScript_QueueSceneVariant25(Game
     runtime.pendingSceneFactory = reinterpret_cast<GameStateSceneFactory *>(
         new GameStateSavedSceneBooleanFactory<vtable_unk_080E5D34>(factory, runtime.saveData, enabled));
     runtime.pendingCommand = 0x18;
+}
+
+
+// Owning scene pointer; the private copy constructor makes it return through memory.
+struct GameStateSceneHandle
+{
+    struct MoveSource
+    {
+        MoveSource(GameStateObject ** source, GameStateObject * pointer) : source(source), pointer(pointer) {}
+
+        GameStateObject ** source;
+        GameStateObject * pointer;
+    };
+
+    explicit GameStateSceneHandle(GameStateObject * pointer) : pointer(pointer) {}
+    ~GameStateSceneHandle() { delete pointer; }
+
+    GameStateObject * Release()
+    {
+        GameStateObject * owned = pointer;
+        MoveSource move(&pointer, owned);
+        pointer = nullptr;
+        return owned;
+    }
+
+private:
+    GameStateSceneHandle(GameStateSceneHandle &);
+    GameStateObject * pointer;
+};
+
+struct GameStateSavedHour
+{
+    u16 hour : 5;
+    u16 minute : 6;
+};
+
+static inline void ReplaceScene(GameStateObject * & scene, GameStateObject * next)
+{
+    if (next != scene)
+        delete scene;
+    scene = next;
+}
+
+EC void SaveData_RunDayUpdate(u8 * saveData);
+EC GameStateSceneHandle GameStateCreateMapObject(u8 * saveData, GameStateScript * script, bool restoreEvents);
+
+// 0x08014AF8
+EC void SECTION(".text.game_state_08014AF8") GameScript_RebuildMapScene(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    ReplaceScene(runtime.scene, nullptr);
+    SaveData_RunDayUpdate(runtime.saveData);
+    GameStateObject * & scene = runtime.scene;
+    ReplaceScene(scene, GameStateCreateMapObject(runtime.saveData, runtime.script, false).Release());
+    runtime.scene->vfunc_138();
+    GameStateActorEntity * player = runtime.scene->GetActor(0);
+    if (gActiveGameScene->status.hasReturnLocation)
+    {
+        u32 hour = (u32) (gActiveGameScene->status.savedTime << 27) >> 27;
+        u32 hoursSlept = (hour <= 5 ? 6 : 30) - hour;
+        player->ChangeStaminaAndFatigue(hoursSlept * 7, -(hoursSlept * 2));
+    }
+}
+
+EC u32 func_0800F344(HeldItem const * self);
+EC u32 GetLivestockStatus(Livestock const * livestock) asm("method_0809B514__C9Livestock");
+
+enum
+{
+    GAME_STATE_CHICKEN_ACTOR_BASE = 0x2E,
+    GAME_STATE_BARN_ANIMAL_ACTOR_BASE = 0x36,
+};
+
+static inline Coop & SaveCoop(u8 * saveData) { return *reinterpret_cast<Coop *>(saveData + 0x410); }
+static inline Barn & SaveBarn(u8 * saveData) { return *reinterpret_cast<Barn *>(saveData + 0x5F0); }
+static inline HeldItem & SaveHeldItem(u8 * saveData) { return *reinterpret_cast<HeldItem *>(saveData + 0x1C2C); }
+
+// Reading the scene through its slot pointer keeps &runtime.scene hoisted like the original.
+static inline GameStateObject * LoadScene(GameStateObject * const * slot) { return *slot; }
+
+static inline void RemoveChickensInStatus(GameStateRuntime & runtime, u32 status)
+{
+    u32 chickenCount = SaveCoop(runtime.saveData).GetCapacity();
+    for (u32 index = 0; index < chickenCount; index++)
+    {
+        Chicken * chicken = SaveCoop(runtime.saveData).GetChicken(index);
+        if (chicken != nullptr && GetLivestockStatus(chicken) == status)
+        {
+            LoadScene(&runtime.scene)->RemoveActor(index + GAME_STATE_CHICKEN_ACTOR_BASE);
+            SaveCoop(runtime.saveData).RemoveAndRememberUnk(index);
+        }
+    }
+}
+
+static inline void DropHeldChickenIfRemoved(GameStateRuntime & runtime)
+{
+    HeldItem * heldItem = &SaveHeldItem(runtime.saveData);
+    if (!func_0800F190(heldItem) && func_0800F204(heldItem) == HeldItem::KIND_3
+        && SaveCoop(runtime.saveData).GetChicken(func_0800F344(heldItem)) == nullptr)
+        func_0800F390(&SaveHeldItem(runtime.saveData));
+}
+
+static inline void RemoveBarnAnimalsInStatus(GameStateRuntime & runtime, u32 status)
+{
+    u32 barnAnimalCount = SaveBarn(runtime.saveData).GetCapacity();
+    for (u32 index = 0; index < barnAnimalCount; index++)
+    {
+        BarnAnimal * animal = SaveBarn(runtime.saveData).GetBarnAnimal(index);
+        if (animal != nullptr && GetLivestockStatus(animal) == status)
+        {
+            LoadScene(&runtime.scene)->RemoveActor(index + GAME_STATE_BARN_ANIMAL_ACTOR_BASE);
+            SaveBarn(runtime.saveData).RemoveAndRememberUnk(index);
+        }
+    }
+}
+
+// 0x08015210
+EC void SECTION(".text.game_state_08015210") GameScript_RemoveLivestockInState2(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    RemoveChickensInStatus(runtime, 2);
+    DropHeldChickenIfRemoved(runtime);
+    RemoveBarnAnimalsInStatus(runtime, 2);
+}
+
+// 0x08015790
+EC void SECTION(".text.game_state_08015790") GameScript_RemoveLivestockInState1(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    RemoveChickensInStatus(runtime, 1);
+    DropHeldChickenIfRemoved(runtime);
+    RemoveBarnAnimalsInStatus(runtime, 1);
+}
+
+struct GameStateMapTilePatch
+{
+    u8 width;
+    u8 height;
+    u8 reserved[2];
+    u32 pad[3];
+    u32 const * tiles;
+    u8 const * indices;
+};
+
+// 0x08017180
+EC void SECTION(".text.game_state_08017180") GameStateMap_BlitIndexedTerrainPatch(
+    u32 * tilesArg, u32 strideArg, GameStateMapTilePatch const * patchArg, u32 x, u32 y)
+{
+    register u32 * tiles asm("r5") = tilesArg;
+    register u32 stride asm("r6") = strideArg;
+    register GameStateMapTilePatch const * patch asm("r4") = patchArg;
+    if (tiles == nullptr || stride == 0)
+        return;
+    register u8 const * indices asm("r2") = patch->indices;
+    if (indices == nullptr)
+        return;
+    register u32 const * palette asm("r8") = patch->tiles;
+    if (palette == nullptr)
+        return;
+    u32 w = patch->width;
+    if (x + w > stride)
+        return;
+    register u32 * row0 asm("r1") = tiles + x;
+    register u32 yOff asm("r0") = y * stride;
+    asm("" : "+l"(yOff));
+    tiles = row0 + yOff;
+    register u32 h asm("r12") = patch->height;
+    u32 row = 0;
+    if (row >= h)
+        return;
+    register u32 byteStride asm("r9") = stride * 4;
+    u8 * tp = reinterpret_cast<u8 *>(tiles);
+    do
+    {
+        register u32 col asm("r1") = 0;
+        register u32 nextRow asm("r6") = row + 1;
+        if (col < w)
+        {
+            u32 const * pal = palette;
+            u32 * dst = reinterpret_cast<u32 *>(tp);
+            do
+            {
+                *dst++ = pal[*indices];
+                indices++;
+                col++;
+            } while (col < w);
+        }
+        asm("" : "+h"(byteStride));
+        tp += byteStride;
+        row = nextRow;
+    } while (row < h);
+}
+
+// 0x0801297C
+EC void SECTION(".text.game_state_0801297C") GameScript_StartDisplayFade(
+    GameStateScript & script, u32 fadeKind, i32 speed, u8 direction, bool activateScene)
+{
+    u8 activateFlag = activateScene;
+    GameStateRuntime & runtime = *script.runtime;
+    u32 blendMode;
+    u32 mosaic;
+    switch (fadeKind)
+    {
+    case 0:
+        blendMode = 2;
+        mosaic = 0;
+        break;
+    case 1:
+        blendMode = 1;
+        mosaic = 0;
+        break;
+    case 2:
+        blendMode = 2;
+        mosaic = 1;
+        break;
+    case 3:
+        blendMode = 1;
+        mosaic = 1;
+        break;
+    case 4:
+        blendMode = 0;
+        mosaic = 1;
+        break;
+    default:
+        return;
+    }
+    i16 step;
+    switch (speed)
+    {
+    case 0:
+        step = 0x1112;
+        break;
+    case 1:
+        step = 0x889;
+        break;
+    case 2:
+        step = 0x444;
+        break;
+    default:
+        return;
+    }
+    if (direction != 0)
+    {
+        DisplayFade_StartOut(runtime.displayFade, step, blendMode, mosaic);
+        runtime.pendingCommand = 0x12;
+        runtime.fadeState = 0;
+        runtime.fadeTarget = blendMode == 2 ? 1 : 0;
+        return;
+    }
+    if (activateFlag != 0)
+        runtime.scene->vfunc_B8();
+    DisplayFade_StartIn(runtime.displayFade, step, blendMode, mosaic);
+    runtime.pendingCommand = 0x13;
+    runtime.fadeState = direction;
+    runtime.fadeTarget = blendMode == 2 ? 1 : 0;
+    register u16 ctrl asm("r0") = runtime.displayControl;
+    register u32 newCtrl asm("r0") = ctrl | 0xE00;
+    runtime.displayControl = newCtrl;
+    u16 * reg;
+    register u16 value asm("r1");
+    register u32 bits asm("r2");
+    if (blendMode == 1)
+    {
+        reg = &runtime.displayRegisters[0x27];
+        value = *reg;
+        bits = 0x80;
+    }
+    else
+    {
+        reg = &runtime.displayRegisters[0x27];
+        value = *reg;
+        bits = 0xC0;
+    }
+    *reg = value | bits;
 }

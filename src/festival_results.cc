@@ -3,6 +3,11 @@
 #include <stdlib.h>
 #include "sprite_animation.hh"
 #include "sprite_rendering.hh"
+#include "rucksack.hh"
+#include "dma_queue.hh"
+#include "scene.hh"
+
+typedef SmartPtr<AScene> FestivalRunResult;
 
 struct AnimalFestivalScore
 {
@@ -36,7 +41,7 @@ struct FestivalResultsController
 
 EC u8 vtable_unk_080E7934[];
 EC FestivalResultsScreen * InitializeFestivalResultsScreen(void *, void *);
-EC void RunFestivalResultsScreen(FestivalScene **, FestivalResultsScreen *);
+EC FestivalRunResult RunFestivalResultsScreen(FestivalResultsScreen *);
 EC void Scene_DestroyBase(void *, u32);
 EC u8 vtable_unk_080E7960[];
 EC FestivalResultsScreen * InitializeFrisbeeScreen(void *, void *, u8);
@@ -172,10 +177,7 @@ EC SECTION(".text.festival_results.080521BC") void DestroyFestivalResultsControl
 
 EC SECTION(".text.festival_results.080521FC") FestivalScene ** RunFestivalResultsController(FestivalScene ** result, FestivalResultsController * controller) // 0x080521FC
 {
-    FestivalScene * completed;
-    RunFestivalResultsScreen(&completed, controller->screen);
-    if (completed != nullptr)
-        completed->vtable->destroy(completed, 3);
+    RunFestivalResultsScreen(controller->screen);
     FestivalScene * next = controller->continuation;
     controller->continuation = nullptr;
     *result = next;
@@ -1311,4 +1313,564 @@ EC SECTION(".text.horse_race.08059878") void UpdateHorseRaceDialogue(HorseRaceDi
     case 1: case 2: case 4: case 5: case 6:
         break;
     }
+}
+
+struct FrisbeeDogActionState
+{
+    u8 padding00[8];
+    void * game;
+    u8 padding0c[0x2264 - 0xc];
+    i16 gaugeLimit;
+    i16 affection;
+    u8 padding2268[8];
+    i32 throwDistance;
+    u8 padding2274[0x22d8 - 0x2274];
+    i16 gaugeY;
+    u8 padding22da[2];
+    u8 gaugeLimitY;
+    u8 padding22dd[0x2324 - 0x22dd];
+    u8 scoreDisplayMode;
+    u8 padding2325;
+    u8 distraction;
+};
+
+EC const u8 gUnk_080FA246[], gUnk_080FA264[], gUnk_080FA2E8[];
+
+inline u32 FindFrisbeeRewardSlot(void * game)
+{
+    return ((Rucksack *) ((u8 *) game + 0x1c38))->GetFirstFreeItemSlot();
+}
+
+EC SECTION(".text.frisbee.08054D34") u32 ChooseFrisbeeDogAction(FrisbeeDogActionState * state)
+{
+    typedef char CheckFrisbeeDogActionLayout[
+        offsetof(FrisbeeDogActionState, game) == 8 &&
+        offsetof(FrisbeeDogActionState, gaugeLimit) == 0x2264 &&
+        offsetof(FrisbeeDogActionState, affection) == 0x2266 &&
+        offsetof(FrisbeeDogActionState, throwDistance) == 0x2270 &&
+        offsetof(FrisbeeDogActionState, gaugeY) == 0x22d8 &&
+        offsetof(FrisbeeDogActionState, gaugeLimitY) == 0x22dc &&
+        offsetof(FrisbeeDogActionState, scoreDisplayMode) == 0x2324 &&
+        offsetof(FrisbeeDogActionState, distraction) == 0x2326 ? 1 : -1];
+    u32 action = 0;
+    i16 signedAffectionLevel;
+    if (state->scoreDisplayMode == 0)
+    {
+        u16 affectionLevel = state->affection ? (state->affection - 1) / 50 : 0;
+        signedAffectionLevel = (i16) affectionLevel;
+        asm volatile("" : : : "r0", "r1", "r2", "r3", "r4", "r5");
+        u8 distractionValue = state->distraction;
+        u8 distraction = 5;
+        if (distractionValue <= 5) distraction = distractionValue;
+        u8 chance = gUnk_080FA246[distraction + signedAffectionLevel * 6];
+        if (chance > rand() % 100)
+        {
+            state->distraction = 5;
+            return 6;
+        }
+    }
+    if (state->gaugeY == 143) return 7;
+    register i32 chance asm("r4");
+    if (state->gaugeY > state->gaugeLimitY) chance = 100;
+    else if (state->gaugeY > state->gaugeLimitY - 8) chance = 70;
+    else
+    {
+        register i32 lowerLimit asm("r0") = state->gaugeLimitY - 16;
+        asm("" : "+r"(lowerLimit));
+        chance = 0;
+        if (state->gaugeY > lowerLimit) chance = 30;
+    }
+    asm("" : "+r"(chance));
+    u16 gaugeBand = (state->gaugeY - 48) / 8;
+    u16 trainingLevel = state->gaugeLimit ? (state->gaugeLimit - 1) / 25 + 1 : 0;
+    if (chance > rand() % 100)
+    {
+        switch (gUnk_080FA2E8[(i16) trainingLevel + 11 * (i16) gaugeBand])
+        {
+        case 1: action = 1; break;
+        case 2: action = 2; break;
+        case 3:
+        {
+            i32 roll = rand() % 100;
+            action = 2;
+            if (roll <= 69) action = 1;
+            break;
+        }
+        }
+        if (state->scoreDisplayMode == 0 && FindFrisbeeRewardSlot(state->game) != (u32) -1 && state->throwDistance > 299 && state->gaugeLimit > 100 && rand() % 100 <= 4)
+            action = 8;
+    }
+    else
+    {
+        switch (gUnk_080FA264[(i16) trainingLevel + 11 * (i16) gaugeBand])
+        {
+        case 1: action = 3; break;
+        case 2: action = 5; break;
+        case 3:
+        {
+            i32 roll = rand() % 100;
+            action = 4;
+            if (roll <= 69) action = 3;
+            break;
+        }
+        }
+    }
+    return action;
+}
+
+EC DmaTransferQueue * HardwareContext_GetDmaQueue(void *);
+EC void * func_080D3BC0(u32);
+
+inline const u32 * SelectFrisbeeQueueGrowthSize(u32 size, u32 count, const u32 * sizeAddress, const u32 * countAddress)
+{
+    return size < count ? countAddress : sizeAddress;
+}
+
+inline void InsertFrisbeeDmaCommands(DmaTransferQueue * queue, DmaCommand * insertionPoint, const DmaCommand * command)
+{
+    u32 size, count;
+    DmaCommand * savedAllocation;
+    asm("" : "=m"(size), "=m"(count), "=m"(savedAllocation));
+    register DmaCommand * position asm("r10") = insertionPoint;
+    asm("" : "+r"(position) : : "memory");
+    count = 1;
+    register DmaCommand * begin asm("r1") = queue->begin;
+    asm("" : "+r"(begin));
+    register DmaCommand * previousEnd asm("r7") = position;
+    asm("" : "+r"(previousEnd));
+    register i32 difference asm("r0") = (u8 *) previousEnd - (u8 *) begin;
+    asm("" : "+r"(difference));
+    register u32 cachedSize asm("r4") = difference >> 4;
+    asm("" : "+r"(cachedSize));
+    size = cachedSize;
+    register const u32 * increment asm("r2") = &count;
+    asm("" : "+r"(increment));
+    register const u32 * growth asm("r0") = &size;
+    asm("" : "+r"(growth));
+    growth = SelectFrisbeeQueueGrowthSize(cachedSize, 1, growth, increment);
+    asm("" : "+r"(growth));
+    register u32 capacity asm("r0") = cachedSize + *growth;
+    asm("" : "+r"(capacity));
+    register u32 bytes asm("r8");
+    DmaCommand * allocation;
+    if (capacity)
+    {
+        register u32 allocationBytes asm("r4") = capacity * sizeof(DmaCommand);
+        asm("" : "+r"(allocationBytes));
+        allocation = (DmaCommand *) malloc(allocationBytes);
+        bytes = allocationBytes;
+        asm("" : "+r"(bytes));
+        if (!allocation) allocation = (DmaCommand *) func_080D3BC0(bytes);
+        begin = queue->begin;
+    }
+    else
+    {
+        allocation = 0;
+        bytes = 0;
+        asm("" : "+r"(bytes));
+    }
+    register DmaCommand * allocated asm("r4") = allocation;
+    asm("" : "+r"(allocated));
+    savedAllocation = allocated;
+    asm("" : "+m"(savedAllocation));
+    register DmaCommand * input asm("r2") = begin;
+    asm("" : "+r"(input));
+    DmaCommand * cursor;
+    {
+        register DmaCommand * cursorRegister asm("r3") = allocated;
+        asm("" : "=r"(cursor) : "0"(cursorRegister));
+    }
+    asm volatile("" : : : "r4");
+    while (input != position)
+    {
+        asm("" : "+r"(cursor), "+r"(input));
+        if (cursor) *cursor = *input;
+        asm("" : "+r"(cursor), "+r"(input));
+        ++input;
+        ++cursor;
+    }
+    register DmaCommand * output asm("r4") = cursor;
+    asm("" : "+r"(output));
+    register u32 insertCount asm("r0") = count;
+    asm("" : "+r"(insertCount));
+    if (insertCount == 1)
+    {
+        if (output)
+        {
+            register DmaCommand * destination asm("r0") = output;
+            asm("" : "+r"(destination));
+            register const DmaCommand * source asm("r1") = command;
+            asm("" : "+r"(source));
+            asm volatile("" : : : "r5", "r7");
+            *destination = *source;
+
+        }
+        ++output;
+    }
+    else
+    {
+        u32 remaining;
+        {
+            register u32 remainingRegister asm("r3") = insertCount;
+            asm("" : "=r"(remaining) : "0"(remainingRegister));
+        }
+        DmaCommand * cursor;
+        {
+            register DmaCommand * cursorRegister asm("r2") = output;
+            asm("" : "=r"(cursor) : "0"(cursorRegister));
+        }
+        asm volatile("" : : : "r0", "r1", "r4", "r5", "r7");
+        while (remaining)
+        {
+            asm("" : "+r"(remaining), "+r"(cursor));
+            if (cursor) *cursor = *command;
+            asm("" : "+r"(remaining), "+r"(cursor));
+            --remaining;
+            ++cursor;
+        }
+        output = cursor;
+    }
+    register DmaCommand * oldEnd asm("r2") = queue->end;
+    asm("" : "+r"(oldEnd));
+    DmaCommand * oldBegin;
+    {
+        register DmaCommand * oldBeginRegister asm("r1") = queue->begin;
+        asm("" : "=r"(oldBegin) : "0"(oldBeginRegister));
+    }
+    register DmaCommand * item asm("r0") = oldBegin;
+    if (oldBegin != oldEnd) do
+    {
+        item->~DmaCommand();
+        ++item;
+    } while (item != oldEnd);
+    asm("" : "+r"(oldBegin));
+    if (oldBegin) free(oldBegin);
+    register u8 * capacityAddress asm("r0") = (u8 *) savedAllocation;
+    asm("" : "+r"(capacityAddress));
+    capacityAddress += bytes;
+    asm("" : "+r"(capacityAddress));
+    register DmaCommand * newBegin asm("r7") = savedAllocation;
+    asm("" : "+r"(newBegin));
+    queue->begin = newBegin;
+    queue->end = output;
+    queue->capacity_end = (DmaCommand *) capacityAddress;
+}
+
+inline void AppendFrisbeeDmaCommand(DmaTransferQueue * queue, const DmaCommand * command)
+{
+    DmaCommand * position;
+    {
+        register DmaCommand * positionRegister asm("r1") = queue->end;
+        asm("" : "=r"(position) : "0"(positionRegister));
+    }
+    if (position != queue->capacity_end)
+    {
+        if (position)
+        {
+            DmaCommand * destination;
+            {
+                register DmaCommand * destinationRegister asm("r0") = position;
+                asm("" : "=r"(destination) : "0"(destinationRegister));
+            }
+            const DmaCommand * source;
+            {
+                register const DmaCommand * sourceRegister asm("r1") = command;
+                asm("" : "=r"(source) : "0"(sourceRegister));
+            }
+            register u32 argumentRegisterReserve asm("r2");
+            asm volatile("" : "=r"(argumentRegisterReserve));
+            *destination = *source;
+            asm volatile("" : : "r"(argumentRegisterReserve));
+        }
+        ++queue->end;
+    }
+    else InsertFrisbeeDmaCommands(queue, position, command);
+}
+
+EC SECTION(".text.frisbee.080550AC") void UploadFrisbeeBackground(void * inputScreen, i32 gaugeLimit)
+{
+    register void * screen asm("r5") = inputScreen;
+    asm("" : "+r"(screen));
+    register i32 row asm("r4") = 17;
+    asm("" : "+r"(row));
+    if (gaugeLimit > 0)
+    {
+        register u32 topLeft asm("r3") = 0x3046;
+        asm("" : "+r"(topLeft));
+        register u32 topRight asm("r2") = 0x3047;
+        asm("" : "+r"(topRight));
+        register u32 topOffset asm("r6") = 0x219e;
+        asm("" : "+r"(topOffset));
+        register u16 * column asm("r0") = (u16 *) ((u8 *) screen + topOffset);
+        asm("" : "+r"(column));
+        do
+        {
+            column[0] = topLeft;
+            column[1] = topRight;
+            gaugeLimit -= 25;
+            column -= 32;
+            --row;
+        } while (gaugeLimit > 0);
+    }
+    register u32 cursorY asm("r0") = row * 8 + 8;
+    asm("" : "+r"(cursorY));
+    register u32 cursorOffset asm("r7") = 0x22dc;
+    asm("" : "+r"(cursorOffset));
+    register u8 * cursorField asm("r1") = (u8 *) screen + cursorOffset;
+    asm("" : "+r"(cursorField));
+    *cursorField = cursorY;
+    register u32 rowOffset asm("r1") = row * 64;
+    asm("" : "+r"(rowOffset));
+    register u32 mapOffset asm("r6") = 0x1d5e;
+    asm("" : "+r"(mapOffset));
+    register u16 * left asm("r3") = (u16 *) ((u8 *) screen + mapOffset);
+    asm("" : "+r"(left));
+    {
+        register u16 * destination asm("r2") = (u16 *) ((u8 *) left + rowOffset);
+        asm("" : "+r"(destination));
+        register u32 tile asm("r0") = 0x304a;
+        asm("" : "+r"(tile));
+        *destination = tile;
+    }
+    register u32 rightOffset asm("r0") = 0x1d60;
+    asm("" : "+r"(rightOffset));
+    register u16 * right asm("r2") = (u16 *) ((u8 *) screen + rightOffset);
+    asm("" : "+r"(right));
+    register u16 * rightDestination asm("r1") = (u16 *) ((u8 *) right + rowOffset);
+    asm("" : "+r"(rightDestination));
+    register u32 borderTile asm("r0") = 0x304b;
+    asm("" : "+r"(borderTile));
+    *rightDestination = borderTile;
+    --row;
+    register u32 lowerOffset asm("r1") = row * 64;
+    asm("" : "+r"(lowerOffset));
+    left = (u16 *) ((u8 *) left + lowerOffset);
+    borderTile -= 3;
+    asm("" : "+r"(borderTile));
+    *left = borderTile;
+    right = (u16 *) ((u8 *) right + lowerOffset);
+    ++borderTile;
+    asm("" : "+r"(borderTile));
+    *right = borderTile;
+    --row;
+    if (row > 5)
+    {
+        register u32 stemLeft asm("r2") = 0x3044;
+        asm("" : "+r"(stemLeft));
+        register u32 stemRight asm("r1") = 0x3045;
+        asm("" : "+r"(stemRight));
+        register u32 offset asm("r0") = row * 64;
+        asm("" : "+r"(offset));
+        offset += mapOffset;
+        asm("" : "+r"(offset));
+        register u16 * column asm("r0") = (u16 *) (offset + (u32) screen);
+        asm("" : "+r"(column));
+        do
+        {
+            column[0] = stemLeft;
+            column[1] = stemRight;
+            column -= 32;
+            --row;
+        } while (row > 5);
+    }
+    register DmaTransferQueue * queue asm("r6") = HardwareContext_GetDmaQueue(screen);
+    asm("" : "+r"(queue));
+    DmaCommand command;
+    register u32 sourceOffset asm("r2") = 0x1d5a;
+    asm("" : "+r"(sourceOffset));
+    register u8 * source asm("r1") = (u8 *) screen + sourceOffset;
+    asm("" : "+r"(source));
+    register DmaCommand * destination asm("r0") = &command;
+    asm("" : "+r"(destination));
+    register void * vram asm("r2") = (void *) 0x0600f000;
+    asm("" : "+r"(vram));
+    DmaCommand_InitializeCopy(destination, source, vram, 0x500);
+    AppendFrisbeeDmaCommand(queue, &command);
+}
+
+struct FestivalResultsRunState
+{
+    u8 padding0000[0x8b8];
+    u16 scrollY;
+    u16 padding08ba;
+    i32 phase;
+};
+
+struct FestivalResultsDisplayState
+{
+    u8 padding00[0x16];
+    u16 background1ScrollY;
+    u8 padding18[0x50 - 0x18];
+    u16 blendControl;
+};
+
+struct FestivalFadeTask;
+struct FestivalFadeTaskVtable
+{
+    u32 header[2];
+    bool (*run)(FestivalFadeTask *);
+    void (*destroy)(FestivalFadeTask *, u32);
+    void (*append)(void *, FestivalFadeTask *);
+};
+
+EC FestivalFadeTaskVtable gDisplayFadeTaskVtable;
+EC void DisplayFade_Initialize(void *, void *);
+EC void DisplayFade_StartIn(void *, u32, u32, u32);
+EC void DisplayFade_StartOut(void *, u32, u32, u32);
+struct FrisbeeDisplayRegisters;
+EC FrisbeeDisplayRegisters * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void HardwareContext_ForceBlank(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void HardwareContext_UpdateKeys(void *);
+EC u32 HardwareContext_GetHeldKeys(void *);
+EC u32 HardwareContext_GetPressedKeys(void *);
+EC void AudioPlayer_StartSong(void *, u32);
+EC void LoadFestivalResultsGraphics(void *);
+EC void DrawFestivalResultsFrame(void *);
+
+struct FestivalFadeTask
+{
+    void * previous;
+    void * next;
+    FestivalFadeTaskVtable * vtable;
+    void * fade;
+
+    FestivalFadeTask(void * registers, u32 & initialPhase)
+    {
+        u32 initialValue = 0;
+        asm("" : "+r"(initialValue));
+        initialPhase = initialValue;
+        previous = (void *) initialValue;
+        next = (void *) initialValue;
+        vtable = &gDisplayFadeTaskVtable;
+        DisplayFade_Initialize(&fade, registers);
+    }
+};
+
+struct FestivalFadeOwner
+{
+    FestivalFadeTask * volatile task;
+    FestivalFadeOwner(FestivalFadeTask * task) : task(task) {}
+    ~FestivalFadeOwner()
+    {
+        FestivalFadeTask * owned = task;
+        if (owned) owned->vtable->destroy(owned, 3);
+    }
+};
+
+inline FestivalFadeTask * CreateFestivalFade(void * screen, u32 & initialPhase)
+{
+    return new FestivalFadeTask(HardwareContext_GetDisplayRegisters(screen), initialPhase);
+}
+
+inline bool IsFestivalFadeScheduled(FestivalFadeTask * task)
+{
+    return task->previous != 0;
+}
+
+inline void AppendFestivalFade(void * tasks, const FestivalFadeOwner & fade)
+{
+    FestivalFadeTask * node = (FestivalFadeTask *) tasks;
+    register FestivalFadeTaskVtable * table asm("r2") = node->vtable;
+    asm("" : "+r"(table));
+    table->append(tasks, fade.task);
+}
+
+inline u32 ReadFestivalHeld(void * state, u32 mask)
+{
+    register u32 keys asm("r0") = HardwareContext_GetHeldKeys(state);
+    asm("" : "+r"(keys));
+    register u32 bit asm("r1") = mask;
+    asm("" : "+r"(bit));
+    keys &= bit;
+    asm("" : "+r"(keys));
+    return keys;
+}
+inline u32 ReadFestivalPressed(void * state, u32 mask)
+{
+    register u32 keys asm("r0") = HardwareContext_GetPressedKeys(state);
+    asm("" : "+r"(keys));
+    register u32 bit asm("r1") = mask;
+    asm("" : "+r"(bit));
+    keys &= bit;
+    asm("" : "+r"(keys));
+    return keys;
+}
+
+EC SECTION(".text.festival_results.08051504") FestivalRunResult RunFestivalResultsScreen(FestivalResultsScreen * inputScreen)
+{
+    asm volatile("" : : : "r8", "r10");
+    FestivalResultsRunState * state = (FestivalResultsRunState *) inputScreen;
+    volatile u16 settingScratch;
+    HardwareContext_ForceBlank(state);
+    register FestivalResultsDisplayState * display asm("r0") = (FestivalResultsDisplayState *) HardwareContext_GetDisplayRegisters(state);
+    asm("" : "+r"(display));
+    {
+        register volatile u16 * scratch asm("r1") = &settingScratch;
+        asm("" : "+r"(scratch));
+        register u32 value asm("r2") = 0x3f;
+        asm("" : "+r"(value));
+        *scratch = value;
+        display->blendControl = value;
+    }
+    u32 initialPhase;
+    FestivalFadeOwner fade = CreateFestivalFade(state, initialPhase);
+    LoadFestivalResultsGraphics(state);
+    {
+        register FestivalFadeTask * task asm("r0") = fade.task;
+        asm("" : "+r"(task));
+        register u32 mask asm("r1") = 0x889;
+        asm("" : "+r"(mask));
+        DisplayFade_StartIn(&task->fade, mask, 1, 1);
+    }
+    AppendFestivalFade(HardwareContext_GetFrameTasks(state), fade);
+    state->phase = initialPhase;
+    bool done = false;
+    do
+    {
+        HardwareContext_CommitFrame(state);
+        HardwareContext_UpdateKeys(state);
+        switch (state->phase)
+        {
+        case 0:
+            if (!IsFestivalFadeScheduled(fade.task)) state->phase = 1;
+            break;
+        case 1:
+        {
+            u8 down = HardwareContext_GetHeldKeys(state) & 0x80;
+            if (down)
+            {
+                state->scrollY += 4;
+                if ((i16) state->scrollY > 32) state->scrollY = 32;
+            }
+            else if (ReadFestivalHeld(state, 0x40))
+            {
+                state->scrollY -= 4;
+                if ((i16) state->scrollY < 0) state->scrollY = down;
+            }
+            bool close = false;
+            if (ReadFestivalPressed(state, 2) || ReadFestivalPressed(state, 8)) close = true;
+            if (close)
+            {
+                AudioPlayer_StartSong((u8 *) state + 0xc, 0xc6);
+                state->phase = 2;
+            }
+            display = (FestivalResultsDisplayState *) HardwareContext_GetDisplayRegisters(state);
+            settingScratch = state->scrollY;
+            display->background1ScrollY = state->scrollY;
+            break;
+        }
+        case 2:
+            DisplayFade_StartOut(&fade.task->fade, 0x889, 1, 1);
+            AppendFestivalFade(HardwareContext_GetFrameTasks(state), fade);
+            state->phase = 3;
+            break;
+        case 3:
+            if (!IsFestivalFadeScheduled(fade.task)) done = true;
+            break;
+        }
+        DrawFestivalResultsFrame(state);
+    } while (!done);
+    return FestivalRunResult();
 }
