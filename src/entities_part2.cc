@@ -9496,7 +9496,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         if (!(input->pressed & 2))
             return;
         self->held_anim = func_080A3F4C(self->fishing_region, self->tool_level, self->game_state);
-        goto reel_in;
+        self->state = 0x20;
+        SetFarmerThrownItemIcon(self, 0xA2, 1);
+        return;
     case 32:
     {
         if (!IsFarmerAnimationFinished(self))
