@@ -96,6 +96,12 @@ struct MenuResourceIndex
     u32 size;
 };
 
+struct MenuResourceInsertResult
+{
+    MenuResourceNode * node;
+    u8 inserted;
+};
+
 typedef void (*ResourceDestroy)(void *, u32);
 
 struct FarmReportRecord
@@ -107,6 +113,27 @@ struct FarmReportRecords
 {
     FarmReportRecord * begin;
     FarmReportRecord * end;
+};
+
+struct FarmReportSpriteRow
+{
+    i16 y;
+    u16 padding;
+    u32 tile;
+    u32 unused[2];
+};
+
+struct FarmReportSpriteAttributes
+{
+    u32 coordinate;
+    u16 tile;
+    u16 padding;
+};
+
+struct FarmReportOam
+{
+    u8 used;
+    FarmReportSpriteAttributes sprites[128];
 };
 
 EC void TileHeapOwner_Initialize(TileResource *);
@@ -134,10 +161,14 @@ EC void DestroyPagedPanelDrawCommands(void *, u32);
 EC void RefreshScriptSceneSelection(void *, void *, u32, u32, u32, u32) asm("func_080D7F9C");
 EC void * RetryAllocationWithFailureHandler(u32);
 EC void RebalanceMenuResourceIndex(MenuResourceNode *, MenuResourceNode **);
+EC MenuResourceNode * RetreatMenuResourceIndex(MenuResourceNode *);
 EC void DestroyFarmReportBuffers(void *, u32);
 EC void DestroyFarmReportIndexSubtree(MenuResourceIndex *, MenuResourceNode *);
 EC void DestroyClockDisplay(void *, u32);
 EC void DestroyFarmReportTileState(void *, u32) asm("func_080756D0");
+EC void DrawFarmReportPanel(void *) asm("func_08076EA8");
+EC void * HardwareContext_GetOamBuffer(void *);
+EC FarmReportSpriteAttributes BuildFarmReportSpriteAttributes(u32, i32, u32, u32, u32, u32, u32) asm("InitializeMessageSpriteAttributes");
 EC void ResourceHandles_Initialize(TileResource *);
 
 inline void ReleaseTileResource(TileResource * resource)
@@ -537,6 +568,536 @@ EC SECTION(".text.linkonce.after_medal_exchange.080E18A4") void DestroyChildhood
 }
 asm(".pushsection .text.linkonce.after_medal_exchange.080E18A4,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
+EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReportSupplementalRows(u8 * scene)
+{
+    u8 * context = scene;
+    DrawFarmReportPanel(context);
+
+    FarmReportSpriteRow * second;
+
+    {
+        register u32 indexSeed asm("r0") = 0;
+        asm("" : "+l"(indexSeed));
+        register u32 index asm("r8") = indexSeed;
+        asm("" : "+h"(index));
+        register u32 rowsOffset asm("r1") = 0x1268;
+        asm("" : "+l"(rowsOffset));
+        register FarmReportSpriteRow * rows asm("r0") = reinterpret_cast<FarmReportSpriteRow *>(context + rowsOffset);
+        asm("" : "+l"(rows));
+        register u32 zero asm("r2") = 0;
+        i32 initialY;
+        // Load the first row's signed Y coordinate using a register offset.
+        asm("ldrsh %0, [%1, %2]" : "=l"(initialY) : "l"(rows), "l"(zero));
+        register i32 top asm("r0") = initialY + 48;
+        asm("" : "+l"(top));
+
+        register u32 scrollOffset asm("r3") = 0xb2;
+        asm("" : "+l"(scrollOffset));
+        scrollOffset *= 8;
+        asm("" : "+l"(scrollOffset));
+
+        register i16 * scroll asm("r1") = reinterpret_cast<i16 *>(context + scrollOffset);
+        asm("" : "+l"(scroll));
+        register u32 zeroThreshold asm("r2");
+        register i32 scrollY asm("r1");
+        // Load the signed scroll position and retain the zero offset.
+        asm("mov %1, #0\n\tldrsh %0, [%2, %1]" : "=l"(scrollY), "=&l"(zeroThreshold) : "l"(scroll));
+        if (top < scrollY)
+        {
+            register i32 threshold asm("r2") = scrollY;
+            asm("" : "+l"(threshold));
+            register u32 restartOffset asm("r3") = 0x1268;
+            asm("" : "+l"(restartOffset));
+            register FarmReportSpriteRow * cursor asm("r1") = reinterpret_cast<FarmReportSpriteRow *>(context + restartOffset);
+            asm("" : "+l"(cursor));
+            do
+            {
+                ++cursor;
+                asm("" : "+l"(cursor));
+                register u32 step asm("r0") = 1;
+                asm("" : "+l"(step));
+                index += step;
+                asm("" : "+h"(index));
+            } while (cursor->y + 48 < threshold);
+        }
+        register u32 countOffset asm("r1") = 0x1264;
+        asm("" : "+l"(countOffset));
+        register u32 * count asm("r0") = reinterpret_cast<u32 *>(context + countOffset);
+        asm("" : "+l"(count));
+        register u32 size asm("r0") = *count;
+        asm("" : "+l"(size), "+l"(countOffset));
+        register u32 secondOffset asm("r2") = 0x163c;
+        asm("" : "+l"(secondOffset));
+        register FarmReportSpriteRow * secondAddress asm("r2") = reinterpret_cast<FarmReportSpriteRow *>(context + secondOffset);
+        asm("" : "+l"(secondAddress));
+        second = secondAddress;
+        asm("" : : "l"(second));
+        if (index < size)
+        {
+            register u32 limitOffset asm("r3") = countOffset;
+            asm("" : "+l"(limitOffset));
+            register u32 * limit asm("sl") = reinterpret_cast<u32 *>(limitOffset + context);
+            asm("" : "+h"(limit));
+
+            register u32 viewportOffset asm("r0") = 0xb2;
+            asm("" : "+l"(viewportOffset));
+            viewportOffset *= 8;
+            asm("" : "+l"(viewportOffset));
+
+            register i16 * viewport asm("sb") = reinterpret_cast<i16 *>(viewportOffset + context);
+            asm("" : "+h"(viewport));
+            register u32 cursorOffset asm("r0") = index * sizeof(FarmReportSpriteRow);
+            asm("" : "+l"(cursorOffset));
+            register u32 rowOffset asm("r2") = 0x1268;
+            asm("" : "+l"(rowOffset));
+            cursorOffset += rowOffset;
+            asm("" : "+l"(cursorOffset));
+            register FarmReportSpriteRow * row asm("r5");
+            // Add the scaled row offset to the scene base address.
+            asm("add %0, %1, %2" : "=l"(row) : "l"(cursorOffset), "l"(context));
+            do
+            {
+                // These reads retain the Thumb register-offset sign extension.
+                register u32 zeroY asm("r3") = 0;
+                asm("" : "+l"(zeroY));
+                register i32 yPosition asm("r1");
+                // Load the current row's signed Y coordinate.
+                asm("ldrsh %0, [%1, %2]" : "=l"(yPosition) : "l"(row), "l"(zeroY));
+                register i16 * scrollBase asm("r2") = viewport;
+                asm("" : "+l"(scrollBase));
+                register u32 zeroScroll asm("r3") = 0;
+                register i32 bottom asm("r0");
+                // Load the signed scroll position for the clipping test.
+                asm("ldrsh %0, [%1, %2]" : "=l"(bottom) : "l"(scrollBase), "l"(zeroScroll));
+                if (yPosition <= bottom + 160)
+                {
+                    register FarmReportOam * oam asm("r4") = static_cast<FarmReportOam *>(HardwareContext_GetOamBuffer(*reinterpret_cast<void **>(context)));
+                    asm("" : "+l"(oam));
+                    register u32 zeroRow asm("r0") = 0;
+                    register i32 y asm("r2");
+                    // Sign-extend the row's Y coordinate before clipping.
+                    asm("ldrsh %0, [%1, %2]" : "=l"(y) : "l"(row), "l"(zeroRow));
+                    register i16 * scrollPtr asm("r1") = viewport;
+                    asm("" : "+l"(scrollPtr));
+                    register u32 zeroViewport asm("r3") = 0;
+                    register i32 scrolledY asm("r0");
+                    // Load the signed scroll position for the sprite coordinate.
+                    asm("ldrsh %0, [%1, %2]" : "=l"(scrolledY) : "l"(scrollPtr), "l"(zeroViewport));
+                    y -= scrolledY;
+
+                    FarmReportSpriteAttributes returned = BuildFarmReportSpriteAttributes(row->tile, y, 16, 2, 1, 1, 0);
+                    FarmReportSpriteAttributes * initialized = &returned;
+                    register u32 used asm("r2") = oam->used;
+                    asm("" : "+l"(used));
+                    if (used < 128)
+                    {
+                        register u32 byteOffset asm("r1") = used * sizeof(FarmReportSpriteAttributes);
+                        asm("" : "+l"(byteOffset));
+                        byteOffset += 4;
+                        asm("" : "+l"(byteOffset));
+                        register FarmReportSpriteAttributes * slot asm("r1") = reinterpret_cast<FarmReportSpriteAttributes *>(reinterpret_cast<u8 *>(oam) + byteOffset);
+                        asm("" : "+l"(slot));
+                        slot->coordinate = returned.coordinate;
+                        slot->tile = initialized->tile;
+                        register u32 newCount asm("r0") = used + 1;
+                        asm("" : "+l"(newCount));
+                        oam->used = newCount;
+                    }
+                }
+                ++row;
+                asm("" : "+l"(row));
+                register u32 step asm("r0") = 1;
+                asm("" : "+l"(step));
+                index += step;
+                asm("" : "+h"(index));
+                register u32 * length asm("r1") = limit;
+                asm("" : "+l"(length));
+                if (index >= *length)
+                    break;
+            } while (true);
+        }
+    }
+
+    {
+        register u32 indexSeed asm("r2") = 0;
+        asm("" : "+l"(indexSeed));
+        register u32 index asm("r8") = indexSeed;
+        asm("" : "+h"(index));
+
+        register FarmReportSpriteRow * rows asm("r3") = second;
+        asm("" : "+l"(rows));
+        register u32 zero asm("r1") = 0;
+        i32 initialY;
+        // Load the first row's signed Y coordinate using a register offset.
+        asm("ldrsh %0, [%1, %2]" : "=l"(initialY) : "l"(rows), "l"(zero));
+        register i32 top asm("r0") = initialY + 48;
+        asm("" : "+l"(top));
+
+        register u32 scrollOffset asm("r2") = 0xb2;
+        asm("" : "+l"(scrollOffset));
+        scrollOffset *= 8;
+        asm("" : "+l"(scrollOffset));
+
+        register i16 * scroll asm("r1") = reinterpret_cast<i16 *>(context + scrollOffset);
+        asm("" : "+l"(scroll));
+        register u32 zeroThreshold asm("r3");
+        register i32 scrollY asm("r1");
+        // Load the signed scroll position and retain the zero offset.
+        asm("mov %1, #0\n\tldrsh %0, [%2, %1]" : "=l"(scrollY), "=&l"(zeroThreshold) : "l"(scroll));
+        if (top < scrollY)
+        {
+            register i32 threshold asm("r2") = scrollY;
+            asm("" : "+l"(threshold));
+            register u32 restartOffset asm("r0") = 0x163c;
+            asm("" : "+l"(restartOffset));
+            register FarmReportSpriteRow * cursor asm("r1") = reinterpret_cast<FarmReportSpriteRow *>(context + restartOffset);
+            asm("" : "+l"(cursor));
+            do
+            {
+                ++cursor;
+                asm("" : "+l"(cursor));
+                register u32 step asm("r3") = 1;
+                asm("" : "+l"(step));
+                index += step;
+                asm("" : "+h"(index));
+            } while (cursor->y + 48 < threshold);
+        }
+        register u32 countOffset asm("r1") = 0x1638;
+        asm("" : "+l"(countOffset));
+        register u32 * count asm("r0") = reinterpret_cast<u32 *>(context + countOffset);
+        asm("" : "+l"(count));
+        register u32 size asm("r0") = *count;
+        asm("" : "+l"(size), "+l"(countOffset));
+
+        if (index < size)
+        {
+            register u32 limitOffset asm("r2") = countOffset;
+            asm("" : "+l"(limitOffset));
+            register u32 * limit asm("sl") = reinterpret_cast<u32 *>(limitOffset + context);
+            asm("" : "+h"(limit));
+
+            register u32 viewportOffset asm("r3") = 0xb2;
+            asm("" : "+l"(viewportOffset));
+            viewportOffset *= 8;
+            asm("" : "+l"(viewportOffset));
+
+            register i16 * viewport asm("sb") = reinterpret_cast<i16 *>(viewportOffset + context);
+            asm("" : "+h"(viewport));
+            register u32 cursorOffset asm("r0") = index * sizeof(FarmReportSpriteRow);
+            asm("" : "+l"(cursorOffset));
+            register u32 rowOffset asm("r2") = 0x163c;
+            asm("" : "+l"(rowOffset));
+            cursorOffset += rowOffset;
+            asm("" : "+l"(cursorOffset));
+            register FarmReportSpriteRow * row asm("r6");
+            // Add the scaled row offset to the scene base address.
+            asm("add %0, %1, %2" : "=l"(row) : "l"(cursorOffset), "l"(context));
+            do
+            {
+                // These reads retain the Thumb register-offset sign extension.
+                register u32 zeroY asm("r3") = 0;
+                asm("" : "+l"(zeroY));
+                register i32 yPosition asm("r1");
+                // Load the current row's signed Y coordinate.
+                asm("ldrsh %0, [%1, %2]" : "=l"(yPosition) : "l"(row), "l"(zeroY));
+                register i16 * scrollBase asm("r2") = viewport;
+                asm("" : "+l"(scrollBase));
+                register u32 zeroScroll asm("r3") = 0;
+                register i32 bottom asm("r0");
+                // Load the signed scroll position for the clipping test.
+                asm("ldrsh %0, [%1, %2]" : "=l"(bottom) : "l"(scrollBase), "l"(zeroScroll));
+                if (yPosition <= bottom + 160)
+                {
+                    register FarmReportOam * oam asm("r4") = static_cast<FarmReportOam *>(HardwareContext_GetOamBuffer(*reinterpret_cast<void **>(context)));
+                    asm("" : "+l"(oam));
+                    register u32 zeroRow asm("r0") = 0;
+                    register i32 y asm("r2");
+                    // Sign-extend the row's Y coordinate before clipping.
+                    asm("ldrsh %0, [%1, %2]" : "=l"(y) : "l"(row), "l"(zeroRow));
+                    register i16 * scrollPtr asm("r1") = viewport;
+                    asm("" : "+l"(scrollPtr));
+                    register u32 zeroViewport asm("r3") = 0;
+                    register i32 scrolledY asm("r0");
+                    // Load the signed scroll position for the sprite coordinate.
+                    asm("ldrsh %0, [%1, %2]" : "=l"(scrolledY) : "l"(scrollPtr), "l"(zeroViewport));
+                    y -= scrolledY;
+
+                    FarmReportSpriteAttributes returned = BuildFarmReportSpriteAttributes(row->tile, y, 5, 1, 1, 0, 0);
+                    FarmReportSpriteAttributes * initialized = &returned;
+                    register u32 used asm("r2") = oam->used;
+                    asm("" : "+l"(used));
+                    if (used < 128)
+                    {
+                        register u32 byteOffset asm("r1") = used * sizeof(FarmReportSpriteAttributes);
+                        asm("" : "+l"(byteOffset));
+                        byteOffset += 4;
+                        asm("" : "+l"(byteOffset));
+                        register FarmReportSpriteAttributes * slot asm("r1") = reinterpret_cast<FarmReportSpriteAttributes *>(reinterpret_cast<u8 *>(oam) + byteOffset);
+                        asm("" : "+l"(slot));
+                        slot->coordinate = returned.coordinate;
+                        slot->tile = initialized->tile;
+                        register u32 newCount asm("r0") = used + 1;
+                        asm("" : "+l"(newCount));
+                        oam->used = newCount;
+                    }
+                }
+                ++row;
+                asm("" : "+l"(row));
+                register u32 step asm("r0") = 1;
+                asm("" : "+l"(step));
+                index += step;
+                asm("" : "+h"(index));
+                register u32 * length asm("r1") = limit;
+                asm("" : "+l"(length));
+                if (index >= *length)
+                    break;
+            } while (true);
+        }
+    }
+
+    return true;
+}
+// Zero-pad this routine to the next word boundary.
+asm(".pushsection .text.linkonce.after_childhood_memory.080E1A70,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_childhood_memory.080E1C70") bool DrawHarvestSpriteReportRows(u8 * scene)
+{
+    register u8 * context asm("r7");
+    register u8 * display asm("r0") = scene;
+    context = display;
+    DrawFarmReportPanel(context);
+
+    register u32 indexSeed asm("r0") = 0;
+    asm("" : "+l"(indexSeed));
+    register u32 index asm("r8") = indexSeed;
+    asm("" : "+h"(index));
+    register u32 rowsOffset asm("r1") = 0x2168;
+    asm("" : "+l"(rowsOffset));
+    register FarmReportSpriteRow * rows asm("r0") = reinterpret_cast<FarmReportSpriteRow *>(context + rowsOffset);
+    asm("" : "+l"(rows));
+    register u32 zero asm("r2") = 0;
+    i32 initialY;
+    // Load the first row's signed Y coordinate using a register offset.
+    asm("ldrsh %0, [%1, %2]" : "=l"(initialY) : "l"(rows), "l"(zero));
+    register i32 top asm("r0") = initialY + 48;
+    asm("" : "+l"(top));
+
+    register u32 scrollOffset asm("r3") = 0xb2;
+    asm("" : "+l"(scrollOffset));
+    scrollOffset *= 8;
+    asm("" : "+l"(scrollOffset));
+
+    register i16 * scroll asm("r1") = reinterpret_cast<i16 *>(context + scrollOffset);
+    asm("" : "+l"(scroll));
+    register u32 zeroThreshold asm("r2");
+    register i32 scrollY asm("r1");
+    // Load the signed scroll position and retain the zero offset.
+    asm("mov %1, #0\n\tldrsh %0, [%2, %1]" : "=l"(scrollY), "=&l"(zeroThreshold) : "l"(scroll));
+    if (top < scrollY)
+    {
+        register i32 threshold asm("r2") = scrollY;
+        asm("" : "+l"(threshold));
+        register u32 restartOffset asm("r3") = 0x2168;
+        asm("" : "+l"(restartOffset));
+        register FarmReportSpriteRow * cursor asm("r1") = reinterpret_cast<FarmReportSpriteRow *>(context + restartOffset);
+        asm("" : "+l"(cursor));
+        do
+        {
+            ++cursor;
+            asm("" : "+l"(cursor));
+            register u32 step asm("r0") = 1;
+            asm("" : "+l"(step));
+            index += step;
+            asm("" : "+h"(index));
+        } while (cursor->y + 48 < threshold);
+    }
+    register u32 countOffset asm("r1") = 0x2164;
+    asm("" : "+l"(countOffset));
+    register u32 * count asm("r0") = reinterpret_cast<u32 *>(context + countOffset);
+    asm("" : "+l"(count));
+    register u32 size asm("r0") = *count;
+    asm("" : "+l"(size), "+l"(countOffset));
+    if (index < size)
+    {
+        register u32 limitOffset asm("r2") = countOffset;
+        asm("" : "+l"(limitOffset));
+        register u32 * limit asm("sl") = reinterpret_cast<u32 *>(limitOffset + context);
+        asm("" : "+h"(limit));
+
+        register u32 viewportOffset asm("r3") = 0xb2;
+        asm("" : "+l"(viewportOffset));
+        viewportOffset *= 8;
+        asm("" : "+l"(viewportOffset));
+
+        register i16 * viewport asm("sb") = reinterpret_cast<i16 *>(viewportOffset + context);
+        asm("" : "+h"(viewport));
+        register u32 cursorOffset asm("r0") = index * sizeof(FarmReportSpriteRow);
+        asm("" : "+l"(cursorOffset));
+        register u32 rowOffset asm("r2") = 0x2168;
+        asm("" : "+l"(rowOffset));
+        cursorOffset += rowOffset;
+        asm("" : "+l"(cursorOffset));
+        register FarmReportSpriteRow * row asm("r5");
+        // Add the scaled row offset to the scene base address.
+        asm("add %0, %1, %2" : "=l"(row) : "l"(cursorOffset), "l"(context));
+        do
+        {
+            register u32 zeroY asm("r3") = 0;
+            asm("" : "+l"(zeroY));
+            register i32 yPosition asm("r1");
+            // Load the current row's signed Y coordinate.
+            asm("ldrsh %0, [%1, %2]" : "=l"(yPosition) : "l"(row), "l"(zeroY));
+            register i16 * scrollBase asm("r2") = viewport;
+            asm("" : "+l"(scrollBase));
+            register u32 zeroScroll asm("r3") = 0;
+            register i32 bottom asm("r0");
+            // Load the signed scroll position for the clipping test.
+            asm("ldrsh %0, [%1, %2]" : "=l"(bottom) : "l"(scrollBase), "l"(zeroScroll));
+            if (yPosition <= bottom + 160)
+            {
+                register FarmReportOam * oam asm("r4") = static_cast<FarmReportOam *>(HardwareContext_GetOamBuffer(*reinterpret_cast<void **>(context)));
+                asm("" : "+l"(oam));
+                register u32 zeroRow asm("r0") = 0;
+                register i32 y asm("r2");
+                // Sign-extend the row's Y coordinate before clipping.
+                asm("ldrsh %0, [%1, %2]" : "=l"(y) : "l"(row), "l"(zeroRow));
+                register i16 * scrollPtr asm("r1") = viewport;
+                asm("" : "+l"(scrollPtr));
+                register u32 zeroViewport asm("r3") = 0;
+                register i32 scrolledY asm("r0");
+                // Load the signed scroll position for the sprite coordinate.
+                asm("ldrsh %0, [%1, %2]" : "=l"(scrolledY) : "l"(scrollPtr), "l"(zeroViewport));
+                y -= scrolledY;
+                FarmReportSpriteAttributes returned = BuildFarmReportSpriteAttributes(row->tile, y, 5, 1, 1, 0, 0);
+                FarmReportSpriteAttributes * initialized = &returned;
+                register u32 used asm("r2") = oam->used;
+                asm("" : "+l"(used));
+                if (used < 128)
+                {
+                    register u32 byteOffset asm("r1") = used * sizeof(FarmReportSpriteAttributes);
+                    asm("" : "+l"(byteOffset));
+                    byteOffset += 4;
+                    asm("" : "+l"(byteOffset));
+                    register FarmReportSpriteAttributes * slot asm("r1") = reinterpret_cast<FarmReportSpriteAttributes *>(reinterpret_cast<u8 *>(oam) + byteOffset);
+                    asm("" : "+l"(slot));
+                    slot->coordinate = returned.coordinate;
+                    slot->tile = initialized->tile;
+                    register u32 newCount asm("r0") = used + 1;
+                    asm("" : "+l"(newCount));
+                    oam->used = newCount;
+                }
+            }
+            ++row;
+            asm("" : "+l"(row));
+            register u32 step asm("r0") = 1;
+            asm("" : "+l"(step));
+            index += step;
+            asm("" : "+h"(index));
+            register u32 * length asm("r1") = limit;
+            asm("" : "+l"(length));
+            if (index >= *length)
+                break;
+        } while (true);
+    }
+
+    register unsigned long long savedRegisters asm("r6");
+    asm volatile("" : "=l"(savedRegisters));
+    return true;
+}
+// Zero-pad this routine to the next word boundary.
+asm(".pushsection .text.linkonce.after_childhood_memory.080E1C70,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC void DestroyFarmReportTask(void *, u32) asm("func_08075DEC");
+
+EC SECTION(".text.linkonce.after_farm_report.080E1E28") void DestroyFarmReportSceneResources(u8 * owner, u32 flags)
+{
+
+    register u8 * scene asm("r5") = owner;
+    register u32 destructionFlags asm("r9") = flags;
+    asm("" : "+l"(scene), "+h"(destructionFlags));
+    register u32 resourceOffset asm("r1") = 0x4120;
+    asm("" : "+l"(resourceOffset));
+    register u8 * resourceStart asm("r0") = scene + resourceOffset;
+    asm("" : "+l"(resourceStart));
+    if (resourceStart)
+    {
+        resourceOffset += 0x50;
+        asm("" : "+l"(resourceOffset));
+        u8 * resource = scene + resourceOffset;
+        if (resourceStart != resource)
+        {
+            u8 * first = scene + 0x4120;
+            asm("" : "+l"(first));
+            do
+            {
+                resource -= 8;
+                ReleaseOwnedResource(reinterpret_cast<TileResource *>(resource));
+            } while (first != resource);
+        }
+    }
+    register u32 tileOffset asm("r1") = 0x40D0;
+    asm("" : "+l"(tileOffset));
+    register u8 * tileStart asm("r0") = scene + tileOffset;
+    asm("" : "+l"(tileStart));
+    u8 * firstDrawCommand = scene + 0x3FA8;
+    register u32 rowOffset asm("r1") = 0x3EA4;
+    asm("" : "+l"(rowOffset));
+    register u8 * firstRow asm("r8") = rowOffset + scene;
+    asm("" : "+l"(firstDrawCommand), "+h"(firstRow));
+    if (tileStart)
+    {
+        u8 * tile = scene + 0x4120;
+        if (tileStart != tile)
+        {
+            u8 * first = scene + 0x40D0;
+            asm("" : "+l"(first));
+            do
+            {
+                tile -= 8;
+                ReleaseTileResource(reinterpret_cast<TileResource *>(tile));
+            } while (first != tile);
+        }
+    }
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x40C8));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x40C0));
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x40B8));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x40B0));
+    u8 * commandVector = scene + 0x3FA4;
+    u8 * lastCommand = commandVector + 4 + *reinterpret_cast<u32 *>(commandVector) * 12;
+    for (u8 * command = firstDrawCommand; command != lastCommand; command += 12)
+        asm("" : "+l"(command));
+    u8 * rowVector = scene + 0x3EA0;
+    u8 * lastRow = rowVector + 4 + *reinterpret_cast<u32 *>(rowVector) * 16;
+    for (u8 * row = firstRow; row != lastRow; row += 16)
+        asm("" : "+l"(row));
+    DestroyMessageWindow(scene + 0x134, 2);
+    *reinterpret_cast<void const **>(scene + 0x54) = vtable_unk_080E5A28;
+    *reinterpret_cast<void const **>(scene + 0x24) = vtable_unk_080E5A28;
+    register u8 * panelPointer asm("r0") = *reinterpret_cast<u8 **>(scene + 0x1C);
+    asm("" : "+l"(panelPointer));
+    if (panelPointer)
+    {
+        register u8 * panel asm("r4") = panelPointer;
+        DestroyFarmReportTask(panel + 0x28, 2);
+        register u8 ** rows asm("r0") = reinterpret_cast<u8 **>(panel + 0x18);
+        asm("" : "+l"(rows));
+        register u8 * lastRow asm("r2") = rows[1];
+        asm("" : "+l"(lastRow));
+        for (u8 * row = *reinterpret_cast<u8 **>(panel + 0x18); row != lastRow; row += 64)
+            asm("" : "+l"(row));
+        register u8 * data asm("r0") = rows[0];
+        if (data)
+            free(data);
+        __builtin_delete(panel);
+    }
+    void * child = *reinterpret_cast<void **>(scene + 8);
+    if (child)
+        (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    HardwareContext_Destroy(scene, destructionFlags);
+}
+// Zero-pad this routine to the next word boundary.
+asm(".pushsection .text.linkonce.after_farm_report.080E1E28,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
 EC SECTION(".text.linkonce.after_farm_report.080E1FAC") void DestroyFarmReportWindowResourcePairs(u8 * panel, u32 flags)
 {
     TileResource * resource = reinterpret_cast<TileResource *>(panel + 0x30);
@@ -620,6 +1181,462 @@ EC SECTION(".text.linkonce.after_farm_report.080E2094") TileResource * Initializ
     return base;
 }
 asm(".pushsection .text.linkonce.after_farm_report.080E2094,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E2390") MenuResourceInsertResult * InsertUniqueFarmReportResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    register MenuResourceInsertResult * result asm("r6") = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    MenuResourceKey const * item = value;
+    asm("" : "+l"(result), "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        u32 key = item->index;
+        do
+        {
+            parent = hint;
+            u32 before = 0;
+            asm("" : "+l"(before));
+            if (key < parent->item.index)
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            hint = less ? parent->left : parent->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("r2");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * key asm("r7") = item;
+                asm("" : "+l"(key));
+                register MenuResourceKey const * keyForCall asm("r7") = key;
+                register MenuResourceNode * hintForCall asm("r5") = hint;
+                register MenuResourceNode * parentForCall asm("r4") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        predecessor = frame.previous;
+        asm("" : "+l"(predecessor));
+        register u32 before asm("r3") = 0;
+        asm("" : "+l"(before));
+        u32 predecessorIndex = predecessor->item.index;
+        register u32 itemIndex asm("r0") = item->index;
+        asm("" : "+l"(itemIndex) : "l"(predecessorIndex));
+        if (predecessorIndex < itemIndex)
+            before = 1;
+        precedes = before;
+        asm("" : "+l"(precedes), "+l"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r7") = item;
+            register MenuResourceNode * hintForCall asm("r5") = hint;
+            register MenuResourceNode * parentForCall asm("r4") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        result->inserted = inserted;
+    }
+    else
+    {
+        result->node = predecessor;
+        result->inserted = precedes;
+    }
+    return result;
+}
+// Zero-pad this routine to the next word boundary.
+asm(".pushsection .text.linkonce.after_farm_report.080E2390,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E28BC") MenuResourceInsertResult * InsertUniqueFarmReportDetailResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    register MenuResourceInsertResult * result asm("r6") = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    MenuResourceKey const * item = value;
+    asm("" : "+l"(result), "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        u32 key = item->index;
+        do
+        {
+            parent = hint;
+            u32 before = 0;
+            asm("" : "+l"(before));
+            if (key < parent->item.index)
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            hint = less ? parent->left : parent->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("r2");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * key asm("r7") = item;
+                asm("" : "+l"(key));
+                register MenuResourceKey const * keyForCall asm("r7") = key;
+                register MenuResourceNode * hintForCall asm("r5") = hint;
+                register MenuResourceNode * parentForCall asm("r4") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportDetailResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        predecessor = frame.previous;
+        asm("" : "+l"(predecessor));
+        register u32 before asm("r3") = 0;
+        asm("" : "+l"(before));
+        u32 predecessorIndex = predecessor->item.index;
+        register u32 itemIndex asm("r0") = item->index;
+        asm("" : "+l"(itemIndex) : "l"(predecessorIndex));
+        if (predecessorIndex < itemIndex)
+            before = 1;
+        precedes = before;
+        asm("" : "+l"(precedes), "+l"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r7") = item;
+            register MenuResourceNode * hintForCall asm("r5") = hint;
+            register MenuResourceNode * parentForCall asm("r4") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportDetailResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        result->inserted = inserted;
+    }
+    else
+    {
+        result->node = predecessor;
+        result->inserted = precedes;
+    }
+    return result;
+}
+// Zero-pad this routine to the next word boundary.
+asm(".pushsection .text.linkonce.after_farm_report.080E28BC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E4304") MenuResourceInsertResult * InsertUniqueMapTileCacheResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    register MenuResourceInsertResult * result asm("r6") = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    MenuResourceKey const * item = value;
+    asm("" : "+l"(result), "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        u32 key = item->index;
+        do
+        {
+            parent = hint;
+            u32 before = 0;
+            asm("" : "+l"(before));
+            if (static_cast<i32>(key) < static_cast<i32>(parent->item.index))
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            hint = less ? parent->left : parent->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("r2");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * key asm("r7") = item;
+                asm("" : "+l"(key));
+                register MenuResourceKey const * keyForCall asm("r7") = key;
+                register MenuResourceNode * hintForCall asm("r5") = hint;
+                register MenuResourceNode * parentForCall asm("r4") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertSelectionMenuResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        predecessor = frame.previous;
+        asm("" : "+l"(predecessor));
+        register u32 before asm("r3") = 0;
+        asm("" : "+l"(before));
+        u32 predecessorIndex = predecessor->item.index;
+        register u32 itemIndex asm("r0") = item->index;
+        asm("" : "+l"(itemIndex) : "l"(predecessorIndex));
+        if (static_cast<i32>(predecessorIndex) < static_cast<i32>(itemIndex))
+            before = 1;
+        precedes = before;
+        asm("" : "+l"(precedes), "+l"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r7") = item;
+            register MenuResourceNode * hintForCall asm("r5") = hint;
+            register MenuResourceNode * parentForCall asm("r4") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertSelectionMenuResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        result->inserted = inserted;
+    }
+    else
+    {
+        result->node = predecessor;
+        result->inserted = precedes;
+    }
+    return result;
+}
+// Zero-pad this routine to the next word boundary.
+asm(".pushsection .text.linkonce.after_farm_report.080E4304,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E55B0") MenuResourceInsertResult * InsertUniqueScanlineMenuResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    register MenuResourceInsertResult * result asm("r6") = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    MenuResourceKey const * item = value;
+    asm("" : "+l"(result), "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        u32 key = item->index;
+        do
+        {
+            parent = hint;
+            u32 before = 0;
+            asm("" : "+l"(before));
+            if (key < parent->item.index)
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            hint = less ? parent->left : parent->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("r2");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * key asm("r7") = item;
+                asm("" : "+l"(key));
+                register MenuResourceKey const * keyForCall asm("r7") = key;
+                register MenuResourceNode * hintForCall asm("r5") = hint;
+                register MenuResourceNode * parentForCall asm("r4") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertScanlineMenuResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        predecessor = frame.previous;
+        asm("" : "+l"(predecessor));
+        register u32 before asm("r3") = 0;
+        asm("" : "+l"(before));
+        u32 predecessorIndex = predecessor->item.index;
+        register u32 itemIndex asm("r0") = item->index;
+        asm("" : "+l"(itemIndex) : "l"(predecessorIndex));
+        if (predecessorIndex < itemIndex)
+            before = 1;
+        precedes = before;
+        asm("" : "+l"(precedes), "+l"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r7") = item;
+            register MenuResourceNode * hintForCall asm("r5") = hint;
+            register MenuResourceNode * parentForCall asm("r4") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertScanlineMenuResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        result->inserted = inserted;
+    }
+    else
+    {
+        result->node = predecessor;
+        result->inserted = precedes;
+    }
+    return result;
+}
+// Zero-pad this routine to the next word boundary.
+asm(".pushsection .text.linkonce.after_farm_report.080E55B0,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E2294") MenuResourceNode ** InsertFarmReportResourceNode(MenuResourceNode ** result, MenuResourceIndex * tree, MenuResourceNode * hint, MenuResourceNode * position, MenuResourceKey const * input, u32 forceRight)
 {

@@ -404,7 +404,7 @@ vtable_unk_080E5E74:
 vtable_unk_080E5E84:
 	.incbin "baserom.gba", 0xE5E84, 0x8
 	.4byte DestroyNestedGameStateScene
-	.incbin "baserom.gba", 0xE5E90, 0x4
+	.4byte CreateScriptTransitionResult
 
 	.global vtable_unk_080E5E94
 vtable_unk_080E5E94:
@@ -1318,13 +1318,13 @@ vtable_unk_080E7A08:
 vtable_unk_080E7A18:
 	.incbin "baserom.gba", 0xE7A18, 0x8
 	.4byte DestroyDoubleQueueFarmReportPanel
-	.incbin "baserom.gba", 0xE7A24, 0x4
+	.4byte DrawFarmReportSupplementalRows
 
 	.global gHarvestSpriteReportVTable
 gHarvestSpriteReportVTable:
 	.incbin "baserom.gba", 0xE7A28, 0x8
 	.4byte DestroySingleQueueFarmReportPanel
-	.incbin "baserom.gba", 0xE7A34, 0x4
+	.4byte DrawHarvestSpriteReportRows
 
 	.global gSheepReportVTable
 gSheepReportVTable:
@@ -1368,7 +1368,8 @@ vtable_unk_080E7A98:
 
 	.global vtable_unk_080E7AA8
 vtable_unk_080E7AA8:
-	.incbin "baserom.gba", 0xE7AA8, 0xC
+	.incbin "baserom.gba", 0xE7AA8, 0x8
+	.4byte DestroyFarmReportSceneResources
 
 	.global vtable_unk_080E7AB4
 vtable_unk_080E7AB4:
@@ -1795,7 +1796,8 @@ vtable_unk_080E8440:
 
 	.global vtable_unk_080E8500
 vtable_unk_080E8500:
-	.incbin "baserom.gba", 0xE8500, 0xC
+	.incbin "baserom.gba", 0xE8500, 0x8
+	.4byte DestroyResourcePack11Scene
 
 	.global vtable_unk_080E850C
 vtable_unk_080E850C:
@@ -1805,7 +1807,8 @@ vtable_unk_080E850C:
 	.global __vt_20ChickenFestivalScene
 __vt_20ChickenFestivalScene:
 vtable_unk_080E851C:
-	.incbin "baserom.gba", 0xE851C, 0xC
+	.incbin "baserom.gba", 0xE851C, 0x8
+	.4byte DestroyChickenFestivalHardwareScene
 
 	.global vtable_unk_080E8528
 vtable_unk_080E8528:

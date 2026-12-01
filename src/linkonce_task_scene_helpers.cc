@@ -594,6 +594,99 @@ EC SECTION(".text.linkonce.after_farm_report.080E38E0") u32 JoybusSceneTransferI
 }
 LINKONCE_END(".text.linkonce.after_farm_report.080E38E0")
 
+EC SECTION(".text.linkonce.after_farm_report.080E3A9C") void SetJoybusExchangeDisplayMode(JoybusSceneStatus * scene, u32 mode)
+{
+    register u8 * display asm("r3") = reinterpret_cast<u8 *>(scene);
+    register u32 offset asm("r4");
+    register u8 value asm("r2");
+    register u8 * lastSlot asm("r0");
+    switch (mode)
+    {
+    case 0:
+        {
+            register u32 field asm("r0") = offsetof(JoybusSceneStatus, useTransferFlags);
+            register u8 * slot asm("r1") = display + field;
+            *slot = 0;
+            return;
+        }
+    case 1:
+        {
+            register u32 field asm("r1") = offsetof(JoybusSceneStatus, useTransferFlags);
+            register u8 * slot asm("r0") = display + field;
+            value = 0;
+            register u8 visible asm("r1") = 1;
+            *slot = visible;
+            offset = offsetof(JoybusSceneStatus, firstFlag);
+            goto finishDisplay;
+        }
+
+    case 2:
+        {
+            register u32 field asm("r1") = offsetof(JoybusSceneStatus, useTransferFlags);
+            register u8 * slot asm("r0") = display + field;
+            value = 0;
+            register u8 visible asm("r1") = 1;
+            *slot = visible;
+            offset = offsetof(JoybusSceneStatus, firstFlag);
+            slot = display + offset;
+            *slot = visible;
+            ++offset;
+            slot = display + offset;
+            *slot = visible;
+            field = offsetof(JoybusSceneStatus, thirdFlag);
+            slot = display + field;
+            lastSlot = slot;
+            goto storeHidden;
+        }
+
+    case 3:
+        {
+            register u32 field asm("r2") = offsetof(JoybusSceneStatus, useTransferFlags);
+            asm("" : "+l"(field));
+            register u8 * slot asm("r0") = display + field;
+            value = 0;
+            register u8 visible asm("r1") = 1;
+            *slot = visible;
+            offset = offsetof(JoybusSceneStatus, firstFlag);
+            slot = display + offset;
+            *slot = visible;
+            ++offset;
+            slot = display + offset;
+            *slot = value;
+            field = offsetof(JoybusSceneStatus, thirdFlag);
+            asm("" : "+l"(field));
+            slot = display + field;
+            *slot = visible;
+            return;
+        }
+
+    case 4:
+        {
+            offset = offsetof(JoybusSceneStatus, useTransferFlags);
+            register u8 * slot asm("r0") = display + offset;
+            value = 0;
+            register u8 visible asm("r1") = 1;
+            *slot = visible;
+            ++offset;
+            slot = display + offset;
+            *slot = visible;
+            register u32 field asm("r1") = offsetof(JoybusSceneStatus, secondFlag);
+            slot = display + field;
+            *slot = value;
+            offset += 2;
+        }
+    finishDisplay:
+        lastSlot = display + offset;
+    storeHidden:
+        *lastSlot = value;
+        break;
+
+    default:
+        break;
+    }
+}
+LINKONCE_END(".text.linkonce.after_farm_report.080E3A9C")
+
 EC SECTION(".text.linkonce.after_farm_report.080E41B0") void DestroySceneWithOwnedSceneAndResource(LayeredSceneOwner * owner, u32 flags)
 {
     OwnedSceneMember * scene = owner->scene;
