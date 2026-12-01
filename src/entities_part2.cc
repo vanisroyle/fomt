@@ -9244,16 +9244,17 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 {
                     for (i32 column = 0; column <= 8; column++)
                     {
-                        i32 dx = column + 1;
-                        i32 dy = row - 4;
+                        i32 delta[2];
+                        delta[0] = column + 1;
+                        delta[1] = row - 4;
                         switch (self->facing)
                         {
-                        case 0: { i32 t = dx; dx = dy; dy = t; break; }
-                        case 1: { i32 t = dx; dx = -dy; dy = -t; break; }
-                        case 2: dx = -dx; break;
+                        case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
+                        case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
+                        case 2: delta[0] = -delta[0]; break;
                         }
                         GameObject * game = self->game_object;
-                        u8 hit = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16)), self->tool_level);
+                        u8 hit = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16)), self->tool_level);
                         self->unk_78 = self->unk_78 || hit;
                     }
                 }
