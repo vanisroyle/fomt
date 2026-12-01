@@ -109,6 +109,27 @@ struct FarmReportRecords
     FarmReportRecord * end;
 };
 
+struct FarmReportSpriteRow
+{
+    i16 y;
+    u16 padding;
+    u32 tile;
+    u32 unused[2];
+};
+
+struct FarmReportSpriteAttributes
+{
+    u32 coordinate;
+    u16 tile;
+    u16 padding;
+};
+
+struct FarmReportOam
+{
+    u8 used;
+    FarmReportSpriteAttributes sprites[128];
+};
+
 EC void TileHeapOwner_Initialize(TileResource *);
 EC void TileHeapOwner_Destroy(TileResource *, u32);
 EC void TileHandle_Release(TileResource *, u32);
@@ -138,6 +159,9 @@ EC void DestroyFarmReportBuffers(void *, u32);
 EC void DestroyFarmReportIndexSubtree(MenuResourceIndex *, MenuResourceNode *);
 EC void DestroyClockDisplay(void *, u32);
 EC void DestroyFarmReportTileState(void *, u32) asm("func_080756D0");
+EC void DrawFarmReportPanel(void *) asm("func_08076EA8");
+EC void * HardwareContext_GetOamBuffer(void *);
+EC FarmReportSpriteAttributes BuildFarmReportSpriteAttributes(u32, i32, u32, u32, u32, u32, u32) asm("InitializeMessageSpriteAttributes");
 EC void ResourceHandles_Initialize(TileResource *);
 
 inline void ReleaseTileResource(TileResource * resource)
@@ -536,6 +560,283 @@ EC SECTION(".text.linkonce.after_medal_exchange.080E18A4") void DestroyChildhood
     HardwareContext_Destroy(scene, flags);
 }
 asm(".pushsection .text.linkonce.after_medal_exchange.080E18A4,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReportSupplementalRows(u8 * scene)
+{
+    u8 * context = scene;
+    DrawFarmReportPanel(context);
+
+    FarmReportSpriteRow * second;
+
+    {
+        register u32 indexSeed asm("r0") = 0;
+        asm("" : "+l"(indexSeed));
+        register u32 index asm("r8") = indexSeed;
+        asm("" : "+h"(index));
+        register u32 rowsOffset asm("r1") = 0x1268;
+        asm("" : "+l"(rowsOffset));
+        register FarmReportSpriteRow * rows asm("r0") = reinterpret_cast<FarmReportSpriteRow *>(context + rowsOffset);
+        asm("" : "+l"(rows));
+        register u32 zero asm("r2") = 0;
+        i32 initialY;
+        asm("ldrsh %0, [%1, %2]" : "=l"(initialY) : "l"(rows), "l"(zero));
+        register i32 top asm("r0") = initialY + 48;
+        asm("" : "+l"(top));
+
+        register u32 scrollOffset asm("r3") = 0xb2;
+        asm("" : "+l"(scrollOffset));
+        scrollOffset *= 8;
+        asm("" : "+l"(scrollOffset));
+
+        register i16 * scroll asm("r1") = reinterpret_cast<i16 *>(context + scrollOffset);
+        asm("" : "+l"(scroll));
+        register u32 zeroThreshold asm("r2");
+        register i32 scrollY asm("r1");
+        asm("mov %1, #0\n\tldrsh %0, [%2, %1]" : "=l"(scrollY), "=&l"(zeroThreshold) : "l"(scroll));
+        if (top < scrollY)
+        {
+            register i32 threshold asm("r2") = scrollY;
+            asm("" : "+l"(threshold));
+            register u32 restartOffset asm("r3") = 0x1268;
+            asm("" : "+l"(restartOffset));
+            register FarmReportSpriteRow * cursor asm("r1") = reinterpret_cast<FarmReportSpriteRow *>(context + restartOffset);
+            asm("" : "+l"(cursor));
+            do
+            {
+                ++cursor;
+                asm("" : "+l"(cursor));
+                register u32 step asm("r0") = 1;
+                asm("" : "+l"(step));
+                index += step;
+                asm("" : "+h"(index));
+            } while (cursor->y + 48 < threshold);
+        }
+        register u32 countOffset asm("r1") = 0x1264;
+        asm("" : "+l"(countOffset));
+        register u32 * count asm("r0") = reinterpret_cast<u32 *>(context + countOffset);
+        asm("" : "+l"(count));
+        register u32 size asm("r0") = *count;
+        asm("" : "+l"(size), "+l"(countOffset));
+        register u32 secondOffset asm("r2") = 0x163c;
+        asm("" : "+l"(secondOffset));
+        register FarmReportSpriteRow * secondAddress asm("r2") = reinterpret_cast<FarmReportSpriteRow *>(context + secondOffset);
+        asm("" : "+l"(secondAddress));
+        second = secondAddress;
+        asm("" : : "l"(second));
+        if (index < size)
+        {
+            register u32 limitOffset asm("r3") = countOffset;
+            asm("" : "+l"(limitOffset));
+            register u32 * limit asm("sl") = reinterpret_cast<u32 *>(limitOffset + context);
+            asm("" : "+h"(limit));
+
+            register u32 viewportOffset asm("r0") = 0xb2;
+            asm("" : "+l"(viewportOffset));
+            viewportOffset *= 8;
+            asm("" : "+l"(viewportOffset));
+
+            register i16 * viewport asm("sb") = reinterpret_cast<i16 *>(viewportOffset + context);
+            asm("" : "+h"(viewport));
+            register u32 cursorOffset asm("r0") = index * sizeof(FarmReportSpriteRow);
+            asm("" : "+l"(cursorOffset));
+            register u32 rowOffset asm("r2") = 0x1268;
+            asm("" : "+l"(rowOffset));
+            cursorOffset += rowOffset;
+            asm("" : "+l"(cursorOffset));
+            register FarmReportSpriteRow * row asm("r5");
+            asm("add %0, %1, %2" : "=l"(row) : "l"(cursorOffset), "l"(context));
+            do
+            {
+                // These reads retain the Thumb register-offset sign extension.
+                register u32 zeroY asm("r3") = 0;
+                asm("" : "+l"(zeroY));
+                register i32 yPosition asm("r1");
+                asm("ldrsh %0, [%1, %2]" : "=l"(yPosition) : "l"(row), "l"(zeroY));
+                register i16 * scrollBase asm("r2") = viewport;
+                asm("" : "+l"(scrollBase));
+                register u32 zeroScroll asm("r3") = 0;
+                register i32 bottom asm("r0");
+                asm("ldrsh %0, [%1, %2]" : "=l"(bottom) : "l"(scrollBase), "l"(zeroScroll));
+                if (yPosition <= bottom + 160)
+                {
+                    register FarmReportOam * oam asm("r4") = static_cast<FarmReportOam *>(HardwareContext_GetOamBuffer(*reinterpret_cast<void **>(context)));
+                    asm("" : "+l"(oam));
+                    register u32 zeroRow asm("r0") = 0;
+                    register i32 y asm("r2");
+                    asm("ldrsh %0, [%1, %2]" : "=l"(y) : "l"(row), "l"(zeroRow));
+                    register i16 * scrollPtr asm("r1") = viewport;
+                    asm("" : "+l"(scrollPtr));
+                    register u32 zeroViewport asm("r3") = 0;
+                    register i32 scrolledY asm("r0");
+                    asm("ldrsh %0, [%1, %2]" : "=l"(scrolledY) : "l"(scrollPtr), "l"(zeroViewport));
+                    y -= scrolledY;
+
+                    FarmReportSpriteAttributes returned = BuildFarmReportSpriteAttributes(row->tile, y, 16, 2, 1, 1, 0);
+                    FarmReportSpriteAttributes * initialized = &returned;
+                    register u32 used asm("r2") = oam->used;
+                    asm("" : "+l"(used));
+                    if (used < 128)
+                    {
+                        register u32 byteOffset asm("r1") = used * sizeof(FarmReportSpriteAttributes);
+                        asm("" : "+l"(byteOffset));
+                        byteOffset += 4;
+                        asm("" : "+l"(byteOffset));
+                        register FarmReportSpriteAttributes * slot asm("r1") = reinterpret_cast<FarmReportSpriteAttributes *>(reinterpret_cast<u8 *>(oam) + byteOffset);
+                        asm("" : "+l"(slot));
+                        slot->coordinate = returned.coordinate;
+                        slot->tile = initialized->tile;
+                        register u32 newCount asm("r0") = used + 1;
+                        asm("" : "+l"(newCount));
+                        oam->used = newCount;
+                    }
+                }
+                ++row;
+                asm("" : "+l"(row));
+                register u32 step asm("r0") = 1;
+                asm("" : "+l"(step));
+                index += step;
+                asm("" : "+h"(index));
+                register u32 * length asm("r1") = limit;
+                asm("" : "+l"(length));
+                if (index >= *length)
+                    break;
+            } while (true);
+        }
+    }
+
+    {
+        register u32 indexSeed asm("r2") = 0;
+        asm("" : "+l"(indexSeed));
+        register u32 index asm("r8") = indexSeed;
+        asm("" : "+h"(index));
+
+        register FarmReportSpriteRow * rows asm("r3") = second;
+        asm("" : "+l"(rows));
+        register u32 zero asm("r1") = 0;
+        i32 initialY;
+        asm("ldrsh %0, [%1, %2]" : "=l"(initialY) : "l"(rows), "l"(zero));
+        register i32 top asm("r0") = initialY + 48;
+        asm("" : "+l"(top));
+
+        register u32 scrollOffset asm("r2") = 0xb2;
+        asm("" : "+l"(scrollOffset));
+        scrollOffset *= 8;
+        asm("" : "+l"(scrollOffset));
+
+        register i16 * scroll asm("r1") = reinterpret_cast<i16 *>(context + scrollOffset);
+        asm("" : "+l"(scroll));
+        register u32 zeroThreshold asm("r3");
+        register i32 scrollY asm("r1");
+        asm("mov %1, #0\n\tldrsh %0, [%2, %1]" : "=l"(scrollY), "=&l"(zeroThreshold) : "l"(scroll));
+        if (top < scrollY)
+        {
+            register i32 threshold asm("r2") = scrollY;
+            asm("" : "+l"(threshold));
+            register u32 restartOffset asm("r0") = 0x163c;
+            asm("" : "+l"(restartOffset));
+            register FarmReportSpriteRow * cursor asm("r1") = reinterpret_cast<FarmReportSpriteRow *>(context + restartOffset);
+            asm("" : "+l"(cursor));
+            do
+            {
+                ++cursor;
+                asm("" : "+l"(cursor));
+                register u32 step asm("r3") = 1;
+                asm("" : "+l"(step));
+                index += step;
+                asm("" : "+h"(index));
+            } while (cursor->y + 48 < threshold);
+        }
+        register u32 countOffset asm("r1") = 0x1638;
+        asm("" : "+l"(countOffset));
+        register u32 * count asm("r0") = reinterpret_cast<u32 *>(context + countOffset);
+        asm("" : "+l"(count));
+        register u32 size asm("r0") = *count;
+        asm("" : "+l"(size), "+l"(countOffset));
+
+        if (index < size)
+        {
+            register u32 limitOffset asm("r2") = countOffset;
+            asm("" : "+l"(limitOffset));
+            register u32 * limit asm("sl") = reinterpret_cast<u32 *>(limitOffset + context);
+            asm("" : "+h"(limit));
+
+            register u32 viewportOffset asm("r3") = 0xb2;
+            asm("" : "+l"(viewportOffset));
+            viewportOffset *= 8;
+            asm("" : "+l"(viewportOffset));
+
+            register i16 * viewport asm("sb") = reinterpret_cast<i16 *>(viewportOffset + context);
+            asm("" : "+h"(viewport));
+            register u32 cursorOffset asm("r0") = index * sizeof(FarmReportSpriteRow);
+            asm("" : "+l"(cursorOffset));
+            register u32 rowOffset asm("r2") = 0x163c;
+            asm("" : "+l"(rowOffset));
+            cursorOffset += rowOffset;
+            asm("" : "+l"(cursorOffset));
+            register FarmReportSpriteRow * row asm("r6");
+            asm("add %0, %1, %2" : "=l"(row) : "l"(cursorOffset), "l"(context));
+            do
+            {
+                // These reads retain the Thumb register-offset sign extension.
+                register u32 zeroY asm("r3") = 0;
+                asm("" : "+l"(zeroY));
+                register i32 yPosition asm("r1");
+                asm("ldrsh %0, [%1, %2]" : "=l"(yPosition) : "l"(row), "l"(zeroY));
+                register i16 * scrollBase asm("r2") = viewport;
+                asm("" : "+l"(scrollBase));
+                register u32 zeroScroll asm("r3") = 0;
+                register i32 bottom asm("r0");
+                asm("ldrsh %0, [%1, %2]" : "=l"(bottom) : "l"(scrollBase), "l"(zeroScroll));
+                if (yPosition <= bottom + 160)
+                {
+                    register FarmReportOam * oam asm("r4") = static_cast<FarmReportOam *>(HardwareContext_GetOamBuffer(*reinterpret_cast<void **>(context)));
+                    asm("" : "+l"(oam));
+                    register u32 zeroRow asm("r0") = 0;
+                    register i32 y asm("r2");
+                    asm("ldrsh %0, [%1, %2]" : "=l"(y) : "l"(row), "l"(zeroRow));
+                    register i16 * scrollPtr asm("r1") = viewport;
+                    asm("" : "+l"(scrollPtr));
+                    register u32 zeroViewport asm("r3") = 0;
+                    register i32 scrolledY asm("r0");
+                    asm("ldrsh %0, [%1, %2]" : "=l"(scrolledY) : "l"(scrollPtr), "l"(zeroViewport));
+                    y -= scrolledY;
+
+                    FarmReportSpriteAttributes returned = BuildFarmReportSpriteAttributes(row->tile, y, 5, 1, 1, 0, 0);
+                    FarmReportSpriteAttributes * initialized = &returned;
+                    register u32 used asm("r2") = oam->used;
+                    asm("" : "+l"(used));
+                    if (used < 128)
+                    {
+                        register u32 byteOffset asm("r1") = used * sizeof(FarmReportSpriteAttributes);
+                        asm("" : "+l"(byteOffset));
+                        byteOffset += 4;
+                        asm("" : "+l"(byteOffset));
+                        register FarmReportSpriteAttributes * slot asm("r1") = reinterpret_cast<FarmReportSpriteAttributes *>(reinterpret_cast<u8 *>(oam) + byteOffset);
+                        asm("" : "+l"(slot));
+                        slot->coordinate = returned.coordinate;
+                        slot->tile = initialized->tile;
+                        register u32 newCount asm("r0") = used + 1;
+                        asm("" : "+l"(newCount));
+                        oam->used = newCount;
+                    }
+                }
+                ++row;
+                asm("" : "+l"(row));
+                register u32 step asm("r0") = 1;
+                asm("" : "+l"(step));
+                index += step;
+                asm("" : "+h"(index));
+                register u32 * length asm("r1") = limit;
+                asm("" : "+l"(length));
+                if (index >= *length)
+                    break;
+            } while (true);
+        }
+    }
+
+    return true;
+}
+asm(".pushsection .text.linkonce.after_childhood_memory.080E1A70,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E1FAC") void DestroyFarmReportWindowResourcePairs(u8 * panel, u32 flags)
 {

@@ -1318,7 +1318,7 @@ vtable_unk_080E7A08:
 vtable_unk_080E7A18:
 	.incbin "baserom.gba", 0xE7A18, 0x8
 	.4byte DestroyDoubleQueueFarmReportPanel
-	.incbin "baserom.gba", 0xE7A24, 0x4
+	.4byte DrawFarmReportSupplementalRows
 
 	.global gHarvestSpriteReportVTable
 gHarvestSpriteReportVTable:
