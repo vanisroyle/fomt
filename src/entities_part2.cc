@@ -8950,10 +8950,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                             if (first_talk)
                                 func_08032384(*static_cast<AActorEntity *>(entity), 1, false);
                             void * channel = FindEntitySoundChannel(game);
-                            u32 sound = 0xA5;
-                            if (chicken->GetGrowthStage() == 1)
-                                sound = 0xCC;
-                            AudioPlayer_StartSong(channel, sound);
+                            AudioPlayer_StartSong(channel, chicken->GetGrowthStage() == 1 ? 0xCC : 0xA5);
                         }
                     }
                 }
