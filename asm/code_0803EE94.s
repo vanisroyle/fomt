@@ -119190,7 +119190,7 @@ func_0808BF8C: @ 0x0808BF8C
 	adds r0, r6, #0
 	adds r1, r5, #0
 	movs r3, #1
-	bl func_080CF05C
+	bl InventoryMenu_GetToolDescription
 	b .L0808C084
 .L0808C000:
 	movs r1, #0x80
@@ -119225,7 +119225,7 @@ func_0808BF8C: @ 0x0808BF8C
 	adds r0, r6, #0
 	adds r1, r5, #0
 	movs r3, #0
-	bl func_080CF05C
+	bl InventoryMenu_GetToolDescription
 	b .L0808C084
 .L0808C04E:
 	movs r1, #0x82
@@ -124789,7 +124789,7 @@ func_0808EF68: @ 0x0808EF68
 .L0808F040:
 	movs r3, #0
 .L0808F042:
-	bl func_080CF05C
+	bl InventoryMenu_GetToolDescription
 	mov sb, r0
 .L0808F048:
 	mov r0, sb
@@ -128726,7 +128726,7 @@ func_08091280: @ 0x08091280
 	adds r0, r6, #0
 	adds r1, r5, #0
 	movs r3, #1
-	bl func_080CF05C
+	bl InventoryMenu_GetToolDescription
 	b .L08091378
 .L080912F4:
 	movs r1, #0x80
@@ -128761,7 +128761,7 @@ func_08091280: @ 0x08091280
 	adds r0, r6, #0
 	adds r1, r5, #0
 	movs r3, #0
-	bl func_080CF05C
+	bl InventoryMenu_GetToolDescription
 	b .L08091378
 .L08091342:
 	movs r1, #0x82
@@ -131428,7 +131428,7 @@ func_08092940: @ 0x08092940
 	adds r0, r6, #0
 	adds r1, r5, #0
 	movs r3, #1
-	bl func_080CF05C
+	bl InventoryMenu_GetToolDescription
 	b .L08092A38
 .L080929B4:
 	movs r1, #0x80
@@ -131463,7 +131463,7 @@ func_08092940: @ 0x08092940
 	adds r0, r6, #0
 	adds r1, r5, #0
 	movs r3, #0
-	bl func_080CF05C
+	bl InventoryMenu_GetToolDescription
 	b .L08092A38
 .L08092A02:
 	movs r1, #0x82

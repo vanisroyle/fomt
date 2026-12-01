@@ -4,6 +4,9 @@
 #include "prelude.h"
 
 struct HeldItem;
+struct Tool;
+
+EC char const * InventoryMenu_GetToolDescription(u8 * menu, char * description, Tool const * tool, u32 show_condition); // 0x080CF05C
 
 // Animal and wrapped-item text uses the caller's 100-byte description buffer.
 EC char const * InventoryMenu_GetHeldItemDescription(u8 * menu, char * description, HeldItem const * item); // 0x080CF67C
