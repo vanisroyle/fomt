@@ -1675,6 +1675,7 @@ SECTIONS
         src/g5_navigation.o(.text.g5_080CDD7C);
         src/g5_navigation.o(.text.g5_080CDDAC);
         asm/code_080C8360.o(.text.g5_after_080CDDAC);
+        src/g5_selection_sprite.o(.text.g5_080CDDD4);
         src/g5_positions.o(.text.g5_080CE120);
         src/g5_helpers.o(.text.g5_080CE184);
         asm/code_080C8360.o(.text.g5_080CE19C);
@@ -1696,6 +1697,7 @@ SECTIONS
         src/g5_objects.o(.text.g5_080CEC84);
         src/g5_panels.o(.text.g5_080CECD0);
         asm/code_080C8360.o(.text.g5_after_080CECD0);
+        src/g5_cursor_sprite.o(.text.g5_080CECE8);
         src/g5_helpers.o(.text.g5_080CF050);
         asm/code_080C8360.o(.text.g5_080CF05C);
         src/g5_held_item_text.o(.text.g5_080CF67C);
