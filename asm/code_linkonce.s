@@ -18132,133 +18132,7 @@ func_080E2BB4: @ 0x080E2BB4
 .L080E2DC0: .4byte 0xFFFFFC00
 .L080E2DC4: .4byte 0xFFFF0FFF
 
-	.section .text.linkonce.after_farm_report.080E2F74, "ax", %progbits
-
-	thumb_func_start func_080E2F74
-func_080E2F74: @ 0x080E2F74
-	push {r4, r5, r6, r7, lr}
-	mov r7, sb
-	mov r6, r8
-	push {r6, r7}
-	sub sp, #0x14
-	adds r7, r0, #0
-	mov r8, r1
-	adds r6, r2, #0
-	ldr r5, [r1, #4]
-	ldr r4, [r5, #4]
-	movs r0, #1
-	cmp r4, #0
-	beq .L080E2FBC
-	ldrb r2, [r6]
-.L080E2F90:
-	adds r5, r4, #0
-	adds r1, r5, #0
-	adds r1, #0x10
-	movs r3, #0
-	ldrb r0, [r5, #0x10]
-	cmp r2, r0
-	blo .L080E2FAA
-	cmp r0, r2
-	blo .L080E2FAC
-	ldrb r0, [r6, #1]
-	ldrb r1, [r1, #1]
-	cmp r0, r1
-	bhs .L080E2FAC
-.L080E2FAA:
-	movs r3, #1
-.L080E2FAC:
-	adds r0, r3, #0
-	cmp r0, #0
-	beq .L080E2FB6
-	ldr r4, [r4, #8]
-	b .L080E2FB8
-.L080E2FB6:
-	ldr r4, [r4, #0xc]
-.L080E2FB8:
-	cmp r4, #0
-	bne .L080E2F90
-.L080E2FBC:
-	str r5, [sp, #8]
-	cmp r0, #0
-	beq .L080E2FF6
-	mov r1, r8
-	ldr r0, [r1, #4]
-	ldr r0, [r0, #8]
-	str r0, [sp, #0xc]
-	movs r1, #0
-	cmp r5, r0
-	bne .L080E2FD2
-	movs r1, #1
-.L080E2FD2:
-	cmp r1, #0
-	beq .L080E2FEE
-	str r6, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0x10
-	mov r1, r8
-	adds r2, r4, #0
-	adds r3, r5, #0
-	bl InsertCategoryMenuResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0x10]
-	b .L080E3036
-.L080E2FEE:
-	adds r0, r5, #0
-	bl RetreatMenuResourceIndex
-	str r0, [sp, #8]
-.L080E2FF6:
-	ldr r0, [sp, #8]
-	adds r3, r0, #0
-	adds r3, #0x10
-	movs r1, #0
-	mov sb, r1
-	ldrb r2, [r0, #0x10]
-	ldrb r1, [r6]
-	mov ip, r0
-	cmp r2, r1
-	blo .L080E3016
-	cmp r1, r2
-	blo .L080E301A
-	ldrb r0, [r3, #1]
-	ldrb r1, [r6, #1]
-	cmp r0, r1
-	bhs .L080E301A
-.L080E3016:
-	movs r0, #1
-	mov sb, r0
-.L080E301A:
-	mov r0, sb
-	cmp r0, #0
-	beq .L080E303C
-	str r6, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0xc
-	mov r1, r8
-	adds r2, r4, #0
-	adds r3, r5, #0
-	bl InsertCategoryMenuResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0xc]
-.L080E3036:
-	str r0, [r7]
-	strb r1, [r7, #4]
-	b .L080E3042
-.L080E303C:
-	mov r1, ip
-	str r1, [r7]
-	strb r0, [r7, #4]
-.L080E3042:
-	adds r0, r7, #0
-	add sp, #0x14
-	pop {r3, r4}
-	mov r8, r3
-	mov sb, r4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E3054, "ax", %progbits
 
 	thumb_func_start func_080E3054
 func_080E3054: @ 0x080E3054
@@ -18283,7 +18157,7 @@ func_080E3054: @ 0x080E3054
 	add r0, sp, #8
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E2F74
+	bl InsertUniqueCategoryMenuResource
 	ldr r0, [sp, #8]
 	b .L080E32D2
 .L080E3086:
@@ -18434,7 +18308,7 @@ func_080E3054: @ 0x080E3054
 	add r0, sp, #8
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E2F74
+	bl InsertUniqueCategoryMenuResource
 	ldr r0, [sp, #8]
 	b .L080E32D2
 .L080E3198:
@@ -18603,7 +18477,7 @@ func_080E3054: @ 0x080E3054
 	add r0, sp, #0x10
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E2F74
+	bl InsertUniqueCategoryMenuResource
 	ldr r0, [sp, #0x10]
 .L080E32D2:
 	str r0, [r7]

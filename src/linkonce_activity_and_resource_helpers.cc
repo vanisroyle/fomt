@@ -97,7 +97,15 @@ struct MenuResourceIndex
     u32 size;
 };
 
+struct CategoryMenuInsertion
+{
+    MenuResourceNode * node;
+    u8 inserted;
+};
+
 typedef void (*ResourceDestroy)(void *, u32);
+
+EC MenuResourceNode * RetreatMenuResourceIndex(MenuResourceNode *);
 
 EC void TileHeapOwner_Destroy(TileResource *, u32);
 EC void TileHandle_Release(TileResource *, u32);
@@ -881,6 +889,126 @@ EC SECTION(".text.linkonce.after_farm_report.080E2EA4") MenuResourceNode** Inser
     return result;
 }
 LINKONCE_END(".text.linkonce.after_farm_report.080E2EA4")
+
+EC SECTION(".text.linkonce.after_farm_report.080E2F74") CategoryMenuInsertion * InsertUniqueCategoryMenuResource(CategoryMenuInsertion * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    CategoryMenuInsertion * result = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    register MenuResourceKey const * item asm("r6") = value;
+    asm("" : "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        register u32 key asm("r2") = reinterpret_cast<u8 const *>(item)[0];
+        asm("" : "+l"(key));
+        do
+        {
+            parent = hint;
+            register u8 const * current asm("r1") = reinterpret_cast<u8 const *>(&parent->item);
+            asm("" : "+l"(current));
+            register u32 before asm("r3") = 0;
+            asm("" : "+l"(before));
+            u32 other = reinterpret_cast<u8 const *>(&parent->item)[0];
+            if (key < other || (!(other < key) && reinterpret_cast<u8 const *>(item)[1] < current[1]))
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            asm("" : "+l"(hint));
+            hint = less ? hint->left : hint->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("ip");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * keyForCall asm("r6") = item;
+                register MenuResourceNode * hintForCall asm("r4") = hint;
+                register MenuResourceNode * parentForCall asm("r5") = parent;
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertCategoryMenuResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        register MenuResourceNode * previous asm("r0") = frame.previous;
+        asm("" : "+l"(previous));
+        register u8 const * key asm("r3") = reinterpret_cast<u8 const *>(&previous->item);
+        asm("" : "+l"(key));
+        register u32 before asm("sb") = 0;
+        asm("" : "+h"(before));
+        register u32 previousFirst asm("r2") = reinterpret_cast<u8 const *>(&previous->item)[0];
+        register u32 itemFirst asm("r1") = reinterpret_cast<u8 const *>(item)[0];
+        asm("" : "+l"(previousFirst), "+l"(itemFirst));
+        predecessor = previous;
+        asm("" : "+h"(predecessor));
+        if (previousFirst < itemFirst || (!(itemFirst < previousFirst) && key[1] < reinterpret_cast<u8 const *>(item)[1]))
+            before = 1;
+        asm("" : "+h"(before));
+        precedes = before;
+        asm("" : "+l"(precedes), "+h"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r6") = item;
+            register MenuResourceNode * hintForCall asm("r4") = hint;
+            register MenuResourceNode * parentForCall asm("r5") = parent;
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertCategoryMenuResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        asm("strb %1, [%0, #4]" : : "l"(result), "l"(inserted) : "memory");
+    }
+    else
+    {
+        result->node = predecessor;
+        asm("strb %1, [%0, #4]" : : "l"(result), "l"(precedes) : "memory");
+    }
+    return result;
+}
+LINKONCE_END(".text.linkonce.after_farm_report.080E2F74")
 
 EC SECTION(".text.linkonce.after_farm_report.080E3B80") MessageArticleSubstitution* BuildJoybusItemNameSubstitution(MessageArticleSubstitution * result, MessageItemChoice const * item, i32 selector)
 {
