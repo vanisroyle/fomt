@@ -1792,9 +1792,9 @@ SECTIONS
         *(.gnu.linkonce.t.push_front__t8FixedVec2Z12RucksackItemUl8G12RucksackItem);
         *(.gnu.linkonce.t.push_back__t8FixedVec2Z9ToolStackUl8G9ToolStack);
         *(.gnu.linkonce.t.push_front__t8FixedVec2Z9ToolStackUl8G9ToolStack);
-        asm/code_linkonce.o(.text.code_080D7CFC);
+        *(SORT_BY_NAME(.text.linkonce.before_npc_wrappers.*));
         *(.text.linkonce.npc_destructors);
-        asm/code_linkonce.o(.text.code_080DCB7C);
+        *(SORT_BY_NAME(.text.linkonce.after_npc_wrappers.*));
         *(.gnu.linkonce.t.__lower_bound__H4ZPC12JumpTableEntZiZ28ScriptJumpTableSearchCompareZl_X01T0RCX11X21PX31_X01);
         asm/code_linkonce.o(.text.code_080E0EF0);
         *(.text.medal_exchange.080E1844);
@@ -1802,7 +1802,7 @@ SECTIONS
         *(.text.childhood_memory.080E19A4);
         asm/code_linkonce.o(.text.code_080E19F8);
         *(SORT_BY_NAME(.text.farm_report_callbacks.*));
-        asm/code_linkonce.o(.text.code_080E1DD4);
+        *(SORT_BY_NAME(.text.linkonce.after_farm_report.*));
 
         *(.gnu.linkonce.d.__vt_6AScene);
         *(.gnu.linkonce.d.__vt_13AUnk_0800080C);

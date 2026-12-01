@@ -140,7 +140,9 @@ vtable_unk_080E5C08:
 
 	.global vtable_unk_080E5C14
 vtable_unk_080E5C14:
-	.incbin "baserom.gba", 0xE5C14, 0x10
+	.incbin "baserom.gba", 0xE5C14, 0x8
+	.4byte DestroyGameStateModeFlagSceneFactory
+	.incbin "baserom.gba", 0xE5C20, 0x4
 
 	.global vtable_unk_080E5C24
 vtable_unk_080E5C24:
@@ -148,11 +150,15 @@ vtable_unk_080E5C24:
 
 	.global vtable_unk_080E5C34
 vtable_unk_080E5C34:
-	.incbin "baserom.gba", 0xE5C34, 0x10
+	.incbin "baserom.gba", 0xE5C34, 0x8
+	.4byte DestroyGameScriptSceneVariant20Factory
+	.incbin "baserom.gba", 0xE5C40, 0x4
 
 	.global vtable_unk_080E5C44
 vtable_unk_080E5C44:
-	.incbin "baserom.gba", 0xE5C44, 0x10
+	.incbin "baserom.gba", 0xE5C44, 0x8
+	.4byte DestroyGameScriptSceneVariant29Factory
+	.incbin "baserom.gba", 0xE5C50, 0x4
 
 	.global vtable_unk_080E5C54
 vtable_unk_080E5C54:
@@ -172,111 +178,165 @@ vtable_unk_080E5C84:
 
 	.global vtable_unk_080E5C94
 vtable_unk_080E5C94:
-	.incbin "baserom.gba", 0xE5C94, 0x10
+	.incbin "baserom.gba", 0xE5C94, 0x8
+	.4byte DestroyGameScriptSceneVariant21Factory
+	.incbin "baserom.gba", 0xE5CA0, 0x4
 
 	.global vtable_unk_080E5CA4
 vtable_unk_080E5CA4:
-	.incbin "baserom.gba", 0xE5CA4, 0x10
+	.incbin "baserom.gba", 0xE5CA4, 0x8
+	.4byte DestroyGameScriptSceneVariant24Factory
+	.incbin "baserom.gba", 0xE5CB0, 0x4
 
 	.global vtable_unk_080E5CB4
 vtable_unk_080E5CB4:
-	.incbin "baserom.gba", 0xE5CB4, 0x10
+	.incbin "baserom.gba", 0xE5CB4, 0x8
+	.4byte DestroyGameScriptSceneVariant19Factory
+	.incbin "baserom.gba", 0xE5CC0, 0x4
 
 	.global vtable_unk_080E5CC4
 vtable_unk_080E5CC4:
-	.incbin "baserom.gba", 0xE5CC4, 0x10
+	.incbin "baserom.gba", 0xE5CC4, 0x8
+	.4byte DestroyGameScriptSceneVariant1BFactory
+	.incbin "baserom.gba", 0xE5CD0, 0x4
 
 	.global vtable_unk_080E5CD4
 vtable_unk_080E5CD4:
-	.incbin "baserom.gba", 0xE5CD4, 0x10
+	.incbin "baserom.gba", 0xE5CD4, 0x8
+	.4byte DestroyGameScriptSceneVariant1CFactory
+	.incbin "baserom.gba", 0xE5CE0, 0x4
 
 	.global vtable_unk_080E5CE4
 vtable_unk_080E5CE4:
-	.incbin "baserom.gba", 0xE5CE4, 0x10
+	.incbin "baserom.gba", 0xE5CE4, 0x8
+	.4byte DestroyGameScriptSceneVariant1AFactory
+	.incbin "baserom.gba", 0xE5CF0, 0x4
 
 	.global vtable_unk_080E5CF4
 vtable_unk_080E5CF4:
-	.incbin "baserom.gba", 0xE5CF4, 0x10
+	.incbin "baserom.gba", 0xE5CF4, 0x8
+	.4byte DestroyGameScriptSceneVariant2BFactory
+	.incbin "baserom.gba", 0xE5D00, 0x4
 
 	.global vtable_unk_080E5D04
 vtable_unk_080E5D04:
-	.incbin "baserom.gba", 0xE5D04, 0x10
+	.incbin "baserom.gba", 0xE5D04, 0x8
+	.4byte DestroyGameScriptSceneVariant28Factory
+	.incbin "baserom.gba", 0xE5D10, 0x4
 
 	.global vtable_unk_080E5D14
 vtable_unk_080E5D14:
-	.incbin "baserom.gba", 0xE5D14, 0x10
+	.incbin "baserom.gba", 0xE5D14, 0x8
+	.4byte DestroyGameScriptSceneVariant27Factory
+	.incbin "baserom.gba", 0xE5D20, 0x4
 
 	.global vtable_unk_080E5D24
 vtable_unk_080E5D24:
-	.incbin "baserom.gba", 0xE5D24, 0x10
+	.incbin "baserom.gba", 0xE5D24, 0x8
+	.4byte DestroyGameScriptSceneVariant26Factory
+	.incbin "baserom.gba", 0xE5D30, 0x4
 
 	.global vtable_unk_080E5D34
 vtable_unk_080E5D34:
-	.incbin "baserom.gba", 0xE5D34, 0x10
+	.incbin "baserom.gba", 0xE5D34, 0x8
+	.4byte DestroyGameScriptSceneVariant25Factory
+	.incbin "baserom.gba", 0xE5D40, 0x4
 
 	.global vtable_unk_080E5D44
 vtable_unk_080E5D44:
-	.incbin "baserom.gba", 0xE5D44, 0x10
+	.incbin "baserom.gba", 0xE5D44, 0x8
+	.4byte DestroyGameScriptSceneVariant1EOr1FFactory
+	.incbin "baserom.gba", 0xE5D50, 0x4
 
 	.global vtable_unk_080E5D54
 vtable_unk_080E5D54:
-	.incbin "baserom.gba", 0xE5D54, 0x10
+	.incbin "baserom.gba", 0xE5D54, 0x8
+	.4byte DestroyGameScriptSceneVariant18Factory
+	.incbin "baserom.gba", 0xE5D60, 0x4
 
 	.global vtable_unk_080E5D64
 vtable_unk_080E5D64:
-	.incbin "baserom.gba", 0xE5D64, 0x10
+	.incbin "baserom.gba", 0xE5D64, 0x8
+	.4byte DestroyGameScriptSceneVariant16Factory
+	.incbin "baserom.gba", 0xE5D70, 0x4
 
 	.global vtable_unk_080E5D74
 vtable_unk_080E5D74:
-	.incbin "baserom.gba", 0xE5D74, 0x10
+	.incbin "baserom.gba", 0xE5D74, 0x8
+	.4byte DestroyGameStateNestedSceneFactory
+	.incbin "baserom.gba", 0xE5D80, 0x4
 
 	.global vtable_unk_080E5D84
 vtable_unk_080E5D84:
-	.incbin "baserom.gba", 0xE5D84, 0x10
+	.incbin "baserom.gba", 0xE5D84, 0x8
+	.4byte DestroyGameScriptSceneVariant17Factory
+	.incbin "baserom.gba", 0xE5D90, 0x4
 
 	.global vtable_unk_080E5D94
 vtable_unk_080E5D94:
-	.incbin "baserom.gba", 0xE5D94, 0x10
+	.incbin "baserom.gba", 0xE5D94, 0x8
+	.4byte DestroyGameScriptSceneVariant11Factory
+	.incbin "baserom.gba", 0xE5DA0, 0x4
 
 	.global vtable_unk_080E5DA4
 vtable_unk_080E5DA4:
-	.incbin "baserom.gba", 0xE5DA4, 0x10
+	.incbin "baserom.gba", 0xE5DA4, 0x8
+	.4byte DestroyGameScriptSceneVariant14Factory
+	.incbin "baserom.gba", 0xE5DB0, 0x4
 
 	.global vtable_unk_080E5DB4
 vtable_unk_080E5DB4:
-	.incbin "baserom.gba", 0xE5DB4, 0x10
+	.incbin "baserom.gba", 0xE5DB4, 0x8
+	.4byte DestroyGameScriptSceneVariant12Factory
+	.incbin "baserom.gba", 0xE5DC0, 0x4
 
 	.global vtable_unk_080E5DC4
 vtable_unk_080E5DC4:
-	.incbin "baserom.gba", 0xE5DC4, 0x10
+	.incbin "baserom.gba", 0xE5DC4, 0x8
+	.4byte DestroyGameScriptSceneVariant13Factory
+	.incbin "baserom.gba", 0xE5DD0, 0x4
 
 	.global vtable_unk_080E5DD4
 vtable_unk_080E5DD4:
-	.incbin "baserom.gba", 0xE5DD4, 0x10
+	.incbin "baserom.gba", 0xE5DD4, 0x8
+	.4byte DestroyGameScriptSceneVariant10Factory
+	.incbin "baserom.gba", 0xE5DE0, 0x4
 
 	.global vtable_unk_080E5DE4
 vtable_unk_080E5DE4:
-	.incbin "baserom.gba", 0xE5DE4, 0x10
+	.incbin "baserom.gba", 0xE5DE4, 0x8
+	.4byte DestroyGameScriptSceneVariant0CFactory
+	.incbin "baserom.gba", 0xE5DF0, 0x4
 
 	.global vtable_unk_080E5DF4
 vtable_unk_080E5DF4:
-	.incbin "baserom.gba", 0xE5DF4, 0x10
+	.incbin "baserom.gba", 0xE5DF4, 0x8
+	.4byte DestroyGameScriptSceneVariant0DFactory
+	.incbin "baserom.gba", 0xE5E00, 0x4
 
 	.global vtable_unk_080E5E04
 vtable_unk_080E5E04:
-	.incbin "baserom.gba", 0xE5E04, 0x10
+	.incbin "baserom.gba", 0xE5E04, 0x8
+	.4byte DestroyGameScriptSceneVariant0FFactory
+	.incbin "baserom.gba", 0xE5E10, 0x4
 
 	.global vtable_unk_080E5E14
 vtable_unk_080E5E14:
-	.incbin "baserom.gba", 0xE5E14, 0x10
+	.incbin "baserom.gba", 0xE5E14, 0x8
+	.4byte DestroyGameScriptSceneVariant0EFactory
+	.incbin "baserom.gba", 0xE5E20, 0x4
 
 	.global vtable_unk_080E5E24
 vtable_unk_080E5E24:
-	.incbin "baserom.gba", 0xE5E24, 0x10
+	.incbin "baserom.gba", 0xE5E24, 0x8
+	.4byte DestroyGameScriptSceneVariant0BFactory
+	.incbin "baserom.gba", 0xE5E30, 0x4
 
 	.global vtable_unk_080E5E34
 vtable_unk_080E5E34:
-	.incbin "baserom.gba", 0xE5E34, 0x10
+	.incbin "baserom.gba", 0xE5E34, 0x8
+	.4byte DestroyGameScriptSceneVariant0AFactory
+	.incbin "baserom.gba", 0xE5E40, 0x4
 
 	.global vtable_unk_080E5E44
 vtable_unk_080E5E44:
@@ -284,7 +344,9 @@ vtable_unk_080E5E44:
 
 	.global vtable_unk_080E5E54
 vtable_unk_080E5E54:
-	.incbin "baserom.gba", 0xE5E54, 0x10
+	.incbin "baserom.gba", 0xE5E54, 0x8
+	.4byte DestroyGameScriptSceneVariant1DFactory
+	.incbin "baserom.gba", 0xE5E60, 0x4
 
 	.global vtable_unk_080E5E64
 vtable_unk_080E5E64:
@@ -296,19 +358,27 @@ vtable_unk_080E5E74:
 
 	.global vtable_unk_080E5E84
 vtable_unk_080E5E84:
-	.incbin "baserom.gba", 0xE5E84, 0x10
+	.incbin "baserom.gba", 0xE5E84, 0x8
+	.4byte DestroyNestedGameStateScene
+	.incbin "baserom.gba", 0xE5E90, 0x4
 
 	.global vtable_unk_080E5E94
 vtable_unk_080E5E94:
-	.incbin "baserom.gba", 0xE5E94, 0x10
+	.incbin "baserom.gba", 0xE5E94, 0x8
+	.4byte DestroyNestedSceneWithContextFactory
+	.incbin "baserom.gba", 0xE5EA0, 0x4
 
 	.global vtable_unk_080E5EA4
 vtable_unk_080E5EA4:
-	.incbin "baserom.gba", 0xE5EA4, 0x10
+	.incbin "baserom.gba", 0xE5EA4, 0x8
+	.4byte DestroyMenuSceneFactory080E5EA4
+	.incbin "baserom.gba", 0xE5EB0, 0x4
 
 	.global vtable_unk_080E5EB4
 vtable_unk_080E5EB4:
-	.incbin "baserom.gba", 0xE5EB4, 0x10
+	.incbin "baserom.gba", 0xE5EB4, 0x8
+	.4byte DestroyFarmReportSceneFactory
+	.incbin "baserom.gba", 0xE5EC0, 0x4
 
 	.global vtable_unk_080E5EC4
 vtable_unk_080E5EC4: @ game object
@@ -883,12 +953,14 @@ vtable_unk_080E7728:
 
 	.global vtable_unk_080E7738
 vtable_unk_080E7738:
-	.incbin "baserom.gba", 0xE7738, 0x10
+	.incbin "baserom.gba", 0xE7738, 0x8
+	.4byte DestroySceneWithHardware
+	.incbin "baserom.gba", 0xE7744, 0x4
 
 	.global gScriptSceneFactoryVTable
 gScriptSceneFactoryVTable:
 	.4byte 0, 0
-	.4byte func_080E09BC
+	.4byte DestroyScriptSceneFactory
 	.4byte CreateScriptScene
 
 	.global gDialogWindowTilemapTaskVtable
@@ -1268,7 +1340,9 @@ vtable_unk_080E7CE8:
 
 	.global vtable_unk_080E7CF4
 vtable_unk_080E7CF4:
-	.incbin "baserom.gba", 0xE7CF4, 0x10
+	.incbin "baserom.gba", 0xE7CF4, 0x8
+	.4byte DestroyMenuSceneFactory080E7CF4
+	.incbin "baserom.gba", 0xE7D00, 0x4
 
 	.global vtable_unk_080E7D04
 vtable_unk_080E7D04:
@@ -1400,7 +1474,11 @@ vtable_unk_080E82A8:
 
 	.global vtable_unk_080E82B8
 vtable_unk_080E82B8:
-	.incbin "baserom.gba", 0xE82B8, 0x20
+	.incbin "baserom.gba", 0xE82B8, 0x8
+	.4byte DestroyChickenFestivalScene
+	.incbin "baserom.gba", 0xE82C4, 0xC
+	.4byte DestroyAnimalNamingScene
+	.incbin "baserom.gba", 0xE82D4, 0x4
 
 	.global vtable_unk_080E82D8
 vtable_unk_080E82D8:
