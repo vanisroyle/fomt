@@ -2,6 +2,7 @@
 
 #include "actor.hh"
 #include "fixed_sprite_overlay.hh"
+#include "g5_graphics.hh"
 #include "sprite_animation.hh"
 #include "unknown_types.hh"
 
@@ -116,7 +117,6 @@ struct MapSceneOwner
 
 EC void * func_080CFB28(u8 *);
 EC MapData const * GetMapData(u32 graphicsId);
-EC void func_080CFFC0(MapUpdateState & map, int column, int row, u32 const & value);
 EC void ApplyMapBuildingDoorPatch(G1MapState * map, u32 useUpperPosition);
 EC void ApplyMapRow17PatchB(G1MapState * map);
 EC void ApplyMapRow17PatchA(G1MapState * map);
@@ -1513,7 +1513,7 @@ EC void SetMapCameraPosition(MapUpdateState & map, int x, int y);
 
 EC SECTION(".text.080AD938") void SetMapGridCell(MapScene & scene, int column, int row, u32 const & value)
 {
-    func_080CFFC0(*scene.map, column, row, value);
+    MapGraphics_UpdateFieldPlotAndVerticalNeighbors(reinterpret_cast<u8 *>(scene.map), column, row, reinterpret_cast<FieldPlot const *>(&value));
 }
 
 EC SECTION(".text.080AD944") void ApplyMapPatchAtX1(MapScene & scene, u32 useUpperPosition)
