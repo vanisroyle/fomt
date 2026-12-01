@@ -4,6 +4,7 @@
 #include "prelude.h"
 
 struct FieldPlot;
+struct DmaTransferQueue;
 struct Unk_Something;
 
 // Panels retain draw commands in a circular, sentinel-based doubly linked
@@ -65,6 +66,8 @@ EC void PruneInactivePanelDrawCommands(u8 * panel); // 0x080CAF6C
 EC void QueuePanelTileDraw(u8 * panel, void * destination, u16 tile, u32 width, u32 height, u16 palette, u32 stride); // 0x080CAE60
 EC void QueuePanelNumberDraw(u8 * panel, u32 value, void * destination, u16 style, u16 palette, u32 stride); // 0x080CAEEC
 EC u8 * InventoryMenu_InitializePagedDrawPanel(u8 * panel, void * owner); // 0x080CE2FC
+EC void InventoryMenu_RefreshPagedDrawPanel(u8 * panel); // 0x080CE598
+EC void MapGraphics_LoadBackgroundWithFarmOverlays(u8 * renderer, DmaTransferQueue * queue); // 0x080CFC7C
 EC void InventoryMenu_DrawPagedPanelSprites(u8 * panel); // 0x080CE790
 EC void InventoryMenu_DrawSelectionSprite(u8 * panel); // 0x080CDDD4
 EC void InventoryMenu_DrawResourceSlotCountSprites(void * panel, void * oam); // 0x080CC58C

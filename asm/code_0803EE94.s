@@ -116237,7 +116237,7 @@ func_0808A55C: @ 0x0808A55C
 	bl func_080884F4
 	ldr r2, [sp, #0x18]
 	ldr r0, [r2]
-	bl func_080CE598
+	bl InventoryMenu_RefreshPagedDrawPanel
 	movs r0, #0x8c
 	bl __builtin_new
 	adds r1, r7, #0
@@ -123822,7 +123822,7 @@ func_0808E6FC: @ 0x0808E6FC
 	bl func_0808C840
 	ldr r2, [sp, #0x18]
 	ldr r0, [r2]
-	bl func_080CE598
+	bl InventoryMenu_RefreshPagedDrawPanel
 	movs r0, #0x8c
 	bl __builtin_new
 	adds r1, r7, #0
@@ -127732,7 +127732,7 @@ func_08090960: @ 0x08090960
 	bl func_0808EE9C
 	ldr r2, [sp, #0x10]
 	ldr r0, [r2]
-	bl func_080CE598
+	bl InventoryMenu_RefreshPagedDrawPanel
 	movs r0, #0x8c
 	bl __builtin_new
 	adds r1, r7, #0
