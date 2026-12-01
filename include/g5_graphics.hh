@@ -4,6 +4,7 @@
 #include "prelude.h"
 
 struct FieldPlot;
+struct DmaTransferQueue;
 struct Unk_Something;
 
 // Panels retain draw commands in a circular, sentinel-based doubly linked
@@ -65,14 +66,19 @@ EC void PruneInactivePanelDrawCommands(u8 * panel); // 0x080CAF6C
 EC void QueuePanelTileDraw(u8 * panel, void * destination, u16 tile, u32 width, u32 height, u16 palette, u32 stride); // 0x080CAE60
 EC void QueuePanelNumberDraw(u8 * panel, u32 value, void * destination, u16 style, u16 palette, u32 stride); // 0x080CAEEC
 EC u8 * InventoryMenu_InitializePagedDrawPanel(u8 * panel, void * owner); // 0x080CE2FC
+EC void InventoryMenu_RefreshPagedDrawPanel(u8 * panel); // 0x080CE598
+EC void MapGraphics_LoadBackgroundWithFarmOverlays(u8 * renderer, DmaTransferQueue * queue); // 0x080CFC7C
 EC void InventoryMenu_DrawPagedPanelSprites(u8 * panel); // 0x080CE790
 EC void InventoryMenu_DrawSelectionSprite(u8 * panel); // 0x080CDDD4
+EC void InventoryMenu_DrawResourceSlotCountSprites(void * panel, void * oam); // 0x080CC58C
 EC void InventoryMenu_DrawConditionalCursorSprite(u8 * panel); // 0x080CECE8
 EC void DestroyPagedPanelDrawCommands(u8 * panel, u32 flags); // 0x080CE3DC
 EC void QueuePagedPanelTileDraw(u8 * panel, void * destination, u16 tile, u32 width, u32 height, u16 palette, u32 stride); // 0x080CE480
 EC void QueuePagedPanelNumberDraw(u8 * panel, u32 value, void * destination, u16 style, u16 palette, u32 stride); // 0x080CE510
 EC void MapGraphics_LoadPaletteBuffer(u8 * renderer, u32 unused, u32 buffer_index); // 0x080CFB5C
 EC void MapGraphics_DrawFieldPlot(u8 * renderer, int x, int y, FieldPlot * plot, Unk_Something const * variant); // 0x080CFEA8
+// Redraw the center and valid vertical neighbors after an unchecked field write.
+EC void MapGraphics_UpdateFieldPlotAndVerticalNeighbors(u8 * renderer, int column, int row, FieldPlot const * value); // 0x080CFFC0
 
 // Set the special-slot graphics and queue its tilemap and optional quantity draw.
 EC void InventoryMenu_SetSpecialSlotEntry(u8 *panel, u32 tile_data, u32 palette_data, u32 value); // 0x080CBDD4

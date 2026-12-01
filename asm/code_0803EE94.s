@@ -29805,28 +29805,6 @@ sub_08050342: @ 0x08050342
 
 	.section .text.message_window.08050EBC
 
-	thumb_func_start SetMessageWindowButtonMask
-SetMessageWindowButtonMask: @ 0x08050EBC
-	push {r4, lr}
-	ldr r3, [r0]
-	movs r0, #0xaa
-	lsls r0, r0, #3
-	adds r3, r3, r0
-	ldrb r4, [r3]
-	lsls r0, r4, #0x1a
-	lsrs r0, r0, #0x1a
-	orrs r1, r0
-	movs r2, #0x3f
-	ands r1, r2
-	movs r2, #0x40
-	rsbs r2, r2, #0
-	ands r2, r4
-	orrs r2, r1
-	strb r2, [r3]
-	pop {r4}
-	pop {r1}
-	bx r1
-	.align 2, 0
 	.section .text.message_window.08050EE4
 .L08050EE4:
 	.byte 0x70, 0xB5, 0x04, 0x9E, 0x00, 0x24, 0x04, 0x60, 0x44, 0x60, 0x13, 0x4C
@@ -116237,7 +116215,7 @@ func_0808A55C: @ 0x0808A55C
 	bl func_080884F4
 	ldr r2, [sp, #0x18]
 	ldr r0, [r2]
-	bl func_080CE598
+	bl InventoryMenu_RefreshPagedDrawPanel
 	movs r0, #0x8c
 	bl __builtin_new
 	adds r1, r7, #0
@@ -123822,7 +123800,7 @@ func_0808E6FC: @ 0x0808E6FC
 	bl func_0808C840
 	ldr r2, [sp, #0x18]
 	ldr r0, [r2]
-	bl func_080CE598
+	bl InventoryMenu_RefreshPagedDrawPanel
 	movs r0, #0x8c
 	bl __builtin_new
 	adds r1, r7, #0
@@ -127732,7 +127710,7 @@ func_08090960: @ 0x08090960
 	bl func_0808EE9C
 	ldr r2, [sp, #0x10]
 	ldr r0, [r2]
-	bl func_080CE598
+	bl InventoryMenu_RefreshPagedDrawPanel
 	movs r0, #0x8c
 	bl __builtin_new
 	adds r1, r7, #0
@@ -143081,7 +143059,7 @@ func_080989DC: @ 0x080989DC
 	sub sp, #0x84
 	adds r7, r0, #0
 	mov sb, r1
-	bl func_080CD620
+	bl InventoryMenu_InitializeMessageDisplay
 	adds r4, r7, #0
 	adds r4, #0x78
 	movs r5, #0
@@ -143446,7 +143424,7 @@ func_08098CE8: @ 0x08098CE8
 	push {r5, r6, r7}
 	sub sp, #0xc4
 	mov r8, r0
-	bl func_080CD620
+	bl InventoryMenu_InitializeMessageDisplay
 	mov r4, r8
 	adds r4, #0x78
 	movs r5, #0
@@ -144641,7 +144619,7 @@ func_0809964C: @ 0x0809964C
 	push {r5, r6, r7}
 	sub sp, #0xc8
 	adds r7, r0, #0
-	bl func_080CD620
+	bl InventoryMenu_InitializeMessageDisplay
 	adds r4, r7, #0
 	adds r4, #0x78
 	movs r5, #0

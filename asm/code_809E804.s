@@ -57342,7 +57342,7 @@ func_080C7F58: @ 0x080C7F58
 	ldr r1, .L080C835C @ =0x00000684
 	adds r0, r7, r1
 	adds r1, r7, #0
-	bl func_080CA770
+	bl InventoryMenu_InitializeQuantitySelector
 	movs r1, #0xd4
 	lsls r1, r1, #3
 	adds r0, r7, r1

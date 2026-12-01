@@ -78,7 +78,7 @@ No extraction overwrites existing files unless forced. The unused Continue
 palette bytes in the resource always remain byte-identical, even when Start's
 palette changes. Copyright has its own independent, editable 16-color palette.
 
-**Load-site verification:** `func_08000914` in `asm/intro_scene.s`, literal
+**Load-site verification:** `IntroScene_InitializeTask` in `src/intro_scene.cc`, literal
 `0xCB4`, calls `Unpack` on `gUnk_08747A74`, then constructs its resource object
 at scene offset `0x6A10` with `func_0805E6CC`. That constructor parses seven
 counted sections (animations, 16-byte items, 8-byte OBJ records, 32-byte tile
@@ -99,7 +99,7 @@ establish which palette the game actually copies or selects:
 | Continue (5) | **No palette copy** between its item lookup at `0x08002340` and tile copy at `0x0800237E` | `0x0800271E`: reuses the same allocation in `r6`, `+0x6D00` |
 | Copyright (9) | Copy at `0x080023E2`: 32 bytes to its own allocation at scene `+0x6D10` | `0x080025F6`: allocation `+0x6D10` |
 
-`func_08000914` binds animations 1/4/7 to scene objects at `+0x6BE0`,
+`IntroScene_InitializeTask` binds animations 1/4/7 to scene objects at `+0x6BE0`,
 `+0x6C00`, `+0x6C20`; their first frames resolve to resource items 1/5/9.
 Continue is drawn on the existing-save menu (`scene +0x6C6D == 2`), using
 Start's palette even though its descriptor names a separate source palette.

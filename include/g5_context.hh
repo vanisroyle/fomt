@@ -14,6 +14,9 @@ struct G5InventoryPanelVTable
 // Its embedded menu records are 16 bytes; optional state's records are 64 bytes.
 EC void InventoryMenu_DestroyHardwareContext(u8 * context, u32 destroy_flags); // 0x080C8360
 
+// Configure the message menu backgrounds, queue its frame tiles and open its window.
+EC void InventoryMenu_InitializeMessageDisplay(u8 * menu); // 0x080CD620
+
 // The menu starts with a hardware context. Its message handle is at +0x80,
 // followed by cached phase/result words; child panels are at +0x78/+0x7c.
 EC void InventoryMenu_UpdateMessageWindow(u8 * menu); // 0x080CD8A0
