@@ -9656,7 +9656,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             case 1: dx = -b; dy = -a; break;
             case 2: dx = -a; break;
             }
-            Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            Location cell_location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            Location location = cell_location;
             GameObject * game = self->game_object;
             bool hit_before = self->unk_78;
             self->unk_78 = FARMER_UPDATE_GAME(game)->sickle_tile(game, &location) || hit_before;
@@ -9703,7 +9704,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         case 2: dx = -a; break;
         }
         GameObject * game = self->game_object;
-        Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+        Location cell_location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+        Location location = cell_location;
         bool hit_before = self->unk_78;
         self->unk_78 = FARMER_UPDATE_GAME(game)->water_area_tile(game, &location) || hit_before;
         func_0800ED54(*self->farmer, 1);
