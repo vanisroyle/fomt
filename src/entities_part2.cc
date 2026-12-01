@@ -8599,7 +8599,7 @@ struct FarmerUpdateGameVTable
     u32 (*swing_tile)(GameObject * game, Location const * location);
     u8 (*hoe_tile)(GameObject * game, Location const & location, u32 level);
     bool (*use_tool_c8)(GameObject * game, Location const & location, u32 * action);
-    u8 (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
+    bool (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
     bool (*water_tile)(GameObject * game, Location const & location, u32 level);
     u8 (*sickle_tile)(GameObject * game, Location const * location);
     u8 (*water_area_tile)(GameObject * game, Location const * location);
