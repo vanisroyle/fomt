@@ -8666,6 +8666,14 @@ EC void ItemCollection_SetExtraItems(void * record, Location const & location);
 
 // NONMATCHING: case bodies are equivalent but register allocation and tail merging differ;
 // the matching build uses asm/code_entities.s (.text.entities_part2.0802F0EC).
+// Raw storage: the original only constructs the held item inside Init.
+struct FarmerHeldItemAnimationBuffer
+{
+    u32 words[sizeof(FarmerHeldItemAnimation) / sizeof(u32)];
+
+    FarmerHeldItemAnimation & Get() { return *reinterpret_cast<FarmerHeldItemAnimation *>(words); }
+};
+
 EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick) ENTITY_CODE(0802F0EC);
 inline bool IsFarmerAnimationFinished(FarmerEntity const * self)
 {
@@ -8701,6 +8709,33 @@ inline void GainFarmerToolExperience(FarmerEntity * self, u32 tool)
         Farmer::ToolLevel & level = func_0800EB2C(*self->farmer, tool);
         func_0800EF88(level, self->unk_78 ? 100 : 50);
     }
+}
+
+// Miracle potion (tool 1) or bull/ram stand-in (tool 2): move the target cow into a free pregnancy stall.
+inline void ImpregnateTargetCow(FarmerEntity * self, u32 tool)
+{
+    u32 result = 3;
+    AEntity * target = GetFarmerToolTarget(self);
+    if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[tool](target))
+    {
+        Barn * barn = reinterpret_cast<Barn *>(reinterpret_cast<u8 *>(self->game_state) + 0x5F0);
+        i32 stall = barn->GetFreePregnancyStall();
+        if (stall >= 0)
+        {
+            u32 cow = self->interaction_target_slot - 0x36;
+            if (cow <= 15)
+            {
+                FARMER_UPDATE_ACTOR(target)->use_tool[tool](target);
+                barn->MoveToPregnancyStall(stall, cow);
+                self->target_cow_slot = cow;
+                result = 1;
+            }
+        }
+    }
+    FarmerEventRequest request;
+    DispatchFarmerEvent(self, &request, result, 0);
+    self->farmer->unk_5C.SubtractAmount(1);
+    self->state = 0;
 }
 
 EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick)
@@ -9264,7 +9299,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 tile = 0;
             if (!tile || !(*tile & 2))
             {
-                FarmerHeldItemAnimation reset;
+                FarmerHeldItemAnimationBuffer reset_buffer;
+ FarmerHeldItemAnimation & reset = reset_buffer.Get();
                 reset.Init();
                 self->held_anim = reset;
                 self->state = 0x20;
@@ -9277,7 +9313,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             G1MapRegionRewardRaw reward = GetMapLocationReward(&location, FARMER_UPDATE_GAME(game)->get_time(game) + 0xA);
             *reinterpret_cast<u32 *>(&self->fishing_bite_wait) = reward.amount;
             self->fishing_region = reward.region;
-            FarmerHeldItemAnimation reset;
+            FarmerHeldItemAnimationBuffer reset_buffer;
+ FarmerHeldItemAnimation & reset = reset_buffer.Get();
             reset.Init();
             self->held_anim = reset;
             if (self->fishing_region == 0)
@@ -9337,33 +9374,11 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             return;
         }
         case 6:
-        case 7:
-        {
-            u32 result = 3;
-            AEntity * target = GetFarmerToolTarget(self);
-            u32 tool = self->tool_state - 5;
-            if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[tool](target))
-            {
-                Barn * barn = reinterpret_cast<Barn *>(reinterpret_cast<u8 *>(self->game_state) + 0x5F0);
-                i32 stall = barn->GetFreePregnancyStall();
-                if (stall >= 0)
-                {
-                    u32 cow = self->interaction_target_slot - 0x36;
-                    if (cow <= 15)
-                    {
-                        FARMER_UPDATE_ACTOR(target)->use_tool[tool](target);
-                        barn->MoveToPregnancyStall(stall, cow);
-                        self->target_cow_slot = cow;
-                        result = 1;
-                    }
-                }
-            }
-            FarmerEventRequest request;
-            DispatchFarmerEvent(self, &request, result, 0);
-            self->farmer->unk_5C.SubtractAmount(1);
-            self->state = 0;
+            ImpregnateTargetCow(self, 1);
             return;
-        }
+        case 7:
+            ImpregnateTargetCow(self, 2);
+            return;
         case 13:
         {
             u32 result = 3;
@@ -9435,7 +9450,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         case 12:
         {
-            Location location = self->GetLocation();
+            Location location = static_cast<AEntity const *>(self)->AEntity::GetLocation();
             for (u32 slot = 0x2B; slot <= 0x45; slot++)
             {
                 AEntity * entity = FARMER_UPDATE_GAME(self->game_object)->get_entity(self->game_object, slot);
