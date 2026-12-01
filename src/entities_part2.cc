@@ -9744,12 +9744,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             self->state = 0;
             return;
         }
-        i32 a = i8(self->tool_effect.swing.row) + self->tool_effect.swing.columns[0];
-        i32 b = i8(self->tool_effect.swing.last_row) + self->tool_effect.swing.columns[1];
         i32 delta_storage[2];
         i32 * delta = delta_storage;
-        delta[0] = a;
-        delta[1] = b;
+        delta[0] = i8(self->tool_effect.swing.row) + self->tool_effect.swing.columns[0];
+        delta[1] = i8(self->tool_effect.swing.last_row) + self->tool_effect.swing.columns[1];
         switch (self->facing)
         {
         case 0: { i32 t = delta[1]; delta[1] = delta[0]; delta[0] = t; break; }
@@ -9757,9 +9755,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         case 2: delta[0] = -delta[0]; break;
         }
         GameObject * game = self->game_object;
-        Location location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
-        bool hit_before = self->unk_78;
-        self->unk_78 = FARMER_UPDATE_GAME(game)->water_area_tile(game, &location) || hit_before;
+        Location location(self->location_map, delta_storage[0] * 16 + i16(self->x_q16 >> 16), delta_storage[1] * 16 + i16(self->y_q16 >> 16));
+        self->unk_78 = (FARMER_UPDATE_GAME(game)->water_area_tile(game, &location) != 0) | (self->unk_78 != 0);
         func_0800ED54(*self->farmer, 1);
         if (++self->tool_effect.swing.columns[1] != self->tool_effect.swing.columns[3])
             return;
