@@ -406,6 +406,8 @@ struct GameStateTextPanel
 };
 
 EC void DestroyMessageWindow(void * dialogue, u32 mode);
+EC void DisplayFade_StartIn(void * self, i16 step, u32 blend_mode, u32 mosaic_enabled);
+EC void DisplayFade_StartOut(void * self, i16 step, u32 blend_mode, u32 mosaic_enabled);
 
 struct GameStateDialogueOwner
 {
@@ -3180,4 +3182,146 @@ EC void SECTION(".text.game_state_08015790") GameScript_RemoveLivestockInState1(
     RemoveChickensInStatus(runtime, 1);
     DropHeldChickenIfRemoved(runtime);
     RemoveBarnAnimalsInStatus(runtime, 1);
+}
+
+struct GameStateMapTilePatch
+{
+    u8 width;
+    u8 height;
+    u8 reserved[2];
+    u32 pad[3];
+    u32 const * tiles;
+    u8 const * indices;
+};
+
+// 0x08017180
+EC void SECTION(".text.game_state_08017180") GameStateMap_BlitIndexedTerrainPatch(
+    u32 * tilesArg, u32 strideArg, GameStateMapTilePatch const * patchArg, u32 x, u32 y)
+{
+    register u32 * tiles asm("r5") = tilesArg;
+    register u32 stride asm("r6") = strideArg;
+    register GameStateMapTilePatch const * patch asm("r4") = patchArg;
+    if (tiles == nullptr || stride == 0)
+        return;
+    register u8 const * indices asm("r2") = patch->indices;
+    if (indices == nullptr)
+        return;
+    register u32 const * palette asm("r8") = patch->tiles;
+    if (palette == nullptr)
+        return;
+    u32 w = patch->width;
+    if (x + w > stride)
+        return;
+    register u32 * row0 asm("r1") = tiles + x;
+    register u32 yOff asm("r0") = y * stride;
+    asm("" : "+l"(yOff));
+    tiles = row0 + yOff;
+    register u32 h asm("r12") = patch->height;
+    u32 row = 0;
+    if (row >= h)
+        return;
+    register u32 byteStride asm("r9") = stride * 4;
+    u8 * tp = reinterpret_cast<u8 *>(tiles);
+    do
+    {
+        register u32 col asm("r1") = 0;
+        register u32 nextRow asm("r6") = row + 1;
+        if (col < w)
+        {
+            u32 const * pal = palette;
+            u32 * dst = reinterpret_cast<u32 *>(tp);
+            do
+            {
+                *dst++ = pal[*indices];
+                indices++;
+                col++;
+            } while (col < w);
+        }
+        asm("" : "+h"(byteStride));
+        tp += byteStride;
+        row = nextRow;
+    } while (row < h);
+}
+
+// 0x0801297C
+EC void SECTION(".text.game_state_0801297C") GameScript_StartDisplayFade(
+    GameStateScript & script, u32 fadeKind, i32 speed, u8 direction, bool activateScene)
+{
+    u8 activateFlag = activateScene;
+    GameStateRuntime & runtime = *script.runtime;
+    u32 blendMode;
+    u32 mosaic;
+    switch (fadeKind)
+    {
+    case 0:
+        blendMode = 2;
+        mosaic = 0;
+        break;
+    case 1:
+        blendMode = 1;
+        mosaic = 0;
+        break;
+    case 2:
+        blendMode = 2;
+        mosaic = 1;
+        break;
+    case 3:
+        blendMode = 1;
+        mosaic = 1;
+        break;
+    case 4:
+        blendMode = 0;
+        mosaic = 1;
+        break;
+    default:
+        return;
+    }
+    i16 step;
+    switch (speed)
+    {
+    case 0:
+        step = 0x1112;
+        break;
+    case 1:
+        step = 0x889;
+        break;
+    case 2:
+        step = 0x444;
+        break;
+    default:
+        return;
+    }
+    if (direction != 0)
+    {
+        DisplayFade_StartOut(runtime.displayFade, step, blendMode, mosaic);
+        runtime.pendingCommand = 0x12;
+        runtime.fadeState = 0;
+        runtime.fadeTarget = blendMode == 2 ? 1 : 0;
+        return;
+    }
+    if (activateFlag != 0)
+        runtime.scene->vfunc_B8();
+    DisplayFade_StartIn(runtime.displayFade, step, blendMode, mosaic);
+    runtime.pendingCommand = 0x13;
+    runtime.fadeState = direction;
+    runtime.fadeTarget = blendMode == 2 ? 1 : 0;
+    register u16 ctrl asm("r0") = runtime.displayControl;
+    register u32 newCtrl asm("r0") = ctrl | 0xE00;
+    runtime.displayControl = newCtrl;
+    u16 * reg;
+    register u16 value asm("r1");
+    register u32 bits asm("r2");
+    if (blendMode == 1)
+    {
+        reg = &runtime.displayRegisters[0x27];
+        value = *reg;
+        bits = 0x80;
+    }
+    else
+    {
+        reg = &runtime.displayRegisters[0x27];
+        value = *reg;
+        bits = 0xC0;
+    }
+    *reg = value | bits;
 }
