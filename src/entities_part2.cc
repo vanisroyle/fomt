@@ -64,6 +64,7 @@ struct FarmerEffectGraphics : FarmerIconGraphics
     STRUCT_PAD(0xCC, 0xD0);
     FarmerStepEffectSlot step_effects[6];
     u8 next_step_effect;
+    bool refresh_icon;
 };
 
 EC void UpdateSideActorAnimationLayers(FarmerIconGraphics * graphics);
@@ -3623,6 +3624,7 @@ struct ItemDisplayRenderVTable
     FixedSpriteOverlay const * (*get_shadow)(GameObject *);
     STRUCT_PAD(0x5C, 0x64);
     ItemDisplaySpriteSource const * (*get_sprites)(GameObject *);
+    ItemDisplaySpriteSource const * (*get_actor_sprites)(GameObject *);
 };
 struct ItemDisplaySprite
 {
@@ -3882,6 +3884,200 @@ EC void DrawItemDisplayGraphics(ItemDisplayGraphics * graphics, ItemDisplayRende
     register void (*upload_icon_palette)(GameObject *, void const *, void *, u32) asm("r4") = icon_table->upload_icon_palette;
     upload_icon_palette(game, palette, target, 1);
 }
+
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+EC u32 QueueFarmerEffectFrame(OamBuffer *, i32, i32, u32, u32, ItemDisplayFrame const &, void *, u32, u32 const &) asm("func_030004DC");
+EC void DrawFarmerItemShadow(FixedSpriteOverlay const *, OamBuffer *, i32, i32, u32) asm("DrawFixedSpriteOverlay");
+
+struct FarmerEffectSprite
+{
+    void * sprite_resources;
+    STRUCT_PAD(0x04, 0x08);
+    i32 tile_handle;
+    u16 base_tile;
+    STRUCT_PAD(0x0E, 0x10);
+    u32 palettes;
+    STRUCT_PAD(0x14, 0x28);
+    SpriteAnimator animator;
+    u8 frame_upload_pending;
+    u8 force_palette_upload;
+    u8 palette_uploaded;
+    STRUCT_PAD(0x3F, 0x40);
+    i16 x;
+    i16 y;
+};
+
+struct FarmerEffectSlot
+{
+    u8 active;
+    STRUCT_PAD(0x01, 0x04);
+    FarmerEffectSprite sprite;
+};
+
+typedef u32 (*FarmerEffectQueueCall)(OamBuffer *, i32, i32, u32, u32, ItemDisplayFrame const &, void *, u32, u32 const &);
+
+static inline void DrawFarmerEffectSprite(FarmerEffectSprite * sprite, ItemDisplayResources const * resources, i32 x, i32 y,
+    u32 priorities, u32 sort_y, ItemDisplayFrame * frame)
+{
+    SpriteAnimator * animator = &sprite->animator;
+    ItemDisplaySpriteSource const * source = reinterpret_cast<ItemDisplaySpriteSource const *>(animator->source);
+    source->table->get_frame(frame, source, *reinterpret_cast<u16 const *>(&animator->clip.keyframes[animator->keyframe]));
+
+    u32 queued;
+    i32 handle = sprite->tile_handle;
+    if ((-handle | handle) < 0)
+    {
+        register FarmerEffectQueueCall enqueue asm("r4") = QueueFarmerEffectFrame;
+        queued = enqueue(resources->sprite_queue, x, y, priorities, sort_y, *frame, sprite->sprite_resources,
+            sprite->base_tile, sprite->palettes);
+    }
+    else
+        queued = 0;
+
+    if (queued && sprite->frame_upload_pending)
+    {
+        G1MapSpriteResource * resource = reinterpret_cast<G1MapSpriteResource *>(sprite);
+        QueueItemDisplayTileUpload(resource, resources->tile_uploads, reinterpret_cast<G1MapResourceData const *>(&frame->tileBytes));
+        if (sprite->force_palette_upload)
+            LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&frame->paletteBytes), 1);
+        else if (!sprite->palette_uploaded)
+        {
+            LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&frame->paletteBytes), 1);
+            sprite->palette_uploaded = 1;
+        }
+        sprite->frame_upload_pending = 0;
+    }
+}
+
+static inline void DrawFarmerStepEffect(FarmerEffectSlot * slot, ItemDisplayResources const * resources, i32 scroll_x, i32 scroll_y,
+    ItemDisplayFrame * frame)
+{
+    if (!slot->active)
+        return;
+    i32 x = slot->sprite.x - scroll_x;
+    i32 y = slot->sprite.y - scroll_y;
+    DrawFarmerEffectSprite(&slot->sprite, resources, x, y, 0xAA, 0x8000, frame);
+}
+
+static inline void UploadFarmerIconPalette(GameObject * game, void const * palette, u32 slot)
+{
+    void * target = ITEM_DISPLAY_GAME(game)->get_icon_target(game, slot);
+    ITEM_DISPLAY_GAME(game)->upload_icon_palette(game, palette, target, 1);
+}
+
+EC void DrawFarmerEffectGraphics(FarmerEffectGraphics *, ItemDisplayRenderContext const *) ENTITY_CODE(0802B51C);
+EC void DrawFarmerEffectGraphics(FarmerEffectGraphics * graphics, ItemDisplayRenderContext const * render)
+{
+    FarmerEntity * farmer = *reinterpret_cast<FarmerEntity **>(graphics);
+    u32 map = farmer->GetMap();
+    GameObject * game = farmer->game_object;
+    u32 base_sprite_visible = graphics->unk_44;
+    i32 x_q16 = farmer->x_q16;
+    i32 x = x_q16 >> 16;
+    i32 y_q16 = farmer->y_q16;
+    i32 y = y_q16 >> 16;
+    ItemDisplayFrame frame;
+    ItemDisplayResources resources;
+    u32 actor_clip[2];
+    u32 icon_clip[2];
+    resources.tile_uploads = render->tile_uploads;
+    resources.sprite_queue = render->sprite_queue;
+
+    u32 region = ClassifySideEntityFarmRegion(map, x, y);
+    reinterpret_cast<u8 *>(graphics)[0x8B] = region;
+
+    ThrownItemMotion * motion = &farmer->thrown_item;
+    u32 throwing = 0;
+    if (motion->active == 1)
+        throwing = 1;
+    if (throwing && farmer->item_animation_override)
+    {
+        i32 screen_x = ((x_q16 + motion->x_speed) >> 16) - render->scroll_x;
+        i32 world_y = y_q16 + motion->y_speed;
+        i32 ground_y = world_y >> 16;
+        i32 shadow_y = ground_y - render->scroll_y;
+        i32 sort_y = 0x8000 - ground_y;
+
+        u32 show_shadow = 0;
+        if (motion->display_mode == 1)
+            show_shadow = 1;
+        if (show_shadow)
+            DrawFarmerItemShadow(ITEM_DISPLAY_GAME(game)->get_shadow(game), render->sprite_queue, screen_x, shadow_y, 0);
+
+        i32 screen_y = ((world_y - motion->z_speed) >> 16) - render->scroll_y;
+        u32 priority = 2;
+        if ((motion->z_speed >> 16) > 15 && (static_cast<i32>(map) > 8 || region == 1))
+            priority = 1;
+
+        FarmerEffectSprite * sprite = reinterpret_cast<FarmerEffectSprite *>(reinterpret_cast<u8 *>(graphics) + 0x8C);
+        ItemDisplayResources const * sprite_resources = &resources;
+        u32 priorities = (priority << 2) | priority | (priority << 4) | (priority << 6);
+        SpriteAnimator * animator = &graphics->icon_animator;
+        ItemDisplaySpriteSource const * source = reinterpret_cast<ItemDisplaySpriteSource const *>(animator->source);
+        source->table->get_frame(&frame, source, *reinterpret_cast<u16 const *>(&animator->clip.keyframes[animator->keyframe]));
+
+        u32 queued;
+        i32 handle = reinterpret_cast<G1MapSpriteResource *>(reinterpret_cast<u8 *>(graphics) + 0x8C)->tiles.handle;
+        if ((-handle | handle) < 0)
+        {
+            register FarmerEffectQueueCall enqueue asm("r4") = QueueFarmerEffectFrame;
+            queued = enqueue(sprite_resources->sprite_queue, screen_x, screen_y, priorities, sort_y, frame, sprite->sprite_resources,
+                sprite->base_tile, sprite->palettes);
+        }
+        else
+            queued = 0;
+
+        if (queued && sprite->frame_upload_pending)
+        {
+            G1MapSpriteResource * resource = reinterpret_cast<G1MapSpriteResource *>(sprite);
+            QueueItemDisplayTileUpload(resource, sprite_resources->tile_uploads, reinterpret_cast<G1MapResourceData const *>(&frame.tileBytes));
+            if (sprite->force_palette_upload)
+                LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&frame.paletteBytes), 1);
+            else if (!sprite->palette_uploaded)
+            {
+                LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&frame.paletteBytes), 1);
+                sprite->palette_uploaded = 1;
+            }
+            sprite->frame_upload_pending = 0;
+        }
+    }
+
+    for (u32 i = 0; i < 6; i++)
+        DrawFarmerStepEffect(reinterpret_cast<FarmerEffectSlot *>(&graphics->step_effects[i]), &resources, render->scroll_x,
+            render->scroll_y, &frame);
+
+    DrawSideActorOverlayLayers(graphics, render);
+
+    if (base_sprite_visible || graphics->refresh_icon)
+    {
+        if (func_0800E4FC(*farmer->farmer) > 79)
+            UploadFarmerIconPalette(game, reinterpret_cast<void const *>(0x0858BA08), 0);
+        else if (graphics->refresh_icon)
+        {
+            ItemDisplaySpriteSource const * sprites = ITEM_DISPLAY_GAME(game)->get_actor_sprites(game);
+            u32 clip_id = farmer->anim_id + farmer->facing;
+            ItemDisplaySpriteVTable const * table = sprites->table;
+            table->get_clip(actor_clip, sprites, clip_id);
+            table->get_frame(&frame, sprites, *reinterpret_cast<u16 const *>(actor_clip[0]));
+            UploadFarmerIconPalette(game, frame.paletteBytes.data, 0);
+        }
+
+        if (farmer->icon != 0xFFFF)
+        {
+            ItemDisplaySpriteSource const * sprites = ITEM_DISPLAY_GAME(game)->get_sprites(game);
+            u32 icon = farmer->icon;
+            ItemDisplaySpriteVTable const * table = sprites->table;
+            table->get_clip(icon_clip, sprites, icon);
+            table->get_frame(&frame, sprites, *reinterpret_cast<u16 const *>(icon_clip[0]));
+            UploadFarmerIconPalette(game, frame.paletteBytes.data, 2);
+        }
+
+        graphics->refresh_icon = 0;
+    }
+}
+
+#endif // NONMATCHING
 
 #undef ITEM_DISPLAY_GAME
 
