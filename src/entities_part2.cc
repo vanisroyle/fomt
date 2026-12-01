@@ -9218,8 +9218,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     i32 y = i16(self->y_q16 >> 16);
                     AdjustFarmerToolLocation(self, x, y, 16);
                     GameObject * game = self->game_object;
+                    bool (*use_tool)(GameObject *, Location const *, u32 *) = FARMER_UPDATE_GAME(game)->use_tool_cc;
                     Location location(self->location_map, x, y);
-                    self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_cc(game, &location, &tool_action);
+                    self->unk_78 = use_tool(game, &location, &tool_action);
                 }
                 if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
                 {
