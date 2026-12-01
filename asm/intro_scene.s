@@ -542,7 +542,7 @@ func_08000E1C: @ 0x08000E1C
     adds r7, r0, #0
     bl HardwareContext_ForceBlank
     adds r0, r7, #0
-    bl func_08000F5C
+    bl IntroScene_LoadTitleBackground
     adds r0, r7, #0
     bl HardwareContext_GetDisplayRegisters
     mov r1, sp
@@ -685,71 +685,7 @@ func_08000E1C: @ 0x08000E1C
     pop {r0}
     bx r0
 
-    thumb_func_start func_08000F5C
-func_08000F5C: @ 0x08000F5C
-    push {r4, r5, lr}
-    sub sp, #4
-    adds r5, r0, #0
-    ldr r1, .L08000FE0 @ =0x06007FE0
-    movs r0, #0
-    movs r2, #0x20
-    bl Dma3_Fill
-    movs r0, #1
-    rsbs r0, r0, #0
-    ldr r4, .L08000FE4 @ =0x0600F800
-    movs r2, #0x80
-    lsls r2, r2, #4
-    adds r1, r4, #0
-    bl Dma3_Fill
-    ldr r0, .L08000FE8 @ =gUnk_0874E648
-    movs r1, #0xc0
-    lsls r1, r1, #0x13
-    bl Unpack
-    ldr r0, .L08000FEC @ =gUnk_0874EB40
-    movs r1, #0xa0
-    lsls r1, r1, #0x13
-    movs r2, #0x20
-    bl Dma3_Copy
-    ldr r0, .L08000FF0 @ =gUnk_0874EB60
-    adds r1, r4, #0
-    bl Unpack
-    adds r0, r5, #0
-    bl HardwareContext_GetDisplayRegisters
-    mov r1, sp
-    movs r3, #0x84
-    lsls r3, r3, #4
-    adds r2, r3, #0
-    strh r2, [r1]
-    movs r4, #0
-    strh r2, [r0]
-    adds r0, r5, #0
-    bl HardwareContext_GetDisplayRegisters
-    mov r2, sp
-    ldr r3, .L08000FF4 @ =0x00001F43
-    adds r1, r3, #0
-    strh r1, [r2]
-    strh r1, [r0, #0xe]
-    adds r0, r5, #0
-    bl HardwareContext_GetDisplayRegisters
-    mov r1, sp
-    strh r4, [r1]
-    strh r4, [r0, #0x1c]
-    adds r0, r5, #0
-    bl HardwareContext_GetDisplayRegisters
-    mov r1, sp
-    strh r4, [r1]
-    strh r4, [r0, #0x1e]
-    add sp, #4
-    pop {r4, r5}
-    pop {r0}
-    bx r0
-    .align 2, 0
-.L08000FE0: .4byte 0x06007FE0
-.L08000FE4: .4byte 0x0600F800
-.L08000FE8: .4byte gUnk_0874E648
-.L08000FEC: .4byte gUnk_0874EB40
-.L08000FF0: .4byte gUnk_0874EB60
-.L08000FF4: .4byte 0x00001F43
+    .section .text.after_08000F5C,"ax",%progbits
 
     thumb_func_start func_08000FF8
 func_08000FF8: @ 0x08000FF8
@@ -5413,34 +5349,3 @@ func_080035C0: @ 0x080035C0
 
     .section .text.after_080036F8,"ax",%progbits
     .section .text.after_0800371C,"ax",%progbits
-    thumb_func_start func_0800374C
-func_0800374C: @ 0x0800374C
-    push {r4, lr}
-    sub sp, #0xc
-    adds r4, r0, #0
-    ldr r1, [r1, #4]
-    mov r0, sp
-    bl func_08000D64
-    ldr r2, [sp]
-    mov r0, sp
-    str r0, [sp, #4]
-    str r2, [sp, #8]
-    adds r1, r0, #0
-    movs r0, #0
-    str r0, [r1]
-    str r2, [r4]
-    ldr r1, [sp]
-    cmp r1, #0
-    beq .L0800377C
-    ldr r0, [r1]
-    ldr r2, [r0, #8]
-    adds r0, r1, #0
-    movs r1, #3
-    bl _call_via_r2
-.L0800377C:
-    adds r0, r4, #0
-    add sp, #0xc
-    pop {r4}
-    pop {r1}
-    bx r1
-    .align 2, 0
