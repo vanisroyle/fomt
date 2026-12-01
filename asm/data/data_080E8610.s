@@ -13,7 +13,11 @@ gSaveHeaderSignature:
 
 	.global gUnk_080E8684
 gUnk_080E8684:
-	.include "build/assets/text-tables-0E8684.s" @ slot 0xe8684, 0x3c
+	.4byte gUnk_0874A1D8
+	.4byte gUnk_0874A5B4
+	.4byte gUnk_0874A7D0
+	.4byte gUnk_0874A8C4
+	.include "build/assets/text-tables-0E8694.s" @ slot 0xe8694, 0x2c
 
 	.global gUnk_080E86C0
 .set gUnk_080E86C0, gNonScriptText_0E86C0
