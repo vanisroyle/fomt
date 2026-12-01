@@ -2,6 +2,7 @@
 	.INCLUDE "asm/macro.inc"
 	.SYNTAX UNIFIED
 
+	.ifndef NONMATCHING
 	.section .text.linkonce.before_animal_assignment.080D4178, "ax", %progbits
 
 	thumb_func_start func_080D4178
@@ -4443,10 +4444,11 @@ func_080D60B0: @ 0x080D60B0
 	pop {r1}
 	bx r1
 	.align 2, 0
-
+	.endif
 
 	.section .text.linkonce.before_npc_wrappers.080D7F9C, "ax", %progbits
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080D7F9C
 func_080D7F9C: @ 0x080D7F9C
 	push {r4, r5, r6, r7, lr}
@@ -4678,6 +4680,7 @@ func_080D7F9C: @ 0x080D7F9C
 .L080D816C: .4byte 0xFFFFFECB
 .L080D8170: .4byte 0xFFFFFECC
 .L080D8174: .4byte 0x00001BD8
+	.endif
 
 	thumb_func_start sub_080D8178
 sub_080D8178: @ 0x080D8178
@@ -10453,6 +10456,7 @@ func_080DB0CC:
 	.align 2, 0
 .L080DB0E8: .4byte 0x000004DC
 
+	.ifndef NONMATCHING
 	.section .text.linkonce.before_npc_wrappers.080DB238, "ax", %progbits
 
 	thumb_func_start func_080DB238
@@ -11761,6 +11765,7 @@ func_080DDC78: @ 0x080DDC78
 	pop {r0}
 	bx r0
 
+	.endif
 	.section .text.linkonce.after_npc_wrappers.080DE298, "ax", %progbits
 
 	thumb_func_start func_080DE298
@@ -15425,6 +15430,7 @@ sub_080DFE84: @ 0x080DFE84
 	bx r1
 	.align 2, 0
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080E0094
 func_080E0094: @ 0x080E0094
 	push {r4, r5, r6, r7, lr}
@@ -18196,3 +18202,4 @@ func_080E5664: @ 0x080E5664
 	pop {r1}
 	bx r1
 	.align 2, 0
+	.endif

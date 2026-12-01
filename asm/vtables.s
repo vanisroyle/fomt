@@ -178,7 +178,7 @@ vtable_unk_080E5C14:
 vtable_unk_080E5C24:
 	.incbin "baserom.gba", 0xE5C24, 0x8
 	.4byte DestroyGameStateModeFlagSceneAction
-	.incbin "baserom.gba", 0xE5C30, 0x4
+	.4byte func_080DB238
 
 	.global vtable_unk_080E5C34
 vtable_unk_080E5C34:
@@ -964,7 +964,8 @@ vtable_unk_080E7568:
 	.4byte DestroyNpcSpriteLayerController
 	.incbin "baserom.gba", 0xE7574, 0x8
 	.4byte ClearNpcReactionEffect
-	.incbin "baserom.gba", 0xE7580, 0x1C
+	.incbin "baserom.gba", 0xE7580, 0x18
+	.4byte func_080DCFE0
 
 	.global vtable_unk_080E759C
 vtable_unk_080E759C:
@@ -994,7 +995,7 @@ vtable_unk_080E75CC:
 vtable_unk_080E75E4:
 	.incbin "baserom.gba", 0xE75E4, 0x8
 	.4byte DestroyWalkingActivitySpriteVariant9
-	.incbin "baserom.gba", 0xE75F0, 0x4
+	.4byte func_080DD5E4
 	.4byte DrawWalkingActivitySpriteVariant9
 	.4byte SaveActivitySpriteVariant9
 
@@ -1018,7 +1019,7 @@ vtable_unk_080E7614:
 vtable_unk_080E762C:
 	.incbin "baserom.gba", 0xE762C, 0x8
 	.4byte DestroyRandomizedActivitySprite
-	.incbin "baserom.gba", 0xE7638, 0x4
+	.4byte func_080DD9CC
 	.4byte DrawActivitySpriteVariant6
 	.4byte SaveActivitySpriteVariant6
 
@@ -1026,7 +1027,7 @@ vtable_unk_080E762C:
 vtable_unk_080E7644:
 	.incbin "baserom.gba", 0xE7644, 0x8
 	.4byte DestroyTimedActivitySprite
-	.incbin "baserom.gba", 0xE7650, 0x4
+	.4byte func_080DDC78
 	.4byte DrawWalkingActivitySpriteVariant5
 	.4byte SaveActivitySpriteVariant5
 
@@ -1094,13 +1095,14 @@ vtable_unk_080E7708:
 vtable_unk_080E7714:
 	.incbin "baserom.gba", 0xE7714, 0x8
 	.4byte DestroyScriptSceneFromSecondaryInterface
-	.incbin "baserom.gba", 0xE7720, 0x8
+	.incbin "baserom.gba", 0xE7720, 0x4
+	.4byte func_080DE298
 
 	.global vtable_unk_080E7728
 vtable_unk_080E7728:
 	.incbin "baserom.gba", 0xE7728, 0x8
 	.4byte DestroyScriptSceneBase
-	.incbin "baserom.gba", 0xE7734, 0x4
+	.4byte func_080E0094
 
 	.global vtable_unk_080E7738
 vtable_unk_080E7738:
