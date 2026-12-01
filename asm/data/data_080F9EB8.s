@@ -3485,7 +3485,42 @@ gUnk_08117BC8:
 
 	.global gUnk_08139A88
 gUnk_08139A88:
-	.incbin "baserom.gba", 0x139A88, 0x90
+	.4byte ply_fine
+	.4byte ply_goto
+	.4byte ply_patt
+	.4byte ply_pend
+	.4byte ply_rept
+	.4byte ply_fine
+	.4byte ply_fine
+	.4byte ply_fine
+	.4byte ply_fine
+	.4byte ply_prio
+	.4byte ply_tempo
+	.4byte ply_keysh
+	.4byte ply_voice
+	.4byte ply_vol
+	.4byte ply_pan
+	.4byte ply_bend
+	.4byte ply_bendr
+	.4byte ply_lfos
+	.4byte ply_lfodl
+	.4byte ply_mod
+	.4byte ply_modt
+	.4byte ply_fine
+	.4byte ply_fine
+	.4byte ply_tune
+	.4byte ply_fine
+	.4byte ply_fine
+	.4byte ply_fine
+	.4byte ply_port
+	.4byte ply_fine
+	.4byte ply_endtie
+	.4byte SampleFreqSet
+	.4byte TrackStop
+	.4byte FadeOutBody
+	.4byte TrkVolPitSet
+	.4byte RealClearChain
+	.4byte RealClear64byte
 
 	.global gUnk_08139B18
 gUnk_08139B18:
@@ -3521,5 +3556,16 @@ gUnk_08139CFC:
 
 	.global gUnk_08139D30
 gUnk_08139D30:
-	.incbin "baserom.gba", 0x139D30, 0x30
+	.4byte ply_xxx
+	.4byte ply_xwave
+	.4byte ply_xtype
+	.4byte ply_xxx
+	.4byte ply_xatta
+	.4byte ply_xdeca
+	.4byte ply_xsust
+	.4byte ply_xrele
+	.4byte ply_xiecv
+	.4byte ply_xiecl
+	.4byte ply_xleng
+	.4byte ply_xswee
 	.include "build/assets/audio-voices.s"
