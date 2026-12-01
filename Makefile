@@ -14,7 +14,8 @@ INCLUDE_DIRS := \
 SRC_DIR = src
 ASM_DIR = asm
 DATA_ASM_DIR = asm/data
-BUILD_DIR = build
+NONMATCHING ?= 0
+BUILD_DIR = build$(if $(filter-out 0,$(NONMATCHING)),-nonmatching)
 PYTHON ?= python3
 SCRIPTS_OVERFLOW_FROM ?= 1329
 VIETNAMESE_FONT ?= 0
@@ -59,10 +60,28 @@ CFLAGS   := -g -mthumb-interwork -Wimplicit -Wparentheses -Werror -O2 -fhex-asm
 CXXFLAGS := -quiet -fno-exceptions -fno-rtti -fvtable-thunks $(CFLAGS)
 ASFLAGS  := $(INCFLAGS) -I . -I include -mcpu=arm7tdmi
 
+ifneq ($(NONMATCHING),0)
+CPPFLAGS += -DNONMATCHING=$(NONMATCHING)
+ASFLAGS += --defsym NONMATCHING=1
+endif
+
+LDS := $(BUILD_NAME).lds
+
+# The nonmatching build compiles C bodies in place of matched asm, so code
+# sizes drift from the original ROM layout: it gets its own output names and
+# a generated linker script with relaxed layout ASSERTs. Generated assets
+# still live under build/assets because asm sources include that path
+# literally.
+ifeq ($(NONMATCHING),0)
 ROM := $(BUILD_NAME).gba
+ROM_LDS := $(LDS)
+else
+ROM := $(BUILD_NAME)-nonmatching.gba
+ROM_LDS := $(BUILD_DIR)/$(BUILD_NAME).lds
+endif
 ELF := $(ROM:.gba=.elf)
 MAP := $(ROM:.gba=.map)
-LDS := $(BUILD_NAME).lds
+ASSETS_DIR := build/assets
 
 C_SRCS := $(wildcard $(SRC_DIR)/*.c $(SRC_DIR)/rt/*.c)
 C_OBJS := $(C_SRCS:%.c=$(BUILD_DIR)/%.o)
@@ -87,60 +106,68 @@ $(shell mkdir -p $(SUBDIRS))
 # ===========
 
 compare: $(ROM)
+ifeq ($(NONMATCHING),0)
 	sha1sum -c $(BUILD_NAME).sha1
+endif
 
 .PHONY: compare
 
+ifneq ($(NONMATCHING),0)
+.PHONY: $(BUILD_NAME).gba
+$(BUILD_NAME).gba:
+	$(error nonmatching mode builds $(BUILD_NAME)-nonmatching.gba; run 'make NONMATCHING=1' or 'make NONMATCHING=1 $(BUILD_NAME)-nonmatching.gba')
+endif
+
 # The generator checks all editable inputs and only replaces changed outputs.
-$(BUILD_DIR)/assets/scripts.s: FORCE
+$(ASSETS_DIR)/scripts.s: FORCE
 	@$(PYTHON) tools/assets/fomt_assets.py build --overflow-from $(SCRIPTS_OVERFLOW_FROM)
 
-$(BUILD_DIR)/asm/data/data_080F1A80.o $(BUILD_DIR)/asm/data/data_0813B288.o: $(BUILD_DIR)/assets/scripts.s
+$(BUILD_DIR)/asm/data/data_080F1A80.o $(BUILD_DIR)/asm/data/data_0813B288.o: $(ASSETS_DIR)/scripts.s
 
-FONT_BINS := $(addprefix $(BUILD_DIR)/assets/font-,small.bin large.bin single.bin double.bin)
+FONT_BINS := $(addprefix $(ASSETS_DIR)/font-,small.bin large.bin single.bin double.bin)
 
-$(BUILD_DIR)/assets/fonts.stamp: FORCE
+$(ASSETS_DIR)/fonts.stamp: FORCE
 	@$(PYTHON) tools/assets/font_assets.py build $(if $(filter 1,$(VIETNAMESE_FONT)),--halfwidth,)
 
-$(BUILD_DIR)/assets/vietnamese-mode.inc: $(BUILD_DIR)/assets/fonts.stamp
+$(ASSETS_DIR)/vietnamese-mode.inc: $(ASSETS_DIR)/fonts.stamp
 	@test -f $@
 
-$(BUILD_DIR)/asm/code_080D0C68.o $(BUILD_DIR)/asm/vietnamese_font.o $(BUILD_DIR)/src/g5_font.o: $(BUILD_DIR)/assets/fonts.stamp $(BUILD_DIR)/assets/vietnamese-mode.inc
+$(BUILD_DIR)/asm/code_080D0C68.o $(BUILD_DIR)/asm/vietnamese_font.o $(BUILD_DIR)/src/g5_font.o: $(ASSETS_DIR)/fonts.stamp $(ASSETS_DIR)/vietnamese-mode.inc
 
 $(BUILD_DIR)/src/g5_font.o: CPPFLAGS += -DVIETNAMESE_FONT=$(VIETNAMESE_FONT)
 
-$(FONT_BINS): $(BUILD_DIR)/assets/fonts.stamp
+$(FONT_BINS): $(ASSETS_DIR)/fonts.stamp
 	@test -f $@
 
-$(BUILD_DIR)/asm/data/data_0813B288.o: $(BUILD_DIR)/assets/fonts.stamp $(FONT_BINS)
+$(BUILD_DIR)/asm/data/data_0813B288.o: $(ASSETS_DIR)/fonts.stamp $(FONT_BINS)
 
-$(BUILD_DIR)/assets/graphics.stamp: FORCE
+$(ASSETS_DIR)/graphics.stamp: FORCE
 	@$(PYTHON) tools/assets/graphics_assets.py build
 
-GRAPHICS_PRODUCTS := $(BUILD_DIR)/assets/graphics.s $(foreach part,tiles palette map,$(BUILD_DIR)/assets/graphics-$(part)-slot.bin $(BUILD_DIR)/assets/graphics-$(part)-overflow.bin)
-GRAPHICS_PRODUCTS += $(BUILD_DIR)/assets/graphics-portraits.bin
-GRAPHICS_PRODUCTS += $(foreach part,title-resource title-background title-palette title-map-0 title-map-1 title-map-2 title-map-3,$(BUILD_DIR)/assets/graphics-$(part).s $(BUILD_DIR)/assets/graphics-$(part)-slot.bin $(BUILD_DIR)/assets/graphics-$(part)-overflow.bin)
+GRAPHICS_PRODUCTS := $(ASSETS_DIR)/graphics.s $(foreach part,tiles palette map,$(ASSETS_DIR)/graphics-$(part)-slot.bin $(ASSETS_DIR)/graphics-$(part)-overflow.bin)
+GRAPHICS_PRODUCTS += $(ASSETS_DIR)/graphics-portraits.bin
+GRAPHICS_PRODUCTS += $(foreach part,title-resource title-background title-palette title-map-0 title-map-1 title-map-2 title-map-3,$(ASSETS_DIR)/graphics-$(part).s $(ASSETS_DIR)/graphics-$(part)-slot.bin $(ASSETS_DIR)/graphics-$(part)-overflow.bin)
 
-$(GRAPHICS_PRODUCTS): $(BUILD_DIR)/assets/graphics.stamp
+$(GRAPHICS_PRODUCTS): $(ASSETS_DIR)/graphics.stamp
 	@test -f $@
 
-$(BUILD_DIR)/asm/data/data_0813B288.o: $(BUILD_DIR)/assets/graphics.stamp $(GRAPHICS_PRODUCTS)
-$(BUILD_DIR)/asm/data/data_080F9EB8.o: $(BUILD_DIR)/assets/graphics.stamp
+$(BUILD_DIR)/asm/data/data_0813B288.o: $(ASSETS_DIR)/graphics.stamp $(GRAPHICS_PRODUCTS)
+$(BUILD_DIR)/asm/data/data_080F9EB8.o: $(ASSETS_DIR)/graphics.stamp
 
-$(BUILD_DIR)/assets/audio.stamp: FORCE
+$(ASSETS_DIR)/audio.stamp: FORCE
 	@$(PYTHON) tools/assets/audio_assets.py build $(if $(AUDIO_OVERFLOW_SONG),--overflow-song $(AUDIO_OVERFLOW_SONG),)
 
-AUDIO_ASM := $(addprefix $(BUILD_DIR)/assets/audio-,bank.s voices.s table.s)
+AUDIO_ASM := $(addprefix $(ASSETS_DIR)/audio-,bank.s voices.s table.s)
 
-$(AUDIO_ASM): $(BUILD_DIR)/assets/audio.stamp
+$(AUDIO_ASM): $(ASSETS_DIR)/audio.stamp
 	@test -f $@
 
-$(BUILD_DIR)/src/sound_data.o $(BUILD_DIR)/asm/data/data_080F9EB8.o $(BUILD_DIR)/asm/data/data_0813B288.o: $(BUILD_DIR)/assets/audio.stamp $(AUDIO_ASM)
+$(BUILD_DIR)/src/sound_data.o $(BUILD_DIR)/asm/data/data_080F9EB8.o $(BUILD_DIR)/asm/data/data_0813B288.o: $(ASSETS_DIR)/audio.stamp $(AUDIO_ASM)
 
-$(BUILD_DIR)/assets/text-tables.stamp: FORCE $(BUILD_DIR)/assets/fonts.stamp $(BUILD_DIR)/assets/scripts.s
+$(ASSETS_DIR)/text-tables.stamp: FORCE $(ASSETS_DIR)/fonts.stamp $(ASSETS_DIR)/scripts.s
 	@$(PYTHON) tools/assets/text_tables.py build
 
-$(BUILD_DIR)/src/item.o $(BUILD_DIR)/asm/data/data_080E8610.o $(BUILD_DIR)/asm/data/data_080F0348.o $(BUILD_DIR)/asm/data/data_080F9EB8.o: $(BUILD_DIR)/assets/text-tables.stamp
+$(BUILD_DIR)/src/item.o $(BUILD_DIR)/asm/data/data_080E8610.o $(BUILD_DIR)/asm/data/data_080F0348.o $(BUILD_DIR)/asm/data/data_080F9EB8.o: $(ASSETS_DIR)/text-tables.stamp
 $(BUILD_DIR)/src/item.o: ASFLAGS += -L
 $(BUILD_DIR)/src/item.o: Makefile tools/assets/text_tables.py
 
@@ -165,12 +192,19 @@ FORCE:
 # ROM from ELF
 %.gba: %.elf
 	$(OBJCOPY) -O binary $< $@
+ifeq ($(NONMATCHING),0)
 	@$(PYTHON) tools/assets/text_tables.py verify --built "$@" --elf "$<" || { rm -f "$@"; exit 1; }
+endif
+
+ifneq ($(NONMATCHING),0)
+$(ROM_LDS): $(LDS)
+	@sed 's/^\s*ASSERT(/ASSERT(1 || /' $(LDS) > $@
+endif
 
 # ELF
-$(ELF): $(ALL_OBJS) $(LDS)
-	@echo "LD $(LDS) $(ALL_OBJS:$(BUILD_DIR)/%=%)"
-	@cd $(BUILD_DIR) && $(LD) -T ../$(LDS) -Map ../$(MAP) -L../tools/agbcc/lib -lgcc -lc $(ALL_OBJS:$(BUILD_DIR)/%=%) -o ../$@
+$(ELF): $(ALL_OBJS) $(ROM_LDS)
+	@echo "LD $(ROM_LDS) $(ALL_OBJS:$(BUILD_DIR)/%=%)"
+	@cd $(BUILD_DIR) && $(LD) -T ../$(ROM_LDS) -Map ../$(MAP) -L../tools/agbcc/lib -lgcc -lc $(ALL_OBJS:$(BUILD_DIR)/%=%) -o ../$@
 	@$(STRIP) -N .gcc2_compiled. $(ELF)
 
 # C dependency file
@@ -220,9 +254,10 @@ $(BUILD_DIR)/src/npc_side_batch15_transition_draw.o: CXXFLAGS += -mlong-calls
 $(BUILD_DIR)/src/npc_side_batch16_draw.o: CXXFLAGS += -mlong-calls
 
 clean:
-	@echo "RM $(ROM) $(ELF) $(MAP) $(BUILD_DIR)"
-	@rm -f $(ROM) $(ELF) $(MAP) 
-	@rm -r $(BUILD_DIR)/
+	@echo "RM $(BUILD_NAME).gba $(BUILD_NAME).elf $(BUILD_NAME).map $(BUILD_NAME)-nonmatching.gba $(BUILD_NAME)-nonmatching.elf $(BUILD_NAME)-nonmatching.map build build-nonmatching"
+	@rm -f $(BUILD_NAME).gba $(BUILD_NAME).elf $(BUILD_NAME).map
+	@rm -f $(BUILD_NAME)-nonmatching.gba $(BUILD_NAME)-nonmatching.elf $(BUILD_NAME)-nonmatching.map
+	@rm -rf build/ build-nonmatching/
 
 .PHONY: clean
 
