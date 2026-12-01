@@ -4013,12 +4013,12 @@ EC void DrawFarmerEffectGraphics(FarmerEffectGraphics * graphics, ItemDisplayRen
         FarmerEffectSprite * sprite = reinterpret_cast<FarmerEffectSprite *>(reinterpret_cast<u8 *>(graphics) + 0x8C);
         ItemDisplayResources const * sprite_resources = &resources;
         u32 priorities = (priority << 2) | priority | (priority << 4) | (priority << 6);
-        ItemDisplaySpriteSource const * source = reinterpret_cast<ItemDisplaySpriteSource const *>(graphics->icon_animator.source);
-        source->table->get_frame(&frame, source,
-            *reinterpret_cast<u16 const *>(&graphics->icon_animator.clip.keyframes[graphics->icon_animator.keyframe]));
+        SpriteAnimator * animator = &graphics->icon_animator;
+        ItemDisplaySpriteSource const * source = reinterpret_cast<ItemDisplaySpriteSource const *>(animator->source);
+        source->table->get_frame(&frame, source, *reinterpret_cast<u16 const *>(&animator->clip.keyframes[animator->keyframe]));
 
         u32 queued;
-        i32 handle = sprite->tile_handle;
+        i32 handle = reinterpret_cast<G1MapSpriteResource *>(reinterpret_cast<u8 *>(graphics) + 0x8C)->tiles.handle;
         if ((-handle | handle) < 0)
         {
             register FarmerEffectQueueCall enqueue asm("r4") = QueueFarmerEffectFrame;
