@@ -9715,8 +9715,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
             Location location = cell_location;
             GameObject * game = self->game_object;
-            bool hit_before = self->unk_78;
-            self->unk_78 = (FARMER_UPDATE_GAME(game)->sickle_tile(game, &location) != 0) | (hit_before != 0);
+            self->unk_78 = (FARMER_UPDATE_GAME(game)->sickle_tile(game, &location) != 0) | (self->unk_78 != 0);
         }
         if (self->tool_effect.area.limit <= self->tool_effect.area.progress)
         {
