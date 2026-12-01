@@ -9247,17 +9247,18 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             {
                 i32 delta_storage[2];
                 i32 * delta = delta_storage;
+                i32 * rotated = delta;
                 for (i32 row = 0; row <= 8; row++)
                 {
                     for (i32 column = 0; column <= 8; column++)
                     {
                         delta[0] = column + 1;
-                        delta[1] = row - 4;
+                        rotated[1] = row - 4;
                         switch (self->facing)
                         {
-                        case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
-                        case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
-                        case 2: delta[0] = -delta[0]; break;
+                        case 0: { i32 t = delta[0]; rotated[0] = rotated[1]; rotated[1] = t; break; }
+                        case 1: { i32 t = delta[0]; rotated[0] = -rotated[1]; rotated[1] = -t; break; }
+                        case 2: rotated[0] = -delta[0]; break;
                         }
                         GameObject * game = self->game_object;
                         u8 hit = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16)), self->tool_level);
