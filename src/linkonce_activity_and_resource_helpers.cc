@@ -436,6 +436,254 @@ EC SECTION(".text.linkonce.before_npc_wrappers.080DB0EC") void DestroyScriptScen
 }
 LINKONCE_END(".text.linkonce.before_npc_wrappers.080DB0EC")
 
+struct FloatingParticleCollection
+{
+    u32 count;
+    MapSpriteWithPlayback sprites[5];
+};
+
+struct FloatingParticleAnimation
+{
+    u16 clip[2];
+    u8 variant;
+    u8 padding[3];
+};
+
+struct NpcFloatingParticles;
+struct GameObject;
+struct MapSpriteAnimationOwner;
+struct MapSpriteAnimationMethods
+{
+    void * slots[31];
+    void * (*animationBank)(MapSpriteAnimationOwner *);
+};
+
+struct MapSpriteAnimationOwner
+{
+    MapSpriteAnimationMethods const * methods;
+};
+
+EC MapSpriteWithPlayback * CopyMapSpritePlaybackState(MapSpriteWithPlayback *, MapSpriteWithPlayback const *);
+EC void DestroyMapSpriteResource(MapSpriteWithPlayback *, u32);
+EC FloatingParticleAnimation const gUnk_080F1684[];
+EC u8 const gUnk_080F1672[];
+EC u32 const gUnk_080F1678[];
+
+#define INDEX_STYLE(offset, base, result) \
+    asm(".syntax unified\n\tadds %0, %0, %1\n\t.syntax divided" : "+l"(offset) : "l"(base)); \
+    FloatingParticleAnimation const * result = reinterpret_cast<FloatingParticleAnimation const *>(offset)
+
+EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * InitializeNpcFloatingParticles(NpcFloatingParticles * output, GameObject * owner, u32 alternateBank)
+{
+    register FloatingParticleCollection * collection asm("r8") = reinterpret_cast<FloatingParticleCollection *>(output);
+    register MapSpriteAnimationOwner * graphics asm("sl") = reinterpret_cast<MapSpriteAnimationOwner *>(owner);
+    register u32 alternate asm("r2") = alternateBank;
+    asm("" : "+h"(collection), "+h"(graphics));
+    asm("" : "+l"(alternate));
+    struct OutgoingArguments
+    {
+        u32 palettes;
+        u32 tiles;
+        u8 special;
+    };
+    struct SpriteFrame
+    {
+        OutgoingArguments args;
+        MapSpriteWithPlayback playback;
+        u32 alternateBank;
+        u32 index;
+        u8 * activeAddress;
+        u8 * flagAddress;
+    };
+    SpriteFrame frame;
+    frame.alternateBank = static_cast<u8>(alternate);
+    asm("" : "+m"(frame.alternateBank));
+    register u32 zero asm("r0") = 0;
+    asm("" : "+l"(zero));
+    register FloatingParticleCollection * list asm("r1") = collection;
+    asm("" : "+l"(list));
+    list->count = zero;
+    register MapSpriteWithPlayback * sprite asm("r5");
+    asm("add %0, sp, #12" : "=l"(sprite) : "m"(frame.index));
+    register MapSpriteAnimationOwner * graphicsObject asm("r2") = graphics;
+    asm("" : "+l"(graphicsObject));
+    register void const * bank asm("r1") = graphicsObject->methods->animationBank(graphics);
+    asm("" : "+l"(bank));
+    register u32 alternateStyle asm("r3") = frame.alternateBank;
+    asm("" : "+l"(alternateStyle));
+    register u32 clip asm("r2");
+    if (alternateStyle)
+        clip = gUnk_080F1684[0].clip[1];
+    else
+        clip = gUnk_080F1684[0].clip[0];
+    register u8 * initialFlag asm("r4");
+    asm volatile(
+        "mov r0, #6\n\tstr r0, [sp]\n\tmov r0, #29\n\tstr r0, [sp, #4]\n\t"
+        "add %2, sp, #8\n\tmov r0, #0\n\tstrb r0, [%2]\n\tadd r0, %4, #0\n\tmov r3, %5\n\tbl InitializeAnimatedMapSpriteSinglePalette"
+        : "+l"(bank), "+l"(clip), "=l"(initialFlag)
+        : "2"(initialFlag), "l"(sprite), "h"(graphics)
+        : "r0", "r3", "lr", "cc", "memory");
+    sprite->frame = 200 << 15;
+    register u16 * firstSpeed asm("r1") = &sprite->tileIndex;
+    asm("" : "+l"(firstSpeed));
+    register u32 speedValue asm("r0") = 0x96;
+    asm("" : "+l"(speedValue));
+    *firstSpeed = speedValue << 1;
+    sprite->resourceId = 0x2666;
+    register FloatingParticleAnimation const * initialStyle asm("r0") = gUnk_080F1684;
+    asm("" : "+l"(initialStyle));
+    register u32 variant asm("r1") = initialStyle->variant;
+    asm("" : "+l"(variant));
+    register u8 * variantField asm("r0") = &sprite->state;
+    asm("" : "+l"(variantField));
+    *variantField = variant;
+    register u8 * activeField asm("r1") = &sprite->delay;
+    asm("" : "+l"(activeField));
+    *activeField = 1;
+    register FloatingParticleCollection * firstList asm("r0") = collection;
+    asm("" : "+l"(firstList));
+    register u32 firstCount asm("r1") = firstList->count;
+    asm("" : "+l"(firstCount));
+    frame.flagAddress = initialFlag;
+    asm("" : "+m"(frame.flagAddress));
+    if (firstCount <= 4)
+    {
+        MapSpriteWithPlayback * slot = collection->sprites + firstCount;
+        if (slot)
+        {
+            register MapSpriteWithPlayback * source asm("r1");
+            asm("add %0, sp, #12" : "=l"(source) : "m"(frame.index));
+            CopyMapSpritePlaybackState(slot, source);
+        }
+        list = collection;
+        asm("" : "+l"(list));
+        ++list->count;
+    }
+    {
+        register MapSpriteWithPlayback * toDestroy asm("r0");
+        asm("add %0, sp, #12" : "=l"(toDestroy) : "m"(frame.index));
+        DestroyMapSpriteResource(toDestroy, 2);
+    }
+    register u32 firstIndex asm("r2") = 0;
+    asm("" : "+l"(firstIndex));
+    frame.index = firstIndex;
+    asm("" : "+m"(frame.index));
+    MapSpriteWithPlayback * nextSprite;
+    asm("add %0, sp, #12" : "=l"(nextSprite) : "m"(frame.index));
+    register u8 * activeAddress asm("r3");
+    asm("mov %0, sp\n\tadd %0, #89" : "=l"(activeAddress) : "m"(frame.index));
+    frame.activeAddress = activeAddress;
+    asm("" : "+m"(frame.activeAddress));
+    register u32 nextIndex asm("r2");
+    {
+        asm volatile("3:" : : : "memory");
+        register i32 animation asm("r6") = rand() % 3;
+        asm("" : "+l"(animation));
+        register u32 position asm("r5") = static_cast<u32>(rand()) % 480;
+        asm("" : "+l"(position));
+        register u8 const * speeds asm("r4") = gUnk_080F1672;
+        asm("" : "+l"(speeds));
+        register i32 speedIndex asm("r0") = rand() % 3;
+        asm("" : "+l"(speedIndex));
+        asm(".syntax unified\n\tadds %0, %0, %1\n\t.syntax divided" : "+l"(speedIndex) : "l"(speeds));
+        register u8 const * speedAddress asm("r0") = reinterpret_cast<u8 const *>(speedIndex);
+        asm("" : "+l"(speedAddress));
+        register u32 speed asm("r4") = *speedAddress;
+        asm("" : "+l"(speed));
+        register u32 accelerationOffset asm("r0") = (rand() % 3) * 4;
+        asm("" : "+l"(accelerationOffset));
+        register u32 const * accelerations asm("r1") = gUnk_080F1678;
+        asm("" : "+l"(accelerations));
+        asm(".syntax unified\n\tadds %0, %0, %1\n\t.syntax divided" : "+l"(accelerationOffset) : "l"(accelerations));
+        register u32 acceleration asm("sb") = *reinterpret_cast<u32 const *>(accelerationOffset);
+        asm("" : "+h"(acceleration));
+        graphicsObject = graphics;
+        asm("" : "+l"(graphicsObject));
+        bank = graphicsObject->methods->animationBank(graphics);
+        asm("" : "+l"(bank));
+        alternateStyle = frame.alternateBank;
+        asm("" : "+l"(alternateStyle));
+        if (alternateStyle)
+        {
+            register u32 animationOffset asm("r0") = animation * 8;
+            asm("" : "+l"(animationOffset));
+            register FloatingParticleAnimation const * styles asm("r2") = gUnk_080F1684;
+            asm("" : "+l"(styles));
+            INDEX_STYLE(animationOffset, styles, style);
+            clip = style->clip[1];
+        }
+        else
+        {
+            register u32 animationOffset asm("r0") = animation * 8;
+            asm("" : "+l"(animationOffset));
+            register FloatingParticleAnimation const * styles asm("r3") = gUnk_080F1684;
+            asm("" : "+l"(styles));
+            INDEX_STYLE(animationOffset, styles, style);
+            clip = style->clip[0];
+        }
+        asm volatile(
+        "mov r0, #6\n\tstr r0, [sp]\n\tmov r0, #29\n\tstr r0, [sp, #4]\n\t"
+        "mov r0, #0\n\tldr r3, [sp, #104]\n\tstrb r0, [r3]\n\tadd r0, %3, #0\n\tmov r3, %4\n\tbl InitializeAnimatedMapSpriteSinglePalette"
+        : "+l"(bank), "+l"(clip)
+        : "m"(frame.flagAddress), "l"(nextSprite), "h"(graphics)
+        : "r0", "r3", "lr", "cc", "memory");
+        register u32 fixedPosition asm("r0") = position << 16;
+        asm("" : "+l"(fixedPosition));
+        asm("" : "+l"(nextSprite));
+        asm("str %1, [%0, #64]" : : "l"(nextSprite), "l"(fixedPosition) : "memory");
+        register u16 * nextSpeed asm("r0") = &nextSprite->tileIndex;
+        asm("" : "+l"(nextSpeed));
+        *nextSpeed = speed;
+        register u32 fixedAcceleration asm("r0") = acceleration;
+        asm("str %1, [%0, #72]" : : "l"(nextSprite), "l"(fixedAcceleration) : "memory");
+        register u32 animationOffset asm("r0") = animation * 8;
+        asm("" : "+l"(animationOffset));
+        register FloatingParticleAnimation const * styles asm("r1") = gUnk_080F1684;
+        asm("" : "+l"(styles));
+        INDEX_STYLE(animationOffset, styles, style);
+        variant = style->variant;
+        asm("" : "+l"(variant));
+        variantField = &nextSprite->state;
+        asm("" : "+l"(variantField));
+        *variantField = variant;
+        register u32 active asm("r0") = 1;
+        asm("" : "+l"(active));
+        register u8 * nextActive asm("r2") = frame.activeAddress;
+        asm("" : "+l"(nextActive));
+        *nextActive = active;
+        register FloatingParticleCollection * nextList asm("r3") = collection;
+        asm("" : "+l"(nextList));
+        register u32 nextCount asm("r1") = nextList->count;
+        asm("" : "+l"(nextCount));
+        if (nextCount <= 4)
+        {
+            MapSpriteWithPlayback * slot = collection->sprites + nextCount;
+            if (slot)
+            {
+                register MapSpriteWithPlayback * source asm("r1");
+                asm("add %0, sp, #12" : "=l"(source) : "m"(frame.index));
+                CopyMapSpritePlaybackState(slot, source);
+            }
+            list = collection;
+            asm("" : "+l"(list));
+            ++list->count;
+        }
+        {
+            register MapSpriteWithPlayback * toDestroy asm("r0");
+            asm("add %0, sp, #12" : "=l"(toDestroy) : "m"(frame.index));
+            DestroyMapSpriteResource(toDestroy, 2);
+        }
+        nextIndex = frame.index + 1;
+        asm("" : "+l"(nextIndex));
+        frame.index = nextIndex;
+        asm("" : : "m"(frame.index));
+        asm volatile("cmp %0, #3\n\tbls 3b" : : "l"(nextIndex) : "cc", "memory");
+    }
+    return reinterpret_cast<NpcFloatingParticles *>(collection);
+}
+#undef INDEX_STYLE
+
+
 EC SECTION(".text.linkonce.after_npc_wrappers.080DCD2C") MapSpriteWithPlayback* CopyMapSpritePlaybackState(MapSpriteWithPlayback * sprite, MapSpriteWithPlayback const * source)
 {
     CopyMapSpriteTileResource(&sprite->resource, &source->resource);

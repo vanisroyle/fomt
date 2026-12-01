@@ -141,7 +141,7 @@ struct NpcTransitionEffects
 inline void * operator new(size_t, NpcFloatingParticlePtr * particles) { return particles; }
 
 EC u8 const vtable_unk_080E736C[];
-EC NpcFloatingParticles * InitializeNpcFloatingParticles(NpcFloatingParticles * particles, GameObject * game, u32 variant) asm("func_080DCB7C");
+EC NpcFloatingParticles * InitializeNpcFloatingParticles(NpcFloatingParticles * particles, GameObject * game, u32 variant);
 EC u32 AdvanceNpcEffectAnimation(void * animation) asm("func_0805E8F0");
 
 EC NpcTransitionEffects * InitializeNpcTransitionEffects(NpcTransitionEffects * self, NpcEffectOwner * owner) NPC_EXTRA_CODE(08038820);
