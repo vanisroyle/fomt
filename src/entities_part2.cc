@@ -8816,8 +8816,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             {
                 if (func_0800F204(held) == HeldItem::KIND_ARTICLE)
                 {
-                    u8 article = ReadHeldArticleId(held);
-                    if (reinterpret_cast<Article *>(&article)->GetId() == 0x35)
+                    u8 article[1];
+                    article[0] = ReadHeldArticleId(held);
+                    if (reinterpret_cast<Article *>(article)->GetId() == 0x35)
                         func_0800ED2C(*self->farmer);
                 }
                 func_0800F390(&self->farmer->unk_54);
