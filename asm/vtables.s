@@ -443,10 +443,10 @@ vtable_unk_080E5EC4: @ game object
 	.word GameStateRemoveEntitySlot
 	.word GameStateGetEntitySlot
 	.word GameStateGetConstEntitySlot
-	.word 0x0801B5C1
+	.word GameStateCallback_0801B5C0
 	.word GameStateClearSpriteCacheEntry
 	.word GameStateGetCachedSpriteSlot
-	.word 0x0801B9E9
+	.word GameStateCallback_0801B9E8
 	.word GameStateGetMapEffect
 	.word GameStateGetSpriteArchive2
 	.word GameStateGetSpriteArchive3
@@ -474,20 +474,20 @@ vtable_unk_080E5EC4: @ game object
 	.word GameStateRefreshMapDaylight
 	.word GameStateAdvanceClockToTime
 	.word GameStateHoeFarmPlot
-	.word 0x0801CA1D
-	.word 0x0801C49D
-	.word 0x0801CAD9
-	.word 0x0801CEFD
-	.word 0x0801D23D
-	.word 0x0801D3FD
-	.word 0x0801D4E1
-	.word 0x0801D5BD
-	.word 0x0801D7B1
+	.word GameStateCallback_0801CA1C
+	.word GameStateCallback_0801C49C
+	.word GameStateCallback_0801CAD8
+	.word GameStateCallback_0801CEFC
+	.word GameStateCallback_0801D23C
+	.word GameStateCallback_0801D3FC
+	.word GameStateCallback_0801D4E0
+	.word GameStateCallback_0801D5BC
+	.word GameStateCallback_0801D7B0
 	.word GameStateCheckFarmPlotPlacement
-	.word 0x0801CBB1
-	.word 0x0801CFB9
+	.word GameStateCallback_0801CBB0
+	.word GameStateCallback_0801CFB8
 	.word GameStateNoOpMapAction
-	.word 0x0801C3E1
+	.word GameStateCallback_0801C3E0
 	.word GameStateApplyMapTilePatchAtRow20
 	.word GameStateApplyMapTilePatchAtRow23
 	.word GameStateQueueMapEvent1D
@@ -502,19 +502,19 @@ vtable_unk_080E5EC4: @ game object
 	.word GameStateDisableEntities
 	.word GameStateLookupEntitySlot
 	.word GameStateLookupConstEntitySlot
-	.word 0x0801B499
-	.word 0x0801E085
+	.word GameStateCallback_0801B498
+	.word GameStateCallback_0801E084
 	.word GameStateRequestDayUpdate
 	.word GameStateQueueScriptEvent
 	.word GameStateGetPlayerData
-	.word 0x0801D9BD
+	.word GameStateCallback_0801D9BC
 	.word GameStateGetAudioList
-	.word 0x0801F519
+	.word GameStateCallback_0801F518
 	.word GameStateSetVaseArticle
 	.word GameStateDisplayDroppedItem
 	.word GameStateShipProduct
-	.word 0x0801C551
-	.word 0x0801C69D
+	.word GameStateCallback_0801C550
+	.word GameStateCallback_0801C69C
 
 	.global vtable_unk_080E602C
 vtable_unk_080E602C:
