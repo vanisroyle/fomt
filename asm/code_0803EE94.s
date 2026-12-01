@@ -143081,7 +143081,7 @@ func_080989DC: @ 0x080989DC
 	sub sp, #0x84
 	adds r7, r0, #0
 	mov sb, r1
-	bl func_080CD620
+	bl InventoryMenu_InitializeMessageDisplay
 	adds r4, r7, #0
 	adds r4, #0x78
 	movs r5, #0
@@ -143446,7 +143446,7 @@ func_08098CE8: @ 0x08098CE8
 	push {r5, r6, r7}
 	sub sp, #0xc4
 	mov r8, r0
-	bl func_080CD620
+	bl InventoryMenu_InitializeMessageDisplay
 	mov r4, r8
 	adds r4, #0x78
 	movs r5, #0
@@ -144641,7 +144641,7 @@ func_0809964C: @ 0x0809964C
 	push {r5, r6, r7}
 	sub sp, #0xc8
 	adds r7, r0, #0
-	bl func_080CD620
+	bl InventoryMenu_InitializeMessageDisplay
 	adds r4, r7, #0
 	adds r4, #0x78
 	movs r5, #0

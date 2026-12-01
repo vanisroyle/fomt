@@ -6,7 +6,6 @@
 
 EC void Dma3_Fill(u32, void *, u32);
 EC void DrawTallMessageNumber(void *, void *, u32, u32, u32);
-EC void func_080CD620(void *);
 EC void ClearMessageWindowButtonMask(void *, u32);
 EC u8 vtable_unk_080E85DC[];
 EC u8 vtable_unk_080E85E8[];
@@ -42,7 +41,7 @@ EC SECTION(".text.g5_080CE19C") void * func_080CE19C(u8 * self, void * owner)
 
 EC SECTION(".text.g5_080CE294") void func_080CE294(u8 * self)
 {
-    func_080CD620(self);
+    InventoryMenu_InitializeMessageDisplay(self);
     void * buttons = self + 0x80;
     ClearMessageWindowButtonMask(buttons, 1);
     ClearMessageWindowButtonMask(buttons, 2);

@@ -1682,7 +1682,7 @@ SECTIONS
         src/g5_drawing.o(.text.g5_080CD4D4);
         src/g5_helpers.o(.text.g5_080CD534);
         src/g5_initialization.o(.text.g5_080CD578);
-        asm/code_080C8360.o(.text.g5_after_080CD578);
+        src/g5_message_display.o(.text.g5_080CD620);
         src/g5_context.o(.text.g5_080CD8A0);
         src/g5_navigation.o(.text.g5_080CD938);
         src/g5_objects.o(.text.g5_080CD950);
