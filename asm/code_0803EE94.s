@@ -91137,7 +91137,7 @@ sub_0807C194: @ 0x0807C194
 .L0807D050: .4byte 0x00002318
 .L0807D054:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	bl sub_0807C194
 .L0807D05E:
 	add sp, #0xa4
@@ -92612,7 +92612,7 @@ func_0807D218: @ 0x0807D218
 	bl _call_via_r2
 .L0807DD08:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	b .L0807D6E0
 	.align 2, 0
 .L0807DD10: .4byte 0x00000889
@@ -93428,7 +93428,7 @@ func_0807DE3C: @ 0x0807DE3C
 	bl _call_via_r2
 .L0807E406:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	b .L0807E238
 	.align 2, 0
 .L0807E410: .4byte 0x00000889
@@ -94600,7 +94600,7 @@ func_0807E558: @ 0x0807E558
 	bl _call_via_r2
 .L0807EDE4:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	b .L0807E804
 	.align 2, 0
 .L0807EDEC: .4byte 0x00000889
@@ -95544,7 +95544,7 @@ func_0807EF90: @ 0x0807EF90
 	bl _call_via_r2
 .L0807F54E:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	b .L0807F2D0
 	.align 2, 0
 .L0807F558: .4byte 0x00000889
@@ -97366,7 +97366,7 @@ func_0807F8C8: @ 0x0807F8C8
 	bl _call_via_r2
 .L08080430:
 	adds r0, r6, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	bl .L0807FBBA
 	.align 2, 0
 .L0808043C: .4byte 0x00000889
@@ -98472,7 +98472,7 @@ func_08080540: @ 0x08080540
 	bl _call_via_r2
 .L08080D64:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	b .L08080792
 	.align 2, 0
 .L08080D6C: .4byte 0x00000889
@@ -100021,7 +100021,7 @@ func_0808114C: @ 0x0808114C
 	bl _call_via_r2
 .L08081A16:
 	adds r0, r6, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	b .L080812BE
 	.align 2, 0
 .L08081A20: .4byte 0x00000889
@@ -100876,7 +100876,7 @@ func_08081BBC: @ 0x08081BBC
 	bl _call_via_r2
 .L080820E2:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	b .L08081E78
 	.align 2, 0
 .L080820EC: .4byte 0x00000889
@@ -103907,7 +103907,7 @@ sub_08082F50: @ 0x08082F50
 	b .L08083A6E
 .L08083A64:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	bl sub_08082F50
 .L08083A6E:
 	add sp, #0x50
@@ -106365,7 +106365,7 @@ func_08084228: @ 0x08084228
 	bl _call_via_r2
 .L080854C8:
 	adds r0, r6, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	bl .L08084498
 	.align 2, 0
 .L080854D4: .4byte 0x00000889
@@ -111898,7 +111898,7 @@ sub_08087710: @ 0x08087710
 .L08088148: .4byte 0x000043DC
 .L0808814C:
 	adds r0, r7, #0
-	bl func_080C96C4
+	bl InventoryMenu_UpdateDisplay
 	bl sub_08086DFA
 .L08088156:
 	add sp, #0xb4
