@@ -490,25 +490,7 @@ func_080D4004: @ 0x080D4004
 	pop {r1}
 	bx r1
 
-	.section .text.linkonce.before_animal_assignment.080D404C, "ax", %progbits
-
-	thumb_func_start func_080D404C
-func_080D404C: @ 0x080D404C
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r0, [r4, #4]
-	cmp r0, #0
-	beq .L080D405E
-	movs r1, #3
-	bl GameState_Destroy
-.L080D405E:
-	adds r0, r4, #0
-	adds r1, r5, #0
-	bl func_0800080C
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+	.section .text.linkonce.before_animal_assignment.080D406C, "ax", %progbits
 
 	thumb_func_start func_080D406C
 func_080D406C: @ 0x080D406C
@@ -6203,29 +6185,7 @@ func_080D6C58: @ 0x080D6C58
 .L080D6D84: .4byte 0x00000524
 .L080D6D88: .4byte gActiveGameScene
 
-	.section .text.linkonce.after_animal_assignment.080D6D98, "ax", %progbits
-
-
-	thumb_func_start ResourceHandleEntries_InitializeFreeList
-ResourceHandleEntries_InitializeFreeList: @ 0x080D6D98
-	push {lr}
-	adds r3, r0, #0
-	lsls r1, r1, #2
-	subs r1, #4
-	adds r1, r3, r1
-	str r2, [r1]
-	cmp r1, r3
-	beq .L080D6DB2
-.L080D6DA8:
-	adds r0, r1, #0
-	subs r1, #4
-	str r0, [r1]
-	cmp r1, r3
-	bne .L080D6DA8
-.L080D6DB2:
-	adds r0, r1, #0
-	pop {r1}
-	bx r1
+	.section .text.linkonce.after_animal_assignment.080D6DB8, "ax", %progbits
 
 	thumb_func_start func_080D6DB8
 func_080D6DB8: @ 0x080D6DB8
@@ -6345,111 +6305,7 @@ func_080D6DB8: @ 0x080D6DB8
 	bx r0
 	.align 2, 0
 
-	.section .text.linkonce.after_animal_assignment.080D6EAC, "ax", %progbits
-
-	thumb_func_start func_080D6EAC
-func_080D6EAC: @ 0x080D6EAC
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, r4, #4
-	bl AllocationTreeLeafPair_MarkFull
-	adds r0, r4, #0
-	adds r0, #0x10
-	bl AllocationTreeLeafPair_MarkFull
-	movs r1, #0
-	movs r0, #1
-	strb r0, [r4]
-	strb r1, [r4, #1]
-	pop {r4}
-	pop {r0}
-	bx r0
-
-	thumb_func_start func_080D6ECC
-func_080D6ECC: @ 0x080D6ECC
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, r4, #4
-	bl func_080D6EAC
-	adds r0, r4, #0
-	adds r0, #0x20
-	bl func_080D6EAC
-	movs r1, #0
-	movs r0, #1
-	strb r0, [r4]
-	strb r1, [r4, #1]
-	pop {r4}
-	pop {r0}
-	bx r0
-
-	thumb_func_start AllocationTreeBranch_MarkFull
-AllocationTreeBranch_MarkFull: @ 0x080D6EEC
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, r4, #4
-	bl func_080D6ECC
-	adds r0, r4, #0
-	adds r0, #0x40
-	bl func_080D6ECC
-	movs r1, #0
-	movs r0, #1
-	strb r0, [r4]
-	strb r1, [r4, #1]
-	pop {r4}
-	pop {r0}
-	bx r0
-
-	.section .text.linkonce.after_animal_assignment.080D6F1C, "ax", %progbits
-
-	thumb_func_start func_080D6F1C
-func_080D6F1C: @ 0x080D6F1C
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x10
-	bl AllocationTreeLeafPair_MarkEmpty
-	adds r0, r4, #4
-	bl AllocationTreeLeafPair_MarkEmpty
-	movs r0, #0
-	strb r0, [r4]
-	movs r0, #1
-	strb r0, [r4, #1]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080D6F3C
-func_080D6F3C: @ 0x080D6F3C
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x20
-	bl func_080D6F1C
-	adds r0, r4, #4
-	bl func_080D6F1C
-	movs r0, #0
-	strb r0, [r4]
-	movs r0, #1
-	strb r0, [r4, #1]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start AllocationTreeBranch_MarkEmpty
-AllocationTreeBranch_MarkEmpty: @ 0x080D6F5C
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x40
-	bl func_080D6F3C
-	adds r0, r4, #4
-	bl func_080D6F3C
-	movs r0, #0
-	strb r0, [r4]
-	movs r0, #1
-	strb r0, [r4, #1]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_animal_assignment.080D6F7C, "ax", %progbits
 
 	thumb_func_start func_080D6F7C
 func_080D6F7C: @ 0x080D6F7C
@@ -6555,7 +6411,7 @@ func_080D7014: @ 0x080D7014
 	cmp r0, #0x7f
 	bls .L080D7038
 	adds r0, r5, #0
-	bl func_080D6EAC
+	bl AllocationTreeFourLeafSubtree_MarkFull
 	b .L080D708C
 .L080D7038:
 	cmp r4, #0x3f
@@ -6626,7 +6482,7 @@ func_080D7094: @ 0x080D7094
 	cmp r0, #0xff
 	bls .L080D70B8
 	adds r0, r5, #0
-	bl func_080D6ECC
+	bl AllocationTreeEightLeafSubtree_MarkFull
 	b .L080D7110
 .L080D70B8:
 	cmp r4, #0x7f
@@ -6864,7 +6720,7 @@ func_080D7240: @ 0x080D7240
 	cmp r0, #0x7f
 	bls .L080D7264
 	adds r0, r5, #0
-	bl func_080D6F1C
+	bl AllocationTreeFourLeafSubtree_MarkEmpty
 	b .L080D72BA
 .L080D7264:
 	adds r6, r5, #4
@@ -6937,7 +6793,7 @@ func_080D72C4: @ 0x080D72C4
 	cmp r0, #0xff
 	bls .L080D72E8
 	adds r0, r5, #0
-	bl func_080D6F3C
+	bl AllocationTreeEightLeafSubtree_MarkEmpty
 	b .L080D7342
 .L080D72E8:
 	adds r6, r5, #4
@@ -7218,7 +7074,7 @@ func_080D7480: @ 0x080D7480
 	cmp r0, #0
 	beq .L080D74E6
 	adds r0, r6, #0
-	bl func_080D6EAC
+	bl AllocationTreeFourLeafSubtree_MarkFull
 	movs r0, #0
 	b .L080D74E8
 .L080D74E6:
@@ -7284,7 +7140,7 @@ func_080D74F0: @ 0x080D74F0
 	cmp r0, #0
 	beq .L080D755A
 	adds r0, r6, #0
-	bl func_080D6ECC
+	bl AllocationTreeEightLeafSubtree_MarkFull
 	movs r0, #0
 	b .L080D755E
 .L080D755A:
@@ -7447,7 +7303,7 @@ func_080D7634: @ 0x080D7634
 	cmp r2, #7
 	bne .L080D7672
 	adds r0, r4, #0
-	bl func_080D6F1C
+	bl AllocationTreeFourLeafSubtree_MarkEmpty
 .L080D7672:
 	pop {r4, r5}
 	pop {r0}
@@ -7488,7 +7344,7 @@ func_080D7678: @ 0x080D7678
 	cmp r2, #8
 	bne .L080D76BA
 	adds r0, r4, #0
-	bl func_080D6F3C
+	bl AllocationTreeEightLeafSubtree_MarkEmpty
 .L080D76BA:
 	pop {r4, r5}
 	pop {r0}
@@ -7537,26 +7393,7 @@ func_080D76C0: @ 0x080D76C0
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_080D770C
-func_080D770C: @ 0x080D770C
-	push {lr}
-	adds r3, r0, #0
-	lsls r1, r1, #3
-	subs r1, #8
-	adds r1, r3, r1
-	str r2, [r1]
-	cmp r1, r3
-	beq .L080D7726
-.L080D771C:
-	adds r0, r1, #0
-	subs r1, #8
-	str r0, [r1]
-	cmp r1, r3
-	bne .L080D771C
-.L080D7726:
-	adds r0, r1, #0
-	pop {r1}
-	bx r1
+	.section .text.linkonce.after_animal_assignment.080D772C, "ax", %progbits
 
 	thumb_func_start func_080D772C
 func_080D772C: @ 0x080D772C
@@ -7676,25 +7513,7 @@ func_080D772C: @ 0x080D772C
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_080D780C
-func_080D780C: @ 0x080D780C
-	push {lr}
-	ldr r0, [r0, #0xc]
-	bl DisplayRegisters_Commit
-	movs r0, #0
-	pop {r1}
-	bx r1
-	.align 2, 0
-
-	thumb_func_start func_080D781C
-func_080D781C: @ 0x080D781C
-	push {lr}
-	ldr r0, [r0, #0xc]
-	bl OamBuffer_CommitAndReset
-	movs r0, #0
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.linkonce.after_animal_assignment.080D782C, "ax", %progbits
 
 	thumb_func_start func_080D782C
 func_080D782C: @ 0x080D782C
@@ -16578,17 +16397,7 @@ func_080DCF4C: @ 0x080DCF4C
 .L080DCFC4: .4byte vtable_unk_080E7568
 .L080DCFC8: .4byte __vt_7AEntity
 
-	thumb_func_start func_080DCFCC
-func_080DCFCC: @ 0x080DCFCC
-	push {r4, lr}
-	adds r4, r0, #0
-	bl vfunc_14__7AEntity
-	movs r0, #0
-	strb r0, [r4, #0x1c]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DCFE0, "ax", %progbits
 
 	thumb_func_start func_080DCFE0
 func_080DCFE0: @ 0x080DCFE0
@@ -17054,30 +16863,6 @@ func_080DD3D4: @ 0x080DD3D4
 	bx r0
 	.align 2, 0
 
-	.section .text.linkonce.after_npc_wrappers.080DD410, "ax", %progbits
-
-
-	thumb_func_start func_080DD410
-func_080DD410: @ 0x080DD410
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #0xb
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
-
 	.section .text.linkonce.after_npc_wrappers.080DD460, "ax", %progbits
 
 	thumb_func_start func_080DD460
@@ -17153,30 +16938,6 @@ func_080DD460: @ 0x080DD460
 	bx r0
 	.align 2, 0
 
-	.section .text.linkonce.after_npc_wrappers.080DD4F0, "ax", %progbits
-
-
-	thumb_func_start func_080DD4F0
-func_080DD4F0: @ 0x080DD4F0
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #0xa
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
-
 	.section .text.linkonce.after_npc_wrappers.080DD540, "ax", %progbits
 
 	thumb_func_start func_080DD540
@@ -17216,30 +16977,6 @@ func_080DD540: @ 0x080DD540
 	bx r0
 	.align 2, 0
 .L080DD584: .4byte 0x000009A9
-
-	.section .text.linkonce.after_npc_wrappers.080DD594, "ax", %progbits
-
-
-	thumb_func_start func_080DD594
-func_080DD594: @ 0x080DD594
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #9
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
 
 	.section .text.linkonce.after_npc_wrappers.080DD5E4, "ax", %progbits
 
@@ -17455,30 +17192,6 @@ func_080DD5E4: @ 0x080DD5E4
 	.align 2, 0
 .L080DD784: .4byte 0x000008F9
 
-	.section .text.linkonce.after_npc_wrappers.080DD794, "ax", %progbits
-
-
-	thumb_func_start func_080DD794
-func_080DD794: @ 0x080DD794
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #8
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
-
 	.section .text.linkonce.after_npc_wrappers.080DD7E4, "ax", %progbits
 
 	thumb_func_start func_080DD7E4
@@ -17544,30 +17257,6 @@ func_080DD7E4: @ 0x080DD7E4
 	bx r0
 	.align 2, 0
 .L080DD85C: .4byte 0x0000065C
-
-	.section .text.linkonce.after_npc_wrappers.080DD86C, "ax", %progbits
-
-
-	thumb_func_start func_080DD86C
-func_080DD86C: @ 0x080DD86C
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #7
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
 
 	.section .text.linkonce.after_npc_wrappers.080DD8BC, "ax", %progbits
 
@@ -18021,55 +17710,7 @@ func_080DD9CC: @ 0x080DD9CC
 	bx r0
 	.align 2, 0
 
-	.section .text.linkonce.after_npc_wrappers.080DDC24, "ax", %progbits
-
-
-	thumb_func_start func_080DDC24
-func_080DDC24: @ 0x080DDC24
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #5
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
-
-	thumb_func_start func_080DDC48
-func_080DDC48: @ 0x080DDC48
-	push {r4, r5, lr}
-	sub sp, #0x10
-	adds r4, r0, #0
-	adds r4, #0x54
-	movs r5, #0
-	ldrsh r4, [r4, r5]
-	str r4, [sp]
-	adds r4, r0, #0
-	adds r4, #0x56
-	movs r5, #0
-	ldrsh r4, [r4, r5]
-	str r4, [sp, #4]
-	ldr r4, [r0, #0x68]
-	asrs r4, r4, #0x10
-	str r4, [sp, #8]
-	movs r4, #2
-	str r4, [sp, #0xc]
-	bl DrawActivityNpcSprite
-	add sp, #0x10
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DDC78, "ax", %progbits
 
 	thumb_func_start func_080DDC78
 func_080DDC78: @ 0x080DDC78
@@ -18324,30 +17965,6 @@ func_080DDC78: @ 0x080DDC78
 	pop {r0}
 	bx r0
 
-	.section .text.linkonce.after_npc_wrappers.080DDE74, "ax", %progbits
-
-
-	thumb_func_start func_080DDE74
-func_080DDE74: @ 0x080DDE74
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #4
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
-
 	.section .text.linkonce.after_npc_wrappers.080DDEC4, "ax", %progbits
 
 	thumb_func_start func_080DDEC4
@@ -18387,30 +18004,6 @@ func_080DDEC4: @ 0x080DDEC4
 	bx r0
 	.align 2, 0
 .L080DDF08: .4byte 0x00000806
-
-	.section .text.linkonce.after_npc_wrappers.080DDF18, "ax", %progbits
-
-
-	thumb_func_start func_080DDF18
-func_080DDF18: @ 0x080DDF18
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #3
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
 
 	.section .text.linkonce.after_npc_wrappers.080DDF68, "ax", %progbits
 
@@ -18452,30 +18045,6 @@ func_080DDF68: @ 0x080DDF68
 	.align 2, 0
 .L080DDFAC: .4byte 0x000003DB
 
-	.section .text.linkonce.after_npc_wrappers.080DDFBC, "ax", %progbits
-
-
-	thumb_func_start func_080DDFBC
-func_080DDFBC: @ 0x080DDFBC
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #2
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
-
 	.section .text.linkonce.after_npc_wrappers.080DE00C, "ax", %progbits
 
 	thumb_func_start func_080DE00C
@@ -18513,30 +18082,6 @@ func_080DE00C: @ 0x080DE00C
 	pop {r4, r5}
 	pop {r0}
 	bx r0
-
-	.section .text.linkonce.after_npc_wrappers.080DE05C, "ax", %progbits
-
-
-	thumb_func_start func_080DE05C
-func_080DE05C: @ 0x080DE05C
-	ldrb r3, [r1]
-	movs r2, #0x10
-	rsbs r2, r2, #0
-	ands r2, r3
-	movs r3, #1
-	orrs r2, r3
-	strb r2, [r1]
-	ldr r2, [r0, #0x50]
-	str r2, [r1, #4]
-	adds r2, r0, #0
-	adds r2, #0x54
-	ldrh r2, [r2]
-	strh r2, [r1, #8]
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	bx lr
-	.align 2, 0
 
 	.section .text.linkonce.after_npc_wrappers.080DE0AC, "ax", %progbits
 
@@ -18740,44 +18285,14 @@ func_080DE1B4: @ 0x080DE1B4
 	.align 2, 0
 .L080DE21C: .4byte vtable_unk_080E65E0
 
-	thumb_func_start DestroyGameScriptTextVariables
-DestroyGameScriptTextVariables: @ 0x080DE220
-	push {lr}
-	adds r2, r0, #0
-	ldr r0, .L080DE23C @ =vtable_unk_080E76F8
-	str r0, [r2]
-	movs r0, #1
-	ands r0, r1
-	cmp r0, #0
-	beq .L080DE236
-	adds r0, r2, #0
-	bl __builtin_delete
-.L080DE236:
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080DE23C: .4byte vtable_unk_080E76F8
+	.section .text.linkonce.after_npc_wrappers.080DE240, "ax", %progbits
 .L080DE240:
 	.byte 0x10, 0xB5, 0x88, 0xB0, 0x04, 0x1C, 0x69, 0x46, 0x00, 0x20, 0x08, 0x70, 0x20, 0x70, 0x20, 0x1D
 	.byte 0xF5, 0xF7, 0x6A, 0xFC, 0x20, 0x1C, 0x08, 0xB0, 0x10, 0xBC, 0x02, 0xBC, 0x08, 0x47, 0x00, 0x00
 	.byte 0x00, 0xB5, 0x02, 0x1C, 0x05, 0x48, 0x10, 0x60, 0x01, 0x20, 0x08, 0x40, 0x00, 0x28, 0x02, 0xD0
 	.byte 0x10, 0x1C, 0x22, 0xF7, 0xC9, 0xF9, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00, 0xF8, 0x76, 0x0E, 0x08
 
-	thumb_func_start func_080DE280
-func_080DE280: @ 0x080DE280
-	push {lr}
-	subs r0, #4
-	bl func_080E0908
-	pop {r0}
-	bx r0
-
-	thumb_func_start func_080DE28C
-func_080DE28C: @ 0x080DE28C
-	push {lr}
-	subs r0, #0xc
-	bl func_080E0908
-	pop {r0}
-	bx r0
+	.section .text.linkonce.after_npc_wrappers.080DE298, "ax", %progbits
 
 	thumb_func_start func_080DE298
 func_080DE298: @ 0x080DE298
@@ -28869,13 +28384,7 @@ func_080E3504: @ 0x080E3504
 	.align 2, 0
 .L080E35D8: .4byte vtable_unk_080E5A28
 
-	thumb_func_start func_080E35DC
-func_080E35DC: @ 0x080E35DC
-	push {lr}
-	subs r0, #8
-	bl func_08093308
-	pop {r0}
-	bx r0
+	.section .text.linkonce.after_farm_report.080E35E8, "ax", %progbits
 
 	thumb_func_start func_080E35E8
 func_080E35E8: @ 0x080E35E8
@@ -29048,10 +28557,7 @@ func_080E36B4: @ 0x080E36B4
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_080E3730
-func_080E3730: @ 0x080E3730
-	bx lr
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E3734, "ax", %progbits
 
 	thumb_func_start func_080E3734
 func_080E3734: @ 0x080E3734
@@ -29209,26 +28715,7 @@ func_080E37DC: @ 0x080E37DC
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_080E3858
-func_080E3858: @ 0x080E3858
-	bx lr
-	.align 2, 0
-
-	thumb_func_start func_080E385C
-func_080E385C: @ 0x080E385C
-	push {lr}
-	subs r0, #8
-	bl HardwareContext_GetHeldKeys
-	pop {r1}
-	bx r1
-
-	thumb_func_start func_080E3868
-func_080E3868: @ 0x080E3868
-	push {lr}
-	subs r0, #8
-	bl HardwareContext_GetPressedKeys
-	pop {r1}
-	bx r1
+	.section .text.linkonce.after_farm_report.080E3874, "ax", %progbits
 
 	thumb_func_start func_080E3874
 func_080E3874: @ 0x080E3874
@@ -29324,11 +28811,6 @@ func_080E38E0: @ 0x080E38E0
 .L080E390C:
 	pop {r1}
 	bx r1
-
-	thumb_func_start func_080E3910
-func_080E3910: @ 0x080E3910
-	movs r0, #1
-	bx lr
 
 	.section .text.linkonce.after_farm_report.080E3938, "ax", %progbits
 
@@ -29478,55 +28960,7 @@ func_080E39EC: @ 0x080E39EC
 	pop {r1}
 	bx r1
 
-	.section .text.linkonce.after_farm_report.080E3A50, "ax", %progbits
-
-	thumb_func_start func_080E3A50
-func_080E3A50: @ 0x080E3A50
-	push {lr}
-	bl func_080D0678
-	pop {r1}
-	bx r1
-	.align 2, 0
-
-	thumb_func_start func_080E3A5C
-func_080E3A5C: @ 0x080E3A5C
-	push {lr}
-	adds r0, r1, #0
-	lsls r1, r2, #0x18
-	lsrs r1, r1, #0x18
-	bl Joybus_QueueWordExchange
-	pop {r0}
-	bx r0
-
-	thumb_func_start func_080E3A6C
-func_080E3A6C: @ 0x080E3A6C
-	push {lr}
-	adds r0, r1, #0
-	adds r1, r2, #0
-	adds r2, r3, #0
-	ldr r3, [sp, #4]
-	bl Joybus_QueueBufferExchange
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080E3A80
-func_080E3A80: @ 0x080E3A80
-	push {lr}
-	movs r0, #0
-	bl func_080D0454
-	pop {r0}
-	bx r0
-
-	thumb_func_start func_080E3A8C
-func_080E3A8C: @ 0x080E3A8C
-	push {lr}
-	adds r0, r1, #0
-	adds r1, r2, #0
-	bl SetJoybusHandshakeWords
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E3A9C, "ax", %progbits
 
 	thumb_func_start func_080E3A9C
 func_080E3A9C: @ 0x080E3A9C
@@ -30780,28 +30214,7 @@ func_080E4438: @ 0x080E4438
 	bx r1
 	.align 2, 0
 
-	thumb_func_start func_080E44B8
-func_080E44B8: @ 0x080E44B8
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	adds r0, r5, #4
-	movs r1, #2
-	bl DestroyMapSceneContents
-	ldr r0, .L080E44E0 @ =vtable_unk_080E61A0
-	str r0, [r5]
-	movs r0, #1
-	ands r0, r4
-	cmp r0, #0
-	beq .L080E44D8
-	adds r0, r5, #0
-	bl __builtin_delete
-.L080E44D8:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E44E0: .4byte vtable_unk_080E61A0
+	.section .text.linkonce.after_farm_report.080E44E4, "ax", %progbits
 
 	thumb_func_start func_080E44E4
 func_080E44E4: @ 0x080E44E4
@@ -30826,25 +30239,7 @@ func_080E44E4: @ 0x080E44E4
 	pop {r1}
 	bx r1
 
-	.section .text.linkonce.after_farm_report.080E4544, "ax", %progbits
-
-	thumb_func_start func_080E4544
-func_080E4544: @ 0x080E4544
-	push {lr}
-	adds r2, r0, #0
-	ldr r0, .L080E4560 @ =vtable_unk_080E61A0
-	str r0, [r2]
-	movs r0, #1
-	ands r0, r1
-	cmp r0, #0
-	beq .L080E455A
-	adds r0, r2, #0
-	bl __builtin_delete
-.L080E455A:
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E4560: .4byte vtable_unk_080E61A0
+	.section .text.linkonce.after_farm_report.080E4564, "ax", %progbits
 
 	thumb_func_start func_080E4564
 func_080E4564: @ 0x080E4564
@@ -32533,17 +31928,7 @@ func_080E5324: @ 0x080E5324
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_080E5418
-func_080E5418: @ 0x080E5418
-	push {lr}
-	ldr r0, .L080E5428 @ =gUnk_03000414
-	ldr r0, [r0]
-	ldr r0, [r0]
-	bl HandleMenuBg1ScanlineInterrupt
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E5428: .4byte gUnk_03000414
+	.section .text.linkonce.after_farm_report.080E542C, "ax", %progbits
 
 	thumb_func_start func_080E542C
 func_080E542C: @ 0x080E542C
@@ -32564,7 +31949,7 @@ func_080E542C: @ 0x080E542C
 	str r1, [r5, #8]
 	ldr r0, .L080E5470 @ =vtable_unk_080E8588
 	str r0, [r5, #0xc]
-	ldr r1, .L080E5474 @ =func_080E5418
+	ldr r1, .L080E5474 @ =DispatchMenuScanlineInterrupt
 	movs r0, #2
 	bl Irq_SetHandler
 	str r0, [r5, #0x10]
@@ -32578,7 +31963,7 @@ func_080E542C: @ 0x080E542C
 .L080E5468: .4byte vtable_unk_080E857C
 .L080E546C: .4byte gUnk_03000414
 .L080E5470: .4byte vtable_unk_080E8588
-.L080E5474: .4byte func_080E5418
+.L080E5474: .4byte DispatchMenuScanlineInterrupt
 
 	thumb_func_start func_080E5478
 func_080E5478: @ 0x080E5478
