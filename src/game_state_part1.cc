@@ -2530,13 +2530,18 @@ EC GameStateMapSceneInitView * SECTION(".text.game_state_080175B4") GameStateMap
         u8 * icon = reinterpret_cast<u8 *>(__builtin_new(0x4C));
         InitializeMapSpriteSinglePalette(icon, *scene, 2, 0x1B);
         *reinterpret_cast<void const **>(icon + 0x24) = vtable_unk_080E602C;
-        typedef void (* GameStateTransitionIconLoader)(u16 ** out, void * cell, u16 resource);
+        struct GameStateTransitionIconClip
+        {
+            u16 const * keyframes;
+            u16 length;
+        };
+        typedef void (* GameStateTransitionIconLoader)(GameStateTransitionIconClip * out, void * cell, u16 resource);
         typedef void (* GameStateTransitionIconApplier)(void * target, void * cell, u16 resource);
         void * cell = reinterpret_cast<u8 *>(scene) + 0xDE4;
         void ** methods = *reinterpret_cast<void ***>(cell);
-        u16 * resource;
-        reinterpret_cast<GameStateTransitionIconLoader>(methods[3])(&resource, cell, spec->resource);
-        reinterpret_cast<GameStateTransitionIconApplier>(methods[4])(icon + 0x28, cell, *resource);
+        GameStateTransitionIconClip clip;
+        reinterpret_cast<GameStateTransitionIconLoader>(methods[3])(&clip, cell, spec->resource);
+        reinterpret_cast<GameStateTransitionIconApplier>(methods[4])(icon + 0x28, cell, *clip.keyframes);
         icon[0x48] = spec->kind;
         void * previous = scene->transition_icons[i];
         if (icon != previous && previous != nullptr)
