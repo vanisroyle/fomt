@@ -740,7 +740,7 @@ vtable_unk_080E6708:
 	.incbin "baserom.gba", 0xE6708, 0x8
 	.4byte DestroyReactionSpriteWithAttachedLayers
 	.4byte TickFarmerEffectGraphics
-	.incbin "baserom.gba", 0xE6718, 0x4
+	.4byte DrawFarmerEffectGraphics
 
 	.global vtable_unk_080E671C
 vtable_unk_080E671C:
