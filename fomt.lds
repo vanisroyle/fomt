@@ -1684,7 +1684,7 @@ SECTIONS
         src/g5_drawing.o(.text.g5_080CD4D4);
         src/g5_helpers.o(.text.g5_080CD534);
         src/g5_initialization.o(.text.g5_080CD578);
-        asm/code_080C8360.o(.text.g5_after_080CD578);
+        src/g5_message_display.o(.text.g5_080CD620);
         src/g5_context.o(.text.g5_080CD8A0);
         src/g5_navigation.o(.text.g5_080CD938);
         src/g5_objects.o(.text.g5_080CD950);
@@ -1735,7 +1735,7 @@ SECTIONS
         asm/code_080C8360.o(.text.g5_after_080CFB5C);
         src/g5_map_background_uploads.o(.text.g5_080CFC7C);
         src/g5_field_tiles.o(.text.g5_080CFEA8);
-        asm/code_080C8360.o(.text.g5_after_080CFEA8);
+        src/g5_field_plot_update.o(.text.g5_080CFFC0);
         src/g5_memory.o(.text);
         src/g5_runtime.o(.text.g5_init);
         src/g5_runtime.o(.text.g5_080D035C);
