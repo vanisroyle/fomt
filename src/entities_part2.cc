@@ -8595,7 +8595,7 @@ struct FarmerUpdateGameVTable
     AEntity * (*get_entity)(GameObject * game, u32 slot);
     STRUCT_PAD(0x44, 0xC0);
     u32 (*swing_tile)(GameObject * game, Location const * location);
-    u8 (*hoe_tile)(GameObject * game, Location const * location, u32 level);
+    u8 (*hoe_tile)(GameObject * game, Location const & location, u32 level);
     bool (*use_tool_c8)(GameObject * game, Location const & location, u32 * action);
     u8 (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
     bool (*water_tile)(GameObject * game, Location const & location, u32 level);
@@ -9224,8 +9224,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                             case 2: dx = -dx; break;
                             }
                             GameObject * game = self->game_object;
-                            Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
-                            u8 hit = FARMER_UPDATE_GAME(game)->hoe_tile(game, &location, self->tool_level);
+                            u8 hit = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16)), self->tool_level);
                             self->unk_78 = self->unk_78 || hit;
                         }
                     }
@@ -9236,8 +9235,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     i32 y = i16(self->y_q16 >> 16);
                     AdjustFarmerToolLocation(self, x, y, 16);
                     GameObject * game = self->game_object;
-                    Location location(self->location_map, x, y);
-                    self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_tile(game, &location, self->tool_level);
+                    self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, x, y), self->tool_level);
                     break;
                 }
                 }
