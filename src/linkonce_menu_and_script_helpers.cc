@@ -133,7 +133,7 @@ EC void DestroyMapSpriteResource(void *, u32);
 EC void DestroyPagedPanelDrawCommands(void *, u32);
 EC void RefreshScriptSceneSelection(void *, void *, u32, u32, u32, u32) asm("func_080D7F9C");
 EC void * RetryAllocationWithFailureHandler(u32);
-EC void RebalanceMenuResourceIndex(MenuResourceNode *, MenuResourceNode **) asm("func_080E21E0");
+EC void RebalanceMenuResourceIndex(MenuResourceNode *, MenuResourceNode **);
 EC void DestroyFarmReportBuffers(void *, u32);
 EC void DestroyFarmReportIndexSubtree(MenuResourceIndex *, MenuResourceNode *);
 EC void DestroyClockDisplay(void *, u32);

@@ -134,7 +134,8 @@ EC void ResourceHandles_Destroy(void *, u32);
 EC void TileHandle_Release(void *, u32);
 EC void TileHeapOwner_Destroy(void *, u32);
 EC void TaskNode_Destroy(void *, u32);
-EC void func_080E105C(void *, u32);
+struct MessageCursorTiles;
+EC void DestroyMessageCursorTiles(MessageCursorTiles *, u32);
 EC void TaskList_Destroy(void *, u32);
 EC u8 vtable_unk_080E5A28[];
 EC u8 vtable_unk_080E7868[], vtable_unk_080E7858[], vtable_unk_080E7848[], vtable_unk_080E7838[];
@@ -1043,7 +1044,7 @@ EC SECTION(".text.message_window.0804F69C") void DestroyMessageWindowState(Messa
     TaskNode_Destroy((u8 *) window + 0x148, 2);
     TaskNode_Destroy((u8 *) window + 0x130, 2);
     TaskNode_Destroy((u8 *) window + 0x120, 2);
-    func_080E105C(&window->textCursor, 2);
+    DestroyMessageCursorTiles(reinterpret_cast<MessageCursorTiles *>(&window->textCursor), 2);
     TaskNode_Destroy((u8 *) window + 0xc0, 2);
     u8 * end = (u8 *) window + 0x3c;
     end += *(u32 *) end * 16 + 4;
