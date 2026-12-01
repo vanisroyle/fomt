@@ -5,6 +5,9 @@
 #include "gbasvc.h"
 #include "sprite_animation.hh"
 #include "g5_font.hh"
+#if defined(NONMATCHING) && NONMATCHING != 0
+#include "smart_ptr.hh"
+#endif
 
 struct PACKED MessageWindowFlags
 {
@@ -1835,3 +1838,1033 @@ EC SECTION(".text.festival_results.08051320") void DrawMessageFrame(u16 * inputT
     } while (cursor != edge);
     *cursor = lastRight;
 }
+
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+inline void RecolorMessageGlyphTile(const u32 * source, u32 * destination, u32 foreground, u32 colorDifference)
+{
+    u32 foregroundPattern = foreground & 15;
+    foregroundPattern |= foregroundPattern << 4;
+    foregroundPattern |= foregroundPattern << 8;
+    foregroundPattern |= foregroundPattern << 16;
+    for (u32 scanline = 0; scanline < 8; ++scanline)
+    {
+        u32 packedPixels = source[scanline];
+        // Expand the bit planes into 4bpp colors; the high plane adds an edge shade.
+        u32 lowPlane = packedPixels & 0x11111111;
+        u32 highPlane = (packedPixels >> 1) & 0x11111111;
+        destination[scanline] = foregroundPattern + (lowPlane | highPlane) * colorDifference + highPlane;
+    }
+}
+
+EC SECTION(".text.message_rendering.0804E5AC") u32 DrawMessageGlyphWithColors(MessageTileSize size, void * pixels, u32 x, u32 y, u32 glyph, u32 foreground, u32 background)
+{
+    u32 decodedTiles[4][8];
+    u32 width = Font_DecodeGlyph(decodedTiles, glyph);
+    if (width - 1 > 1) return 0;
+
+    u32 column = x >> 3;
+    u32 row = y >> 3;
+    if (column >= size.width || row >= size.height) return width;
+
+    if (!IsMessageGlyphPixelAligned(x) || !IsMessageGlyphPixelAligned(y))
+    {
+        DrawUnalignedMessageGlyphWithColors(size, pixels, x, y, decodedTiles, foreground, background);
+        return width;
+    }
+
+    u32 colorDifference = background - foreground;
+    RecolorMessageGlyphTile(decodedTiles[0], (u32 *) GetMessageGlyphTilePixels(pixels, size.width, column, row), foreground, colorDifference);
+    if (row + 1 < size.height)
+        RecolorMessageGlyphTile(decodedTiles[2], (u32 *) GetMessageGlyphTilePixels(pixels, size.width, column, row + 1), foreground, colorDifference);
+    if (column + 1 < size.width && width > 1)
+    {
+        RecolorMessageGlyphTile(decodedTiles[1], (u32 *) GetMessageGlyphTilePixels(pixels, size.width, column + 1, row), foreground, colorDifference);
+        if (row + 1 < size.height)
+            RecolorMessageGlyphTile(decodedTiles[3], (u32 *) GetMessageGlyphTilePixels(pixels, size.width, column + 1, row + 1), foreground, colorDifference);
+    }
+    return width;
+}
+
+struct MessageWindowTaskNode
+{
+    void * previous;
+    void * next;
+    void * vtable;
+};
+
+struct MessageWindowTaskList
+{
+    MessageWindowTaskNode node;
+    MessageWindowTaskNode * first;
+    MessageWindowTaskNode sentinel;
+    void * tail;
+};
+
+struct MessageWindowCallbackTask
+{
+    MessageWindowTaskNode node;
+    void * data;
+};
+
+struct MessageWindowGlyphPixels
+{
+    u32 fontPalette;
+    u8 pixels[0x100];
+};
+
+EC void * ResourcePool_Acquire(void *, void *);
+EC void * TilePool_Acquire(void *, void *, u32);
+EC void * TileHeapOwner_Initialize(void *);
+EC u32 TileHandle_Retain(void *, u32);
+EC u32 ResourceHandle_GetIndex(void *, u32);
+EC void ResetMessageScript(void *);
+EC void func_0805E824(void *, void *, u32, u32);
+EC u8 gTaskListVtable[], vtable_unk_080E5BD8[], vtable_unk_080E7898[];
+EC u8 vtable_unk_080E78C0[], vtable_unk_080E7888[], vtable_unk_080E78E0[], vtable_unk_080E7878[];
+EC const u8 gUnk_0872937C[], gUnk_08728320[];
+EC u32 gUnk_080F9F70, gUnk_080F9F74;
+
+struct MessageWindowTileOwner
+{
+    u32 heap;
+    u32 handle;
+
+    MessageWindowTileOwner()
+    {
+        TileHeapOwner_Initialize(this);
+        handle = 0;
+    }
+    MessageWindowTileOwner(void * pool, u32 order)
+    {
+        TilePool_Acquire(this, pool, order);
+    }
+    ~MessageWindowTileOwner()
+    {
+        TileHandle_Release(this, handle);
+        TileHeapOwner_Destroy(this, 2);
+    }
+    MessageWindowTileOwner & operator=(const MessageWindowTileOwner & source)
+    {
+        if (this != &source)
+        {
+            TileHandle_Release(this, handle);
+            handle = TileHandle_Retain(this, source.handle);
+        }
+        return *this;
+    }
+};
+
+struct MessageWindowGlyphStorage
+{
+    SmartPtr<MessageWindowGlyphPixels> buffer;
+    MessageWindowTileOwner tiles;
+    u8 dirty;
+    u8 padding[3];
+
+    MessageWindowGlyphStorage() : buffer(new MessageWindowGlyphPixels), dirty(0) {}
+};
+
+struct MessageWindowGlyphRow
+{
+    MessageWindowGlyphStorage tiles[7];
+};
+
+struct MessageWindowGraphicsCopyTask
+{
+    MessageWindowTaskNode node;
+    void * source;
+    void * destination;
+    u16 tileCount : 14;
+    u16 alternate : 1;
+    u16 masked : 1;
+};
+
+struct MessageWindowGraphicsDrawTask
+{
+    MessageWindowTaskNode node;
+    u32 screenBase : 5;
+    u32 firstTile : 10;
+    u32 palette : 4;
+    u32 fontPalette : 4;
+    u32 reserved : 9;
+};
+
+typedef char MessageWindowGlyphRowSizeCheck[sizeof(MessageWindowGlyphRow) == 0x70 ? 1 : -1];
+typedef char MessageWindowGlyphPixelsSizeCheck[sizeof(MessageWindowGlyphPixels) == 0x104 ? 1 : -1];
+
+inline void InitializeMessageWindowTaskNode(MessageWindowTaskNode * node, void * vtable)
+{
+    node->previous = 0;
+    node->next = 0;
+    node->vtable = vtable;
+}
+
+EC SECTION(".text.message_window.0804F288") MessageWindowState * InitializeMessageWindowState(MessageWindowState * window, u32 layer, u32 screenBase, u32 palette, u32 style, void * tilePool, void * palettePool)
+{
+    u32 firstTile = ((screenBase & 7) << 6) + 20;
+    window->background = (window->background & 0xff800000) | (layer & 3) | ((screenBase & 31) << 2)
+        | (((screenBase >> 3) & 3) << 7) | (firstTile << 9) | ((palette & 15) << 19);
+    window->style = style;
+    window->phase = 0;
+    window->animationFrame = 0;
+    window->instantText = 1;
+    void * paletteOwner = (u8 *) window + 0x10;
+    ResourcePool_Acquire(paletteOwner, palettePool);
+    TilePool_Acquire((u8 *) window + 0x18, tilePool, 2);
+
+    MessageWindowTaskList * tasks = (MessageWindowTaskList *) ((u8 *) window + 0x20);
+    InitializeMessageWindowTaskNode(&tasks->node, gTaskListVtable);
+    tasks->first = &tasks->sentinel;
+    InitializeMessageWindowTaskNode(&tasks->sentinel, vtable_unk_080E5BD8);
+    tasks->sentinel.previous = &tasks->first;
+    tasks->sentinel.next = &tasks->sentinel;
+    tasks->tail = 0;
+    MessageWindowCallbackTask * transferTask = (MessageWindowCallbackTask *) ((u8 *) window + 0xc0);
+    InitializeMessageWindowTaskNode(&transferTask->node, vtable_unk_080E7898);
+    transferTask->data = &tasks->tail;
+
+    MessageTextCursor * cursor = &window->textCursor;
+    cursor->vtable = vtable_unk_080E78C0;
+    cursor->fontPalette = paletteOwner;
+    for (u32 row = 0; row < 3; ++row) cursor->rows[row] = 0;
+    cursor->column = 0;
+    cursor->row = 0;
+    cursor->firstRow = 0;
+    cursor->needsClear = 0;
+    cursor->changed = 0;
+    cursor->printedNonSpace = 0;
+    for (u32 row = 0; row < 3; ++row)
+    {
+        MessageWindowGlyphRow * allocatedRow = new MessageWindowGlyphRow;
+        MessageWindowGlyphRow * oldRow = (MessageWindowGlyphRow *) cursor->rows[row];
+        if (allocatedRow != oldRow) delete oldRow;
+        cursor->rows[row] = (MessageGlyphTile *) allocatedRow;
+        for (u32 column = 0; column < 7; ++column)
+        {
+            MessageWindowGlyphStorage * glyph = &((MessageWindowGlyphRow *) cursor->rows[row])->tiles[column];
+            {
+                MessageWindowTileOwner allocatedTiles(tilePool, 3);
+                glyph->tiles = allocatedTiles;
+            }
+            bool valid = glyph->tiles.handle != 0;
+            if (valid)
+                FillMessageTiles(MessageTileSize(4, 2), glyph->buffer->pixels, 0);
+            glyph->dirty = valid;
+        }
+    }
+    cursor->changed = 1;
+    ResetMessageScript(window->textParser);
+    MessageWindowCallbackTask * completionTask = (MessageWindowCallbackTask *) ((u8 *) window + 0x120);
+    InitializeMessageWindowTaskNode(&completionTask->node, vtable_unk_080E7888);
+    completionTask->data = cursor;
+
+    u32 characterBase = (window->background >> 7) & 3;
+    firstTile = (window->background >> 9) & 1023;
+    MessageWindowGraphicsCopyTask * copyTask = (MessageWindowGraphicsCopyTask *) ((u8 *) window + 0x130);
+    InitializeMessageWindowTaskNode(&copyTask->node, vtable_unk_080E78E0);
+    copyTask->source = (void *) gUnk_080F9F70;
+    copyTask->destination = (void *) (0x06000000 + (characterBase << 14) + (firstTile << 5));
+    copyTask->tileCount = gUnk_080F9F74 >> 5;
+    copyTask->alternate = 0;
+    copyTask->masked = style == 1;
+    u32 mapBase = (window->background >> 2) & 31;
+    firstTile = (window->background >> 9) & 1023;
+    u32 textPalette = (window->background >> 19) & 15;
+    u32 fontPalette = ResourceHandle_GetIndex(paletteOwner, ((u32 *) paletteOwner)[1]);
+    MessageWindowGraphicsDrawTask * drawTask = (MessageWindowGraphicsDrawTask *) ((u8 *) window + 0x148);
+    InitializeMessageWindowTaskNode(&drawTask->node, vtable_unk_080E7878);
+    drawTask->screenBase = mapBase;
+    drawTask->firstTile = firstTile;
+    drawTask->palette = textPalette;
+    drawTask->fontPalette = fontPalette;
+    window->selection = 0;
+    func_0805E6CC((MessagePortraitResources *) ((u8 *) window + 0x160), gUnk_08728208);
+    void * portraitAnimation = (u8 *) window + 0x190;
+    func_0805E6CC((MessagePortraitResources *) portraitAnimation, gUnk_0872937C);
+    func_0805E824((u8 *) window + 0x1c0, portraitAnimation, 0, 0x100);
+    TilePool_Acquire((u8 *) window + 0x1d4, tilePool, 7);
+    window->portraitFlags.visible = 0;
+    window->portraitFlags.dirty = 0;
+    CreateMessagePortraitClips((MessagePortraitClips *) ((u8 *) window + 0x1e4));
+    ResourcePool_Acquire((u8 *) window + 0x1e8, palettePool);
+    window->speakerNameFlags.visible = 0;
+    window->speakerNameFlags.dirty = 0;
+    window->indicatorVisible = 0;
+    void * indicatorAnimation = (u8 *) window + 0x504;
+    func_0805E6CC((MessagePortraitResources *) indicatorAnimation, gUnk_08728320);
+    func_0805E824((u8 *) window + 0x534, indicatorAnimation, 0, 0x100);
+    ResourcePool_Acquire((u8 *) window + 0x548, palettePool);
+    window->inputFlags.buttons = 0x3f;
+    return window;
+}
+
+#else
+
+EC SECTION(".text.message_rendering.0804E5AC") u32 NAKED DrawMessageGlyphWithColors(MessageTileSize, void *, u32, u32, u32, u32, u32)
+{
+    asm_unified(
+        "	push {r4, r5, r6, r7, lr}\n"
+        "	mov r7, sl\n"
+        "	mov r6, sb\n"
+        "	mov r5, r8\n"
+        "	push {r5, r6, r7}\n"
+        "	sub sp, #0xa0\n"
+        "	adds r4, r0, #0\n"
+        "	mov sl, r1\n"
+        "	adds r5, r2, #0\n"
+        "	adds r6, r3, #0\n"
+        "	ldr r1, [sp, #0xc0]\n"
+        "	add r0, sp, #0xc\n"
+        "	bl Font_DecodeGlyph\n"
+        "	str r0, [sp, #0x8c]\n"
+        "	subs r0, #1\n"
+        "	cmp r0, #1\n"
+        "	bls .L0804E5D2\n"
+        "	b .L0804E78C\n"
+        ".L0804E5D2:\n"
+        "	lsrs r0, r5, #3\n"
+        "	mov ip, r0\n"
+        "	lsrs r3, r6, #3\n"
+        "	lsls r0, r4, #0x10\n"
+        "	lsrs r0, r0, #0x10\n"
+        "	mov r8, r0\n"
+        "	lsrs r0, r4, #0x10\n"
+        "	adds r7, r0, #0\n"
+        "	cmp ip, r8\n"
+        "	blo .L0804E5E8\n"
+        "	b .L0804E788\n"
+        ".L0804E5E8:\n"
+        "	cmp r3, r0\n"
+        "	blo .L0804E5EE\n"
+        "	b .L0804E788\n"
+        ".L0804E5EE:\n"
+        "	movs r1, #0\n"
+        "	movs r2, #7\n"
+        "	adds r0, r5, #0\n"
+        "	ands r0, r2\n"
+        "	cmp r0, #0\n"
+        "	bne .L0804E5FC\n"
+        "	movs r1, #1\n"
+        ".L0804E5FC:\n"
+        "	cmp r1, #0\n"
+        "	bne .L0804E602\n"
+        "	b .L0804E770\n"
+        ".L0804E602:\n"
+        "	movs r1, #0\n"
+        "	adds r0, r6, #0\n"
+        "	ands r0, r2\n"
+        "	cmp r0, #0\n"
+        "	bne .L0804E60E\n"
+        "	movs r1, #1\n"
+        ".L0804E60E:\n"
+        "	cmp r1, #0\n"
+        "	bne .L0804E614\n"
+        "	b .L0804E770\n"
+        ".L0804E614:\n"
+        "	movs r1, #0\n"
+        "	mov r0, ip\n"
+        "	adds r0, #1\n"
+        "	cmp r0, r8\n"
+        "	bhs .L0804E620\n"
+        "	movs r1, #1\n"
+        ".L0804E620:\n"
+        "	str r1, [sp, #0x90]\n"
+        "	movs r0, #0\n"
+        "	adds r1, r3, #1\n"
+        "	str r1, [sp, #0x98]\n"
+        "	cmp r1, r7\n"
+        "	bhs .L0804E62E\n"
+        "	movs r0, #1\n"
+        ".L0804E62E:\n"
+        "	str r0, [sp, #0x94]\n"
+        "	mov r0, r8\n"
+        "	muls r0, r3, r0\n"
+        "	adds r3, r0, #0\n"
+        "	mov r1, ip\n"
+        "	adds r2, r3, r1\n"
+        "	lsls r2, r2, #5\n"
+        "	ldr r0, [sp, #0xc8]\n"
+        "	ldr r1, [sp, #0xc4]\n"
+        "	subs r6, r0, r1\n"
+        "	movs r0, #0xf\n"
+        "	ands r0, r1\n"
+        "	lsls r1, r0, #4\n"
+        "	orrs r0, r1\n"
+        "	lsls r1, r0, #8\n"
+        "	orrs r0, r1\n"
+        "	lsls r5, r0, #0x10\n"
+        "	orrs r5, r0\n"
+        "	mov r0, sl\n"
+        "	adds r7, r2, r0\n"
+        "	add r4, sp, #0xc\n"
+        "	add r2, sp, #0x2c\n"
+        "	str r3, [sp, #0x9c]\n"
+        "	mov sb, r6\n"
+        "	cmp r4, r2\n"
+        "	beq .L0804E67C\n"
+        "	ldr r3, .L0804E76C @ =0x11111111\n"
+        ".L0804E664:\n"
+        "	ldm r4!, {r0}\n"
+        "	adds r1, r0, #0\n"
+        "	ands r1, r3\n"
+        "	lsrs r0, r0, #1\n"
+        "	ands r0, r3\n"
+        "	orrs r1, r0\n"
+        "	muls r1, r6, r1\n"
+        "	adds r1, r5, r1\n"
+        "	adds r1, r1, r0\n"
+        "	stm r7!, {r1}\n"
+        "	cmp r4, r2\n"
+        "	bne .L0804E664\n"
+        ".L0804E67C:\n"
+        "	ldr r1, [sp, #0x94]\n"
+        "	cmp r1, #0\n"
+        "	beq .L0804E6C6\n"
+        "	ldr r0, [sp, #0x98]\n"
+        "	mov r2, r8\n"
+        "	muls r2, r0, r2\n"
+        "	add r2, ip\n"
+        "	lsls r2, r2, #5\n"
+        "	mov r7, sb\n"
+        "	movs r0, #0xf\n"
+        "	ldr r1, [sp, #0xc4]\n"
+        "	ands r0, r1\n"
+        "	lsls r1, r0, #4\n"
+        "	orrs r0, r1\n"
+        "	lsls r1, r0, #8\n"
+        "	orrs r0, r1\n"
+        "	lsls r3, r0, #0x10\n"
+        "	orrs r3, r0\n"
+        "	mov r0, sl\n"
+        "	adds r6, r2, r0\n"
+        "	add r2, sp, #0x4c\n"
+        "	add r4, sp, #0x6c\n"
+        "	cmp r2, r4\n"
+        "	beq .L0804E6C6\n"
+        "	ldr r5, .L0804E76C @ =0x11111111\n"
+        ".L0804E6AE:\n"
+        "	ldm r2!, {r0}\n"
+        "	adds r1, r0, #0\n"
+        "	ands r1, r5\n"
+        "	lsrs r0, r0, #1\n"
+        "	ands r0, r5\n"
+        "	orrs r1, r0\n"
+        "	muls r1, r7, r1\n"
+        "	adds r1, r3, r1\n"
+        "	adds r1, r1, r0\n"
+        "	stm r6!, {r1}\n"
+        "	cmp r2, r4\n"
+        "	bne .L0804E6AE\n"
+        ".L0804E6C6:\n"
+        "	ldr r1, [sp, #0x90]\n"
+        "	cmp r1, #0\n"
+        "	beq .L0804E788\n"
+        "	ldr r0, [sp, #0x8c]\n"
+        "	cmp r0, #1\n"
+        "	bls .L0804E788\n"
+        "	ldr r3, [sp, #0x9c]\n"
+        "	add r3, ip\n"
+        "	lsls r0, r3, #5\n"
+        "	mov r1, sl\n"
+        "	adds r3, r0, r1\n"
+        "	mov r7, sb\n"
+        "	movs r0, #0xf\n"
+        "	ldr r1, [sp, #0xc4]\n"
+        "	ands r0, r1\n"
+        "	lsls r1, r0, #4\n"
+        "	orrs r0, r1\n"
+        "	lsls r1, r0, #8\n"
+        "	orrs r0, r1\n"
+        "	lsls r2, r0, #0x10\n"
+        "	orrs r2, r0\n"
+        "	adds r6, r3, #0\n"
+        "	adds r6, #0x20\n"
+        "	add r5, sp, #0x2c\n"
+        "	adds r4, r5, #0\n"
+        "	adds r4, #0x20\n"
+        "	cmp r5, r4\n"
+        "	beq .L0804E718\n"
+        "	ldr r3, .L0804E76C @ =0x11111111\n"
+        ".L0804E700:\n"
+        "	ldm r5!, {r0}\n"
+        "	adds r1, r0, #0\n"
+        "	ands r1, r3\n"
+        "	lsrs r0, r0, #1\n"
+        "	ands r0, r3\n"
+        "	orrs r1, r0\n"
+        "	muls r1, r7, r1\n"
+        "	adds r1, r2, r1\n"
+        "	adds r1, r1, r0\n"
+        "	stm r6!, {r1}\n"
+        "	cmp r5, r4\n"
+        "	bne .L0804E700\n"
+        ".L0804E718:\n"
+        "	ldr r0, [sp, #0x94]\n"
+        "	cmp r0, #0\n"
+        "	beq .L0804E788\n"
+        "	ldr r1, [sp, #0x98]\n"
+        "	mov r0, r8\n"
+        "	muls r0, r1, r0\n"
+        "	mov r1, ip\n"
+        "	adds r2, r1, r0\n"
+        "	lsls r0, r2, #5\n"
+        "	mov r1, sl\n"
+        "	adds r2, r0, r1\n"
+        "	mov r7, sb\n"
+        "	movs r0, #0xf\n"
+        "	ldr r1, [sp, #0xc4]\n"
+        "	ands r0, r1\n"
+        "	lsls r1, r0, #4\n"
+        "	orrs r0, r1\n"
+        "	lsls r1, r0, #8\n"
+        "	orrs r0, r1\n"
+        "	lsls r4, r0, #0x10\n"
+        "	orrs r4, r0\n"
+        "	adds r6, r2, #0\n"
+        "	adds r6, #0x20\n"
+        "	add r3, sp, #0x6c\n"
+        "	add r2, sp, #0x8c\n"
+        "	cmp r3, r2\n"
+        "	beq .L0804E788\n"
+        "	ldr r5, .L0804E76C @ =0x11111111\n"
+        ".L0804E750:\n"
+        "	ldm r3!, {r0}\n"
+        "	adds r1, r0, #0\n"
+        "	ands r1, r5\n"
+        "	lsrs r0, r0, #1\n"
+        "	ands r0, r5\n"
+        "	orrs r1, r0\n"
+        "	muls r1, r7, r1\n"
+        "	adds r1, r4, r1\n"
+        "	adds r1, r1, r0\n"
+        "	stm r6!, {r1}\n"
+        "	cmp r3, r2\n"
+        "	bne .L0804E750\n"
+        "	b .L0804E788\n"
+        "	.align 2, 0\n"
+        ".L0804E76C: .4byte 0x11111111\n"
+        ".L0804E770:\n"
+        "	add r0, sp, #0xc\n"
+        "	str r0, [sp]\n"
+        "	ldr r1, [sp, #0xc4]\n"
+        "	str r1, [sp, #4]\n"
+        "	ldr r0, [sp, #0xc8]\n"
+        "	str r0, [sp, #8]\n"
+        "	adds r0, r4, #0\n"
+        "	mov r1, sl\n"
+        "	adds r2, r5, #0\n"
+        "	adds r3, r6, #0\n"
+        "	bl DrawUnalignedMessageGlyphWithColors\n"
+        ".L0804E788:\n"
+        "	ldr r0, [sp, #0x8c]\n"
+        "	b .L0804E78E\n"
+        ".L0804E78C:\n"
+        "	movs r0, #0\n"
+        ".L0804E78E:\n"
+        "	add sp, #0xa0\n"
+        "	pop {r3, r4, r5}\n"
+        "	mov r8, r3\n"
+        "	mov sb, r4\n"
+        "	mov sl, r5\n"
+        "	pop {r4, r5, r6, r7}\n"
+        "	pop {r1}\n"
+        "	bx r1\n"
+        "	.align 2, 0\n"
+    );
+}
+
+EC NAKED SECTION(".text.message_window.0804F288") MessageWindowState * InitializeMessageWindowState(MessageWindowState *, u32, u32, u32, u32, void *, void *)
+{
+    asm_unified(
+        "	push {r4, r5, r6, r7, lr}\n"
+        "	mov r7, sl\n"
+        "	mov r6, sb\n"
+        "	mov r5, r8\n"
+        "	push {r5, r6, r7}\n"
+        "	sub sp, #0x20\n"
+        "	mov r8, r0\n"
+        "	movs r0, #3\n"
+        "	ands r1, r0\n"
+        "	mov r0, r8\n"
+        "	ldrb r4, [r0]\n"
+        "	movs r0, #4\n"
+        "	rsbs r0, r0, #0\n"
+        "	ands r0, r4\n"
+        "	orrs r0, r1\n"
+        "	movs r4, #0x1f\n"
+        "	adds r1, r2, #0\n"
+        "	ands r1, r4\n"
+        "	lsls r1, r1, #2\n"
+        "	movs r4, #0x7d\n"
+        "	rsbs r4, r4, #0\n"
+        "	ands r0, r4\n"
+        "	orrs r0, r1\n"
+        "	mov r1, r8\n"
+        "	strb r0, [r1]\n"
+        "	lsrs r1, r2, #3\n"
+        "	movs r0, #3\n"
+        "	ands r1, r0\n"
+        "	lsls r1, r1, #7\n"
+        "	mov r0, r8\n"
+        "	ldrh r4, [r0]\n"
+        "	ldr r0, .L0804F64C @ =0xFFFFFE7F\n"
+        "	ands r0, r4\n"
+        "	orrs r0, r1\n"
+        "	mov r1, r8\n"
+        "	strh r0, [r1]\n"
+        "	movs r0, #7\n"
+        "	ands r0, r2\n"
+        "	lsls r0, r0, #6\n"
+        "	adds r0, #0x14\n"
+        "	lsls r0, r0, #9\n"
+        "	ldr r1, [r1]\n"
+        "	ldr r2, .L0804F650 @ =0xFFF801FF\n"
+        "	ands r1, r2\n"
+        "	orrs r1, r0\n"
+        "	mov r2, r8\n"
+        "	str r1, [r2]\n"
+        "	movs r0, #0xf\n"
+        "	ands r3, r0\n"
+        "	lsls r3, r3, #3\n"
+        "	ldrb r1, [r2, #2]\n"
+        "	movs r0, #0x79\n"
+        "	rsbs r0, r0, #0\n"
+        "	ands r0, r1\n"
+        "	orrs r0, r3\n"
+        "	strb r0, [r2, #2]\n"
+        "	ldr r0, [sp, #0x40]\n"
+        "	str r0, [r2, #4]\n"
+        "	movs r4, #0\n"
+        "	str r4, [r2, #8]\n"
+        "	strb r4, [r2, #0xc]\n"
+        "	movs r0, #1\n"
+        "	strb r0, [r2, #0xd]\n"
+        "	mov r5, r8\n"
+        "	adds r5, #0x10\n"
+        "	adds r0, r5, #0\n"
+        "	ldr r1, [sp, #0x48]\n"
+        "	bl ResourcePool_Acquire\n"
+        "	mov r0, r8\n"
+        "	adds r0, #0x18\n"
+        "	ldr r1, [sp, #0x44]\n"
+        "	movs r2, #2\n"
+        "	bl TilePool_Acquire\n"
+        "	mov r2, r8\n"
+        "	adds r2, #0x20\n"
+        "	mov r1, r8\n"
+        "	str r4, [r1, #0x20]\n"
+        "	str r4, [r2, #4]\n"
+        "	ldr r0, .L0804F654 @ =gTaskListVtable\n"
+        "	str r0, [r2, #8]\n"
+        "	adds r1, #0x30\n"
+        "	str r1, [r2, #0xc]\n"
+        "	mov r0, r8\n"
+        "	str r4, [r0, #0x30]\n"
+        "	str r4, [r1, #4]\n"
+        "	ldr r0, .L0804F658 @ =vtable_unk_080E5BD8\n"
+        "	str r0, [r1, #8]\n"
+        "	mov r0, r8\n"
+        "	adds r0, #0x2c\n"
+        "	str r0, [r2, #0x10]\n"
+        "	str r1, [r2, #0x14]\n"
+        "	adds r2, #0x1c\n"
+        "	mov r1, r8\n"
+        "	str r4, [r1, #0x3c]\n"
+        "	adds r0, #0x94\n"
+        "	str r4, [r0]\n"
+        "	str r4, [r0, #4]\n"
+        "	ldr r1, .L0804F65C @ =vtable_unk_080E7898\n"
+        "	str r1, [r0, #8]\n"
+        "	str r2, [r0, #0xc]\n"
+        "	movs r2, #0xd0\n"
+        "	add r2, r8\n"
+        "	mov sl, r2\n"
+        "	ldr r0, .L0804F660 @ =vtable_unk_080E78C0\n"
+        "	str r0, [r2]\n"
+        "	str r5, [r2, #4]\n"
+        "	mov r1, r8\n"
+        "	adds r1, #0xd8\n"
+        "	movs r0, #2\n"
+        "	movs r3, #0\n"
+        "	movs r2, #1\n"
+        "	rsbs r2, r2, #0\n"
+        ".L0804F36C:\n"
+        "	stm r1!, {r3}\n"
+        "	subs r0, #1\n"
+        "	cmp r0, r2\n"
+        "	bne .L0804F36C\n"
+        "	movs r1, #0\n"
+        "	movs r0, #0\n"
+        "	mov r2, sl\n"
+        "	strh r0, [r2, #0x14]\n"
+        "	strh r0, [r2, #0x16]\n"
+        "	strb r1, [r2, #0x18]\n"
+        "	strb r1, [r2, #0x19]\n"
+        "	strb r1, [r2, #0x1a]\n"
+        "	strb r1, [r2, #0x1b]\n"
+        "	movs r4, #0\n"
+        "	mov r0, r8\n"
+        "	adds r0, #0x10\n"
+        "	str r0, [sp, #0x18]\n"
+        "	mov r1, r8\n"
+        "	adds r1, #0xd0\n"
+        "	str r1, [sp, #0x10]\n"
+        "	mov r2, r8\n"
+        "	adds r2, #0xec\n"
+        "	str r2, [sp, #0x14]\n"
+        ".L0804F39A:\n"
+        "	movs r0, #0x70\n"
+        "	bl __builtin_new\n"
+        "	mov sb, r0\n"
+        "	mov r5, sb\n"
+        "	movs r6, #6\n"
+        "	lsls r0, r4, #2\n"
+        "	str r0, [sp, #0xc]\n"
+        "	adds r4, #1\n"
+        "	str r4, [sp, #0x1c]\n"
+        ".L0804F3AE:\n"
+        "	movs r0, #0x82\n"
+        "	lsls r0, r0, #1\n"
+        "	bl __builtin_new\n"
+        "	adds r4, r5, #0\n"
+        "	stm r4!, {r0}\n"
+        "	adds r0, r4, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	movs r1, #0\n"
+        "	str r1, [r4, #4]\n"
+        "	strb r1, [r5, #0xc]\n"
+        "	adds r5, #0x10\n"
+        "	subs r6, #1\n"
+        "	movs r0, #1\n"
+        "	rsbs r0, r0, #0\n"
+        "	cmp r6, r0\n"
+        "	bne .L0804F3AE\n"
+        "	ldr r7, [sp, #0xc]\n"
+        "	add r7, sl\n"
+        "	adds r7, #8\n"
+        "	ldr r6, [r7]\n"
+        "	cmp sb, r6\n"
+        "	beq .L0804F40E\n"
+        "	cmp r6, #0\n"
+        "	beq .L0804F40E\n"
+        "	adds r5, r6, #0\n"
+        "	adds r5, #0x70\n"
+        "	cmp r6, r5\n"
+        "	beq .L0804F408\n"
+        ".L0804F3EA:\n"
+        "	subs r5, #0x10\n"
+        "	adds r4, r5, #4\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl TileHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	movs r1, #2\n"
+        "	bl TileHeapOwner_Destroy\n"
+        "	ldr r0, [r5]\n"
+        "	bl __builtin_delete\n"
+        "	cmp r6, r5\n"
+        "	bne .L0804F3EA\n"
+        ".L0804F408:\n"
+        "	adds r0, r6, #0\n"
+        "	bl __builtin_delete\n"
+        ".L0804F40E:\n"
+        "	mov r2, sb\n"
+        "	str r2, [r7]\n"
+        "	movs r0, #0\n"
+        "	mov sb, r0\n"
+        "	ldr r6, [sp, #0xc]\n"
+        "	add r6, sl\n"
+        "	adds r6, #8\n"
+        "	add r7, sp, #8\n"
+        ".L0804F41E:\n"
+        "	ldr r1, [r6]\n"
+        "	mov r2, sb\n"
+        "	lsls r0, r2, #4\n"
+        "	adds r5, r1, r0\n"
+        "	mov r0, sp\n"
+        "	ldr r1, [sp, #0x44]\n"
+        "	movs r2, #3\n"
+        "	bl TilePool_Acquire\n"
+        "	adds r4, r5, #4\n"
+        "	cmp sp, r4\n"
+        "	beq .L0804F448\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl TileHandle_Release\n"
+        "	ldr r1, [sp, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl TileHandle_Retain\n"
+        "	str r0, [r4, #4]\n"
+        ".L0804F448:\n"
+        "	ldr r1, [sp, #4]\n"
+        "	mov r0, sp\n"
+        "	bl TileHandle_Release\n"
+        "	mov r0, sp\n"
+        "	movs r1, #2\n"
+        "	bl TileHeapOwner_Destroy\n"
+        "	ldr r1, [r4, #4]\n"
+        "	rsbs r0, r1, #0\n"
+        "	orrs r0, r1\n"
+        "	lsrs r0, r0, #0x1f\n"
+        "	cmp r0, #0\n"
+        "	beq .L0804F47A\n"
+        "	ldr r1, [r5]\n"
+        "	movs r0, #4\n"
+        "	movs r2, #2\n"
+        "	strh r0, [r7]\n"
+        "	strh r2, [r7, #2]\n"
+        "	ldr r0, [sp, #8]\n"
+        "	adds r1, #4\n"
+        "	movs r2, #0\n"
+        "	bl FillMessageTiles\n"
+        "	movs r0, #1\n"
+        ".L0804F47A:\n"
+        "	strb r0, [r5, #0xc]\n"
+        "	movs r0, #1\n"
+        "	add sb, r0\n"
+        "	mov r1, sb\n"
+        "	cmp r1, #6\n"
+        "	ble .L0804F41E\n"
+        "	ldr r4, [sp, #0x1c]\n"
+        "	cmp r4, #2\n"
+        "	ble .L0804F39A\n"
+        "	movs r7, #0\n"
+        "	mov r2, sl\n"
+        "	strb r0, [r2, #0x1a]\n"
+        "	ldr r0, [sp, #0x14]\n"
+        "	bl ResetMessageScript\n"
+        "	movs r0, #0x90\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, r8\n"
+        "	str r7, [r0]\n"
+        "	str r7, [r0, #4]\n"
+        "	ldr r1, .L0804F664 @ =vtable_unk_080E7888\n"
+        "	str r1, [r0, #8]\n"
+        "	ldr r1, [sp, #0x10]\n"
+        "	str r1, [r0, #0xc]\n"
+        "	mov r2, r8\n"
+        "	ldrh r0, [r2]\n"
+        "	lsls r0, r0, #0x17\n"
+        "	lsrs r1, r0, #0x1e\n"
+        "	ldr r0, [r2]\n"
+        "	lsls r0, r0, #0xd\n"
+        "	lsrs r5, r0, #0x16\n"
+        "	ldr r0, .L0804F668 @ =gUnk_080F9F74\n"
+        "	ldr r0, [r0]\n"
+        "	lsrs r6, r0, #5\n"
+        "	movs r4, #0\n"
+        "	ldr r0, [sp, #0x40]\n"
+        "	cmp r0, #1\n"
+        "	bne .L0804F4C8\n"
+        "	movs r4, #1\n"
+        ".L0804F4C8:\n"
+        "	movs r2, #0x98\n"
+        "	lsls r2, r2, #1\n"
+        "	add r2, r8\n"
+        "	ldr r0, .L0804F66C @ =gUnk_080F9F70\n"
+        "	ldr r3, [r0]\n"
+        "	lsls r1, r1, #0xe\n"
+        "	lsls r0, r5, #5\n"
+        "	adds r1, r1, r0\n"
+        "	movs r0, #0xc0\n"
+        "	lsls r0, r0, #0x13\n"
+        "	adds r1, r1, r0\n"
+        "	str r7, [r2]\n"
+        "	str r7, [r2, #4]\n"
+        "	ldr r0, .L0804F670 @ =vtable_unk_080E78E0\n"
+        "	str r0, [r2, #8]\n"
+        "	str r3, [r2, #0xc]\n"
+        "	str r1, [r2, #0x10]\n"
+        "	ldr r1, .L0804F674 @ =0x00003FFF\n"
+        "	adds r0, r1, #0\n"
+        "	adds r1, r6, #0\n"
+        "	ands r1, r0\n"
+        "	ldrh r3, [r2, #0x14]\n"
+        "	ldr r0, .L0804F678 @ =0xFFFFC000\n"
+        "	ands r0, r3\n"
+        "	orrs r0, r1\n"
+        "	strh r0, [r2, #0x14]\n"
+        "	ldrb r1, [r2, #0x15]\n"
+        "	movs r0, #0x41\n"
+        "	rsbs r0, r0, #0\n"
+        "	ands r0, r1\n"
+        "	lsls r3, r4, #7\n"
+        "	movs r1, #0x7f\n"
+        "	ands r0, r1\n"
+        "	orrs r0, r3\n"
+        "	strb r0, [r2, #0x15]\n"
+        "	mov r2, r8\n"
+        "	ldrb r6, [r2]\n"
+        "	lsls r6, r6, #0x19\n"
+        "	lsrs r6, r6, #0x1b\n"
+        "	ldr r4, [r2]\n"
+        "	lsls r4, r4, #0xd\n"
+        "	lsrs r4, r4, #0x16\n"
+        "	ldrb r5, [r2, #2]\n"
+        "	lsls r5, r5, #0x19\n"
+        "	lsrs r5, r5, #0x1c\n"
+        "	ldr r0, [sp, #0x18]\n"
+        "	ldr r1, [r0, #4]\n"
+        "	bl ResourceHandle_GetIndex\n"
+        "	movs r3, #0xa4\n"
+        "	lsls r3, r3, #1\n"
+        "	add r3, r8\n"
+        "	str r7, [r3]\n"
+        "	str r7, [r3, #4]\n"
+        "	ldr r1, .L0804F67C @ =vtable_unk_080E7878\n"
+        "	str r1, [r3, #8]\n"
+        "	ldrb r2, [r3, #0xc]\n"
+        "	movs r1, #0x20\n"
+        "	rsbs r1, r1, #0\n"
+        "	ands r1, r2\n"
+        "	orrs r1, r6\n"
+        "	strb r1, [r3, #0xc]\n"
+        "	lsls r4, r4, #5\n"
+        "	ldrh r2, [r3, #0xc]\n"
+        "	ldr r1, .L0804F680 @ =0xFFFF801F\n"
+        "	ands r1, r2\n"
+        "	orrs r1, r4\n"
+        "	strh r1, [r3, #0xc]\n"
+        "	lsls r5, r5, #0xf\n"
+        "	ldr r1, [r3, #0xc]\n"
+        "	ldr r2, .L0804F684 @ =0xFFF87FFF\n"
+        "	ands r1, r2\n"
+        "	orrs r1, r5\n"
+        "	str r1, [r3, #0xc]\n"
+        "	movs r1, #0xf\n"
+        "	ands r0, r1\n"
+        "	lsls r0, r0, #3\n"
+        "	ldrb r2, [r3, #0xe]\n"
+        "	movs r1, #0x79\n"
+        "	rsbs r1, r1, #0\n"
+        "	ands r1, r2\n"
+        "	orrs r1, r0\n"
+        "	strb r1, [r3, #0xe]\n"
+        "	movs r0, #0xac\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, r8\n"
+        "	str r7, [r0]\n"
+        "	movs r0, #0xb0\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, r8\n"
+        "	ldr r1, .L0804F688 @ =gUnk_08728208\n"
+        "	bl func_0805E6CC\n"
+        "	movs r4, #0xc8\n"
+        "	lsls r4, r4, #1\n"
+        "	add r4, r8\n"
+        "	ldr r1, .L0804F68C @ =gUnk_0872937C\n"
+        "	adds r0, r4, #0\n"
+        "	bl func_0805E6CC\n"
+        "	movs r0, #0xe0\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, r8\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	adds r1, r4, #0\n"
+        "	movs r2, #0\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xea\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, r8\n"
+        "	ldr r1, [sp, #0x44]\n"
+        "	movs r2, #7\n"
+        "	bl TilePool_Acquire\n"
+        "	movs r2, #0xee\n"
+        "	lsls r2, r2, #1\n"
+        "	add r2, r8\n"
+        "	ldrb r1, [r2]\n"
+        "	movs r4, #2\n"
+        "	rsbs r4, r4, #0\n"
+        "	adds r0, r4, #0\n"
+        "	ands r0, r1\n"
+        "	movs r5, #3\n"
+        "	rsbs r5, r5, #0\n"
+        "	ands r0, r5\n"
+        "	strb r0, [r2]\n"
+        "	movs r0, #0xf2\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, r8\n"
+        "	bl CreateMessagePortraitClips\n"
+        "	movs r0, #0xf4\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, r8\n"
+        "	ldr r1, [sp, #0x48]\n"
+        "	bl ResourcePool_Acquire\n"
+        "	movs r1, #0xf8\n"
+        "	lsls r1, r1, #1\n"
+        "	add r1, r8\n"
+        "	ldrb r0, [r1]\n"
+        "	ands r4, r0\n"
+        "	ands r4, r5\n"
+        "	strb r4, [r1]\n"
+        "	movs r0, #2\n"
+        "	movs r1, #1\n"
+        "	rsbs r1, r1, #0\n"
+        ".L0804F5F2:\n"
+        "	subs r0, #1\n"
+        "	cmp r0, r1\n"
+        "	bne .L0804F5F2\n"
+        "	movs r1, #0xa0\n"
+        "	lsls r1, r1, #3\n"
+        "	add r1, r8\n"
+        "	movs r0, #0\n"
+        "	strb r0, [r1]\n"
+        "	ldr r4, .L0804F690 @ =0x00000504\n"
+        "	add r4, r8\n"
+        "	ldr r1, .L0804F694 @ =gUnk_08728320\n"
+        "	adds r0, r4, #0\n"
+        "	bl func_0805E6CC\n"
+        "	ldr r0, .L0804F698 @ =0x00000534\n"
+        "	add r0, r8\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	adds r1, r4, #0\n"
+        "	movs r2, #0\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xa9\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, r8\n"
+        "	ldr r1, [sp, #0x48]\n"
+        "	bl ResourcePool_Acquire\n"
+        "	movs r2, #0xaa\n"
+        "	lsls r2, r2, #3\n"
+        "	add r2, r8\n"
+        "	ldrb r0, [r2]\n"
+        "	movs r1, #0x3f\n"
+        "	orrs r0, r1\n"
+        "	strb r0, [r2]\n"
+        "	mov r0, r8\n"
+        "	add sp, #0x20\n"
+        "	pop {r3, r4, r5}\n"
+        "	mov r8, r3\n"
+        "	mov sb, r4\n"
+        "	mov sl, r5\n"
+        "	pop {r4, r5, r6, r7}\n"
+        "	pop {r1}\n"
+        "	bx r1\n"
+        "	.align 2, 0\n"
+        ".L0804F64C: .4byte 0xFFFFFE7F\n"
+        ".L0804F650: .4byte 0xFFF801FF\n"
+        ".L0804F654: .4byte gTaskListVtable\n"
+        ".L0804F658: .4byte vtable_unk_080E5BD8\n"
+        ".L0804F65C: .4byte vtable_unk_080E7898\n"
+        ".L0804F660: .4byte vtable_unk_080E78C0\n"
+        ".L0804F664: .4byte vtable_unk_080E7888\n"
+        ".L0804F668: .4byte gUnk_080F9F74\n"
+        ".L0804F66C: .4byte gUnk_080F9F70\n"
+        ".L0804F670: .4byte vtable_unk_080E78E0\n"
+        ".L0804F674: .4byte 0x00003FFF\n"
+        ".L0804F678: .4byte 0xFFFFC000\n"
+        ".L0804F67C: .4byte vtable_unk_080E7878\n"
+        ".L0804F680: .4byte 0xFFFF801F\n"
+        ".L0804F684: .4byte 0xFFF87FFF\n"
+        ".L0804F688: .4byte gUnk_08728208\n"
+        ".L0804F68C: .4byte gUnk_0872937C\n"
+        ".L0804F690: .4byte 0x00000504\n"
+        ".L0804F694: .4byte gUnk_08728320\n"
+        ".L0804F698: .4byte 0x00000534\n"
+    );
+}
+
+#endif // NONMATCHING
