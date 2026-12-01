@@ -9211,67 +9211,67 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         case 4:
         {
-            if (!indoors)
+            if (indoors)
             {
-                switch (self->tool_level)
-                {
-                case 6:
-                {
-                    GameObject * game = self->game_object;
-                    self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_map(game, self->location_map, self->tool_level);
-                    break;
-                }
-                case 5:
-                    for (i32 row = 0; row <= 8; row++)
-                    {
-                        for (i32 column = 0; column <= 8; column++)
-                        {
-                            i32 dx = column + 1;
-                            i32 dy = row - 4;
-                            switch (self->facing)
-                            {
-                            case 0: { i32 t = dx; dx = dy; dy = t; break; }
-                            case 1: { i32 t = dx; dx = -dy; dy = -t; break; }
-                            case 2: dx = -dx; break;
-                            }
-                            GameObject * game = self->game_object;
-                            u8 hit = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16)), self->tool_level);
-                            self->unk_78 = self->unk_78 || hit;
-                        }
-                    }
-                    break;
-                default:
                 {
                     i32 x = i16(self->x_q16 >> 16);
                     i32 y = i16(self->y_q16 >> 16);
                     AdjustFarmerToolLocation(self, x, y, 16);
                     GameObject * game = self->game_object;
-                    self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, x, y), self->tool_level);
-                    break;
+                    Location location(self->location_map, x, y);
+                    self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_cc(game, &location, &tool_action);
                 }
+                if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
+                {
+                    experience_farmer = self->farmer;
+                    experience_tool = 3;
+                gain_experience:
+                    Farmer::ToolLevel & level = func_0800EB2C(*experience_farmer, experience_tool);
+                    func_0800EF88(level, self->unk_78 ? 100 : 50);
                 }
-                GainFarmerToolExperience(self, 3);
-                self->state = 0;
+            perform_action:
+                FarmerEntity_PerformAction(self, tool_action);
                 return;
             }
+            switch (self->tool_level)
+            {
+            case 6:
+            {
+                GameObject * game = self->game_object;
+                self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_map(game, self->location_map, self->tool_level);
+                break;
+            }
+            case 5:
+                for (i32 row = 0; row <= 8; row++)
+                {
+                    for (i32 column = 0; column <= 8; column++)
+                    {
+                        i32 dx = column + 1;
+                        i32 dy = row - 4;
+                        switch (self->facing)
+                        {
+                        case 0: { i32 t = dx; dx = dy; dy = t; break; }
+                        case 1: { i32 t = dx; dx = -dy; dy = -t; break; }
+                        case 2: dx = -dx; break;
+                        }
+                        GameObject * game = self->game_object;
+                        u8 hit = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16)), self->tool_level);
+                        self->unk_78 = self->unk_78 || hit;
+                    }
+                }
+                break;
+            default:
             {
                 i32 x = i16(self->x_q16 >> 16);
                 i32 y = i16(self->y_q16 >> 16);
                 AdjustFarmerToolLocation(self, x, y, 16);
                 GameObject * game = self->game_object;
-                Location location(self->location_map, x, y);
-                self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_cc(game, &location, &tool_action);
+                self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_tile(game, Location(self->location_map, x, y), self->tool_level);
+                break;
             }
-            if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
-            {
-                experience_farmer = self->farmer;
-                experience_tool = 3;
-            gain_experience:
-                Farmer::ToolLevel & level = func_0800EB2C(*experience_farmer, experience_tool);
-                func_0800EF88(level, self->unk_78 ? 100 : 50);
             }
-        perform_action:
-            FarmerEntity_PerformAction(self, tool_action);
+            GainFarmerToolExperience(self, 3);
+            self->state = 0;
             return;
         }
         case 5:
