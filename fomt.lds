@@ -1640,6 +1640,7 @@ SECTIONS
         src/g5_inventory_display.o(.text.g5_080C85A0);
         src/g5_inventory_input.o(.text.g5_080C9020);
         asm/code_080C8360.o(.text.g5_after_080C9020);
+        src/g5_inventory_render.o(.text.g5_080C96C4);
         src/g5_encoding.o(.text.g5_080CA6F4);
         asm/code_080C8360.o(.text.g5_after_080CA6F4);
         src/g5_quantity_initialization.o(.text.g5_080CA770);
