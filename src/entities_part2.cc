@@ -4010,8 +4010,37 @@ EC void DrawFarmerEffectGraphics(FarmerEffectGraphics * graphics, ItemDisplayRen
         if ((motion->z_speed >> 16) > 15 && (static_cast<i32>(map) > 8 || region == 1))
             priority = 1;
 
-        DrawFarmerEffectSprite(reinterpret_cast<FarmerEffectSprite *>(reinterpret_cast<u8 *>(graphics) + 0x8C), &resources,
-            screen_x, screen_y, (priority << 2) | priority | (priority << 4) | (priority << 6), sort_y, &frame);
+        FarmerEffectSprite * sprite = reinterpret_cast<FarmerEffectSprite *>(reinterpret_cast<u8 *>(graphics) + 0x8C);
+        ItemDisplayResources const * sprite_resources = &resources;
+        u32 priorities = (priority << 2) | priority | (priority << 4) | (priority << 6);
+        ItemDisplaySpriteSource const * source = reinterpret_cast<ItemDisplaySpriteSource const *>(graphics->icon_animator.source);
+        source->table->get_frame(&frame, source,
+            *reinterpret_cast<u16 const *>(&graphics->icon_animator.clip.keyframes[graphics->icon_animator.keyframe]));
+
+        u32 queued;
+        i32 handle = sprite->tile_handle;
+        if ((-handle | handle) < 0)
+        {
+            register FarmerEffectQueueCall enqueue asm("r4") = QueueFarmerEffectFrame;
+            queued = enqueue(sprite_resources->sprite_queue, screen_x, screen_y, priorities, sort_y, frame, sprite->sprite_resources,
+                sprite->base_tile, sprite->palettes);
+        }
+        else
+            queued = 0;
+
+        if (queued && sprite->frame_upload_pending)
+        {
+            G1MapSpriteResource * resource = reinterpret_cast<G1MapSpriteResource *>(sprite);
+            QueueItemDisplayTileUpload(resource, sprite_resources->tile_uploads, reinterpret_cast<G1MapResourceData const *>(&frame.tileBytes));
+            if (sprite->force_palette_upload)
+                LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&frame.paletteBytes), 1);
+            else if (!sprite->palette_uploaded)
+            {
+                LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&frame.paletteBytes), 1);
+                sprite->palette_uploaded = 1;
+            }
+            sprite->frame_upload_pending = 0;
+        }
     }
 
     for (u32 i = 0; i < 6; i++)
