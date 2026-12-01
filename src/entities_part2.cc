@@ -8923,8 +8923,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             }
             case HeldItem::KIND_3:
             {
+                Chicken * chicken;
                 u32 chicken_index = func_0800F344(held);
-                Chicken * chicken = reinterpret_cast<Coop *>(reinterpret_cast<u8 *>(self->game_state) + 0x410)->GetChicken(chicken_index);
+                chicken = reinterpret_cast<Coop *>(reinterpret_cast<u8 *>(self->game_state) + 0x410)->GetChicken(chicken_index);
                 func_0800F390(&self->farmer->unk_54);
                 chicken->SetLocation(ActorLocation(Location(self->location_map, x, y), 0));
                 u32 first_talk = !chicken->HasBeenTalkedTo();
