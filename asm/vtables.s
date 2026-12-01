@@ -161,7 +161,9 @@ gTaskNodeVtable:
 
 	.global gGameSceneVtable
 gGameSceneVtable:
-	.incbin "baserom.gba", 0xE5BF8, 0x10
+	.incbin "baserom.gba", 0xE5BF8, 0x8
+	.4byte GameScene_Destroy
+	.4byte GameScene_RunScript
 
 	.global vtable_unk_080E5C08
 vtable_unk_080E5C08:
@@ -178,7 +180,7 @@ vtable_unk_080E5C14:
 vtable_unk_080E5C24:
 	.incbin "baserom.gba", 0xE5C24, 0x8
 	.4byte DestroyGameStateModeFlagSceneAction
-	.incbin "baserom.gba", 0xE5C30, 0x4
+	.4byte func_080DB238
 
 	.global vtable_unk_080E5C34
 vtable_unk_080E5C34:
@@ -392,7 +394,9 @@ vtable_unk_080E5E54:
 
 	.global vtable_unk_080E5E64
 vtable_unk_080E5E64:
-	.incbin "baserom.gba", 0xE5E64, 0x10
+	.incbin "baserom.gba", 0xE5E64, 0x8
+	.4byte GameScript_Destroy
+	.4byte GameScript_RunRuntime
 
 	.global vtable_unk_080E5E74
 vtable_unk_080E5E74:
@@ -537,35 +541,118 @@ vtable_unk_080E61A0:
 
 	.global vtable_unk_080E6284
 vtable_unk_080E6284:
-	.incbin "baserom.gba", 0xE6284, 0x8C
+	.incbin "baserom.gba", 0xE6284, 0xC
+	.4byte AEntity_GetStandardCollisionBox
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.incbin "baserom.gba", 0xE629C, 0x4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.incbin "baserom.gba", 0xE62B4, 0x4
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.incbin "baserom.gba", 0xE62C0, 0x50
 
 	.global vtable_unk_080E6310
 vtable_unk_080E6310:
-	.incbin "baserom.gba", 0xE6310, 0x8C
+	.incbin "baserom.gba", 0xE6310, 0xC
+	.4byte AEntity_GetStandardCollisionBox
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.incbin "baserom.gba", 0xE6328, 0x4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.incbin "baserom.gba", 0xE6340, 0x4
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.incbin "baserom.gba", 0xE634C, 0x50
 
 	.global vtable_unk_080E639C
 vtable_unk_080E639C:
-	.incbin "baserom.gba", 0xE639C, 0x8C
+	.incbin "baserom.gba", 0xE639C, 0x10
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.incbin "baserom.gba", 0xE63B4, 0x4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.incbin "baserom.gba", 0xE63C8, 0x8
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.4byte func_080202C4
+	.4byte func_080202C8
+	.incbin "baserom.gba", 0xE63E0, 0x48
 
 	.global vtable_unk_080E6428
 vtable_unk_080E6428:
-	.incbin "baserom.gba", 0xE6428, 0x8C
+	.incbin "baserom.gba", 0xE6428, 0xC
+	.4byte AEntity_GetStandardCollisionBox
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.incbin "baserom.gba", 0xE6440, 0x4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.incbin "baserom.gba", 0xE6454, 0x8
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.4byte func_080202C4
+	.incbin "baserom.gba", 0xE6468, 0x4C
 
 	.global vtable_unk_080E64B4
 vtable_unk_080E64B4:
 	.incbin "baserom.gba", 0xE64B4, 0x8
 	.4byte DestroyTwoLayerReactionSprite
-	.incbin "baserom.gba", 0xE64C0, 0x8
+	.4byte UpdateSideActorAnimationLayers
+	.incbin "baserom.gba", 0xE64C4, 0x4
 
 	.global vtable_unk_080E64C8
 vtable_unk_080E64C8:
-	.incbin "baserom.gba", 0xE64C8, 0x8C
+	.incbin "baserom.gba", 0xE64C8, 0xC
+	.4byte DogEntity_GetCollisionBox
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.incbin "baserom.gba", 0xE64E0, 0x4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.incbin "baserom.gba", 0xE64F4, 0x8
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.4byte func_080202C4
+	.4byte func_080202C8
+	.4byte DogEntity_IsBehaviorOverrideInactive
+	.incbin "baserom.gba", 0xE6510, 0x40
+	.4byte DogEntity_ResetBehavior
 
 	.global __vt_15Entity_080E6554
 __vt_15Entity_080E6554:
 	.incbin "baserom.gba", 0xE6554, 0x8
 	.4byte DestroyBaseNpcGraphicsOwner
-	.incbin "baserom.gba", 0xE6560, 0x80
+	.4byte AEntity_GetStandardCollisionBox
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.incbin "baserom.gba", 0xE656C, 0x4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.incbin "baserom.gba", 0xE6584, 0x4
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.4byte func_080202C4
+	.4byte func_080202C8
+	.incbin "baserom.gba", 0xE6598, 0x48
 
 	.global vtable_unk_080E65E0
 vtable_unk_080E65E0:
@@ -577,20 +664,76 @@ vtable_unk_080E65E0:
 vtable_unk_080E65F4:
 	.incbin "baserom.gba", 0xE65F4, 0x8
 	.4byte DestroyItemDisplayNpcGraphicsOwner
-	.incbin "baserom.gba", 0xE6600, 0x3C
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte UpdateSideEntitySprite
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte TickItemDisplayEntity
+	.4byte NewItemDisplayGraphics
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.4byte IsItemDisplayActive
+	.4byte ShowItemDisplayToolIcon
+	.4byte ShowItemDisplayIcon
 	.4byte BeginItemDisplayThrow
-	.incbin "baserom.gba", 0xE6640, 0x4
+	.4byte BeginItemDisplayStateTwo
 
 	.global vtable_unk_080E6644
 vtable_unk_080E6644:
 	.incbin "baserom.gba", 0xE6644, 0x8
 	.4byte DestroyLayeredReactionSprite
-	.incbin "baserom.gba", 0xE6650, 0x4
+	.4byte TickItemDisplayIcon
 	.4byte DrawItemDisplayGraphics
 
 	.global vtable_unk_080E6658
 vtable_unk_080E6658:
-	.incbin "baserom.gba", 0xE6658, 0xB0
+	.incbin "baserom.gba", 0xE6658, 0x8
+	.4byte FarmerEntity_Destroy
+	.4byte FarmerEntity_GetCollisionBox
+	.4byte func_08024BE8
+	.4byte vfunc_14__7AEntity
+	.4byte func_08024CD0
+	.4byte vfunc_1C__7AEntityUi
+	.4byte FarmerEntity_EnableAndClearEffect
+	.4byte FarmerEntity_DisableAndClearEffect
+	.4byte vfunc_28__C7AEntity
+	.4byte func_08025018
+	.4byte FarmerEntity_CreateSprite
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.4byte HasFarmerConsumeAnimation
+	.4byte IsFarmerState7Or45
+	.4byte IsFarmerToolActionFinished
+	.4byte FarmerEntity_TryShipHeldItems
+	.4byte func_08028644
+	.4byte func_08028B50
+	.4byte FarmerEntity_ClearHeldItem
+	.4byte BeginFarmerEatingAnimation
+	.4byte FarmerEntity_TryLiftRucksackItem
+	.4byte TryStartFarmerObjectLift
+	.4byte FarmerEntity_ChangeStaminaAndFatigue
+	.4byte FarmerEntity_StartHeldItemAnimation
+	.4byte ResetFarmerItemDisplayAnimation
+	.4byte BeginFarmerHeldItemThrow
+	.4byte BeginFarmerToolDisplayAnimation
+	.4byte GetFarmerTargetCowSlot
+	.4byte func_0802634C
+	.4byte FarmerEntity_ConsumePowerBerry
+	.4byte GetFarmerLastDiscardedItemKind
+	.4byte GetFarmerLastDiscardedItemId
+	.4byte WasFarmerDiscardedItemSpecial
+	.4byte GetFarmerHeldItemAnimation
+	.4byte IsFarmerIdleThisFrame
+	.4byte FarmerEntity_IsExhaustionAnimationPending
+	.4byte SetFarmerUpdatePaused
+	.4byte IsFarmerUpdatePaused
+	.4byte FarmerEntity_ResetAction
+	.4byte func_08024C88
+	.4byte FarmerEntity_ClearAction
 
 	.global vtable_unk_080E6708
 vtable_unk_080E6708:
@@ -603,13 +746,37 @@ vtable_unk_080E6708:
 vtable_unk_080E671C:
 	.incbin "baserom.gba", 0xE671C, 0x8
 	.4byte DestroyFarmerEffectNpcGraphicsOwner
-	.incbin "baserom.gba", 0xE6728, 0x44
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte UpdateSideEntitySprite
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.incbin "baserom.gba", 0xE674C, 0x4
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.incbin "baserom.gba", 0xE6758, 0x14
 
 	.global vtable_unk_080E676C
 vtable_unk_080E676C:
 	.incbin "baserom.gba", 0xE676C, 0x8
 	.4byte DestroyAlternateFarmerEffectNpcGraphicsOwner
-	.incbin "baserom.gba", 0xE6778, 0xA4
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte UpdateSideEntitySprite
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.incbin "baserom.gba", 0xE679C, 0x4
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.incbin "baserom.gba", 0xE67A8, 0x74
 
 	.global vtable_unk_080E681C
 vtable_unk_080E681C:
@@ -618,353 +785,976 @@ vtable_unk_080E681C:
 
 	.global vtable_unk_080E6828
 vtable_unk_080E6828:
-	.incbin "baserom.gba", 0xE6828, 0x3C
+	.incbin "baserom.gba", 0xE6828, 0x8
+	.4byte DestroyRecordedSideActor
+	.4byte GetRecordedActorBounds
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte UpdateSideEntitySprite
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateRecordedSideActorSprite
+	.4byte GetRecordedSideActorValue
+	.4byte SetRecordedSideActorValue
 
 	.global vtable_unk_080E6864
 vtable_unk_080E6864:
 	.incbin "baserom.gba", 0xE6864, 0x8
 	.4byte DestroyTwoLayerReactionSpriteWithTileCopy
-	.incbin "baserom.gba", 0xE6870, 0x8
+	.4byte UpdateSideActorAnimationLayers
+	.4byte DrawSpriteWorkerLayers
 
 	.global __vt_12AActorEntity
 __vt_12AActorEntity:
 	.incbin "baserom.gba", 0xE6878, 0x8
 	.4byte DestroyTileCopyNpcGraphicsOwner
-	.incbin "baserom.gba", 0xE6884, 0x30
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte UpdateSideEntitySprite
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.incbin "baserom.gba", 0xE68A8, 0x4
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
 
 	.global vtable_unk_080E68B4
 vtable_unk_080E68B4:
 	.incbin "baserom.gba", 0xE68B4, 0x8
 	.4byte DestroyAlternateTwoLayerReactionSprite
-	.incbin "baserom.gba", 0xE68C0, 0x8
+	.4byte UpdateSideActorAnimationLayers
+	.4byte DrawSpriteWorkerLayers
 
 	.global vtable_unk_080E68C8
 vtable_unk_080E68C8:
-	.incbin "baserom.gba", 0xE68C8, 0x3C
+	.incbin "baserom.gba", 0xE68C8, 0x8
+	.4byte DestroySpriteWorker
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte RefreshSpriteWorkerRecord
+	.4byte UpdateSpriteWorkerState
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte ResumeSpriteWorker
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateSpriteWorkerSprite
+	.4byte GetSpriteWorkerBaseAnimation
+	.4byte SideActorIdleNoOp
 
 	.global vtable_unk_080E6904
 vtable_unk_080E6904:
 	.incbin "baserom.gba", 0xE6904, 0x8
 	.4byte DestroyThreeLayerReactionSprite
-	.incbin "baserom.gba", 0xE6910, 0x8
+	.4byte UpdateSpriteWorkerEffect
+	.4byte DrawSpriteWorkerEffectLayer
 
 	.global vtable_unk_080E6918
 vtable_unk_080E6918:
 	.incbin "baserom.gba", 0xE6918, 0x8
 	.4byte DestroyScheduledNpcFromBase
-	.incbin "baserom.gba", 0xE6924, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte UpdateArrivalReactionAnimation
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateArrivalReactionSprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshArrivalReactionNpc
 
 	.global vtable_unk_080E6958
 vtable_unk_080E6958:
 	.incbin "baserom.gba", 0xE6958, 0x8
 	.4byte DestroyAlternateScheduledNpcFromBase
-	.incbin "baserom.gba", 0xE6964, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpc34Sprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6998
 vtable_unk_080E6998:
 	.incbin "baserom.gba", 0xE6998, 0x8
 	.4byte DestroyUnscheduledNpcThree
-	.incbin "baserom.gba", 0xE69A4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite26
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E69D8
 vtable_unk_080E69D8:
 	.incbin "baserom.gba", 0xE69D8, 0x8
 	.4byte DestroyUnscheduledNpcTwo
-	.incbin "baserom.gba", 0xE69E4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite25
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6A18
 vtable_unk_080E6A18:
 	.incbin "baserom.gba", 0xE6A18, 0x8
 	.4byte DestroyUnscheduledNpcOne
-	.incbin "baserom.gba", 0xE6A24, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite24
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6A58
 vtable_unk_080E6A58:
 	.incbin "baserom.gba", 0xE6A58, 0x8
 	.4byte DestroyScheduledNpc30
-	.incbin "baserom.gba", 0xE6A64, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite23
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6A98
 vtable_unk_080E6A98:
 	.incbin "baserom.gba", 0xE6A98, 0x8
 	.4byte DestroyScheduledNpc29
-	.incbin "baserom.gba", 0xE6AA4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte UpdateNpcNorthernArrival
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite22
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshNpcNorthernArrival
 
 	.global vtable_unk_080E6AD8
 vtable_unk_080E6AD8:
 	.incbin "baserom.gba", 0xE6AD8, 0x8
 	.4byte DestroyCarpenterNpc
-	.incbin "baserom.gba", 0xE6AE4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateCarpenterSprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshCarpenterNpc
 
 	.global vtable_unk_080E6B18
 vtable_unk_080E6B18:
 	.incbin "baserom.gba", 0xE6B18, 0x8
 	.4byte DestroyScheduledNpc27
-	.incbin "baserom.gba", 0xE6B24, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite21
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6B58
 vtable_unk_080E6B58:
 	.incbin "baserom.gba", 0xE6B58, 0x8
 	.4byte DestroyScheduledNpc26
-	.incbin "baserom.gba", 0xE6B64, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcVariantSixSprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshScheduledNpcVariantSix
 
 	.global vtable_unk_080E6B98
 vtable_unk_080E6B98:
 	.incbin "baserom.gba", 0xE6B98, 0x8
 	.4byte DestroyScheduledNpc25
-	.incbin "baserom.gba", 0xE6BA4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite20
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6BD8
 vtable_unk_080E6BD8:
 	.incbin "baserom.gba", 0xE6BD8, 0x8
 	.4byte DestroyScheduledNpc24
-	.incbin "baserom.gba", 0xE6BE4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite19
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6C18
 vtable_unk_080E6C18:
 	.incbin "baserom.gba", 0xE6C18, 0x8
 	.4byte DestroyScheduledNpc23
-	.incbin "baserom.gba", 0xE6C24, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcVariantFiveSprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshScheduledNpcVariantFive
 
 	.global vtable_unk_080E6C58
 vtable_unk_080E6C58:
 	.incbin "baserom.gba", 0xE6C58, 0x8
 	.4byte DestroyScheduledNpc22
-	.incbin "baserom.gba", 0xE6C64, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite18
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6C98
 vtable_unk_080E6C98:
 	.incbin "baserom.gba", 0xE6C98, 0x8
 	.4byte DestroyScheduledNpc21
-	.incbin "baserom.gba", 0xE6CA4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcVariantFourSprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshScheduledNpcVariantFour
 
 	.global vtable_unk_080E6CD8
 vtable_unk_080E6CD8:
 	.incbin "baserom.gba", 0xE6CD8, 0x8
 	.4byte DestroyScheduledNpc20
-	.incbin "baserom.gba", 0xE6CE4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite17
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6D18
 vtable_unk_080E6D18:
 	.incbin "baserom.gba", 0xE6D18, 0x8
 	.4byte DestroyScheduledNpc19
-	.incbin "baserom.gba", 0xE6D24, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcVariantThreeSprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshScheduledNpcVariantThree
 
 	.global vtable_unk_080E6D58
 vtable_unk_080E6D58:
 	.incbin "baserom.gba", 0xE6D58, 0x8
 	.4byte DestroyScheduledNpc18
-	.incbin "baserom.gba", 0xE6D64, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite16
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6D98
 vtable_unk_080E6D98:
 	.incbin "baserom.gba", 0xE6D98, 0x8
 	.4byte DestroyScheduledNpc17
-	.incbin "baserom.gba", 0xE6DA4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite15
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6DD8
 vtable_unk_080E6DD8:
 	.incbin "baserom.gba", 0xE6DD8, 0x8
 	.4byte DestroyScheduledNpc16
-	.incbin "baserom.gba", 0xE6DE4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite14
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6E18
 vtable_unk_080E6E18:
 	.incbin "baserom.gba", 0xE6E18, 0x8
 	.4byte DestroyScheduledNpc15
-	.incbin "baserom.gba", 0xE6E24, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite13
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6E58
 vtable_unk_080E6E58:
 	.incbin "baserom.gba", 0xE6E58, 0x8
 	.4byte DestroyScheduledNpc14
-	.incbin "baserom.gba", 0xE6E64, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite12
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6E98
 vtable_unk_080E6E98:
 	.incbin "baserom.gba", 0xE6E98, 0x8
 	.4byte DestroyScheduledNpc13
-	.incbin "baserom.gba", 0xE6EA4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite11
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6ED8
 vtable_unk_080E6ED8:
 	.incbin "baserom.gba", 0xE6ED8, 0x8
 	.4byte DestroyScheduledNpc12
-	.incbin "baserom.gba", 0xE6EE4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcVariantTwoSprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshScheduledNpcVariantTwo
 
 	.global vtable_unk_080E6F18
 vtable_unk_080E6F18:
 	.incbin "baserom.gba", 0xE6F18, 0x8
 	.4byte DestroyScheduledNpc11
-	.incbin "baserom.gba", 0xE6F24, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite10
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6F58
 vtable_unk_080E6F58:
 	.incbin "baserom.gba", 0xE6F58, 0x8
 	.4byte DestroyScheduledNpc10
-	.incbin "baserom.gba", 0xE6F64, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite09
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6F98
 vtable_unk_080E6F98:
 	.incbin "baserom.gba", 0xE6F98, 0x8
 	.4byte DestroyScheduledNpc09
-	.incbin "baserom.gba", 0xE6FA4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite08
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E6FD8
 vtable_unk_080E6FD8:
 	.incbin "baserom.gba", 0xE6FD8, 0x8
 	.4byte DestroyScheduledNpc08
-	.incbin "baserom.gba", 0xE6FE4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite07
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E7018
 vtable_unk_080E7018:
 	.incbin "baserom.gba", 0xE7018, 0x8
 	.4byte DestroyScheduledNpc07
-	.incbin "baserom.gba", 0xE7024, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite06
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E7058
 vtable_unk_080E7058:
 	.incbin "baserom.gba", 0xE7058, 0x8
 	.4byte DestroyScheduledNpc06
-	.incbin "baserom.gba", 0xE7064, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite05
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E7098
 vtable_unk_080E7098:
 	.incbin "baserom.gba", 0xE7098, 0x8
 	.4byte DestroyScheduledNpc05
-	.incbin "baserom.gba", 0xE70A4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite04
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E70D8
 vtable_unk_080E70D8:
 	.incbin "baserom.gba", 0xE70D8, 0x8
 	.4byte DestroyScheduledNpc04
-	.incbin "baserom.gba", 0xE70E4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite03
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E7118
 vtable_unk_080E7118:
 	.incbin "baserom.gba", 0xE7118, 0x8
 	.4byte DestroyScheduledNpc03
-	.incbin "baserom.gba", 0xE7124, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcVariantOneSprite
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte RefreshScheduledNpcVariantOne
 
 	.global vtable_unk_080E7158
 vtable_unk_080E7158:
 	.incbin "baserom.gba", 0xE7158, 0x8
 	.4byte DestroyScheduledNpc02
-	.incbin "baserom.gba", 0xE7164, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite02
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E7198
 vtable_unk_080E7198:
 	.incbin "baserom.gba", 0xE7198, 0x8
 	.4byte DestroyScheduledNpc01
-	.incbin "baserom.gba", 0xE71A4, 0x34
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateScheduledNpcSprite01
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global __vt_10ANpcEntity
 __vt_10ANpcEntity:
-	.incbin "baserom.gba", 0xE71D8, 0x40
+	.incbin "baserom.gba", 0xE71D8, 0x8
+	.4byte _._10ANpcEntity
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte func_08034E8C
+	.4byte func_08034EB4
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte func_08034EA0
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.incbin "baserom.gba", 0xE7208, 0x4
+	.4byte func_08034EE0
+	.4byte func_08034EF8
+	.4byte func_08034F00
 
 	.global vtable_unk_080E7218
 vtable_unk_080E7218:
 	.incbin "baserom.gba", 0xE7218, 0x8
 	.4byte DestroyMovingNpcVariantSix
-	.incbin "baserom.gba", 0xE7224, 0x38
+	.4byte GetMovingNpcBounds
+	.4byte ActivateMovingNpc
+	.4byte ResetMovingNpcVisibility
+	.4byte UpdateMovingNpcCollisionState
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateNpcVariantFourSprite
+	.4byte GetMovingNpcAnimation
+	.4byte SideActorIdleNoOp
+	.4byte ResetNpcVariantFourLocation
+	.4byte ChooseNpcVariantFourMovement
 
 	.global vtable_unk_080E725C
 vtable_unk_080E725C:
 	.incbin "baserom.gba", 0xE725C, 0x8
 	.4byte DestroyMovingNpcVariantSeven
-	.incbin "baserom.gba", 0xE7268, 0x38
+	.4byte GetMovingNpcBounds
+	.4byte ActivateMovingNpc
+	.4byte ResetMovingNpcVisibility
+	.4byte UpdateMovingNpcCollisionState
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateNpcVariantThreeSprite
+	.4byte GetMovingNpcAnimation
+	.4byte SideActorIdleNoOp
+	.4byte ResetNpcVariantThreeLocation
+	.4byte ChooseNpcVariantThreeMovement
 
 	.global vtable_unk_080E72A0
 vtable_unk_080E72A0:
 	.incbin "baserom.gba", 0xE72A0, 0x8
 	.4byte DestroyDirectedMovingNpcOne
-	.incbin "baserom.gba", 0xE72AC, 0x38
+	.4byte GetMovingNpcBounds
+	.4byte ActivateMovingNpc
+	.4byte ResetMovingNpcVisibility
+	.4byte UpdateMovingNpcCollisionState
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateNpcVariantTwoSprite
+	.4byte GetMovingNpcAnimation
+	.4byte SideActorIdleNoOp
+	.4byte RefreshVariantTwoNpcSchedule
+	.4byte ChooseNpcVariantTwoMovement
 
 	.global vtable_unk_080E72E4
 vtable_unk_080E72E4:
 	.incbin "baserom.gba", 0xE72E4, 0x8
 	.4byte DestroyDirectedMovingNpcTwo
-	.incbin "baserom.gba", 0xE72F0, 0x38
+	.4byte GetMovingNpcBounds
+	.4byte ActivateMovingNpc
+	.4byte ResetMovingNpcVisibility
+	.4byte UpdateMovingNpcCollisionState
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateChildNpcSprite
+	.4byte GetMovingNpcAnimation
+	.4byte SideActorIdleNoOp
+	.4byte RefreshChildNpcSchedule
+	.4byte ChooseChildNpcMovement
 
 	.global vtable_unk_080E7328
 vtable_unk_080E7328:
-	.incbin "baserom.gba", 0xE7328, 0x44
+	.incbin "baserom.gba", 0xE7328, 0x8
+	.4byte DestroyMovingNpc
+	.4byte GetMovingNpcBounds
+	.4byte ActivateMovingNpc
+	.4byte ResetMovingNpcVisibility
+	.4byte UpdateMovingNpcCollisionState
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.incbin "baserom.gba", 0xE7358, 0x4
+	.4byte GetMovingNpcAnimation
+	.4byte SideActorIdleNoOp
+	.incbin "baserom.gba", 0xE7364, 0x8
 
 	.global vtable_unk_080E736C
 vtable_unk_080E736C:
 	.incbin "baserom.gba", 0xE736C, 0x8
 	.4byte DestroyNpcSpriteResourceCollections
-	.incbin "baserom.gba", 0xE7378, 0x8
+	.4byte UpdateNpcTransitionEffects
+	.4byte DrawNpcTransitionEffects
 
 	.global vtable_unk_080E7380
 vtable_unk_080E7380:
 	.incbin "baserom.gba", 0xE7380, 0x8
 	.4byte DestroyNpcTransitionEntity
-	.incbin "baserom.gba", 0xE738C, 0x28
+	.4byte GetBox__C7AEntity
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte vfunc_18__7AEntity
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte vfunc_2C__7AEntityUi
+	.4byte CreateSideEntityEffectController
 
 	.global vtable_unk_080E73B4
 vtable_unk_080E73B4:
-	.incbin "baserom.gba", 0xE73B4, 0x34
+	.incbin "baserom.gba", 0xE73B4, 0x8
+	.4byte DestroyLaunchedSideSprite
+	.4byte GetLaunchedSpriteBounds
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte UpdateLaunchedSideSprite
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte RefreshLaunchedSideSprite
+	.4byte CreateLaunchedSideSprite
 
 	.global vtable_unk_080E73E8
 vtable_unk_080E73E8:
 	.incbin "baserom.gba", 0xE73E8, 0x8
 	.4byte DestroyNpcTransitionEffectSprite
-	.incbin "baserom.gba", 0xE73F4, 0x8
+	.4byte UpdateLaunchedSpriteAnimation
+	.4byte DrawJumpingNpcSprite
 
 	.global vtable_unk_080E73FC
 vtable_unk_080E73FC:
-	.incbin "baserom.gba", 0xE73FC, 0x34
+	.incbin "baserom.gba", 0xE73FC, 0x8
+	.4byte DestroyTimedReactionEntity
+	.4byte GetReactionNpcBounds
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte vfunc_18__7AEntity
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte vfunc_2C__7AEntityUi
+	.4byte CreateTimedReactionSprite
 
 	.global vtable_unk_080E7430
 vtable_unk_080E7430:
 	.incbin "baserom.gba", 0xE7430, 0x8
 	.4byte DestroyNpcReactionTimerSprite
-	.incbin "baserom.gba", 0xE743C, 0x8
+	.4byte TickNpcReactionTimer
+	.4byte DrawRaisedNpcFrame
 
 	.global vtable_unk_080E7444
 vtable_unk_080E7444:
 	.incbin "baserom.gba", 0xE7444, 0x8
 	.4byte DestroyNpcReactionEntity
-	.incbin "baserom.gba", 0xE7450, 0x28
+	.4byte GetReactionSpriteBounds
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte vfunc_18__7AEntity
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte vfunc_2C__7AEntityUi
+	.4byte CreateReactionNpcSprite
 
 	.global vtable_unk_080E7478
 vtable_unk_080E7478:
 	.incbin "baserom.gba", 0xE7478, 0x8
 	.4byte DestroyNpcReactionEffectSprite
-	.incbin "baserom.gba", 0xE7484, 0x8
+	.4byte ReactionSpriteIdleNoOp
+	.4byte DrawScheduledNpcFrame
 
 	.global vtable_unk_080E748C
 vtable_unk_080E748C:
-	.incbin "baserom.gba", 0xE748C, 0x10
+	.incbin "baserom.gba", 0xE748C, 0x8
+	.4byte UpdateNpcInteractionAvoidance
+	.4byte GetBusyNpcVariantAnimation
 
 	.global vtable_unk_080E749C
 vtable_unk_080E749C:
-	.incbin "baserom.gba", 0xE749C, 0x10
+	.incbin "baserom.gba", 0xE749C, 0x8
+	.4byte UpdateNpcInteractionPause
+	.4byte GetBusyNpcFacing
 
 	.global vtable_unk_080E74AC
 vtable_unk_080E74AC:
-	.incbin "baserom.gba", 0xE74AC, 0x10
+	.incbin "baserom.gba", 0xE74AC, 0x8
+	.4byte UpdateNpcInteractionFollowing
+	.4byte GetActivityNpcAnimation
 
 	.global vtable_unk_080E74BC
 vtable_unk_080E74BC:
-	.incbin "baserom.gba", 0xE74BC, 0x10
+	.incbin "baserom.gba", 0xE74BC, 0x8
+	.4byte UpdateReturningNpcFacing
+	.4byte SideEntityCanInteract
 
 	.global vtable_unk_080E74CC
 vtable_unk_080E74CC:
-	.incbin "baserom.gba", 0xE74CC, 0x10
+	.incbin "baserom.gba", 0xE74CC, 0x8
+	.4byte SideEntityIdleNoOp
+	.4byte SideEntityCannotInteract
 
 	.global vtable_unk_080E74DC
 vtable_unk_080E74DC:
-	.incbin "baserom.gba", 0xE74DC, 0x8C
+	.incbin "baserom.gba", 0xE74DC, 0x8
+	.4byte DestroyActivityNpc
+	.4byte AEntity_GetStandardCollisionBox
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte UpdateActivityNpcEntity
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
+	.4byte CreateNpcVariantFiveSprite
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
+	.4byte func_080202C4
+	.4byte func_080202C8
+	.4byte IsNpcActivityNotFour
+	.incbin "baserom.gba", 0xE7524, 0x1C
+	.4byte StartNpcPauseActivity
+	.incbin "baserom.gba", 0xE7544, 0x18
+	.4byte StartNpcAlternatePauseActivity
+	.incbin "baserom.gba", 0xE7560, 0x4
+	.4byte ActiveNpcIdleNoOp
 
 	.global vtable_unk_080E7568
 vtable_unk_080E7568:
 	.incbin "baserom.gba", 0xE7568, 0x8
 	.4byte DestroyNpcSpriteLayerController
-	.incbin "baserom.gba", 0xE7574, 0x8
+	.4byte GetBox__C7AEntity
+	.4byte vfunc_10__7AEntity
 	.4byte ClearNpcReactionEffect
-	.incbin "baserom.gba", 0xE7580, 0x1C
+	.4byte vfunc_18__7AEntity
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte vfunc_2C__7AEntityUi
+	.4byte func_080DCFE0
 
 	.global vtable_unk_080E759C
 vtable_unk_080E759C:
@@ -994,7 +1784,7 @@ vtable_unk_080E75CC:
 vtable_unk_080E75E4:
 	.incbin "baserom.gba", 0xE75E4, 0x8
 	.4byte DestroyWalkingActivitySpriteVariant9
-	.incbin "baserom.gba", 0xE75F0, 0x4
+	.4byte func_080DD5E4
 	.4byte DrawWalkingActivitySpriteVariant9
 	.4byte SaveActivitySpriteVariant9
 
@@ -1018,7 +1808,7 @@ vtable_unk_080E7614:
 vtable_unk_080E762C:
 	.incbin "baserom.gba", 0xE762C, 0x8
 	.4byte DestroyRandomizedActivitySprite
-	.incbin "baserom.gba", 0xE7638, 0x4
+	.4byte func_080DD9CC
 	.4byte DrawActivitySpriteVariant6
 	.4byte SaveActivitySpriteVariant6
 
@@ -1026,7 +1816,7 @@ vtable_unk_080E762C:
 vtable_unk_080E7644:
 	.incbin "baserom.gba", 0xE7644, 0x8
 	.4byte DestroyTimedActivitySprite
-	.incbin "baserom.gba", 0xE7650, 0x4
+	.4byte func_080DDC78
 	.4byte DrawWalkingActivitySpriteVariant5
 	.4byte SaveActivitySpriteVariant5
 
@@ -1064,7 +1854,9 @@ vtable_unk_080E76A4:
 
 	.global vtable_unk_080E76BC
 vtable_unk_080E76BC:
-	.incbin "baserom.gba", 0xE76BC, 0x18
+	.incbin "baserom.gba", 0xE76BC, 0x8
+	.4byte DestroyActivityRenderSprite
+	.incbin "baserom.gba", 0xE76C8, 0xC
 
 	.global vtable_unk_080E76D4
 vtable_unk_080E76D4:
@@ -1094,13 +1886,14 @@ vtable_unk_080E7708:
 vtable_unk_080E7714:
 	.incbin "baserom.gba", 0xE7714, 0x8
 	.4byte DestroyScriptSceneFromSecondaryInterface
-	.incbin "baserom.gba", 0xE7720, 0x8
+	.4byte method_0803EFD8__13AScriptEngine
+	.4byte func_080DE298
 
 	.global vtable_unk_080E7728
 vtable_unk_080E7728:
 	.incbin "baserom.gba", 0xE7728, 0x8
 	.4byte DestroyScriptSceneBase
-	.incbin "baserom.gba", 0xE7734, 0x4
+	.4byte func_080E0094
 
 	.global vtable_unk_080E7738
 vtable_unk_080E7738:
@@ -1128,7 +1921,16 @@ vtable_unk_080E7768:
 
 	.global vtable_unk_080E7778
 vtable_unk_080E7778:
-	.incbin "baserom.gba", 0xE7778, 0x2C
+	.incbin "baserom.gba", 0xE7778, 0x8
+	.4byte func_0803BE50
+	.4byte func_0803BEBC
+	.4byte func_0803BEC8
+	.4byte func_0803BED4
+	.4byte func_0803BEE0
+	.4byte func_0803BEEC
+	.4byte func_0803BEF4
+	.4byte func_0803BEFC
+	.4byte func_0803BF08
 
 	.global gPauseMenuWindowVtable
 gPauseMenuWindowVtable:
@@ -1151,7 +1953,17 @@ vtable_unk_080E77D0:
 
 	.global gClockHudVTable
 gClockHudVTable:
-	.incbin "baserom.gba", 0xE77E0, 0x30
+	.incbin "baserom.gba", 0xE77E0, 0x8
+	.4byte DestroyClockHud
+	.4byte func_0803BEBC
+	.4byte func_0803BEC8
+	.4byte func_0803BED4
+	.4byte func_0803BEE0
+	.4byte func_0803BEEC
+	.4byte func_0803BEF4
+	.4byte func_0803BEFC
+	.4byte func_0803BF08
+	.4byte UpdateClockHud
 
 	.section .rodata.080E7824
 
@@ -1164,23 +1976,32 @@ __vt_12ScriptEngine:
 
 	.global vtable_unk_080E7838
 vtable_unk_080E7838:
-	.incbin "baserom.gba", 0xE7838, 0x10
+	.incbin "baserom.gba", 0xE7838, 0x8
+	.4byte RunSmallMessageNumberCommand
+	.4byte DestroySmallMessageNumberCommand
 
 	.global vtable_unk_080E7848
 vtable_unk_080E7848:
-	.incbin "baserom.gba", 0xE7848, 0x10
+	.incbin "baserom.gba", 0xE7848, 0x8
+	.4byte RunTallMessageNumberCommand
+	.4byte DestroyTallMessageNumberCommand
 
 	.global vtable_unk_080E7858
 vtable_unk_080E7858:
-	.incbin "baserom.gba", 0xE7858, 0x10
+	.incbin "baserom.gba", 0xE7858, 0x8
+	.4byte RunLargeMessageNumberCommand
+	.4byte DestroyLargeMessageNumberCommand
 
 	.global vtable_unk_080E7868
 vtable_unk_080E7868:
-	.incbin "baserom.gba", 0xE7868, 0x10
+	.incbin "baserom.gba", 0xE7868, 0x8
+	.4byte RunMessageTilemapRectCommand
+	.4byte DestroyMessageTilemapRectCommand
 
 	.global vtable_unk_080E7878
 vtable_unk_080E7878:
-	.incbin "baserom.gba", 0xE7878, 0xC
+	.incbin "baserom.gba", 0xE7878, 0x8
+	.4byte LoadMessageWindowGraphics
 	.4byte DestroyMessageWindowGraphicsTask
 
 	.global vtable_unk_080E7888
@@ -1199,17 +2020,24 @@ vtable_unk_080E7898:
 vtable_unk_080E78A8:
 	.incbin "baserom.gba", 0xE78A8, 0x8
 	.4byte DestroyMessageWindowPrintContext
-	.incbin "baserom.gba", 0xE78B4, 0xC
+	.4byte IsMessageTextAdvanceEnabled
+	.4byte AllowMessageTextAdvance
+	.4byte ShouldMessageTextAdvance
 
 	.global vtable_unk_080E78C0
 vtable_unk_080E78C0:
 	.incbin "baserom.gba", 0xE78C0, 0x8
 	.4byte DestroyMessageCursorTiles
-	.incbin "baserom.gba", 0xE78CC, 0x14
+	.4byte PrintMessageCursorGlyph
+	.4byte ResetMessageTextColumn
+	.4byte AdvanceMessageTextLine
+	.4byte ClearMessageTextCursor
+	.4byte IsMessageTextCursorCleared
 
 	.global vtable_unk_080E78E0
 vtable_unk_080E78E0:
-	.incbin "baserom.gba", 0xE78E0, 0xC
+	.incbin "baserom.gba", 0xE78E0, 0x8
+	.4byte RunMessageTileCopyCommand
 	.4byte DestroyMessageTileCopyTask
 
 	.global vtable_unk_080E78F0
@@ -1237,7 +2065,9 @@ vtable_unk_080E7928:
 
 	.global vtable_unk_080E7934
 vtable_unk_080E7934:
-	.incbin "baserom.gba", 0xE7934, 0x10
+	.incbin "baserom.gba", 0xE7934, 0x8
+	.4byte DestroyFestivalResultsController
+	.4byte RunFestivalResultsController
 
 	.global vtable_unk_080E7944
 vtable_unk_080E7944:
@@ -1252,7 +2082,9 @@ vtable_unk_080E7950:
 
 	.global vtable_unk_080E7960
 vtable_unk_080E7960:
-	.incbin "baserom.gba", 0xE7960, 0x10
+	.incbin "baserom.gba", 0xE7960, 0x8
+	.4byte DestroyFrisbeeController
+	.4byte RunFrisbeeController
 
 	.global vtable_unk_080E7970
 vtable_unk_080E7970:
@@ -1263,7 +2095,7 @@ vtable_unk_080E7970:
 vtable_unk_080E797C:
 	.incbin "baserom.gba", 0xE797C, 0x8
 	.4byte DestroyHorseRaceTextSubstitutions
-	.incbin "baserom.gba", 0xE7988, 0x4
+	.4byte BuildHorseRaceMessageSubstitution
 
 	.global gHorseRaceSceneVTable
 gHorseRaceSceneVTable:
@@ -1284,7 +2116,9 @@ gMedalExchangeTextSubstitutionsVTable:
 
 	.global gMedalExchangeSceneVTable
 gMedalExchangeSceneVTable:
-	.incbin "baserom.gba", 0xE79B8, 0x10
+	.incbin "baserom.gba", 0xE79B8, 0x8
+	.4byte DestroyMedalExchangeScene
+	.4byte RunMedalExchangeScene
 
 	.global gSpriteAnimationDataVTable
 gSpriteAnimationDataVTable:
@@ -1306,7 +2140,9 @@ gChildhoodMemoryFarmerNameVTable:
 
 	.global gChildhoodMemorySceneVTable
 gChildhoodMemorySceneVTable:
-	.incbin "baserom.gba", 0xE79F8, 0x10
+	.incbin "baserom.gba", 0xE79F8, 0x8
+	.4byte DestroyChildhoodMemoryScene
+	.4byte RunChildhoodMemoryScene
 
 	.global vtable_unk_080E7A08
 vtable_unk_080E7A08:
@@ -1360,11 +2196,13 @@ gFarmOverviewReportVTable:
 gFarmReportMenuVTable:
 	.incbin "baserom.gba", 0xE7A88, 0x8
 	.4byte DestroyFirstIndexedFarmReportPanel
-	.incbin "baserom.gba", 0xE7A94, 0x4
+	.4byte func_08069D84
 
 	.global vtable_unk_080E7A98
 vtable_unk_080E7A98:
-	.incbin "baserom.gba", 0xE7A98, 0x10
+	.incbin "baserom.gba", 0xE7A98, 0x8
+	.4byte func_08069E58
+	.4byte func_08069E98
 
 	.global vtable_unk_080E7AA8
 vtable_unk_080E7AA8:
@@ -1373,7 +2211,9 @@ vtable_unk_080E7AA8:
 
 	.global vtable_unk_080E7AB4
 vtable_unk_080E7AB4:
-	.incbin "baserom.gba", 0xE7AB4, 0x10
+	.incbin "baserom.gba", 0xE7AB4, 0x8
+	.4byte func_0806D918
+	.4byte func_0806D948
 
 	.global vtable_unk_080E7AC4
 vtable_unk_080E7AC4:
@@ -1382,7 +2222,9 @@ vtable_unk_080E7AC4:
 
 	.global vtable_unk_080E7AD0
 vtable_unk_080E7AD0:
-	.incbin "baserom.gba", 0xE7AD0, 0x10
+	.incbin "baserom.gba", 0xE7AD0, 0x8
+	.4byte func_0806EA00
+	.4byte func_0806EA30
 
 	.global vtable_unk_080E7AE0
 vtable_unk_080E7AE0:
@@ -1391,47 +2233,55 @@ vtable_unk_080E7AE0:
 
 	.global vtable_unk_080E7AEC
 vtable_unk_080E7AEC:
-	.incbin "baserom.gba", 0xE7AEC, 0x10
+	.incbin "baserom.gba", 0xE7AEC, 0x8
+	.4byte func_080709D8
+	.4byte func_08070A08
 
 	.global vtable_unk_080E7AFC
 vtable_unk_080E7AFC:
 	.incbin "baserom.gba", 0xE7AFC, 0x8
 	.4byte DestroyOtherRecordsReportPanel
-	.incbin "baserom.gba", 0xE7B08, 0x4
+	.4byte func_08075328
 
 	.global vtable_unk_080E7B0C
 vtable_unk_080E7B0C:
 	.incbin "baserom.gba", 0xE7B0C, 0x8
 	.4byte DestroyFishingReportPanel
-	.incbin "baserom.gba", 0xE7B18, 0x4
+	.4byte func_080722D0
 
 	.global vtable_unk_080E7B1C
 vtable_unk_080E7B1C:
 	.incbin "baserom.gba", 0xE7B1C, 0x8
 	.4byte DestroyShippingReportPanel
-	.incbin "baserom.gba", 0xE7B28, 0x4
+	.4byte func_080713AC
 
 	.global vtable_unk_080E7B2C
 vtable_unk_080E7B2C:
-	.incbin "baserom.gba", 0xE7B2C, 0x10
+	.incbin "baserom.gba", 0xE7B2C, 0x8
+	.4byte func_08070C88
+	.4byte func_08070CA4
 
 	.global vtable_unk_080E7B3C
 vtable_unk_080E7B3C:
 	.incbin "baserom.gba", 0xE7B3C, 0x8
 	.4byte DestroySecondIndexedFarmReportPanel
-	.incbin "baserom.gba", 0xE7B48, 0x4
+	.4byte func_0807555C
 
 	.global vtable_unk_080E7B4C
 vtable_unk_080E7B4C:
-	.incbin "baserom.gba", 0xE7B4C, 0x10
+	.incbin "baserom.gba", 0xE7B4C, 0x8
+	.4byte func_0807561C
+	.4byte func_0807565C
 
 	.global vtable_unk_080E7B5C
 vtable_unk_080E7B5C:
-	.incbin "baserom.gba", 0xE7B5C, 0xC
+	.incbin "baserom.gba", 0xE7B5C, 0x8
+	.4byte func_080756D0
 
 	.global vtable_unk_080E7B68
 vtable_unk_080E7B68:
-	.incbin "baserom.gba", 0xE7B68, 0x10
+	.incbin "baserom.gba", 0xE7B68, 0xC
+	.4byte func_08075DEC
 
 	.global vtable_unk_080E7B78
 vtable_unk_080E7B78:
@@ -1441,7 +2291,9 @@ vtable_unk_080E7B78:
 
 	.global vtable_unk_080E7B88
 vtable_unk_080E7B88:
-	.incbin "baserom.gba", 0xE7B88, 0x10
+	.incbin "baserom.gba", 0xE7B88, 0x8
+	.4byte func_08076E0C
+	.4byte func_08076EA8
 
 	.global vtable_unk_080E7B98
 vtable_unk_080E7B98:
@@ -1488,63 +2340,85 @@ vtable_unk_080E7C14:
 
 	.global vtable_unk_080E7C20
 vtable_unk_080E7C20:
-	.incbin "baserom.gba", 0xE7C20, 0x10
+	.incbin "baserom.gba", 0xE7C20, 0xC
+	.4byte func_0807E4B8
 
 	.global vtable_unk_080E7C30
 vtable_unk_080E7C30:
-	.incbin "baserom.gba", 0xE7C30, 0x10
+	.incbin "baserom.gba", 0xE7C30, 0x8
+	.4byte func_0807DD68
+	.4byte func_0807DDA8
 
 	.global vtable_unk_080E7C40
 vtable_unk_080E7C40:
-	.incbin "baserom.gba", 0xE7C40, 0xC
+	.incbin "baserom.gba", 0xE7C40, 0x8
+	.4byte func_0807E508
 
 	.global vtable_unk_080E7C4C
 vtable_unk_080E7C4C:
-	.incbin "baserom.gba", 0xE7C4C, 0x10
+	.incbin "baserom.gba", 0xE7C4C, 0x8
+	.4byte func_0807EE44
+	.4byte func_0807EE84
 
 	.global vtable_unk_080E7C5C
 vtable_unk_080E7C5C:
-	.incbin "baserom.gba", 0xE7C5C, 0xC
+	.incbin "baserom.gba", 0xE7C5C, 0x8
+	.4byte func_0807EED4
 
 	.global vtable_unk_080E7C68
 vtable_unk_080E7C68:
-	.incbin "baserom.gba", 0xE7C68, 0x10
+	.incbin "baserom.gba", 0xE7C68, 0x8
+	.4byte func_0807F5B0
+	.4byte func_0807F5F0
 
 	.global vtable_unk_080E7C78
 vtable_unk_080E7C78:
-	.incbin "baserom.gba", 0xE7C78, 0xC
+	.incbin "baserom.gba", 0xE7C78, 0x8
+	.4byte func_0807F670
 
 	.global vtable_unk_080E7C84
 vtable_unk_080E7C84:
-	.incbin "baserom.gba", 0xE7C84, 0x10
+	.incbin "baserom.gba", 0xE7C84, 0x8
+	.4byte func_0808048C
+	.4byte func_080804CC
 
 	.global vtable_unk_080E7C94
 vtable_unk_080E7C94:
-	.incbin "baserom.gba", 0xE7C94, 0xC
+	.incbin "baserom.gba", 0xE7C94, 0x8
+	.4byte func_0808052C
 
 	.global vtable_unk_080E7CA0
 vtable_unk_080E7CA0:
-	.incbin "baserom.gba", 0xE7CA0, 0x10
+	.incbin "baserom.gba", 0xE7CA0, 0x8
+	.4byte func_08080DC4
+	.4byte func_08080E04
 
 	.global vtable_unk_080E7CB0
 vtable_unk_080E7CB0:
-	.incbin "baserom.gba", 0xE7CB0, 0xC
+	.incbin "baserom.gba", 0xE7CB0, 0x8
+	.4byte func_08080E54
 
 	.global vtable_unk_080E7CBC
 vtable_unk_080E7CBC:
-	.incbin "baserom.gba", 0xE7CBC, 0x10
+	.incbin "baserom.gba", 0xE7CBC, 0x8
+	.4byte func_08081A70
+	.4byte func_08081AB0
 
 	.global vtable_unk_080E7CCC
 vtable_unk_080E7CCC:
-	.incbin "baserom.gba", 0xE7CCC, 0xC
+	.incbin "baserom.gba", 0xE7CCC, 0x8
+	.4byte func_08081B00
 
 	.global vtable_unk_080E7CD8
 vtable_unk_080E7CD8:
-	.incbin "baserom.gba", 0xE7CD8, 0x10
+	.incbin "baserom.gba", 0xE7CD8, 0x8
+	.4byte func_08082144
+	.4byte func_08082184
 
 	.global vtable_unk_080E7CE8
 vtable_unk_080E7CE8:
-	.incbin "baserom.gba", 0xE7CE8, 0xC
+	.incbin "baserom.gba", 0xE7CE8, 0x8
+	.4byte func_08082250
 
 	.global vtable_unk_080E7CF4
 vtable_unk_080E7CF4:
@@ -1554,75 +2428,107 @@ vtable_unk_080E7CF4:
 
 	.global vtable_unk_080E7D04
 vtable_unk_080E7D04:
-	.incbin "baserom.gba", 0xE7D04, 0x10
+	.incbin "baserom.gba", 0xE7D04, 0x8
+	.4byte func_08083AEC
+	.4byte func_08083B2C
 
 	.global vtable_unk_080E7D14
 vtable_unk_080E7D14:
-	.incbin "baserom.gba", 0xE7D14, 0xC
+	.incbin "baserom.gba", 0xE7D14, 0x8
+	.4byte func_08083C50
 
 	.global vtable_unk_080E7D20
 vtable_unk_080E7D20:
-	.incbin "baserom.gba", 0xE7D20, 0x10
+	.incbin "baserom.gba", 0xE7D20, 0x8
+	.4byte func_08085528
+	.4byte func_08085568
 
 	.global vtable_unk_080E7D30
 vtable_unk_080E7D30:
-	.incbin "baserom.gba", 0xE7D30, 0xC
+	.incbin "baserom.gba", 0xE7D30, 0x8
+	.4byte func_0808562C
 
 	.global vtable_unk_080E7D3C
 vtable_unk_080E7D3C:
-	.incbin "baserom.gba", 0xE7D3C, 0x10
+	.incbin "baserom.gba", 0xE7D3C, 0x8
+	.4byte func_080881AC
+	.4byte func_080881EC
 
 	.global vtable_unk_080E7D4C
 vtable_unk_080E7D4C:
-	.incbin "baserom.gba", 0xE7D4C, 0xC
+	.incbin "baserom.gba", 0xE7D4C, 0x8
+	.4byte func_08088304
 
 	.global vtable_unk_080E7D58
 vtable_unk_080E7D58:
-	.incbin "baserom.gba", 0xE7D58, 0x10
+	.incbin "baserom.gba", 0xE7D58, 0x8
+	.4byte func_0808AB68
+	.4byte func_0808ABA8
 
 	.global vtable_unk_080E7D68
 vtable_unk_080E7D68:
-	.incbin "baserom.gba", 0xE7D68, 0xC
+	.incbin "baserom.gba", 0xE7D68, 0x8
+	.4byte func_0808AC14
 
 	.global vtable_unk_080E7D74
 vtable_unk_080E7D74:
-	.incbin "baserom.gba", 0xE7D74, 0x10
+	.incbin "baserom.gba", 0xE7D74, 0x8
+	.4byte func_0808C59C
+	.4byte func_0808C5DC
 
 	.global vtable_unk_080E7D84
 vtable_unk_080E7D84:
-	.incbin "baserom.gba", 0xE7D84, 0xC
+	.incbin "baserom.gba", 0xE7D84, 0x8
+	.4byte func_0808C650
 
 	.global vtable_unk_080E7D90
 vtable_unk_080E7D90:
-	.incbin "baserom.gba", 0xE7D90, 0x10
+	.incbin "baserom.gba", 0xE7D90, 0x8
+	.4byte func_0808ED08
+	.4byte func_0808ED48
 
 	.global vtable_unk_080E7DA0
 vtable_unk_080E7DA0:
-	.incbin "baserom.gba", 0xE7DA0, 0xC
+	.incbin "baserom.gba", 0xE7DA0, 0x8
+	.4byte func_0808EDB8
 
 	.global vtable_unk_080E7DAC
 vtable_unk_080E7DAC:
-	.incbin "baserom.gba", 0xE7DAC, 0x10
+	.incbin "baserom.gba", 0xE7DAC, 0x8
+	.4byte func_08090E84
+	.4byte func_08090EC4
 
 	.global vtable_unk_080E7DBC
 vtable_unk_080E7DBC:
-	.incbin "baserom.gba", 0xE7DBC, 0xC
+	.incbin "baserom.gba", 0xE7DBC, 0x8
+	.4byte func_08090F58
 
 	.global vtable_unk_080E7DC8
 vtable_unk_080E7DC8:
-	.incbin "baserom.gba", 0xE7DC8, 0x10
+	.incbin "baserom.gba", 0xE7DC8, 0x8
+	.4byte func_080925C4
+	.4byte func_08092604
 
 	.global vtable_unk_080E7DD8
 vtable_unk_080E7DD8:
-	.incbin "baserom.gba", 0xE7DD8, 0xC
+	.incbin "baserom.gba", 0xE7DD8, 0x8
+	.4byte func_08092690
 
 	.global vtable_unk_080E7DE4
 vtable_unk_080E7DE4:
-	.incbin "baserom.gba", 0xE7DE4, 0x10
+	.incbin "baserom.gba", 0xE7DE4, 0x8
+	.4byte func_080931E0
+	.4byte func_08093220
 
 	.global vtable_unk_080E7DF4
 vtable_unk_080E7DF4:
-	.incbin "baserom.gba", 0xE7DF4, 0x20
+	.incbin "baserom.gba", 0xE7DF4, 0x8
+	.4byte func_08094288
+	.4byte func_080942BC
+	.4byte func_08094388
+	.4byte func_080943BC
+	.4byte func_080943C0
+	.incbin "baserom.gba", 0xE7E10, 0x4
 	.4byte SetJoybusSceneHandshakeWords
 	.4byte UpdateJoybusSceneTransfers
 	.4byte StartJoybusSceneTransfers
@@ -1640,25 +2546,38 @@ vtable_unk_080E7DF4:
 	.4byte JoybusSceneHasUnexpectedTransferWord
 	.4byte JoybusSceneTransferCanContinue
 	.4byte DestroyJoybusSceneFromLinkInterface
-	.incbin "baserom.gba", 0xE7E58, 0x8
+	.4byte func_080943C4
+	.4byte func_080943E4
 	.4byte ShowJoybusFirstPrompt
 	.4byte WasJoybusSceneCancelPressed
-	.incbin "baserom.gba", 0xE7E68, 0xC
+	.incbin "baserom.gba", 0xE7E68, 0x4
+	.4byte func_0809444C
+	.4byte func_0809446C
 	.4byte ShowJoybusSecondPrompt
-	.incbin "baserom.gba", 0xE7E78, 0x10
+	.incbin "baserom.gba", 0xE7E78, 0x8
+	.4byte func_080944A8
+	.4byte func_080944E8
 	.4byte ShowJoybusThirdPrompt
-	.incbin "baserom.gba", 0xE7E8C, 0x10
+	.incbin "baserom.gba", 0xE7E8C, 0xC
+	.4byte func_08094560
 	.4byte ShowJoybusTransferPrompt
 	.4byte PollJoybusTransferPrompt
 	.4byte IgnoreJoybusSceneIdleTick
-	.incbin "baserom.gba", 0xE7EA8, 0x8
+	.4byte func_08094584
+	.4byte func_080945B0
 	.4byte ShowAlternateJoybusFirstPrompt
 	.4byte WasAlternateJoybusSceneCancelPressed
-	.incbin "baserom.gba", 0xE7EB8, 0xC
+	.incbin "baserom.gba", 0xE7EB8, 0x4
+	.4byte func_08094648
+	.4byte func_08094668
 	.4byte ShowAlternateJoybusSecondPrompt
 	.incbin "baserom.gba", 0xE7EC8, 0x4
 	.4byte IgnoreAlternateJoybusSceneTransferTick
-	.incbin "baserom.gba", 0xE7ED0, 0x1C
+	.4byte func_080946A8
+	.4byte func_080946BC
+	.incbin "baserom.gba", 0xE7ED8, 0xC
+	.4byte func_080946C0
+	.4byte func_080946C4
 	.4byte ShowAlternateJoybusTransferPrompt
 	.4byte PollAlternateJoybusTransferPrompt
 	.4byte IgnoreAlternateJoybusSceneIdleTick
@@ -1667,11 +2586,18 @@ vtable_unk_080E7DF4:
 
 	.global vtable_unk_080E7F00
 vtable_unk_080E7F00:
-	.incbin "baserom.gba", 0xE7F00, 0xC
+	.incbin "baserom.gba", 0xE7F00, 0x8
+	.4byte func_08093308
 
 	.global vtable_unk_080E7F0C
 vtable_unk_080E7F0C:
-	.incbin "baserom.gba", 0xE7F0C, 0x20
+	.incbin "baserom.gba", 0xE7F0C, 0x8
+	.4byte func_08094288
+	.4byte func_080942BC
+	.4byte func_08094388
+	.4byte func_080943BC
+	.4byte func_080943C0
+	.incbin "baserom.gba", 0xE7F28, 0x4
 	.4byte SetJoybusSceneHandshakeWords
 	.4byte UpdateJoybusSceneTransfers
 	.4byte StartJoybusSceneTransfers
@@ -1689,19 +2615,97 @@ vtable_unk_080E7F0C:
 	.4byte JoybusSceneHasUnexpectedTransferWord
 	.4byte JoybusSceneTransferCanContinue
 	.4byte DestroyJoybusLink
-	.incbin "baserom.gba", 0xE7F70, 0xA8
+	.4byte func_080943C4
+	.4byte func_080943E4
+	.incbin "baserom.gba", 0xE7F78, 0xC
+	.4byte func_0809444C
+	.4byte func_0809446C
+	.incbin "baserom.gba", 0xE7F8C, 0xC
+	.4byte func_080944A8
+	.4byte func_080944E8
+	.incbin "baserom.gba", 0xE7FA0, 0x10
+	.4byte func_08094560
+	.incbin "baserom.gba", 0xE7FB4, 0xC
+	.4byte func_08094584
+	.4byte func_080945B0
+	.incbin "baserom.gba", 0xE7FC8, 0xC
+	.4byte func_08094648
+	.4byte func_08094668
+	.incbin "baserom.gba", 0xE7FDC, 0xC
+	.4byte func_080946A8
+	.4byte func_080946BC
+	.incbin "baserom.gba", 0xE7FF0, 0xC
+	.4byte func_080946C0
+	.4byte func_080946C4
+	.incbin "baserom.gba", 0xE8004, 0x14
 
 	.global vtable_unk_080E8018
 vtable_unk_080E8018:
-	.incbin "baserom.gba", 0xE8018, 0x10
+	.incbin "baserom.gba", 0xE8018, 0x8
+	.4byte func_08093A88
+	.4byte func_08093AD4
 
 	.global vtable_unk_080E8028
 vtable_unk_080E8028:
-	.incbin "baserom.gba", 0xE8028, 0x104
+	.incbin "baserom.gba", 0xE8028, 0x8
+	.4byte func_08094288
+	.4byte func_080942BC
+	.4byte func_08094388
+	.4byte func_080943BC
+	.4byte func_080943C0
+	.incbin "baserom.gba", 0xE8044, 0x44
+	.4byte func_08094268
+	.4byte func_080943C4
+	.4byte func_080943E4
+	.incbin "baserom.gba", 0xE8094, 0xC
+	.4byte func_0809444C
+	.4byte func_0809446C
+	.incbin "baserom.gba", 0xE80A8, 0xC
+	.4byte func_080944A8
+	.4byte func_080944E8
+	.incbin "baserom.gba", 0xE80BC, 0x10
+	.4byte func_08094560
+	.incbin "baserom.gba", 0xE80D0, 0xC
+	.4byte func_08094584
+	.4byte func_080945B0
+	.incbin "baserom.gba", 0xE80E4, 0xC
+	.4byte func_08094648
+	.4byte func_08094668
+	.incbin "baserom.gba", 0xE80F8, 0xC
+	.4byte func_080946A8
+	.4byte func_080946BC
+	.incbin "baserom.gba", 0xE810C, 0xC
+	.4byte func_080946C0
+	.4byte func_080946C4
+	.incbin "baserom.gba", 0xE8120, 0xC
 
 	.global vtable_unk_080E812C
 vtable_unk_080E812C:
-	.incbin "baserom.gba", 0xE812C, 0x104
+	.incbin "baserom.gba", 0xE812C, 0x8
+	.4byte func_08093DEC
+	.4byte func_08093E20
+	.4byte func_08093EEC
+	.4byte func_08093F20
+	.4byte func_08093F24
+	.incbin "baserom.gba", 0xE8148, 0x44
+	.4byte func_08093DCC
+	.4byte func_08093F28
+	.4byte func_08093F48
+	.incbin "baserom.gba", 0xE8198, 0xC
+	.4byte func_08093FB0
+	.4byte func_08093FC4
+	.incbin "baserom.gba", 0xE81AC, 0xC
+	.4byte func_08094000
+	.4byte func_08094048
+	.incbin "baserom.gba", 0xE81C0, 0x10
+	.4byte func_080940C0
+	.incbin "baserom.gba", 0xE81D4, 0xC
+	.4byte func_080940E4
+	.4byte func_08094110
+	.incbin "baserom.gba", 0xE81E8, 0xC
+	.4byte func_080941A8
+	.4byte func_080941C8
+	.incbin "baserom.gba", 0xE81FC, 0x34
 
 	.global vtable_unk_080E8230
 vtable_unk_080E8230:
@@ -1716,7 +2720,9 @@ vtable_unk_080E823C:
 
 	.global vtable_unk_080E824C
 vtable_unk_080E824C:
-	.incbin "baserom.gba", 0xE824C, 0x10
+	.incbin "baserom.gba", 0xE824C, 0x8
+	.4byte func_0809A518
+	.4byte func_0809A558
 
 	.global vtable_unk_080E825C
 vtable_unk_080E825C:
@@ -1733,60 +2739,135 @@ vtable_unk_080E8268:
 vtable_unk_080E8278:
 	.incbin "baserom.gba", 0xE8278, 0x8
 	.4byte DestroySceneWithOwnedSceneAndResource
-	.incbin "baserom.gba", 0xE8284, 0x4
+	.4byte RunSpriteFeedingSceneWrapper
 
 	.global vtable_unk_080E8288
 vtable_unk_080E8288:
-	.incbin "baserom.gba", 0xE8288, 0x10
+	.incbin "baserom.gba", 0xE8288, 0x8
+	.4byte DestroySpriteWateringMinigameScene
+	.4byte RunSpriteWateringMinigameScene
 
 	.global vtable_unk_080E8298
 vtable_unk_080E8298:
-	.incbin "baserom.gba", 0xE8298, 0x10
+	.incbin "baserom.gba", 0xE8298, 0x8
+	.4byte DestroySpriteHarvestMinigameScene
+	.4byte RunSpriteHarvestMinigameScene
 
 	.global vtable_unk_080E82A8
 vtable_unk_080E82A8:
-	.incbin "baserom.gba", 0xE82A8, 0x10
+	.incbin "baserom.gba", 0xE82A8, 0x8
+	.4byte DestroySpriteFeedingMinigameScene
+	.4byte RunSpriteFeedingMinigameScene
 
 	.global vtable_unk_080E82B8
 vtable_unk_080E82B8:
 	.incbin "baserom.gba", 0xE82B8, 0x8
 	.4byte DestroyChickenFestivalScene
-	.incbin "baserom.gba", 0xE82C4, 0xC
+	.4byte RunChickenFestivalScene
+	.incbin "baserom.gba", 0xE82C8, 0x8
 	.4byte DestroyAnimalNamingScene
-	.incbin "baserom.gba", 0xE82D4, 0x4
+	.4byte RunAnimalNamingScene
 
 	.global vtable_unk_080E82D8
 vtable_unk_080E82D8:
-	.incbin "baserom.gba", 0xE82D8, 0xC
+	.incbin "baserom.gba", 0xE82D8, 0x8
+	.4byte DestroyMapSpriteResource
 
 	.global vtable_unk_080E82E4
 vtable_unk_080E82E4:
-	.incbin "baserom.gba", 0xE82E4, 0x28
+	.incbin "baserom.gba", 0xE82E4, 0x8
+	.4byte DestroyMapBuffers
+	.4byte UpdateMapAnimationTimers
+	.4byte func_080A4F50
+	.4byte InitializeMapTerrain
+	.4byte GetDefaultMapGraphicsId
+	.4byte LoadMapBackgroundTiles
+	.4byte ReloadMapTilemaps
+	.4byte ReloadMapPalette
 
 	.global vtable_unk_080E830C
 vtable_unk_080E830C:
-	.incbin "baserom.gba", 0xE830C, 0xC
+	.incbin "baserom.gba", 0xE830C, 0x8
+	.4byte CopyMapTilemapRows
 	.4byte DestroyMapTilemapDmaTask
 
 	.global vtable_unk_080E831C
 vtable_unk_080E831C:
 	.incbin "baserom.gba", 0xE831C, 0x8
 	.4byte DestroyMapBuffersWithTileCache
-	.incbin "baserom.gba", 0xE8328, 0x1C
+	.4byte UpdateWorldMapAnimationTimers
+	.4byte QueueWorldMapAnimations
+	.4byte ResetMapTransitionState
+	.4byte SelectMapGraphicsId
+	.4byte func_080A748C
+	.4byte func_080A6660
+	.4byte func_080A95A4
 
 	.global vtable_unk_080E8344
 vtable_unk_080E8344:
 	.incbin "baserom.gba", 0xE8344, 0x8
 	.4byte DestroyMapSceneWithContents
-	.incbin "baserom.gba", 0xE8350, 0xB4
+	.4byte UpdateMapSceneEntitiesAndEffects
+	.4byte func_080ACC10
+	.4byte GetSceneMapId
+	.4byte GetSceneMapScrollX
+	.4byte GetSceneMapScrollY
+	.4byte CenterMapScrollOnPixel
+	.4byte ScrollMapTowardPixel
+	.4byte IsMapScrollIdle
+	.4byte GetDefaultMapPixelWidth
+	.4byte GetDefaultMapPixelHeight
+	.4byte GetMapSceneTerrainGrid
+	.4byte ResetMapSceneEntitySlot
+	.4byte ClearMapSceneEntitySlot
+	.incbin "baserom.gba", 0xE8384, 0x8
+	.4byte ReserveMapSceneObjectPaletteSlot
+	.4byte ClearMapSceneObjectPaletteFlag
+	.4byte GetMapSceneCachedSpriteSlot
+	.4byte SetMapSceneObjectPalette
+	.4byte GetMapSceneOverlay
+	.4byte GetMapSceneAnimationSlot2
+	.4byte GetMapSceneAnimationSlot3
+	.4byte GetMapSceneAnimationSlot1
+	.4byte GetMapSceneAnimationSlot0
+	.4byte GetMapSceneAnimationSlot4
+	.4byte GetMapSceneAnimationSlot8
+	.4byte GetMapSceneAnimationSlot9
+	.4byte GetMapSceneAnimationSlot10
+	.4byte GetMapSceneAnimationSlot11
+	.4byte StartMapTileAnimationDelay
+	.4byte ApplyMapPatchAtY15VariantA
+	.4byte ApplyMapPatchAtY15VariantB
+	.4byte ApplyMapPatchAtY3VariantA
+	.4byte ApplyMapPatchAtY3VariantB
+	.4byte ApplyMapPatchAtY2VariantA
+	.4byte ApplyMapPatchAtY2VariantB
+	.4byte ApplyMapPatchFromTileIndex
+	.4byte ApplyMapPatchFromColumnIndex
+	.4byte ApplyMapPatchAtY17VariantB
+	.4byte ApplyMapPatchAtY17VariantA
+	.4byte ApplyMapPatchAtX1
+	.4byte ReloadMapSceneResources
+	.4byte SetMapGridCell
+	.4byte QueueMapSceneTileEffect
+	.4byte SetMapSceneReactionEffect
 
 	.global vtable_unk_080E8404
 vtable_unk_080E8404:
 	.incbin "baserom.gba", 0xE8404, 0x8
 	.4byte DestroyMapSceneReactionEntity
-	.incbin "baserom.gba", 0xE8410, 0x24
+	.4byte func_0803240C
+	.4byte vfunc_10__7AEntity
+	.4byte vfunc_14__7AEntity
+	.4byte UpdateSideEntitySprite
+	.4byte vfunc_1C__7AEntityUi
+	.4byte vfunc_20__7AEntity
+	.4byte vfunc_24__7AEntity
+	.4byte vfunc_28__C7AEntity
+	.4byte AdvanceSideEntitySlide
 	.4byte CreateMapSceneActorGraphics
-	.incbin "baserom.gba", 0xE8438, 0x8
+	.4byte SideEntityNeverBlocks
+	.4byte SideActorIdleNoOp
 
 	.global vtable_unk_080E8440
 vtable_unk_080E8440:
@@ -1801,7 +2882,9 @@ vtable_unk_080E8500:
 
 	.global vtable_unk_080E850C
 vtable_unk_080E850C:
-	.incbin "baserom.gba", 0xE850C, 0x10
+	.incbin "baserom.gba", 0xE850C, 0x8
+	.4byte DestroyChickenFeedingWrapper
+	.4byte RunChickenFeedingWrapper
 
 	.global vtable_unk_080E851C
 	.global __vt_20ChickenFestivalScene
@@ -1812,7 +2895,9 @@ vtable_unk_080E851C:
 
 	.global vtable_unk_080E8528
 vtable_unk_080E8528:
-	.incbin "baserom.gba", 0xE8528, 0x10
+	.incbin "baserom.gba", 0xE8528, 0x8
+	.4byte DestroyChickenFestivalWrapper
+	.4byte RunChickenFestivalWrapper
 
 	.global vtable_unk_080E8538
 	.global __vt_21SpriteHarvestingScene
@@ -1823,7 +2908,9 @@ vtable_unk_080E8538:
 
 	.global vtable_unk_080E8544
 vtable_unk_080E8544:
-	.incbin "baserom.gba", 0xE8544, 0x10
+	.incbin "baserom.gba", 0xE8544, 0x8
+	.4byte func_080C0D44
+	.4byte func_080C0D90
 
 	.global vtable_unk_080E8554
 vtable_unk_080E8554:
@@ -1832,11 +2919,14 @@ vtable_unk_080E8554:
 
 	.global vtable_unk_080E8560
 vtable_unk_080E8560:
-	.incbin "baserom.gba", 0xE8560, 0x10
+	.incbin "baserom.gba", 0xE8560, 0x8
+	.4byte func_080C7ED0
+	.4byte func_080C7F1C
 
 	.global vtable_unk_080E8570
 vtable_unk_080E8570:
-	.incbin "baserom.gba", 0xE8570, 0xC
+	.incbin "baserom.gba", 0xE8570, 0x8
+	.4byte InventoryMenu_DestroyHardwareContext
 
 	.global vtable_unk_080E857C
 vtable_unk_080E857C:
@@ -1862,15 +2952,19 @@ vtable_unk_080E85A0:
 vtable_unk_080E85AC:
 	.incbin "baserom.gba", 0xE85AC, 0x8
 	.4byte DestroyPanelTileAndDrawBuffers
-	.incbin "baserom.gba", 0xE85B8, 0x4
+	.4byte PruneInactivePanelDrawCommands
 
 	.global vtable_unk_080E85BC
 vtable_unk_080E85BC:
-	.incbin "baserom.gba", 0xE85BC, 0x10
+	.incbin "baserom.gba", 0xE85BC, 0x8
+	.4byte func_080CD950
+	.4byte UpdateInventoryDrawCommands
 
 	.global vtable_unk_080E85CC
 vtable_unk_080E85CC:
-	.incbin "baserom.gba", 0xE85CC, 0x10
+	.incbin "baserom.gba", 0xE85CC, 0x8
+	.4byte DestroyPanelDrawCommands
+	.4byte PruneInactivePanelDrawCommands
 
 	.global vtable_unk_080E85DC
 vtable_unk_080E85DC:
@@ -1881,4 +2975,10 @@ vtable_unk_080E85DC:
 vtable_unk_080E85E8:
 	.incbin "baserom.gba", 0xE85E8, 0x8
 	.4byte DestroyFarmMapBuffers
-	.incbin "baserom.gba", 0xE85F4, 0x1C
+	.4byte UpdateMapAnimationTimers
+	.4byte func_080A4F50
+	.4byte InitializeMapTerrain
+	.4byte GetDefaultMapGraphicsId
+	.4byte MapGraphics_LoadBackgroundWithFarmOverlays
+	.4byte MapGraphics_ReloadFarmTilemaps
+	.4byte MapGraphics_LoadPaletteBuffer
