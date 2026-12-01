@@ -181,8 +181,6 @@ EC u32 AllocationBitset_AllocateBlock(LinkonceAllocationNode<0> *, u32);
 EC void AllocationTreeLeafPair_MarkFull(LinkonceAllocationNode<1> *);
 EC void AllocationTreeLeafPair_MarkEmpty(LinkonceAllocationNode<1> *);
 EC void AllocationTreeLeafPair_FreeBlock(LinkonceAllocationNode<1> *, u32, u32);
-EC void AllocationTreeLeafPair_MarkRangeFull(LinkonceAllocationNode<1> *, u32, u32) asm("func_080D6F7C");
-EC void AllocationTreeLeafPair_MarkRangeEmpty(LinkonceAllocationNode<1> *, u32, u32) asm("func_080D71AC");
 EC void AllocationTreeFourLeafSubtree_MarkFull(LinkonceAllocationNode<2> *);
 EC void AllocationTreeFourLeafSubtree_MarkEmpty(LinkonceAllocationNode<2> *);
 EC void AllocationTreeFourLeafSubtree_FreeBlock(LinkonceAllocationNode<2> *, u32, u32);
@@ -205,14 +203,25 @@ inline bool LinkonceAllocationIndexValid(u32 index, u32 maxIndex) { return index
 
 inline u32 LinkonceAllocationValue(u32 value) { return value; }
 
-inline bool LinkonceBitsetIsFull(LinkonceAllocationNode<0> const * node)
+inline u32 IsAllocationLeafFull(LinkonceAllocationNode<0> const * node)
 {
-    u32 afterLast = node->bits + 1;
-    asm("" : "+l"(afterLast));
-    return afterLast == 0;
+    register u32 isFull asm("r1") = 0;
+    asm("" : "+l"(isFull));
+    register u32 bits asm("r0") = node->bits;
+    asm("" : "+l"(bits));
+    if (bits + 1 == 0)
+        isFull = 1;
+    return isFull;
 }
 
 inline bool LinkonceBitsetIsEmpty(LinkonceAllocationNode<0> const * node) { return node->bits == 0; }
+
+inline u32 LinkonceAllocationBitMask(u32 bits)
+{
+    u32 nextBit = 1;
+    asm("lsl %0, %1" : "+l"(nextBit) : "l"(bits) : "cc");
+    return nextBit - 1;
+}
 
 template<class Node> inline u8 LinkonceBranchIsEmpty(Node const * node)
 {
@@ -336,6 +345,70 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D6C08") void DestroySavedA
         delete data;
 }
 asm(".pushsection .text.linkonce.after_animal_assignment.080D6C08,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_animal_assignment.080D6F7C") void AllocationTreeLeafPair_MarkRangeFull(LinkonceAllocationNode<1> * self, u32 start, u32 count)
+{
+    if (start <= 63 && LinkonceAllocationValue(count) != 0)
+    {
+        if (start == 0 && count > 63)
+        {
+            AllocationTreeLeafPair_MarkFull(self);
+            return;
+        }
+        if (start < 32)
+        {
+            register u32 leftCount asm("r0") = LinkonceAllocationMin(count, 32 - start);
+            asm("" : "+l"(leftCount));
+            self->children[0].bits |= LinkonceAllocationBitMask(leftCount) << start;
+        }
+        register u32 end asm("r0") = start + count;
+        asm("" : "+l"(end));
+        if (end > 32)
+        {
+            u32 rightStart = 0;
+            if (start >= 32)
+                rightStart = start - 32;
+            u32 rightCount = end - 32;
+            rightCount -= rightStart;
+            self->children[1].bits |= LinkonceAllocationBitMask(rightCount) << rightStart;
+        }
+        self->full = IsAllocationLeafFull(&self->children[0]) && IsAllocationLeafFull(&self->children[1]);
+        self->empty = 0;
+    }
+}
+asm(".pushsection .text.linkonce.after_animal_assignment.080D6F7C,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_animal_assignment.080D71AC") void AllocationTreeLeafPair_MarkRangeEmpty(LinkonceAllocationNode<1> * self, u32 start, u32 count)
+{
+    if (start <= 63 && LinkonceAllocationValue(count) != 0)
+    {
+        if (start == 0 && count > 63)
+        {
+            AllocationTreeLeafPair_MarkEmpty(self);
+            return;
+        }
+        if (start < 32)
+        {
+            register u32 leftCount asm("r0") = LinkonceAllocationMin(count, 32 - start);
+            asm("" : "+l"(leftCount));
+            self->children[0].bits &= ~(LinkonceAllocationBitMask(leftCount) << start);
+        }
+        register u32 end asm("r0") = start + count;
+        asm("" : "+l"(end));
+        if (end > 32)
+        {
+            u32 rightStart = 0;
+            if (start >= 32)
+                rightStart = start - 32;
+            u32 rightCount = end - 32;
+            rightCount -= rightStart;
+            self->children[1].bits &= ~(LinkonceAllocationBitMask(rightCount) << rightStart);
+        }
+        self->full = 0;
+        self->empty = LinkonceBitsetIsEmpty(&self->children[0]) && LinkonceBitsetIsEmpty(&self->children[1]);
+    }
+}
+asm(".pushsection .text.linkonce.after_animal_assignment.080D71AC,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_animal_assignment.080D7014") void AllocationTreeFourLeafSubtree_MarkRangeFull(LinkonceAllocationNode<2> * self, u32 start, u32 count)
 {
@@ -466,17 +539,6 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D72C4") void AllocationTre
     }
 }
 asm(".pushsection .text.linkonce.after_animal_assignment.080D72C4,\"ax\",%progbits\n.balign 4,0\n.popsection");
-
-inline u32 IsAllocationLeafFull(LinkonceAllocationNode<0> const * node)
-{
-    register u32 isFull asm("r1") = 0;
-    asm("" : "+l"(isFull));
-    register u32 bits asm("r0") = node->bits;
-    asm("" : "+l"(bits));
-    if (bits + 1 == 0)
-        isFull = 1;
-    return isFull;
-}
 
 EC SECTION(".text.linkonce.after_animal_assignment.080D73E4") u32 AllocationTreeLeafPair_AllocateBlock(LinkonceAllocationNode<1> * self, u32 order)
 {
