@@ -6,6 +6,8 @@
 struct HeldItem;
 struct Tool;
 
+EC void InventoryMenu_UpdateInput(u8 * menu, u32 layout); // 0x080C9020
+
 EC char const * InventoryMenu_GetToolDescription(u8 * menu, char * description, Tool const * tool, u32 show_condition); // 0x080CF05C
 
 // Animal and wrapped-item text uses the caller's 100-byte description buffer.

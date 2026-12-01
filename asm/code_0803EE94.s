@@ -89477,7 +89477,7 @@ sub_0807C194: @ 0x0807C194
 	adds r4, r7, r3
 	ldr r1, [r4]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	ldr r5, .L0807C294 @ =0x000006A1
 	adds r0, r7, r5
 	ldrb r0, [r0]
@@ -90381,7 +90381,7 @@ sub_0807C194: @ 0x0807C194
 	adds r0, r7, r2
 	ldr r1, [r0]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	ldr r3, .L0807CAF4 @ =0x000006A1
 	adds r0, r7, r3
 	ldrb r4, [r0]
@@ -92319,7 +92319,7 @@ func_0807D218: @ 0x0807D218
 	adds r0, r7, r1
 	ldr r1, [r0]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	b .L0807DD08
 	.align 2, 0
 .L0807DA9C: .4byte gUnk_080FDEC4
@@ -94341,7 +94341,7 @@ func_0807E558: @ 0x0807E558
 	adds r0, r7, r4
 	ldr r1, [r0]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	b .L0807EDE4
 	.align 2, 0
 .L0807EBBC: .4byte gUnk_080FE134
@@ -95433,7 +95433,7 @@ func_0807EF90: @ 0x0807EF90
 	ldr r4, [sp, #0xf0]
 	ldr r1, [r4]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	b .L0807F54E
 	.align 2, 0
 .L0807F468: .4byte gUnk_080FE404
@@ -97078,7 +97078,7 @@ func_0807F8C8: @ 0x0807F8C8
 	adds r0, r6, r1
 	ldr r1, [r0]
 	adds r0, r6, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	b .L08080430
 	.align 2, 0
 .L080801CC: .4byte gUnk_080FE6E4
@@ -98236,7 +98236,7 @@ func_08080540: @ 0x08080540
 	adds r0, r7, r1
 	ldr r1, [r0]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	b .L08080D64
 	.align 2, 0
 .L08080B68: .4byte gUnk_080FE800
@@ -99662,7 +99662,7 @@ func_0808114C: @ 0x0808114C
 	adds r0, r6, r1
 	ldr r1, [r0]
 	adds r0, r6, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	b .L08081A16
 	.align 2, 0
 .L08081704: .4byte gUnk_080FE9D4
@@ -100776,7 +100776,7 @@ func_08081BBC: @ 0x08081BBC
 	ldr r4, [sp, #0xf4]
 	ldr r1, [r4]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	b .L080820E2
 	.align 2, 0
 .L08082014: .4byte gUnk_080FEC14
@@ -102896,7 +102896,7 @@ sub_08082F50: @ 0x08082F50
 	adds r0, r7, r4
 	ldr r1, [r0]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	bl .L08083A64
 	.align 2, 0
 .L080831B4: .4byte gUnk_080FF178
@@ -105227,7 +105227,7 @@ func_08084228: @ 0x08084228
 	adds r5, r6, r4
 	ldr r1, [r5]
 	adds r0, r6, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	ldr r7, .L08084588 @ =0x000006A1
 	adds r0, r6, r7
 	ldrb r0, [r0]
@@ -105437,7 +105437,7 @@ func_08084228: @ 0x08084228
 	adds r5, r6, r0
 	ldr r1, [r5]
 	adds r0, r6, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	ldr r1, .L08084D3C @ =0x000006A1
 	adds r0, r6, r1
 	ldrb r4, [r0]
@@ -109678,7 +109678,7 @@ sub_08086DFA: @ 0x08086DFA
 	adds r4, r7, r3
 	ldr r1, [r4]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	ldr r5, .L08086F00 @ =0x000006A1
 	adds r0, r7, r5
 	ldrb r0, [r0]
@@ -110728,7 +110728,7 @@ sub_08087710: @ 0x08087710
 	adds r0, r7, r2
 	ldr r1, [r0]
 	adds r0, r7, #0
-	bl func_080C9020
+	bl InventoryMenu_UpdateInput
 	ldr r3, .L0808788C @ =0x000006A1
 	adds r0, r7, r3
 	ldrb r4, [r0]
