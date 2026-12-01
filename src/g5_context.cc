@@ -1,4 +1,5 @@
 #include "g5_context.hh"
+#include "g5_graphics.hh"
 
 struct HardwareContext;
 struct HardwareContextState;
@@ -11,7 +12,6 @@ EC void * HardwareContext_GetOamBuffer(HardwareContext * context);
 EC void * HardwareContext_GetDisplayRegisters(HardwareContext * context);
 EC void * HardwareContext_GetFrameTasks(HardwareContext * context);
 EC void * HardwareContext_GetVBlankTasks(HardwareContext * context);
-EC void func_080CC58C(void * panel, void * oam);
 
 EC SECTION(".text.g5_080CD8A0") void InventoryMenu_UpdateMessageWindow(u8 * menu) // 0x080CD8A0
 {
@@ -33,5 +33,5 @@ EC SECTION(".text.g5_080CD8A0") void InventoryMenu_UpdateMessageWindow(u8 * menu
     }
     void * cursor = *(void **) (menu + 0x7c);
     if (cursor != nullptr)
-        func_080CC58C(cursor, HardwareContext_GetOamBuffer(context));
+        InventoryMenu_DrawResourceSlotCountSprites(cursor, HardwareContext_GetOamBuffer(context));
 }

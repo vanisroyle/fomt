@@ -2343,7 +2343,360 @@ typedef char GameStateMapSceneCleanupLayout[
     offsetof(GameStateMapSceneCleanupView, skipDayUpdateEvents) == 0x10C9 ? 1 : -1];
 
 // 0x080179CC
-EC void GameStateMapScene_Destroy(GameStateMapSceneCleanupView * scene, u32 flags);
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+extern u8 const vtable_unk_080E5EC4[];
+extern u8 const vtable_unk_080E61A0[];
+EC void __builtin_vec_delete(void * data);
+EC void __builtin_delete(void * data);
+EC void DestroyMapSceneContents(void * contents, u32 flags);
+EC GameStateAudioList * GameStateGetAudioList(GameStateMapSceneCleanupView & scene);
+EC void GameStateQueueScriptEvent(GameStateMapSceneCleanupView & scene, GameStateScriptEvent const & event, u32 queue);
+
+EC void SECTION(".text.game_state_080179CC") GameStateMapScene_Destroy(GameStateMapSceneCleanupView * scene, u32 flags)
+{
+    scene->vtable = vtable_unk_080E5EC4;
+    if (scene->dayUpdateRequested)
+    {
+        u8 * saveData = scene->saveData;
+        func_0800ED2C(*reinterpret_cast<Farmer *>(saveData + 0x1BD8));
+        Location const * location = reinterpret_cast<Location const *>(saveData + 0x1CCC);
+        if (!scene->skipDayUpdateEvents)
+        {
+            GameStateAudioList * audioList = GameStateGetAudioList(*scene);
+            void ** end = audioList->end;
+            void * player;
+            void ** cursor = audioList->begin;
+            if (cursor == end)
+            {
+                player = end[-1];
+            }
+            else
+            {
+                player = nullptr;
+                while (cursor != end)
+                {
+                    if (!(u8) AudioPlayer_IsPlaying(*cursor))
+                    {
+                        player = *cursor;
+                        break;
+                    }
+                    cursor++;
+                }
+                if (player == nullptr)
+                    player = end[-1];
+            }
+            AudioPlayer_StartSong(player, 0x6D);
+            if (func_080A45A8(location) != 2)
+            {
+                ApplyRosterLitteringPenalty(reinterpret_cast<G1NpcRoster *>(saveData + 0x1CD4),
+                    location, reinterpret_cast<SavedScriptEvents const *>(saveData + 0x214C));
+            }
+            else
+            {
+                GameStateScriptEvent event(0x23B, 0);
+                GameStateQueueScriptEvent(*scene, event, 0);
+            }
+        }
+    }
+    if (scene->tileWorkBuffer != nullptr)
+        __builtin_vec_delete(scene->tileWorkBuffer);
+    for (i32 i = 6 - 1; i >= 0; i--)
+        scene->transitionIcons.entries[i] = nullptr;
+    for (i32 i = 4 - 1; i >= 0; i--)
+        scene->fieldObjects.entries[i].interaction = nullptr;
+    if (scene->overlay != nullptr)
+        DestroyGameStateMapOverlay(scene->overlay, 3);
+    for (i32 i = 2 - 1; i >= 0; i--)
+        scene->seasonalScenery.entries[i] = nullptr;
+    for (i32 i = 2 - 1; i >= 0; i--)
+        scene->pairedScenery.entries[i] = nullptr;
+    scene->vaseDisplay = nullptr;
+    scene->timedInteraction = nullptr;
+    scene->scenery = nullptr;
+    scene->interaction = nullptr;
+    DestroyMapSceneContents(reinterpret_cast<u8 *>(scene) + 4, 2);
+    scene->vtable = vtable_unk_080E61A0;
+    if (flags & 1)
+        __builtin_delete(scene);
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_080179CC") GameStateMapScene_Destroy(GameStateMapSceneCleanupView * scene, u32 flags)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, r8\n\
+        push {r7}\n\
+        sub sp, #8\n\
+        adds r6, r0, #0\n\
+        mov r8, r1\n\
+        ldr r0, .L08017A50 @ =vtable_unk_080E5EC4\n\
+        str r0, [r6]\n\
+        ldr r1, .L08017A54 @ =0x000010C8\n\
+        adds r0, r6, r1\n\
+        ldrb r0, [r0]\n\
+        cmp r0, #0\n\
+        beq .L08017A86\n\
+        ldr r0, .L08017A58 @ =0x00001038\n\
+        adds r4, r6, r0\n\
+        ldr r0, [r4]\n\
+        ldr r1, .L08017A5C @ =0x00001BD8\n\
+        adds r0, r0, r1\n\
+        bl func_0800ED2C\n\
+        ldr r0, [r4]\n\
+        ldr r1, .L08017A60 @ =0x00001CCC\n\
+        adds r7, r0, r1\n\
+        ldr r1, .L08017A64 @ =0x000010C9\n\
+        adds r0, r6, r1\n\
+        ldrb r0, [r0]\n\
+        cmp r0, #0\n\
+        bne .L08017A86\n\
+        adds r0, r6, #0\n\
+        bl GameStateGetAudioList\n\
+        ldr r4, [r0]\n\
+        ldr r5, [r0, #4]\n\
+        cmp r4, r5\n\
+        beq .L08017A24\n\
+        .L08017A12:\n\
+        ldr r0, [r4]\n\
+        bl AudioPlayer_IsPlaying\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        beq .L08017A70\n\
+        adds r4, #4\n\
+        cmp r4, r5\n\
+        bne .L08017A12\n\
+        .L08017A24:\n\
+        subs r0, r5, #4\n\
+        ldr r0, [r0]\n\
+        .L08017A28:\n\
+        movs r1, #0x6d\n\
+        bl AudioPlayer_StartSong\n\
+        adds r0, r7, #0\n\
+        bl func_080A45A8\n\
+        cmp r0, #2\n\
+        beq .L08017A74\n\
+        ldr r1, .L08017A58 @ =0x00001038\n\
+        adds r0, r6, r1\n\
+        ldr r2, [r0]\n\
+        ldr r1, .L08017A68 @ =0x00001CD4\n\
+        adds r0, r2, r1\n\
+        ldr r1, .L08017A6C @ =0x0000214C\n\
+        adds r2, r2, r1\n\
+        adds r1, r7, #0\n\
+        bl ApplyRosterLitteringPenalty\n\
+        b .L08017A86\n\
+        .align 2, 0\n\
+        .L08017A50: .4byte vtable_unk_080E5EC4\n\
+        .L08017A54: .4byte 0x000010C8\n\
+        .L08017A58: .4byte 0x00001038\n\
+        .L08017A5C: .4byte 0x00001BD8\n\
+        .L08017A60: .4byte 0x00001CCC\n\
+        .L08017A64: .4byte 0x000010C9\n\
+        .L08017A68: .4byte 0x00001CD4\n\
+        .L08017A6C: .4byte 0x0000214C\n\
+        .L08017A70:\n\
+        ldr r0, [r4]\n\
+        b .L08017A28\n\
+        .L08017A74:\n\
+        ldr r0, .L08017ABC @ =0x0000023B\n\
+        movs r1, #0\n\
+        str r0, [sp]\n\
+        str r1, [sp, #4]\n\
+        adds r0, r6, #0\n\
+        mov r1, sp\n\
+        movs r2, #0\n\
+        bl GameStateQueueScriptEvent\n\
+        .L08017A86:\n\
+        ldr r1, .L08017AC0 @ =0x00001050\n\
+        adds r0, r6, r1\n\
+        ldr r0, [r0]\n\
+        cmp r0, #0\n\
+        beq .L08017A94\n\
+        bl __builtin_vec_delete\n\
+        .L08017A94:\n\
+        ldr r0, .L08017AC4 @ =0x000010B0\n\
+        adds r5, r6, r0\n\
+        adds r7, r6, #4\n\
+        cmp r5, #0\n\
+        beq .L08017ACC\n\
+        ldr r1, .L08017AC8 @ =0x000010C8\n\
+        adds r4, r6, r1\n\
+        .L08017AA2:\n\
+        cmp r5, r4\n\
+        beq .L08017ACC\n\
+        subs r4, #4\n\
+        ldr r1, [r4]\n\
+        cmp r1, #0\n\
+        beq .L08017AA2\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        b .L08017AA2\n\
+        .align 2, 0\n\
+        .L08017ABC: .4byte 0x0000023B\n\
+        .L08017AC0: .4byte 0x00001050\n\
+        .L08017AC4: .4byte 0x000010B0\n\
+        .L08017AC8: .4byte 0x000010C8\n\
+        .L08017ACC:\n\
+        movs r1, #0x84\n\
+        lsls r1, r1, #5\n\
+        adds r0, r6, r1\n\
+        cmp r0, #0\n\
+        beq .L08017AFC\n\
+        adds r1, #0x30\n\
+        adds r4, r6, r1\n\
+        cmp r0, r4\n\
+        beq .L08017AFC\n\
+        movs r0, #0x84\n\
+        lsls r0, r0, #5\n\
+        adds r5, r6, r0\n\
+        .L08017AE4:\n\
+        subs r4, #0xc\n\
+        ldr r1, [r4, #8]\n\
+        cmp r1, #0\n\
+        beq .L08017AF8\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017AF8:\n\
+        cmp r5, r4\n\
+        bne .L08017AE4\n\
+        .L08017AFC:\n\
+        ldr r1, .L08017BE0 @ =0x0000107C\n\
+        adds r4, r6, r1\n\
+        ldr r0, [r4]\n\
+        cmp r0, #0\n\
+        beq .L08017B0C\n\
+        movs r1, #3\n\
+        bl DestroyGameStateMapOverlay\n\
+        .L08017B0C:\n\
+        ldr r1, .L08017BE4 @ =0x00001074\n\
+        adds r0, r6, r1\n\
+        cmp r0, #0\n\
+        beq .L08017B32\n\
+        cmp r0, r4\n\
+        beq .L08017B32\n\
+        adds r5, r0, #0\n\
+        .L08017B1A:\n\
+        subs r4, #4\n\
+        ldr r1, [r4]\n\
+        cmp r1, #0\n\
+        beq .L08017B2E\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017B2E:\n\
+        cmp r5, r4\n\
+        bne .L08017B1A\n\
+        .L08017B32:\n\
+        ldr r1, .L08017BE8 @ =0x0000106C\n\
+        adds r0, r6, r1\n\
+        cmp r0, #0\n\
+        beq .L08017B5E\n\
+        adds r1, #8\n\
+        adds r4, r6, r1\n\
+        cmp r0, r4\n\
+        beq .L08017B5E\n\
+        ldr r0, .L08017BE8 @ =0x0000106C\n\
+        adds r5, r6, r0\n\
+        .L08017B46:\n\
+        subs r4, #4\n\
+        ldr r1, [r4]\n\
+        cmp r1, #0\n\
+        beq .L08017B5A\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017B5A:\n\
+        cmp r5, r4\n\
+        bne .L08017B46\n\
+        .L08017B5E:\n\
+        ldr r1, .L08017BEC @ =0x00001068\n\
+        adds r0, r6, r1\n\
+        ldr r1, [r0]\n\
+        cmp r1, #0\n\
+        beq .L08017B74\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017B74:\n\
+        ldr r1, .L08017BF0 @ =0x00001064\n\
+        adds r0, r6, r1\n\
+        ldr r1, [r0]\n\
+        cmp r1, #0\n\
+        beq .L08017B8A\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017B8A:\n\
+        ldr r1, .L08017BF4 @ =0x0000105C\n\
+        adds r0, r6, r1\n\
+        ldr r1, [r0]\n\
+        cmp r1, #0\n\
+        beq .L08017BA0\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017BA0:\n\
+        ldr r1, .L08017BF8 @ =0x00001058\n\
+        adds r0, r6, r1\n\
+        ldr r1, [r0]\n\
+        cmp r1, #0\n\
+        beq .L08017BB6\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017BB6:\n\
+        adds r0, r7, #0\n\
+        movs r1, #2\n\
+        bl DestroyMapSceneContents\n\
+        ldr r0, .L08017BFC @ =vtable_unk_080E61A0\n\
+        str r0, [r6]\n\
+        movs r0, #1\n\
+        mov r1, r8\n\
+        ands r0, r1\n\
+        cmp r0, #0\n\
+        beq .L08017BD2\n\
+        adds r0, r6, #0\n\
+        bl __builtin_delete\n\
+        .L08017BD2:\n\
+        add sp, #8\n\
+        pop {r3}\n\
+        mov r8, r3\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L08017BE0: .4byte 0x0000107C\n\
+        .L08017BE4: .4byte 0x00001074\n\
+        .L08017BE8: .4byte 0x0000106C\n\
+        .L08017BEC: .4byte 0x00001068\n\
+        .L08017BF0: .4byte 0x00001064\n\
+        .L08017BF4: .4byte 0x0000105C\n\
+        .L08017BF8: .4byte 0x00001058\n\
+        .L08017BFC: .4byte vtable_unk_080E61A0");
+}
+
+#endif
 
 // 0x080127A0
 EC void SECTION(".text.game_state_080127A0") GameScript_SetDialogueLoveIndicator(GameStateScript & script, u32 characterId)

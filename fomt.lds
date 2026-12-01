@@ -707,6 +707,7 @@ SECTIONS
         src/game_state_part1.o(.text.game_state_0801746C);
         src/game_state_part1.o(.text.game_state_080174C8);
         asm/game_state.o(.text.game_state_080175B4);
+        src/game_state_part1.o(.text.game_state_080179CC);
         src/game_state_part1.o(.text.game_state_08017C00);
         asm/game_state.o(.text.game_state_08017C30);
         *(SORT_BY_NAME(.text.game_state_c2.*));
@@ -1637,6 +1638,7 @@ SECTIONS
         asm/code_080C8360.o(.text.g5_after_080C8550);
         src/g5_encoding.o(.text.g5_080CA6F4);
         asm/code_080C8360.o(.text.g5_after_080CA6F4);
+        src/g5_quantity_initialization.o(.text.g5_080CA770);
         src/g5_quantity.o(.text.g5_080CA8B4);
         src/g5_quantity.o(.text.g5_080CA98C);
         src/g5_quantity.o(.text.g5_080CAAF4);
@@ -1670,6 +1672,7 @@ SECTIONS
         src/g5_resource_slot_panel.o(.text.g5_080CC15C);
         src/g5_slot_panel_redraw.o(.text.g5_080CC310);
         asm/code_080C8360.o(.text.g5_080CC15C);
+        src/g5_resource_count_sprites.o(.text.g5_080CC58C);
         src/g5_helpers.o(.text.g5_080CC70C);
         src/g5_animated_resource_slot_entry.o(.text.g5_080CC728);
         src/g5_resource_slot_entries.o(.text.g5_080CCA40);
