@@ -9013,12 +9013,15 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             CancelFarmerItemDisplay(self);
             i32 x = i16(self->x_q16 >> 16);
             i32 y = i16(self->y_q16 >> 16);
-            switch (self->facing)
+            {
+            u8 facing = self->facing;
+            switch (facing)
             {
             case 0: y += 20; break;
             case 1: y -= 20; break;
             case 2: x -= 20; break;
             case 3: x += 20; break;
+            }
             }
             GameObject * game = self->game_object;
             Location location(self->location_map, x, y);
@@ -9344,12 +9347,15 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 u32 map = self->location_map;
                 i32 x = i16(self->x_q16 >> 16);
                 i32 y = i16(self->y_q16 >> 16);
-                switch (self->facing)
+                {
+                u8 facing = self->facing;
+                switch (facing)
                 {
                 case 0: y += 48; break;
                 case 1: y -= 48; break;
                 case 2: x -= 48; break;
                 case 3: x += 48; break;
+                }
                 }
                 GameObject * game = self->game_object;
                 FarmerTerrainGrid grid;
