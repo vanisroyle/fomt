@@ -129825,7 +129825,7 @@ func_0809152C: @ 0x0809152C
 	lsls r2, r2, #1
 	adds r0, r7, r2
 	ldr r0, [r0]
-	bl func_080CECE8
+	bl InventoryMenu_DrawConditionalCursorSprite
 .L08091818:
 	movs r1, #0x84
 	lsls r1, r1, #1
