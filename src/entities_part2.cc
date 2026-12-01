@@ -9836,11 +9836,11 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             {
             case 2:
             case 3:
-                self->x_speed_q16 = (self->unk_84 << 16) - self->x_q16;
+                self->x_speed_q16 = (i16(self->unk_84) << 16) - self->x_q16;
                 break;
             case 0:
             case 1:
-                self->y_speed_q16 = (self->unk_84 << 16) - self->y_q16;
+                self->y_speed_q16 = (i16(self->unk_84) << 16) - self->y_q16;
                 break;
             }
             TickFarmerPedometer(self);
@@ -9868,11 +9868,11 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             {
             case 2:
             case 3:
-                self->x_speed_q16 = (self->unk_84 << 16) - self->x_q16;
+                self->x_speed_q16 = (i16(self->unk_84) << 16) - self->x_q16;
                 break;
             case 0:
             case 1:
-                self->y_speed_q16 = (self->unk_84 << 16) - self->y_q16;
+                self->y_speed_q16 = (i16(self->unk_84) << 16) - self->y_q16;
                 break;
             }
             if (self->thrown_item.active == true)
