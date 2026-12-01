@@ -9600,14 +9600,13 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             i32 side = column - 2;
             i32 delta_storage[2];
             i32 * delta = delta_storage;
-            i32 * rotated = delta;
             delta[0] = forward;
-            rotated[1] = side;
+            delta[1] = side;
             switch (self->facing)
             {
-            case 0: { i32 t = delta[0]; rotated[0] = rotated[1]; rotated[1] = t; break; }
-            case 1: { i32 t = delta[0]; rotated[0] = -rotated[1]; rotated[1] = -t; break; }
-            case 2: rotated[0] = -delta[0]; break;
+            case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
+            case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
+            case 2: delta[0] = -delta[0]; break;
             }
             Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
             Location location = cell_location;
@@ -9677,14 +9676,13 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             i32 b = offset / 15 - 7;
             i32 delta_storage[2];
             i32 * delta = delta_storage;
-            i32 * rotated = delta;
             delta[0] = a;
-            rotated[1] = b;
+            delta[1] = b;
             switch (self->facing)
             {
-            case 0: { i32 t = delta[0]; rotated[0] = rotated[1]; rotated[1] = t; break; }
-            case 1: { i32 t = delta[0]; rotated[0] = -rotated[1]; rotated[1] = -t; break; }
-            case 2: rotated[0] = -delta[0]; break;
+            case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
+            case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
+            case 2: delta[0] = -delta[0]; break;
             }
             Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
             Location location = cell_location;
@@ -9727,14 +9725,13 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         i32 b = i8(self->tool_effect.swing.last_row) + self->tool_effect.swing.columns[1];
         i32 delta_storage[2];
         i32 * delta = delta_storage;
-        i32 * rotated = delta;
         delta[0] = a;
-        rotated[1] = b;
+        delta[1] = b;
         switch (self->facing)
         {
-        case 0: { i32 t = delta[0]; rotated[0] = rotated[1]; rotated[1] = t; break; }
-        case 1: { i32 t = delta[0]; rotated[0] = -rotated[1]; rotated[1] = -t; break; }
-        case 2: rotated[0] = -delta[0]; break;
+        case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
+        case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
+        case 2: delta[0] = -delta[0]; break;
         }
         GameObject * game = self->game_object;
         Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
