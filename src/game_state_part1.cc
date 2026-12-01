@@ -3442,6 +3442,1465 @@ EC void NAKED SECTION(".text.game_state_08011650") SaveData_LoadFromStorage_nake
 
 
 
+// 0x08010358
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+EC u32 Random_NonZero();
+EC void AddAffection__6Animali(void * animal, u32 amount);
+EC u32 method_0800A78C__C9FieldPlot(u32 * plot);
+EC void method_0800A134__9FieldPlotii(u32 * plot, u32 crop, u32 flags);
+
+// Try to place a 2x2 patch at a random position inside the 0x2B-wide field grid,
+// requiring every covered cell to be free (method_0800A78C) and uncropped (bits 8-11 == 0).
+static bool GameStateFieldPlacePatch(u32 * plots, u32 crops[4], u32 cell_count)
+{
+    for (u32 tries = 0; tries <= 0x63; ++tries)
+    {
+        u32 x = rand() % 0x2A;
+        u32 y = rand() % 0x18;
+        u32 * cells[4] = {
+            plots + y * 0x2B + x,
+            plots + y * 0x2B + x + 1,
+            plots + (y + 1) * 0x2B + x,
+            plots + (y + 1) * 0x2B + x + 1,
+        };
+        bool free_cells = true;
+        for (u32 i = 0; i < 4; ++i)
+        {
+            if (method_0800A78C__C9FieldPlot(cells[i]) || ((*cells[i] >> 8) & 0xF) != 0)
+                free_cells = false;
+        }
+        if (!free_cells)
+            continue;
+        for (u32 i = 0; i < cell_count; ++i)
+            method_0800A134__9FieldPlotii(cells[i], crops[i], 8);
+        return true;
+    }
+    return false;
+}
+
+EC void SECTION(".text.game_state_08010358") SaveData_InitializeNewGame(
+    u8 * save, u32 unused, u8 const * name, u32 start_day, u8 const * dog_name)
+{
+    save[0] &= ~0x1F;
+    *reinterpret_cast<u32 *>(save) &= 0xFFFC1FFF;
+    *reinterpret_cast<u16 *>(save + 2) &= 0xFE03;
+    save[3] &= 0;
+    save[4] &= ~2;
+    u8 date[8] = {0};
+    date[0] = start_day;
+    u8 start_record[4] = {1, 4, 6, 0};
+    u8 * header = save + 8;
+    *reinterpret_cast<u32 *>(header) = 0;
+    *reinterpret_cast<u32 *>(header + 4) = 0;
+    *reinterpret_cast<u32 *>(header + 8) = *reinterpret_cast<u32 *>(start_record);
+    __4FarmPCc(save + 0x14, name);
+    func_0809AB8C(save + 0x1AA8);
+    __6FarmerPCcRC8GameDate(save + 0x1BD8, name, date);
+    __3DogPCc(save + 0x1C70, dog_name);
+    ItemCollection_Initialize(save + 0x1CA0);
+    u8 * location = save + 0x1CCC;
+    *reinterpret_cast<u16 *>(location) = (*reinterpret_cast<u16 *>(location) & 0xFC00) | 0x234;
+    location[1] &= 3;
+    *reinterpret_cast<u16 *>(location + 2) &= 0xFC00;
+    location[3] &= 3;
+    *reinterpret_cast<u16 *>(location + 4) &= 0xFC00;
+    func_0809EEE8(save + 0x1CD4);
+    InitializeSavedScriptEvents(save + 0x214C);
+    u32 * shared = reinterpret_cast<u32 *>(save + 0x21CC);
+    shared[0] = Random_NonZero();
+    shared[1] = 0;
+    save[0x21E0] = 0;
+    save[0x21F0] = 0;
+    save[0x2200] = 0;
+    memset(save + 0x21D4, 0, 8);
+    memset(save + 0x21DC, 0, 4);
+    SaveProgress_ResetPrimaryFlags(save + 0x2210);
+    func_0809A8AC(save + 0x2214);
+    save[0x2C48] |= 3;
+    *reinterpret_cast<u32 *>(save + 0x2C48) &= 0xFFF80003;
+    save[0x2C4A] &= 0x06;
+    for (u32 i = 0; i < 10; ++i)
+    {
+        save[0x2C4C + i * 4] = 0;
+        *reinterpret_cast<u16 *>(save + 0x2C4C + i * 4 + 2) = 0;
+    }
+    Selection_Reset(save + 0x2C74);
+    ResetFishingRecords(save + 0x2C80);
+    InitializeMineFloor(save + 0x2E58);
+    InitCursedToolProgress(save + 0x3480);
+    for (u32 i = 0; i < 3; ++i)
+        save[0x3494 + i * 0x10] &= ~0x10;
+    save[0x34C4] = 0;
+    save[0x34C5] = 0;
+    NpcScheduleNoOp(save + 0x34C8);
+    ResetMapPatchVariants(save + 0x34D8);
+    func_0809BFE8(save + 0x34DC);
+    AddAffection__6Animali(save + 0x1C70, 0x32);
+    u32 * plots = reinterpret_cast<u32 *>(save + 0x9DC);
+    static u32 const patch_crops[6][4] = {
+        {0x1F, 0x20, 0x21, 0x22},
+        {0x23, 0x24, 0x25, 0x26},
+        {0x1B, 0x1C, 0x1D, 0x1E},
+        {0x15, 0, 0, 0},
+        {0x16, 0, 0, 0},
+        {0x17, 0, 0, 0},
+    };
+    static u32 const patch_cells[6] = {4, 4, 4, 1, 1, 1};
+    for (u32 patch = 0; patch < 6; ++patch)
+    {
+        u32 crops[4];
+        memcpy(crops, patch_crops[patch], sizeof(crops));
+        for (u32 placed = 0; placed <= 9; ++placed)
+            GameStateFieldPlacePatch(plots, crops, patch_cells[patch]);
+    }
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_08010358") SaveData_InitializeNewGame(
+    u8 * save, u32 unused, u8 const * name, u32 start_day, u8 const * dog_name)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        sub sp, #0xa8\n\
+        str r0, [sp, #0x48]\n\
+        mov sl, r2\n\
+        add r0, sp, #0xc\n\
+        mov sb, r0\n\
+        strb r3, [r0]\n\
+        ldr r7, [sp, #0xc8]\n\
+        ldr r3, [sp, #0x48]\n\
+        ldrb r2, [r3]\n\
+        movs r3, #2\n\
+        rsbs r3, r3, #0\n\
+        adds r0, r3, #0\n\
+        ands r0, r2\n\
+        movs r2, #3\n\
+        rsbs r2, r2, #0\n\
+        ands r0, r2\n\
+        subs r2, #2\n\
+        ands r0, r2\n\
+        subs r2, #4\n\
+        ands r0, r2\n\
+        subs r2, #8\n\
+        ands r0, r2\n\
+        ldr r2, [sp, #0x48]\n\
+        strb r0, [r2]\n\
+        ldr r0, [r2]\n\
+        ldr r2, .L080105F0 @ =0xFFFC1FFF\n\
+        ands r0, r2\n\
+        ldr r2, [sp, #0x48]\n\
+        str r0, [r2]\n\
+        ldrh r2, [r2, #2]\n\
+        ldr r0, .L080105F4 @ =0xFFFFFE03\n\
+        ands r0, r2\n\
+        ldr r2, [sp, #0x48]\n\
+        strh r0, [r2, #2]\n\
+        ldrb r2, [r2, #3]\n\
+        movs r0, #0x7f\n\
+        rsbs r0, r0, #0\n\
+        ands r0, r2\n\
+        movs r2, #0x7f\n\
+        ands r0, r2\n\
+        ldr r2, [sp, #0x48]\n\
+        strb r0, [r2, #3]\n\
+        ldrb r0, [r2, #4]\n\
+        ands r3, r0\n\
+        strb r3, [r2, #4]\n\
+        movs r0, #0x1d\n\
+        str r0, [sp]\n\
+        movs r5, #0\n\
+        str r5, [sp, #4]\n\
+        movs r3, #1\n\
+        mov r8, r3\n\
+        subs r3, #5\n\
+        ands r3, r4\n\
+        movs r2, #4\n\
+        subs r0, #0x9a\n\
+        ands r3, r0\n\
+        orrs r3, r2\n\
+        add r4, sp, #8\n\
+        adds r0, #0x5d\n\
+        ands r0, r6\n\
+        movs r2, #6\n\
+        orrs r0, r2\n\
+        lsls r0, r0, #0x18\n\
+        lsrs r0, r0, #0x18\n\
+        ldr r2, .L080105F8 @ =0xFFFFFF00\n\
+        ands r2, r6\n\
+        orrs r2, r0\n\
+        movs r6, #0\n\
+        ldr r0, .L080105FC @ =0xFFFFF81F\n\
+        ands r2, r0\n\
+        mov r0, r8\n\
+        strb r0, [r4]\n\
+        strb r3, [r4, #1]\n\
+        strh r2, [r4, #2]\n\
+        ldr r2, [sp, #0x48]\n\
+        adds r2, #8\n\
+        ldr r3, [sp, #0x48]\n\
+        str r5, [r3, #8]\n\
+        str r5, [r2, #4]\n\
+        ldr r0, [sp, #8]\n\
+        str r0, [r2, #8]\n\
+        adds r0, r3, #0\n\
+        adds r0, #0x14\n\
+        bl __4FarmPCc\n\
+        ldr r1, [sp, #0x48]\n\
+        ldr r2, .L08010600 @ =0x00001AA8\n\
+        adds r0, r1, r2\n\
+        bl func_0809AB8C\n\
+        ldr r3, [sp, #0x48]\n\
+        ldr r1, .L08010604 @ =0x00001BD8\n\
+        adds r0, r3, r1\n\
+        mov r1, sl\n\
+        mov r2, sb\n\
+        bl __6FarmerPCcRC8GameDate\n\
+        ldr r2, [sp, #0x48]\n\
+        ldr r3, .L08010608 @ =0x00001C70\n\
+        adds r0, r2, r3\n\
+        adds r1, r7, #0\n\
+        bl __3DogPCc\n\
+        ldr r7, [sp, #0x48]\n\
+        movs r1, #0xe5\n\
+        lsls r1, r1, #5\n\
+        adds r0, r7, r1\n\
+        bl ItemCollection_Initialize\n\
+        ldr r2, .L0801060C @ =0x00001CCC\n\
+        adds r1, r7, r2\n\
+        movs r4, #0x8d\n\
+        lsls r4, r4, #2\n\
+        ldrh r2, [r1]\n\
+        ldr r3, .L08010610 @ =0xFFFFFC00\n\
+        adds r0, r3, #0\n\
+        ands r0, r2\n\
+        orrs r0, r4\n\
+        strh r0, [r1]\n\
+        ldrb r4, [r1, #1]\n\
+        movs r2, #3\n\
+        adds r0, r2, #0\n\
+        ands r0, r4\n\
+        strb r0, [r1, #1]\n\
+        ldrh r4, [r1, #2]\n\
+        adds r0, r3, #0\n\
+        ands r0, r4\n\
+        strh r0, [r1, #2]\n\
+        ldrb r0, [r1, #3]\n\
+        ands r2, r0\n\
+        strb r2, [r1, #3]\n\
+        ldrh r0, [r1, #4]\n\
+        ands r3, r0\n\
+        strh r3, [r1, #4]\n\
+        ldr r3, .L08010614 @ =0x00001CD4\n\
+        adds r0, r7, r3\n\
+        bl func_0809EEE8\n\
+        ldr r1, .L08010618 @ =0x0000214C\n\
+        adds r0, r7, r1\n\
+        bl InitializeSavedScriptEvents\n\
+        bl Random_NonZero\n\
+        ldr r3, .L0801061C @ =0x000021CC\n\
+        adds r2, r7, r3\n\
+        str r0, [r2]\n\
+        str r5, [r2, #4]\n\
+        ldr r1, .L08010620 @ =0x000021E0\n\
+        adds r0, r7, r1\n\
+        strb r6, [r0]\n\
+        adds r3, #0x24\n\
+        adds r0, r7, r3\n\
+        strb r6, [r0]\n\
+        adds r1, #0x20\n\
+        adds r0, r7, r1\n\
+        strb r6, [r0]\n\
+        str r5, [sp, #0x10]\n\
+        subs r3, #0x1c\n\
+        adds r0, r7, r3\n\
+        movs r1, #8\n\
+        add r4, sp, #0x14\n\
+        ldr r6, .L08010624 @ =0x00002C48\n\
+        adds r5, r7, r6\n\
+        ldr r3, .L08010628 @ =0x00002C4A\n\
+        adds r6, r7, r3\n\
+        add r7, sp, #0x18\n\
+        mov r3, sp\n\
+        adds r3, #0x20\n\
+        str r3, [sp, #0x8c]\n\
+        adds r3, #8\n\
+        str r3, [sp, #0x90]\n\
+        adds r3, #8\n\
+        str r3, [sp, #0x94]\n\
+        adds r3, #8\n\
+        str r3, [sp, #0x98]\n\
+        adds r3, #8\n\
+        str r3, [sp, #0x9c]\n\
+        movs r3, #0\n\
+        .L080104C8:\n\
+        strb r3, [r0]\n\
+        subs r1, #1\n\
+        adds r0, #1\n\
+        cmp r1, #0\n\
+        bgt .L080104C8\n\
+        movs r0, #0\n\
+        str r0, [sp, #0x14]\n\
+        adds r0, r2, #0\n\
+        adds r0, #0x10\n\
+        movs r1, #4\n\
+        ldr r2, [r4]\n\
+        .L080104DE:\n\
+        strb r2, [r0]\n\
+        subs r1, #1\n\
+        adds r0, #1\n\
+        cmp r1, #0\n\
+        bgt .L080104DE\n\
+        ldr r1, [sp, #0x48]\n\
+        ldr r2, .L0801062C @ =0x00002210\n\
+        adds r0, r1, r2\n\
+        bl SaveProgress_ResetPrimaryFlags\n\
+        ldr r3, [sp, #0x48]\n\
+        ldr r1, .L08010630 @ =0x00002214\n\
+        adds r0, r3, r1\n\
+        bl func_0809A8AC\n\
+        ldr r3, [sp, #0x48]\n\
+        ldr r0, .L08010634 @ =0x00002C1C\n\
+        adds r2, r3, r0\n\
+        ldrb r0, [r5]\n\
+        movs r1, #3\n\
+        orrs r0, r1\n\
+        strb r0, [r5]\n\
+        ldr r0, [r2, #0x2c]\n\
+        ldr r1, .L08010638 @ =0xFFF80003\n\
+        ands r0, r1\n\
+        str r0, [r2, #0x2c]\n\
+        ldrb r1, [r6]\n\
+        movs r0, #9\n\
+        rsbs r0, r0, #0\n\
+        ands r0, r1\n\
+        movs r1, #0x11\n\
+        rsbs r1, r1, #0\n\
+        ands r0, r1\n\
+        subs r1, #0x10\n\
+        ands r0, r1\n\
+        subs r1, #0x20\n\
+        ands r0, r1\n\
+        movs r1, #0x7f\n\
+        ands r0, r1\n\
+        strb r0, [r6]\n\
+        ldr r1, .L0801063C @ =0x00002C4C\n\
+        adds r0, r3, r1\n\
+        movs r1, #9\n\
+        movs r2, #0\n\
+        movs r3, #1\n\
+        rsbs r3, r3, #0\n\
+        .L0801053A:\n\
+        strb r2, [r0]\n\
+        strh r2, [r0, #2]\n\
+        adds r0, #4\n\
+        subs r1, #1\n\
+        cmp r1, r3\n\
+        bne .L0801053A\n\
+        ldr r2, [sp, #0x48]\n\
+        ldr r3, .L08010640 @ =0x00002C74\n\
+        adds r0, r2, r3\n\
+        bl Selection_Reset\n\
+        ldr r6, [sp, #0x48]\n\
+        movs r1, #0xb2\n\
+        lsls r1, r1, #6\n\
+        adds r0, r6, r1\n\
+        bl ResetFishingRecords\n\
+        ldr r2, .L08010644 @ =0x00002E58\n\
+        adds r0, r6, r2\n\
+        bl InitializeMineFloor\n\
+        movs r3, #0xd2\n\
+        lsls r3, r3, #6\n\
+        adds r0, r6, r3\n\
+        bl InitCursedToolProgress\n\
+        ldr r0, .L08010648 @ =0x00003494\n\
+        adds r2, r6, r0\n\
+        movs r3, #2\n\
+        movs r5, #0x10\n\
+        rsbs r5, r5, #0\n\
+        movs r4, #1\n\
+        rsbs r4, r4, #0\n\
+        .L0801057C:\n\
+        ldrb r1, [r2]\n\
+        adds r0, r5, #0\n\
+        ands r0, r1\n\
+        strb r0, [r2]\n\
+        adds r2, #0x10\n\
+        subs r3, #1\n\
+        cmp r3, r4\n\
+        bne .L0801057C\n\
+        ldr r1, [sp, #0x48]\n\
+        ldr r2, .L0801064C @ =0x000034C4\n\
+        adds r0, r1, r2\n\
+        movs r1, #0\n\
+        strb r1, [r0]\n\
+        ldr r3, [sp, #0x48]\n\
+        ldr r6, .L08010650 @ =0x000034C5\n\
+        adds r0, r3, r6\n\
+        strb r1, [r0]\n\
+        ldr r1, .L08010654 @ =0x000034C8\n\
+        adds r0, r3, r1\n\
+        bl NpcScheduleNoOp\n\
+        ldr r2, [sp, #0x48]\n\
+        ldr r3, .L08010658 @ =0x000034D8\n\
+        adds r0, r2, r3\n\
+        bl ResetMapPatchVariants\n\
+        ldr r6, [sp, #0x48]\n\
+        ldr r1, .L0801065C @ =0x000034DC\n\
+        adds r0, r6, r1\n\
+        bl func_0809BFE8\n\
+        ldr r2, .L08010608 @ =0x00001C70\n\
+        adds r0, r6, r2\n\
+        movs r1, #0x32\n\
+        bl AddAffection__6Animali\n\
+        movs r0, #0\n\
+        ldr r3, .L08010660 @ =0x000009DC\n\
+        adds r6, r6, r3\n\
+        mov r8, r6\n\
+        str r7, [sp, #0x4c]\n\
+        .L080105CE:\n\
+        movs r6, #0\n\
+        str r6, [sp, #0x50]\n\
+        adds r0, #1\n\
+        str r0, [sp, #0x80]\n\
+        .L080105D6:\n\
+        movs r7, #1\n\
+        cmp r7, #0\n\
+        beq .L08010664\n\
+        bl rand\n\
+        movs r1, #0x2a\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x18\n\
+        b .L08010676\n\
+        .align 2, 0\n\
+        .L080105F0: .4byte 0xFFFC1FFF\n\
+        .L080105F4: .4byte 0xFFFFFE03\n\
+        .L080105F8: .4byte 0xFFFFFF00\n\
+        .L080105FC: .4byte 0xFFFFF81F\n\
+        .L08010600: .4byte 0x00001AA8\n\
+        .L08010604: .4byte 0x00001BD8\n\
+        .L08010608: .4byte 0x00001C70\n\
+        .L0801060C: .4byte 0x00001CCC\n\
+        .L08010610: .4byte 0xFFFFFC00\n\
+        .L08010614: .4byte 0x00001CD4\n\
+        .L08010618: .4byte 0x0000214C\n\
+        .L0801061C: .4byte 0x000021CC\n\
+        .L08010620: .4byte 0x000021E0\n\
+        .L08010624: .4byte 0x00002C48\n\
+        .L08010628: .4byte 0x00002C4A\n\
+        .L0801062C: .4byte 0x00002210\n\
+        .L08010630: .4byte 0x00002214\n\
+        .L08010634: .4byte 0x00002C1C\n\
+        .L08010638: .4byte 0xFFF80003\n\
+        .L0801063C: .4byte 0x00002C4C\n\
+        .L08010640: .4byte 0x00002C74\n\
+        .L08010644: .4byte 0x00002E58\n\
+        .L08010648: .4byte 0x00003494\n\
+        .L0801064C: .4byte 0x000034C4\n\
+        .L08010650: .4byte 0x000034C5\n\
+        .L08010654: .4byte 0x000034C8\n\
+        .L08010658: .4byte 0x000034D8\n\
+        .L0801065C: .4byte 0x000034DC\n\
+        .L08010660: .4byte 0x000009DC\n\
+        .L08010664:\n\
+        bl rand\n\
+        movs r1, #0x2b\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x19\n\
+        .L08010676:\n\
+        bl __umodsi3\n\
+        adds r7, r0, #0\n\
+        movs r1, #0x2b\n\
+        adds r0, r7, #0\n\
+        muls r0, r1, r0\n\
+        mov sb, r0\n\
+        adds r0, r6, r0\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        mov sl, r0\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010730\n\
+        movs r2, #1\n\
+        cmp r2, #0\n\
+        beq .L080106D8\n\
+        adds r5, r6, #1\n\
+        mov r3, sb\n\
+        adds r0, r5, r3\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010730\n\
+        adds r0, r7, #1\n\
+        movs r1, #0x2b\n\
+        adds r4, r0, #0\n\
+        muls r4, r1, r4\n\
+        adds r0, r6, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010730\n\
+        adds r0, r5, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010730\n\
+        .L080106D8:\n\
+        mov r2, sl\n\
+        ldr r0, [r2]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010730\n\
+        movs r3, #1\n\
+        cmp r3, #0\n\
+        beq .L08010726\n\
+        adds r2, r6, #1\n\
+        mov r1, sb\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010730\n\
+        adds r0, r7, #1\n\
+        movs r3, #0x2b\n\
+        adds r1, r0, #0\n\
+        muls r1, r3, r1\n\
+        adds r0, r6, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010730\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010730\n\
+        .L08010726:\n\
+        ldr r0, [sp, #0x4c]\n\
+        str r6, [r0]\n\
+        str r7, [r0, #4]\n\
+        movs r0, #1\n\
+        b .L0801073E\n\
+        .L08010730:\n\
+        ldr r1, [sp, #0x50]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x50]\n\
+        cmp r1, #0x63\n\
+        bhi .L0801073C\n\
+        b .L080105D6\n\
+        .L0801073C:\n\
+        movs r0, #0\n\
+        .L0801073E:\n\
+        cmp r0, #0\n\
+        beq .L080107A2\n\
+        ldr r0, [sp, #0x18]\n\
+        ldr r2, [sp, #0x4c]\n\
+        ldr r1, [r2, #4]\n\
+        movs r3, #0x2b\n\
+        muls r1, r3, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x1f\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x18]\n\
+        adds r0, #1\n\
+        ldr r6, [sp, #0x4c]\n\
+        ldr r1, [r6, #4]\n\
+        movs r7, #0x2b\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x20\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x18]\n\
+        ldr r1, [r6, #4]\n\
+        adds r1, #1\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x21\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x18]\n\
+        adds r0, #1\n\
+        ldr r1, [r6, #4]\n\
+        adds r1, #1\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x22\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        .L080107A2:\n\
+        ldr r0, [sp, #0x80]\n\
+        cmp r0, #9\n\
+        bhi .L080107AA\n\
+        b .L080105CE\n\
+        .L080107AA:\n\
+        movs r0, #0\n\
+        ldr r1, [sp, #0x48]\n\
+        ldr r2, .L080107DC @ =0x000009DC\n\
+        adds r1, r1, r2\n\
+        mov r8, r1\n\
+        ldr r3, [sp, #0x8c]\n\
+        str r3, [sp, #0x54]\n\
+        .L080107B8:\n\
+        movs r6, #0\n\
+        str r6, [sp, #0x58]\n\
+        adds r0, #1\n\
+        str r0, [sp, #0x88]\n\
+        .L080107C0:\n\
+        movs r7, #1\n\
+        cmp r7, #0\n\
+        beq .L080107E0\n\
+        bl rand\n\
+        movs r1, #0x2a\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x18\n\
+        b .L080107F2\n\
+        .align 2, 0\n\
+        .L080107DC: .4byte 0x000009DC\n\
+        .L080107E0:\n\
+        bl rand\n\
+        movs r1, #0x2b\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x19\n\
+        .L080107F2:\n\
+        bl __umodsi3\n\
+        adds r7, r0, #0\n\
+        movs r1, #0x2b\n\
+        adds r0, r7, #0\n\
+        muls r0, r1, r0\n\
+        mov sb, r0\n\
+        adds r0, r6, r0\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        mov sl, r0\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080108AC\n\
+        movs r2, #1\n\
+        cmp r2, #0\n\
+        beq .L08010854\n\
+        adds r5, r6, #1\n\
+        mov r3, sb\n\
+        adds r0, r5, r3\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080108AC\n\
+        adds r0, r7, #1\n\
+        movs r1, #0x2b\n\
+        adds r4, r0, #0\n\
+        muls r4, r1, r4\n\
+        adds r0, r6, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080108AC\n\
+        adds r0, r5, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080108AC\n\
+        .L08010854:\n\
+        mov r2, sl\n\
+        ldr r0, [r2]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L080108AC\n\
+        movs r3, #1\n\
+        cmp r3, #0\n\
+        beq .L080108A2\n\
+        adds r2, r6, #1\n\
+        mov r1, sb\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L080108AC\n\
+        adds r0, r7, #1\n\
+        movs r3, #0x2b\n\
+        adds r1, r0, #0\n\
+        muls r1, r3, r1\n\
+        adds r0, r6, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L080108AC\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L080108AC\n\
+        .L080108A2:\n\
+        ldr r0, [sp, #0x54]\n\
+        str r6, [r0]\n\
+        str r7, [r0, #4]\n\
+        movs r0, #1\n\
+        b .L080108B8\n\
+        .L080108AC:\n\
+        ldr r1, [sp, #0x58]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x58]\n\
+        cmp r1, #0x63\n\
+        bls .L080107C0\n\
+        movs r0, #0\n\
+        .L080108B8:\n\
+        cmp r0, #0\n\
+        beq .L0801091C\n\
+        ldr r0, [sp, #0x20]\n\
+        ldr r2, [sp, #0x54]\n\
+        ldr r1, [r2, #4]\n\
+        movs r3, #0x2b\n\
+        muls r1, r3, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x23\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x20]\n\
+        adds r0, #1\n\
+        ldr r6, [sp, #0x54]\n\
+        ldr r1, [r6, #4]\n\
+        movs r7, #0x2b\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x24\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x20]\n\
+        ldr r1, [r6, #4]\n\
+        adds r1, #1\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x25\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x20]\n\
+        adds r0, #1\n\
+        ldr r1, [r6, #4]\n\
+        adds r1, #1\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x26\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        .L0801091C:\n\
+        ldr r0, [sp, #0x88]\n\
+        cmp r0, #4\n\
+        bhi .L08010924\n\
+        b .L080107B8\n\
+        .L08010924:\n\
+        movs r0, #0\n\
+        ldr r1, [sp, #0x48]\n\
+        ldr r2, .L08010954 @ =0x000009DC\n\
+        adds r1, r1, r2\n\
+        mov r8, r1\n\
+        ldr r3, [sp, #0x90]\n\
+        str r3, [sp, #0x5c]\n\
+        .L08010932:\n\
+        movs r6, #0\n\
+        str r6, [sp, #0x60]\n\
+        adds r0, #1\n\
+        str r0, [sp, #0xa4]\n\
+        .L0801093A:\n\
+        movs r7, #1\n\
+        cmp r7, #0\n\
+        beq .L08010958\n\
+        bl rand\n\
+        movs r1, #0x2a\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x18\n\
+        b .L0801096A\n\
+        .align 2, 0\n\
+        .L08010954: .4byte 0x000009DC\n\
+        .L08010958:\n\
+        bl rand\n\
+        movs r1, #0x2b\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x19\n\
+        .L0801096A:\n\
+        bl __umodsi3\n\
+        adds r7, r0, #0\n\
+        movs r1, #0x2b\n\
+        adds r0, r7, #0\n\
+        muls r0, r1, r0\n\
+        mov sb, r0\n\
+        adds r0, r6, r0\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        mov sl, r0\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010A24\n\
+        movs r2, #1\n\
+        cmp r2, #0\n\
+        beq .L080109CC\n\
+        adds r5, r6, #1\n\
+        mov r3, sb\n\
+        adds r0, r5, r3\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010A24\n\
+        adds r0, r7, #1\n\
+        movs r1, #0x2b\n\
+        adds r4, r0, #0\n\
+        muls r4, r1, r4\n\
+        adds r0, r6, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010A24\n\
+        adds r0, r5, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010A24\n\
+        .L080109CC:\n\
+        mov r2, sl\n\
+        ldr r0, [r2]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010A24\n\
+        movs r3, #1\n\
+        cmp r3, #0\n\
+        beq .L08010A1A\n\
+        adds r2, r6, #1\n\
+        mov r1, sb\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010A24\n\
+        adds r0, r7, #1\n\
+        movs r3, #0x2b\n\
+        adds r1, r0, #0\n\
+        muls r1, r3, r1\n\
+        adds r0, r6, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010A24\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010A24\n\
+        .L08010A1A:\n\
+        ldr r0, [sp, #0x5c]\n\
+        str r6, [r0]\n\
+        str r7, [r0, #4]\n\
+        movs r0, #1\n\
+        b .L08010A30\n\
+        .L08010A24:\n\
+        ldr r1, [sp, #0x60]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x60]\n\
+        cmp r1, #0x63\n\
+        bls .L0801093A\n\
+        movs r0, #0\n\
+        .L08010A30:\n\
+        cmp r0, #0\n\
+        beq .L08010A94\n\
+        ldr r0, [sp, #0x28]\n\
+        ldr r2, [sp, #0x5c]\n\
+        ldr r1, [r2, #4]\n\
+        movs r3, #0x2b\n\
+        muls r1, r3, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x1b\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x28]\n\
+        adds r0, #1\n\
+        ldr r6, [sp, #0x5c]\n\
+        ldr r1, [r6, #4]\n\
+        movs r7, #0x2b\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x1c\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x28]\n\
+        ldr r1, [r6, #4]\n\
+        adds r1, #1\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x1d\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        ldr r0, [sp, #0x28]\n\
+        adds r0, #1\n\
+        ldr r1, [r6, #4]\n\
+        adds r1, #1\n\
+        muls r1, r7, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x1e\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        .L08010A94:\n\
+        ldr r0, [sp, #0xa4]\n\
+        cmp r0, #9\n\
+        bhi .L08010A9C\n\
+        b .L08010932\n\
+        .L08010A9C:\n\
+        movs r1, #0\n\
+        ldr r0, [sp, #0x48]\n\
+        ldr r2, .L08010ACC @ =0x000009DC\n\
+        adds r0, r0, r2\n\
+        mov r8, r0\n\
+        ldr r3, [sp, #0x94]\n\
+        str r3, [sp, #0x64]\n\
+        .L08010AAA:\n\
+        movs r6, #0\n\
+        str r6, [sp, #0x68]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x7c]\n\
+        .L08010AB2:\n\
+        movs r7, #0\n\
+        cmp r7, #0\n\
+        beq .L08010AD0\n\
+        bl rand\n\
+        movs r1, #0x2a\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x18\n\
+        b .L08010AE2\n\
+        .align 2, 0\n\
+        .L08010ACC: .4byte 0x000009DC\n\
+        .L08010AD0:\n\
+        bl rand\n\
+        movs r1, #0x2b\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x19\n\
+        .L08010AE2:\n\
+        bl __umodsi3\n\
+        adds r7, r0, #0\n\
+        movs r1, #0x2b\n\
+        adds r0, r7, #0\n\
+        muls r0, r1, r0\n\
+        mov sb, r0\n\
+        adds r0, r6, r0\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        mov sl, r0\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010B9C\n\
+        movs r2, #0\n\
+        cmp r2, #0\n\
+        beq .L08010B44\n\
+        adds r5, r6, #1\n\
+        mov r3, sb\n\
+        adds r0, r5, r3\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010B9C\n\
+        adds r0, r7, #1\n\
+        movs r1, #0x2b\n\
+        adds r4, r0, #0\n\
+        muls r4, r1, r4\n\
+        adds r0, r6, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010B9C\n\
+        adds r0, r5, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010B9C\n\
+        .L08010B44:\n\
+        mov r2, sl\n\
+        ldr r0, [r2]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010B9C\n\
+        movs r3, #0\n\
+        cmp r3, #0\n\
+        beq .L08010B92\n\
+        adds r2, r6, #1\n\
+        mov r1, sb\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010B9C\n\
+        adds r0, r7, #1\n\
+        movs r3, #0x2b\n\
+        adds r1, r0, #0\n\
+        muls r1, r3, r1\n\
+        adds r0, r6, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010B9C\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010B9C\n\
+        .L08010B92:\n\
+        ldr r0, [sp, #0x64]\n\
+        str r6, [r0]\n\
+        str r7, [r0, #4]\n\
+        movs r0, #1\n\
+        b .L08010BA8\n\
+        .L08010B9C:\n\
+        ldr r1, [sp, #0x68]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x68]\n\
+        cmp r1, #0x63\n\
+        bls .L08010AB2\n\
+        movs r0, #0\n\
+        .L08010BA8:\n\
+        cmp r0, #0\n\
+        beq .L08010BC4\n\
+        ldr r0, [sp, #0x30]\n\
+        ldr r3, [sp, #0x94]\n\
+        ldr r2, [r3, #4]\n\
+        movs r1, #0x2b\n\
+        muls r1, r2, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x15\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        .L08010BC4:\n\
+        ldr r1, [sp, #0x7c]\n\
+        ldr r0, .L08010C00 @ =0x0000012B\n\
+        cmp r1, r0\n\
+        bhi .L08010BCE\n\
+        b .L08010AAA\n\
+        .L08010BCE:\n\
+        movs r0, #0\n\
+        ldr r6, [sp, #0x48]\n\
+        ldr r7, .L08010C04 @ =0x000009DC\n\
+        adds r6, r6, r7\n\
+        mov r8, r6\n\
+        ldr r1, [sp, #0x98]\n\
+        str r1, [sp, #0x6c]\n\
+        .L08010BDC:\n\
+        movs r2, #0\n\
+        str r2, [sp, #0x70]\n\
+        adds r0, #1\n\
+        str r0, [sp, #0x84]\n\
+        .L08010BE4:\n\
+        movs r3, #0\n\
+        cmp r3, #0\n\
+        beq .L08010C08\n\
+        bl rand\n\
+        movs r1, #0x2a\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x18\n\
+        b .L08010C1A\n\
+        .align 2, 0\n\
+        .L08010C00: .4byte 0x0000012B\n\
+        .L08010C04: .4byte 0x000009DC\n\
+        .L08010C08:\n\
+        bl rand\n\
+        movs r1, #0x2b\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x19\n\
+        .L08010C1A:\n\
+        bl __umodsi3\n\
+        adds r7, r0, #0\n\
+        movs r1, #0x2b\n\
+        adds r0, r7, #0\n\
+        muls r0, r1, r0\n\
+        mov sb, r0\n\
+        adds r0, r6, r0\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        mov sl, r0\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010CD4\n\
+        movs r2, #0\n\
+        cmp r2, #0\n\
+        beq .L08010C7C\n\
+        adds r5, r6, #1\n\
+        mov r3, sb\n\
+        adds r0, r5, r3\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010CD4\n\
+        adds r0, r7, #1\n\
+        movs r1, #0x2b\n\
+        adds r4, r0, #0\n\
+        muls r4, r1, r4\n\
+        adds r0, r6, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010CD4\n\
+        adds r0, r5, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010CD4\n\
+        .L08010C7C:\n\
+        mov r2, sl\n\
+        ldr r0, [r2]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010CD4\n\
+        movs r3, #0\n\
+        cmp r3, #0\n\
+        beq .L08010CCA\n\
+        adds r2, r6, #1\n\
+        mov r1, sb\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010CD4\n\
+        adds r0, r7, #1\n\
+        movs r3, #0x2b\n\
+        adds r1, r0, #0\n\
+        muls r1, r3, r1\n\
+        adds r0, r6, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010CD4\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010CD4\n\
+        .L08010CCA:\n\
+        ldr r0, [sp, #0x6c]\n\
+        str r6, [r0]\n\
+        str r7, [r0, #4]\n\
+        movs r0, #1\n\
+        b .L08010CE0\n\
+        .L08010CD4:\n\
+        ldr r1, [sp, #0x70]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x70]\n\
+        cmp r1, #0x63\n\
+        bls .L08010BE4\n\
+        movs r0, #0\n\
+        .L08010CE0:\n\
+        cmp r0, #0\n\
+        beq .L08010CFC\n\
+        ldr r0, [sp, #0x38]\n\
+        ldr r3, [sp, #0x98]\n\
+        ldr r2, [r3, #4]\n\
+        movs r1, #0x2b\n\
+        muls r1, r2, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x16\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        .L08010CFC:\n\
+        ldr r0, [sp, #0x84]\n\
+        cmp r0, #0x31\n\
+        bhi .L08010D04\n\
+        b .L08010BDC\n\
+        .L08010D04:\n\
+        movs r0, #0\n\
+        ldr r6, [sp, #0x48]\n\
+        ldr r7, .L08010D34 @ =0x000009DC\n\
+        adds r6, r6, r7\n\
+        mov r8, r6\n\
+        ldr r1, [sp, #0x9c]\n\
+        str r1, [sp, #0x74]\n\
+        .L08010D12:\n\
+        movs r2, #0\n\
+        str r2, [sp, #0x78]\n\
+        adds r0, #1\n\
+        str r0, [sp, #0xa0]\n\
+        .L08010D1A:\n\
+        movs r3, #0\n\
+        cmp r3, #0\n\
+        beq .L08010D38\n\
+        bl rand\n\
+        movs r1, #0x2a\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x18\n\
+        b .L08010D4A\n\
+        .align 2, 0\n\
+        .L08010D34: .4byte 0x000009DC\n\
+        .L08010D38:\n\
+        bl rand\n\
+        movs r1, #0x2b\n\
+        bl __umodsi3\n\
+        adds r6, r0, #0\n\
+        bl rand\n\
+        movs r1, #0x19\n\
+        .L08010D4A:\n\
+        bl __umodsi3\n\
+        adds r7, r0, #0\n\
+        movs r1, #0x2b\n\
+        adds r0, r7, #0\n\
+        muls r0, r1, r0\n\
+        mov sb, r0\n\
+        adds r0, r6, r0\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        mov sl, r0\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010E04\n\
+        movs r2, #0\n\
+        cmp r2, #0\n\
+        beq .L08010DAC\n\
+        adds r5, r6, #1\n\
+        mov r3, sb\n\
+        adds r0, r5, r3\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010E04\n\
+        adds r0, r7, #1\n\
+        movs r1, #0x2b\n\
+        adds r4, r0, #0\n\
+        muls r4, r1, r4\n\
+        adds r0, r6, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010E04\n\
+        adds r0, r5, r4\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        bl method_0800A78C__C9FieldPlot\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08010E04\n\
+        .L08010DAC:\n\
+        mov r2, sl\n\
+        ldr r0, [r2]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010E04\n\
+        movs r3, #0\n\
+        cmp r3, #0\n\
+        beq .L08010DFA\n\
+        adds r2, r6, #1\n\
+        mov r1, sb\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010E04\n\
+        adds r0, r7, #1\n\
+        movs r3, #0x2b\n\
+        adds r1, r0, #0\n\
+        muls r1, r3, r1\n\
+        adds r0, r6, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010E04\n\
+        adds r0, r2, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        lsls r0, r0, #0x14\n\
+        lsrs r0, r0, #0x1c\n\
+        cmp r0, #0\n\
+        bne .L08010E04\n\
+        .L08010DFA:\n\
+        ldr r0, [sp, #0x74]\n\
+        str r6, [r0]\n\
+        str r7, [r0, #4]\n\
+        movs r0, #1\n\
+        b .L08010E10\n\
+        .L08010E04:\n\
+        ldr r1, [sp, #0x78]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x78]\n\
+        cmp r1, #0x63\n\
+        bls .L08010D1A\n\
+        movs r0, #0\n\
+        .L08010E10:\n\
+        cmp r0, #0\n\
+        beq .L08010E2C\n\
+        ldr r0, [sp, #0x40]\n\
+        ldr r3, [sp, #0x9c]\n\
+        ldr r2, [r3, #4]\n\
+        movs r1, #0x2b\n\
+        muls r1, r2, r1\n\
+        adds r0, r0, r1\n\
+        lsls r0, r0, #2\n\
+        add r0, r8\n\
+        movs r1, #0x17\n\
+        movs r2, #8\n\
+        bl method_0800A134__9FieldPlotii\n\
+        .L08010E2C:\n\
+        ldr r0, [sp, #0xa0]\n\
+        cmp r0, #0x31\n\
+        bhi .L08010E34\n\
+        b .L08010D12\n\
+        .L08010E34:\n\
+        ldr r0, [sp, #0x48]\n\
+        add sp, #0xa8\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r1}\n\
+        bx r1\n\
+        .align 2, 0");
+}
+
+#endif
+
 // 0x08010F54
 #if defined(NONMATCHING) && NONMATCHING != 0
 
