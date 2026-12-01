@@ -8896,7 +8896,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 func_0800F390(&self->farmer->unk_54);
                 Dog * dog = reinterpret_cast<Dog *>(reinterpret_cast<u8 *>(self->game_state) + 0x1C70);
                 dog->SetLocation(ActorLocation(Location(self->location_map, x, y), 0));
-                bool first_talk = !dog->HasBeenTalkedTo();
+                u32 first_talk = !dog->HasBeenTalkedTo();
                 if (first_talk)
                 {
                     dog->SetTalkedTo();
@@ -8925,7 +8925,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 Chicken * chicken = reinterpret_cast<Coop *>(reinterpret_cast<u8 *>(self->game_state) + 0x410)->GetChicken(chicken_index);
                 func_0800F390(&self->farmer->unk_54);
                 chicken->SetLocation(ActorLocation(Location(self->location_map, x, y), 0));
-                bool first_talk = !chicken->HasBeenTalkedTo();
+                u32 first_talk = !chicken->HasBeenTalkedTo();
                 if (first_talk)
                 {
                     chicken->SetTalkedTo();
