@@ -62,6 +62,34 @@ struct FarmerHeldItemAnimation
         remaining = 59;
         unk_14 = false;
     }
+
+    bool HasResult() const
+    {
+        return unk_0C || !item.IsEmpty();
+    }
+};
+
+union FarmerToolEffect
+{
+    struct
+    {
+        void const * pattern;
+        u8 progress;
+        u8 limit;
+        u8 unk_06;
+        u8 power;
+    } area;
+
+    struct
+    {
+        u8 row;
+        u8 last_row;
+        u8 columns[5];
+        STRUCT_PAD(0x07, 0x08);
+        u16 bonus;
+        bool special;
+        STRUCT_PAD(0x0B, 0x0C);
+    } swing;
 };
 
 struct FarmerEntity : AActorEntity
@@ -79,16 +107,22 @@ struct FarmerEntity : AActorEntity
     u8 tool_charge_ticks;
     u8 unk_43;
     u16 unk_44;
-    STRUCT_PAD(0x46, 0x60);
+    STRUCT_PAD(0x46, 0x48);
+    FarmerToolEffect tool_effect;
+    u16 fishing_timer;
+    STRUCT_PAD(0x56, 0x58);
+    u16 fishing_bite_wait;
+    u16 fishing_hook_window;
+    i32 fishing_region;
     FarmerHeldItemAnimation held_anim;
     bool unk_78;
     u8 pet_interaction_flags;
-    bool unk_7A;
+    bool tool_action_finished;
     u8 unk_7B;
     u16 icon;
     u16 unk_7E;
     i32 unk_80;
-    STRUCT_PAD(0x84, 0x88);
+    i32 unk_84;
     ThrownItemMotion thrown_item;
     bool item_animation_override;
     u8 unk_A5;
@@ -100,13 +134,15 @@ struct FarmerEntity : AActorEntity
     u8 interaction_target_slot;
     bool unk_B3;
     bool unk_B4;
-    STRUCT_PAD(0xB5, 0xC0);
+    STRUCT_PAD(0xB5, 0xB8);
+    i32 ride_x_speed;
+    i32 ride_y_speed;
     bool consume_animation_active;
-    bool unk_C1;
+    bool idle_this_frame;
     bool update_paused;
     u8 exhaustion_state;
     bool unk_C4;
-    bool unk_C5;
+    u8 input_block_frames;
 };
 
 #endif
