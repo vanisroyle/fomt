@@ -5335,7 +5335,6 @@ inline void StartFrisbeeFlight(FrisbeeInitializationState * screen)
 
 inline void UpdateFrisbeeThrow(FrisbeeInitializationState * screen)
 {
-    u8 playerChanges = screen->sprites[FrisbeePlayerSprite].sprite.unknown_30;
     switch (screen->gamePhase)
     {
     case FrisbeeInitializePlayer:
@@ -5380,7 +5379,7 @@ inline void UpdateFrisbeeThrow(FrisbeeInitializationState * screen)
         break;
     }
     case FrisbeeWindup:
-        if (playerChanges & SpriteAnimator::LOOPED)
+        if (screen->sprites[FrisbeePlayerSprite].sprite.unknown_30 & SpriteAnimator::LOOPED)
         {
             SetFrisbeePlayerClip(screen, 0x96);
             screen->releaseFrame = 0;
@@ -5388,6 +5387,8 @@ inline void UpdateFrisbeeThrow(FrisbeeInitializationState * screen)
         }
         break;
     case FrisbeeRelease:
+    {
+        u8 playerChanges = screen->sprites[FrisbeePlayerSprite].sprite.unknown_30;
         if (playerChanges & SpriteAnimator::FRAME_CHANGED)
         {
             ++screen->releaseFrame;
@@ -5399,6 +5400,7 @@ inline void UpdateFrisbeeThrow(FrisbeeInitializationState * screen)
             screen->gamePhase = FrisbeeFollowThrough;
         }
         break;
+    }
     }
 }
 
