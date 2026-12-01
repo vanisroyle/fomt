@@ -26,7 +26,7 @@ EC void * SaveData_InitializeNewGame(void *, char const *, char const *, u32, vo
 EC u8 const gGameSceneVtable[];
 EC u8 * gActiveGameScene;
 EC u8 * ResetGameScenePositionEntry(u8 *);
-EC void * ResetGameSceneRenderEntry(void *) asm("func_080D40CC");
+EC u8 * ResetGameSceneRenderEntry(u8 *);
 EC void GameState_Destroy(void *, u32);
 EC void AssignAnimalBase(void *, void const *) asm("__as__6AnimalRC6Animal");
 EC u8 * CopySavedAnimalRecords(u8 *, u8 const *);
@@ -42,6 +42,57 @@ EC void DestroyMessageWindow(void *, u32);
 EC void HardwareContext_Destroy(void *, u32);
 
 #define LINKONCE_END(section) asm(".pushsection " section ",\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.before_animal_assignment.080D40CC") u8 * ResetGameSceneRenderEntry(u8 * entry)
+{
+    u16 packed[3];
+    register u8 * flags asm("r2");
+    // Read the packed fields from the stack slot reserved for the copy.
+    asm("mov %0, sp" : "=l"(flags) : : "memory");
+    register u32 defaultLocation asm("r4") = 0x234;
+    asm("" : "+l"(defaultLocation));
+    register u32 coordinate asm("r6") = 0;
+    asm("" : "+l"(coordinate));
+    register u32 firstWord asm("r1") = *reinterpret_cast<u16 *>(flags);
+    asm("" : "+l"(firstWord));
+    register u32 highMask asm("r3") = ~0x3FFU;
+    asm("" : "+l"(highMask));
+    register u32 update asm("r0") = highMask;
+    asm("" : "+l"(update));
+    update &= firstWord;
+    update |= defaultLocation;
+    *reinterpret_cast<u16 *>(flags) = update;
+    register u32 inactive asm("r8") = 0;
+    asm("" : "+h"(inactive));
+    register u32 control asm("r4") = flags[1];
+    asm("" : "+l"(control));
+    register u32 lowMask asm("r1") = 3;
+    asm("" : "+l"(lowMask));
+    update = lowMask;
+    asm("" : "+l"(update));
+    update &= control;
+    flags[1] = update;
+    control = *reinterpret_cast<u16 *>(flags + 2);
+    asm("" : "+l"(control));
+    update = highMask;
+    asm("" : "+l"(update));
+    update &= control;
+    *reinterpret_cast<u16 *>(flags + 2) = update;
+    update = flags[3];
+    asm("" : "+l"(update));
+    lowMask &= update;
+    flags[3] = lowMask;
+    update = *reinterpret_cast<u16 *>(flags + 4);
+    asm("" : "+l"(update));
+    highMask &= update;
+    *reinterpret_cast<u16 *>(flags + 4) = highMask;
+    CopySaveBlock(entry, packed, 6);
+    entry[6] = inactive;
+    *reinterpret_cast<u16 *>(entry + 8) = coordinate;
+    *reinterpret_cast<u16 *>(entry + 10) = coordinate;
+    return entry;
+}
+LINKONCE_END(".text.linkonce.before_animal_assignment.080D40CC")
 
 EC SECTION(".text.linkonce.before_animal_assignment.080D3EF4") u8 ** CreateGameSceneFromExistingSave(u8 ** result, u8 * config)
 {

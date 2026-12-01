@@ -2,60 +2,6 @@
 	.INCLUDE "asm/macro.inc"
 	.SYNTAX UNIFIED
 
-	.section .text.linkonce.before_animal_assignment.080D40CC, "ax", %progbits
-
-	thumb_func_start func_080D40CC
-func_080D40CC: @ 0x080D40CC
-	push {r4, r5, r6, lr}
-	mov r6, r8
-	push {r6}
-	sub sp, #8
-	adds r5, r0, #0
-	mov r2, sp
-	movs r4, #0x8d
-	lsls r4, r4, #2
-	movs r6, #0
-	ldrh r1, [r2]
-	ldr r3, .L080D412C @ =0xFFFFFC00
-	adds r0, r3, #0
-	ands r0, r1
-	orrs r0, r4
-	strh r0, [r2]
-	movs r0, #0
-	mov r8, r0
-	ldrb r4, [r2, #1]
-	movs r1, #3
-	adds r0, r1, #0
-	ands r0, r4
-	strb r0, [r2, #1]
-	ldrh r4, [r2, #2]
-	adds r0, r3, #0
-	ands r0, r4
-	strh r0, [r2, #2]
-	ldrb r0, [r2, #3]
-	ands r1, r0
-	strb r1, [r2, #3]
-	ldrh r0, [r2, #4]
-	ands r3, r0
-	strh r3, [r2, #4]
-	adds r0, r5, #0
-	mov r1, sp
-	movs r2, #6
-	bl memcpy
-	mov r0, r8
-	strb r0, [r5, #6]
-	strh r6, [r5, #8]
-	strh r6, [r5, #0xa]
-	adds r0, r5, #0
-	add sp, #8
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L080D412C: .4byte 0xFFFFFC00
-
 	.section .text.linkonce.before_animal_assignment.080D4178, "ax", %progbits
 
 	thumb_func_start func_080D4178
