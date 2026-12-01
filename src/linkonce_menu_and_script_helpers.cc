@@ -96,6 +96,12 @@ struct MenuResourceIndex
     u32 size;
 };
 
+struct MenuResourceInsertResult
+{
+    MenuResourceNode * node;
+    u8 inserted;
+};
+
 typedef void (*ResourceDestroy)(void *, u32);
 
 struct FarmReportRecord
@@ -155,6 +161,7 @@ EC void DestroyPagedPanelDrawCommands(void *, u32);
 EC void RefreshScriptSceneSelection(void *, void *, u32, u32, u32, u32) asm("func_080D7F9C");
 EC void * RetryAllocationWithFailureHandler(u32);
 EC void RebalanceMenuResourceIndex(MenuResourceNode *, MenuResourceNode **);
+EC MenuResourceNode * RetreatMenuResourceIndex(MenuResourceNode *);
 EC void DestroyFarmReportBuffers(void *, u32);
 EC void DestroyFarmReportIndexSubtree(MenuResourceIndex *, MenuResourceNode *);
 EC void DestroyClockDisplay(void *, u32);
@@ -1149,6 +1156,450 @@ EC SECTION(".text.linkonce.after_farm_report.080E2094") TileResource * Initializ
     return base;
 }
 asm(".pushsection .text.linkonce.after_farm_report.080E2094,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E2390") MenuResourceInsertResult * InsertUniqueFarmReportResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    register MenuResourceInsertResult * result asm("r6") = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    MenuResourceKey const * item = value;
+    asm("" : "+l"(result), "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        u32 key = item->index;
+        do
+        {
+            parent = hint;
+            u32 before = 0;
+            asm("" : "+l"(before));
+            if (key < parent->item.index)
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            hint = less ? parent->left : parent->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("r2");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * key asm("r7") = item;
+                asm("" : "+l"(key));
+                register MenuResourceKey const * keyForCall asm("r7") = key;
+                register MenuResourceNode * hintForCall asm("r5") = hint;
+                register MenuResourceNode * parentForCall asm("r4") = parent;
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        predecessor = frame.previous;
+        asm("" : "+l"(predecessor));
+        register u32 before asm("r3") = 0;
+        asm("" : "+l"(before));
+        u32 predecessorIndex = predecessor->item.index;
+        register u32 itemIndex asm("r0") = item->index;
+        asm("" : "+l"(itemIndex) : "l"(predecessorIndex));
+        if (predecessorIndex < itemIndex)
+            before = 1;
+        precedes = before;
+        asm("" : "+l"(precedes), "+l"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r7") = item;
+            register MenuResourceNode * hintForCall asm("r5") = hint;
+            register MenuResourceNode * parentForCall asm("r4") = parent;
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        result->inserted = inserted;
+    }
+    else
+    {
+        result->node = predecessor;
+        result->inserted = precedes;
+    }
+    return result;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E2390,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E28BC") MenuResourceInsertResult * InsertUniqueFarmReportDetailResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    register MenuResourceInsertResult * result asm("r6") = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    MenuResourceKey const * item = value;
+    asm("" : "+l"(result), "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        u32 key = item->index;
+        do
+        {
+            parent = hint;
+            u32 before = 0;
+            asm("" : "+l"(before));
+            if (key < parent->item.index)
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            hint = less ? parent->left : parent->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("r2");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * key asm("r7") = item;
+                asm("" : "+l"(key));
+                register MenuResourceKey const * keyForCall asm("r7") = key;
+                register MenuResourceNode * hintForCall asm("r5") = hint;
+                register MenuResourceNode * parentForCall asm("r4") = parent;
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportDetailResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        predecessor = frame.previous;
+        asm("" : "+l"(predecessor));
+        register u32 before asm("r3") = 0;
+        asm("" : "+l"(before));
+        u32 predecessorIndex = predecessor->item.index;
+        register u32 itemIndex asm("r0") = item->index;
+        asm("" : "+l"(itemIndex) : "l"(predecessorIndex));
+        if (predecessorIndex < itemIndex)
+            before = 1;
+        precedes = before;
+        asm("" : "+l"(precedes), "+l"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r7") = item;
+            register MenuResourceNode * hintForCall asm("r5") = hint;
+            register MenuResourceNode * parentForCall asm("r4") = parent;
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertFarmReportDetailResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        result->inserted = inserted;
+    }
+    else
+    {
+        result->node = predecessor;
+        result->inserted = precedes;
+    }
+    return result;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E28BC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E4304") MenuResourceInsertResult * InsertUniqueMapTileCacheResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    register MenuResourceInsertResult * result asm("r6") = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    MenuResourceKey const * item = value;
+    asm("" : "+l"(result), "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        u32 key = item->index;
+        do
+        {
+            parent = hint;
+            u32 before = 0;
+            asm("" : "+l"(before));
+            if (static_cast<i32>(key) < static_cast<i32>(parent->item.index))
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            hint = less ? parent->left : parent->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("r2");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * key asm("r7") = item;
+                asm("" : "+l"(key));
+                register MenuResourceKey const * keyForCall asm("r7") = key;
+                register MenuResourceNode * hintForCall asm("r5") = hint;
+                register MenuResourceNode * parentForCall asm("r4") = parent;
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertSelectionMenuResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        predecessor = frame.previous;
+        asm("" : "+l"(predecessor));
+        register u32 before asm("r3") = 0;
+        asm("" : "+l"(before));
+        u32 predecessorIndex = predecessor->item.index;
+        register u32 itemIndex asm("r0") = item->index;
+        asm("" : "+l"(itemIndex) : "l"(predecessorIndex));
+        if (static_cast<i32>(predecessorIndex) < static_cast<i32>(itemIndex))
+            before = 1;
+        precedes = before;
+        asm("" : "+l"(precedes), "+l"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r7") = item;
+            register MenuResourceNode * hintForCall asm("r5") = hint;
+            register MenuResourceNode * parentForCall asm("r4") = parent;
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertSelectionMenuResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        result->inserted = inserted;
+    }
+    else
+    {
+        result->node = predecessor;
+        result->inserted = precedes;
+    }
+    return result;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E4304,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E55B0") MenuResourceInsertResult * InsertUniqueScanlineMenuResource(MenuResourceInsertResult * output, MenuResourceIndex * index, MenuResourceKey const * value)
+{
+    register MenuResourceInsertResult * result asm("r6") = output;
+    register MenuResourceIndex * tree asm("r8") = index;
+    MenuResourceKey const * item = value;
+    asm("" : "+l"(result), "+h"(tree), "+l"(item));
+    MenuResourceNode * parent = index->header;
+    MenuResourceNode * hint = parent->parent;
+    u32 less = 1;
+    if (hint)
+    {
+        u32 key = item->index;
+        do
+        {
+            parent = hint;
+            u32 before = 0;
+            asm("" : "+l"(before));
+            if (key < parent->item.index)
+                before = 1;
+            less = before;
+            asm("" : "+l"(less));
+            hint = less ? parent->left : parent->right;
+        } while (hint);
+    }
+    struct InsertFrame
+    {
+        MenuResourceKey const * key;
+        u32 forceRight;
+        MenuResourceNode * previous;
+        MenuResourceNode * firstOrInserted;
+        MenuResourceNode * insertedAtStart;
+    };
+    InsertFrame frame;
+    frame.previous = parent;
+    MenuResourceNode * insertedNode;
+    register u8 inserted asm("r1");
+    register u32 precedes asm("r0");
+    register MenuResourceNode * predecessor asm("r2");
+    asm("" : "+m"(frame.previous));
+    if (less)
+    {
+        register MenuResourceIndex * currentIndex asm("r1") = tree;
+        asm("" : "+l"(currentIndex));
+        frame.firstOrInserted = currentIndex->header->left;
+        asm("" : : "m"(frame.firstOrInserted));
+        u32 isFirst = 0;
+        asm("" : "+l"(isFirst));
+        if (parent == frame.firstOrInserted)
+            isFirst = 1;
+        if (isFirst)
+        {
+            {
+                register MenuResourceKey const * key asm("r7") = item;
+                asm("" : "+l"(key));
+                register MenuResourceKey const * keyForCall asm("r7") = key;
+                register MenuResourceNode * hintForCall asm("r5") = hint;
+                register MenuResourceNode * parentForCall asm("r4") = parent;
+                asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertScanlineMenuResourceNode"
+                    :
+                    : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                    : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+                asm("" : "=m"(frame.insertedAtStart));
+            }
+            inserted = true;
+            asm("" : "+l"(inserted));
+            insertedNode = frame.insertedAtStart;
+            goto setResult;
+        }
+        frame.previous = RetreatMenuResourceIndex(parent);
+    }
+    {
+        predecessor = frame.previous;
+        asm("" : "+l"(predecessor));
+        register u32 before asm("r3") = 0;
+        asm("" : "+l"(before));
+        u32 predecessorIndex = predecessor->item.index;
+        register u32 itemIndex asm("r0") = item->index;
+        asm("" : "+l"(itemIndex) : "l"(predecessorIndex));
+        if (predecessorIndex < itemIndex)
+            before = 1;
+        precedes = before;
+        asm("" : "+l"(precedes), "+l"(predecessor));
+    }
+    if (precedes)
+    {
+        {
+            register MenuResourceKey const * keyForCall asm("r7") = item;
+            register MenuResourceNode * hintForCall asm("r5") = hint;
+            register MenuResourceNode * parentForCall asm("r4") = parent;
+            asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertScanlineMenuResourceNode"
+                :
+                : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
+                : "r0", "r1", "r2", "r3", "lr", "cc", "memory");
+            asm("" : "=m"(frame.firstOrInserted));
+        }
+        inserted = true;
+        asm("" : "+l"(inserted));
+        insertedNode = frame.firstOrInserted;
+    setResult:
+        result->node = insertedNode;
+        result->inserted = inserted;
+    }
+    else
+    {
+        result->node = predecessor;
+        result->inserted = precedes;
+    }
+    return result;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E55B0,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E2294") MenuResourceNode ** InsertFarmReportResourceNode(MenuResourceNode ** result, MenuResourceIndex * tree, MenuResourceNode * hint, MenuResourceNode * position, MenuResourceKey const * input, u32 forceRight)
 {

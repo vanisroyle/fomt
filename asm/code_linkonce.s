@@ -17057,109 +17057,7 @@ func_080E0094: @ 0x080E0094
 	bx r1
 	.align 2, 0
 
-	.section .text.linkonce.after_farm_report.080E2390, "ax", %progbits
-
-	thumb_func_start func_080E2390
-func_080E2390: @ 0x080E2390
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	sub sp, #0x14
-	adds r6, r0, #0
-	mov r8, r1
-	adds r7, r2, #0
-	ldr r4, [r1, #4]
-	ldr r5, [r4, #4]
-	movs r0, #1
-	cmp r5, #0
-	beq .L080E23C6
-	ldr r2, [r7]
-.L080E23AA:
-	adds r4, r5, #0
-	movs r1, #0
-	ldr r0, [r4, #0x10]
-	cmp r2, r0
-	bhs .L080E23B6
-	movs r1, #1
-.L080E23B6:
-	adds r0, r1, #0
-	cmp r0, #0
-	beq .L080E23C0
-	ldr r5, [r4, #8]
-	b .L080E23C2
-.L080E23C0:
-	ldr r5, [r4, #0xc]
-.L080E23C2:
-	cmp r5, #0
-	bne .L080E23AA
-.L080E23C6:
-	str r4, [sp, #8]
-	cmp r0, #0
-	beq .L080E2400
-	mov r1, r8
-	ldr r0, [r1, #4]
-	ldr r0, [r0, #8]
-	str r0, [sp, #0xc]
-	movs r1, #0
-	cmp r4, r0
-	bne .L080E23DC
-	movs r1, #1
-.L080E23DC:
-	cmp r1, #0
-	beq .L080E23F8
-	str r7, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0x10
-	mov r1, r8
-	adds r2, r5, #0
-	adds r3, r4, #0
-	bl InsertFarmReportResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0x10]
-	b .L080E242A
-.L080E23F8:
-	adds r0, r4, #0
-	bl RetreatMenuResourceIndex
-	str r0, [sp, #8]
-.L080E2400:
-	ldr r2, [sp, #8]
-	movs r3, #0
-	ldr r1, [r2, #0x10]
-	ldr r0, [r7]
-	cmp r1, r0
-	bhs .L080E240E
-	movs r3, #1
-.L080E240E:
-	adds r0, r3, #0
-	cmp r0, #0
-	beq .L080E2430
-	str r7, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0xc
-	mov r1, r8
-	adds r2, r5, #0
-	adds r3, r4, #0
-	bl InsertFarmReportResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0xc]
-.L080E242A:
-	str r0, [r6]
-	strb r1, [r6, #4]
-	b .L080E2434
-.L080E2430:
-	str r2, [r6]
-	strb r0, [r6, #4]
-.L080E2434:
-	adds r0, r6, #0
-	add sp, #0x14
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E2444, "ax", %progbits
 
 	thumb_func_start func_080E2444
 func_080E2444: @ 0x080E2444
@@ -17183,7 +17081,7 @@ func_080E2444: @ 0x080E2444
 	add r0, sp, #8
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E2390
+	bl InsertUniqueFarmReportResource
 	ldr r0, [sp, #8]
 	b .L080E25E8
 .L080E2474:
@@ -17260,7 +17158,7 @@ func_080E2444: @ 0x080E2444
 	add r0, sp, #8
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E2390
+	bl InsertUniqueFarmReportResource
 	ldr r0, [sp, #8]
 	b .L080E25E8
 .L080E24FE:
@@ -17387,7 +17285,7 @@ func_080E2444: @ 0x080E2444
 	add r0, sp, #0x10
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E2390
+	bl InsertUniqueFarmReportResource
 	ldr r0, [sp, #0x10]
 .L080E25E8:
 	str r0, [r7]
@@ -17700,109 +17598,7 @@ func_080E25FC: @ 0x080E25FC
 	pop {r1}
 	bx r1
 
-	.section .text.linkonce.after_farm_report.080E28BC, "ax", %progbits
-
-	thumb_func_start func_080E28BC
-func_080E28BC: @ 0x080E28BC
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	sub sp, #0x14
-	adds r6, r0, #0
-	mov r8, r1
-	adds r7, r2, #0
-	ldr r4, [r1, #4]
-	ldr r5, [r4, #4]
-	movs r0, #1
-	cmp r5, #0
-	beq .L080E28F2
-	ldr r2, [r7]
-.L080E28D6:
-	adds r4, r5, #0
-	movs r1, #0
-	ldr r0, [r4, #0x10]
-	cmp r2, r0
-	bhs .L080E28E2
-	movs r1, #1
-.L080E28E2:
-	adds r0, r1, #0
-	cmp r0, #0
-	beq .L080E28EC
-	ldr r5, [r4, #8]
-	b .L080E28EE
-.L080E28EC:
-	ldr r5, [r4, #0xc]
-.L080E28EE:
-	cmp r5, #0
-	bne .L080E28D6
-.L080E28F2:
-	str r4, [sp, #8]
-	cmp r0, #0
-	beq .L080E292C
-	mov r1, r8
-	ldr r0, [r1, #4]
-	ldr r0, [r0, #8]
-	str r0, [sp, #0xc]
-	movs r1, #0
-	cmp r4, r0
-	bne .L080E2908
-	movs r1, #1
-.L080E2908:
-	cmp r1, #0
-	beq .L080E2924
-	str r7, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0x10
-	mov r1, r8
-	adds r2, r5, #0
-	adds r3, r4, #0
-	bl InsertFarmReportDetailResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0x10]
-	b .L080E2956
-.L080E2924:
-	adds r0, r4, #0
-	bl RetreatMenuResourceIndex
-	str r0, [sp, #8]
-.L080E292C:
-	ldr r2, [sp, #8]
-	movs r3, #0
-	ldr r1, [r2, #0x10]
-	ldr r0, [r7]
-	cmp r1, r0
-	bhs .L080E293A
-	movs r3, #1
-.L080E293A:
-	adds r0, r3, #0
-	cmp r0, #0
-	beq .L080E295C
-	str r7, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0xc
-	mov r1, r8
-	adds r2, r5, #0
-	adds r3, r4, #0
-	bl InsertFarmReportDetailResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0xc]
-.L080E2956:
-	str r0, [r6]
-	strb r1, [r6, #4]
-	b .L080E2960
-.L080E295C:
-	str r2, [r6]
-	strb r0, [r6, #4]
-.L080E2960:
-	adds r0, r6, #0
-	add sp, #0x14
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E2970, "ax", %progbits
 
 	thumb_func_start func_080E2970
 func_080E2970: @ 0x080E2970
@@ -17826,7 +17622,7 @@ func_080E2970: @ 0x080E2970
 	add r0, sp, #8
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E28BC
+	bl InsertUniqueFarmReportDetailResource
 	ldr r0, [sp, #8]
 	b .L080E2B14
 .L080E29A0:
@@ -17903,7 +17699,7 @@ func_080E2970: @ 0x080E2970
 	add r0, sp, #8
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E28BC
+	bl InsertUniqueFarmReportDetailResource
 	ldr r0, [sp, #8]
 	b .L080E2B14
 .L080E2A2A:
@@ -18030,7 +17826,7 @@ func_080E2970: @ 0x080E2970
 	add r0, sp, #0x10
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E28BC
+	bl InsertUniqueFarmReportDetailResource
 	ldr r0, [sp, #0x10]
 .L080E2B14:
 	str r0, [r7]
@@ -18818,110 +18614,6 @@ func_080E3054: @ 0x080E3054
 	mov r8, r3
 	mov sb, r4
 	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-
-	.section .text.linkonce.after_farm_report.080E4304, "ax", %progbits
-
-	thumb_func_start func_080E4304
-func_080E4304: @ 0x080E4304
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	sub sp, #0x14
-	adds r6, r0, #0
-	mov r8, r1
-	adds r7, r2, #0
-	ldr r4, [r1, #4]
-	ldr r5, [r4, #4]
-	movs r0, #1
-	cmp r5, #0
-	beq .L080E433A
-	ldr r2, [r7]
-.L080E431E:
-	adds r4, r5, #0
-	movs r1, #0
-	ldr r0, [r4, #0x10]
-	cmp r2, r0
-	bge .L080E432A
-	movs r1, #1
-.L080E432A:
-	adds r0, r1, #0
-	cmp r0, #0
-	beq .L080E4334
-	ldr r5, [r4, #8]
-	b .L080E4336
-.L080E4334:
-	ldr r5, [r4, #0xc]
-.L080E4336:
-	cmp r5, #0
-	bne .L080E431E
-.L080E433A:
-	str r4, [sp, #8]
-	cmp r0, #0
-	beq .L080E4374
-	mov r1, r8
-	ldr r0, [r1, #4]
-	ldr r0, [r0, #8]
-	str r0, [sp, #0xc]
-	movs r1, #0
-	cmp r4, r0
-	bne .L080E4350
-	movs r1, #1
-.L080E4350:
-	cmp r1, #0
-	beq .L080E436C
-	str r7, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0x10
-	mov r1, r8
-	adds r2, r5, #0
-	adds r3, r4, #0
-	bl InsertSelectionMenuResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0x10]
-	b .L080E439E
-.L080E436C:
-	adds r0, r4, #0
-	bl RetreatMenuResourceIndex
-	str r0, [sp, #8]
-.L080E4374:
-	ldr r2, [sp, #8]
-	movs r3, #0
-	ldr r1, [r2, #0x10]
-	ldr r0, [r7]
-	cmp r1, r0
-	bge .L080E4382
-	movs r3, #1
-.L080E4382:
-	adds r0, r3, #0
-	cmp r0, #0
-	beq .L080E43A4
-	str r7, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0xc
-	mov r1, r8
-	adds r2, r5, #0
-	adds r3, r4, #0
-	bl InsertSelectionMenuResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0xc]
-.L080E439E:
-	str r0, [r6]
-	strb r1, [r6, #4]
-	b .L080E43A8
-.L080E43A4:
-	str r2, [r6]
-	strb r0, [r6, #4]
-.L080E43A8:
-	adds r0, r6, #0
-	add sp, #0x14
-	pop {r3}
-	mov r8, r3
 	pop {r4, r5, r6, r7}
 	pop {r1}
 	bx r1
@@ -19770,109 +19462,7 @@ func_080E4940: @ 0x080E4940
 .L080E4D48: .4byte 0x00000724
 .L080E4D4C: .4byte 0x0000071C
 
-	.section .text.linkonce.after_farm_report.080E55B0, "ax", %progbits
-
-	thumb_func_start func_080E55B0
-func_080E55B0: @ 0x080E55B0
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	sub sp, #0x14
-	adds r6, r0, #0
-	mov r8, r1
-	adds r7, r2, #0
-	ldr r4, [r1, #4]
-	ldr r5, [r4, #4]
-	movs r0, #1
-	cmp r5, #0
-	beq .L080E55E6
-	ldr r2, [r7]
-.L080E55CA:
-	adds r4, r5, #0
-	movs r1, #0
-	ldr r0, [r4, #0x10]
-	cmp r2, r0
-	bhs .L080E55D6
-	movs r1, #1
-.L080E55D6:
-	adds r0, r1, #0
-	cmp r0, #0
-	beq .L080E55E0
-	ldr r5, [r4, #8]
-	b .L080E55E2
-.L080E55E0:
-	ldr r5, [r4, #0xc]
-.L080E55E2:
-	cmp r5, #0
-	bne .L080E55CA
-.L080E55E6:
-	str r4, [sp, #8]
-	cmp r0, #0
-	beq .L080E5620
-	mov r1, r8
-	ldr r0, [r1, #4]
-	ldr r0, [r0, #8]
-	str r0, [sp, #0xc]
-	movs r1, #0
-	cmp r4, r0
-	bne .L080E55FC
-	movs r1, #1
-.L080E55FC:
-	cmp r1, #0
-	beq .L080E5618
-	str r7, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0x10
-	mov r1, r8
-	adds r2, r5, #0
-	adds r3, r4, #0
-	bl InsertScanlineMenuResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0x10]
-	b .L080E564A
-.L080E5618:
-	adds r0, r4, #0
-	bl RetreatMenuResourceIndex
-	str r0, [sp, #8]
-.L080E5620:
-	ldr r2, [sp, #8]
-	movs r3, #0
-	ldr r1, [r2, #0x10]
-	ldr r0, [r7]
-	cmp r1, r0
-	bhs .L080E562E
-	movs r3, #1
-.L080E562E:
-	adds r0, r3, #0
-	cmp r0, #0
-	beq .L080E5650
-	str r7, [sp]
-	movs r0, #0
-	str r0, [sp, #4]
-	add r0, sp, #0xc
-	mov r1, r8
-	adds r2, r5, #0
-	adds r3, r4, #0
-	bl InsertScanlineMenuResourceNode
-	movs r1, #1
-	ldr r0, [sp, #0xc]
-.L080E564A:
-	str r0, [r6]
-	strb r1, [r6, #4]
-	b .L080E5654
-.L080E5650:
-	str r2, [r6]
-	strb r0, [r6, #4]
-.L080E5654:
-	adds r0, r6, #0
-	add sp, #0x14
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E5664, "ax", %progbits
 
 	thumb_func_start func_080E5664
 func_080E5664: @ 0x080E5664
@@ -19896,7 +19486,7 @@ func_080E5664: @ 0x080E5664
 	add r0, sp, #8
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E55B0
+	bl InsertUniqueScanlineMenuResource
 	ldr r0, [sp, #8]
 	b .L080E5808
 .L080E5694:
@@ -19973,7 +19563,7 @@ func_080E5664: @ 0x080E5664
 	add r0, sp, #8
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E55B0
+	bl InsertUniqueScanlineMenuResource
 	ldr r0, [sp, #8]
 	b .L080E5808
 .L080E571E:
@@ -20100,7 +19690,7 @@ func_080E5664: @ 0x080E5664
 	add r0, sp, #0x10
 	adds r1, r6, #0
 	adds r2, r4, #0
-	bl func_080E55B0
+	bl InsertUniqueScanlineMenuResource
 	ldr r0, [sp, #0x10]
 .L080E5808:
 	str r0, [r7]

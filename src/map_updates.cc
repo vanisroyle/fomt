@@ -189,7 +189,7 @@ struct MapTileCacheInsertResult
     bool inserted;
 };
 
-EC void func_080E4304(MapTileCacheInsertResult & result, MapTileCacheTree & tree, MapTileCacheInsertion const & insertion);
+EC MapTileCacheInsertResult * InsertUniqueMapTileCacheResource(MapTileCacheInsertResult & result, MapTileCacheTree & tree, MapTileCacheInsertion const & insertion);
 
 EC SECTION(".text.080AAE44") MapTileCacheEntry * GetOrAllocateMapTileCacheEntry(
     MapTileCacheEntry & result, MapTileCache & cache, int key)
@@ -315,7 +315,7 @@ foundEntry:
         asm ("" : "+l" (insertionIndex) : "l" (inserted));
         MapTileCacheInsertion const * argument;
         asm volatile ("add %0, sp, %4" : "=l" (argument) : "m" (frame.argument), "l" (inserted), "l" (insertionIndex), "I" (offsetof(SearchFrame, argument)));
-        func_080E4304(*inserted, *insertionIndex, *argument);
+        InsertUniqueMapTileCacheResource(*inserted, *insertionIndex, *argument);
         frame.found = frame.inserted.node;
         cache.nextTile += 4;
         ++cache.nextPalette;
