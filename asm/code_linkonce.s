@@ -11292,43 +11292,6 @@ func_080DB238: @ 0x080DB238
 	.align 2, 0
 .L080DB2E4: .4byte 0xFF0000FF
 .L080DB2E8: .4byte 0x000003FF
-	.section .text.linkonce.before_npc_wrappers.080DBC0C, "ax", %progbits
-
-	thumb_func_start func_080DBC0C
-func_080DBC0C: @ 0x080DBC0C
-	push {r4, r5, lr}
-	sub sp, #0x10
-	adds r5, r0, #0
-	ldr r0, [r1, #4]
-	movs r4, #0
-	str r4, [r1, #4]
-	str r0, [sp, #4]
-	movs r0, #0xc
-	bl __builtin_new
-	add r1, sp, #4
-	bl func_08077C40
-	str r0, [sp]
-	mov r1, sp
-	str r1, [sp, #8]
-	str r0, [sp, #0xc]
-	str r4, [r1]
-	str r0, [r5]
-	ldr r1, [sp]
-	cmp r1, #0
-	beq .L080DBC44
-	ldr r0, [r1]
-	ldr r2, [r0, #8]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L080DBC44:
-	adds r0, r5, #0
-	add sp, #0x10
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
-
 	.section .text.linkonce.before_npc_wrappers.080DC2B4, "ax", %progbits
 
 	thumb_func_start func_080DC2B4
