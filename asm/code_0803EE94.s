@@ -89043,7 +89043,7 @@ func_0807BEC8: @ 0x0807BEC8
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0xa9
 	lsls r0, r0, #2
 	adds r1, r7, r0
@@ -91269,7 +91269,7 @@ func_0807D218: @ 0x0807D218
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	ldr r0, [r7, #8]
 	adds r4, r0, #0
 	adds r4, #0x54
@@ -92754,7 +92754,7 @@ func_0807DE3C: @ 0x0807DE3C
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0x10
 	str r0, [sp, #0xc]
 	add r6, sp, #0x18
@@ -93583,7 +93583,7 @@ func_0807E558: @ 0x0807E558
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0xa9
 	lsls r0, r0, #2
 	adds r1, r7, r0
@@ -94831,7 +94831,7 @@ func_0807EF90: @ 0x0807EF90
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0xa9
 	lsls r0, r0, #2
 	adds r1, r7, r0
@@ -95985,7 +95985,7 @@ func_0807F8C8: @ 0x0807F8C8
 	adds r6, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r6, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r5, #1
 	ldr r4, [r6, #8]
 	movs r3, #0xc8
@@ -97513,7 +97513,7 @@ func_08080540: @ 0x08080540
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0xa9
 	lsls r0, r0, #2
 	adds r1, r7, r0
@@ -98982,7 +98982,7 @@ func_0808114C: @ 0x0808114C
 	adds r6, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r6, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r4, #0
 	movs r1, #0
 .L08081168:
@@ -100248,7 +100248,7 @@ func_08081BBC: @ 0x08081BBC
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0xa9
 	lsls r0, r0, #2
 	adds r1, r7, r0
@@ -102427,7 +102427,7 @@ func_08082CEC: @ 0x08082CEC
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0xa9
 	lsls r0, r0, #2
 	adds r1, r7, r0
@@ -104854,7 +104854,7 @@ func_08084228: @ 0x08084228
 	adds r6, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r6, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0
 	mov sl, r0
 	mov r1, sp
@@ -109088,7 +109088,7 @@ func_08086A08: @ 0x08086A08
 	adds r7, r0, #0
 	bl HardwareContext_ForceBlank
 	adds r0, r7, #0
-	bl func_080C85A0
+	bl InventoryMenu_InitializeDisplay
 	movs r0, #0xa9
 	lsls r0, r0, #2
 	adds r1, r7, r0
