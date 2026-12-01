@@ -9332,9 +9332,38 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             }
             else
                 tile = 0;
-            FarmerHeldItemAnimationBuffer reset_buffer;
-            if (!tile || !(*tile & 2))
+            if (tile && i32(*tile << 30) < 0)
             {
+                AudioPlayer_StartSong(FindEntitySoundChannel(game), 0x6D);
+                self->fishing_timer = 0;
+                Location location(map, x, y);
+                G1MapRegionRewardRaw reward = GetMapLocationReward(&location, FARMER_UPDATE_GAME(game)->get_time(game) + 0xA);
+                *reinterpret_cast<G1MapRegionRewardRaw *>(&self->fishing_bite_wait) = reward;
+                FarmerHeldItemAnimationBuffer reset_buffer;
+                FarmerHeldItemAnimation & reset = reset_buffer.Get();
+                reset.Init();
+                self->held_anim = reset;
+                if (self->fishing_region == 0)
+                {
+                    u32 weather = reinterpret_cast<u8 *>(self->game_state)[0x218B] & 3;
+                    if (weather == 0 && ((rand() >> 4) & 0xFF) <= 1)
+                    {
+                        FarmerEventRequest request;
+                        request.id = 0x331;
+                        request.argument = weather;
+                        (*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event(game, &request, 0);
+                        self->state = 0;
+                        CancelFarmerItemDisplay(self);
+                        return;
+                    }
+                }
+                self->state = 0x1E;
+                SetFarmerThrownItemIcon(self, 0xA0, 0);
+                return;
+            }
+            else
+            {
+                FarmerHeldItemAnimationBuffer reset_buffer;
                 FarmerHeldItemAnimation & reset = reset_buffer.Get();
                 reset.Init();
                 self->held_anim = reset;
@@ -9342,32 +9371,6 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 SetFarmerThrownItemIcon(self, 0xA2, 1);
                 return;
             }
-            AudioPlayer_StartSong(FindEntitySoundChannel(game), 0x6D);
-            self->fishing_timer = 0;
-            Location location(map, x, y);
-            G1MapRegionRewardRaw reward = GetMapLocationReward(&location, FARMER_UPDATE_GAME(game)->get_time(game) + 0xA);
-            *reinterpret_cast<u32 *>(&self->fishing_bite_wait) = reward.amount;
-            self->fishing_region = reward.region;
-            FarmerHeldItemAnimation & reset = reset_buffer.Get();
-            reset.Init();
-            self->held_anim = reset;
-            if (self->fishing_region == 0)
-            {
-                u32 weather = reinterpret_cast<u8 *>(self->game_state)[0x218B] & 3;
-                if (weather == 0 && u8(rand() >> 4) <= 1)
-                {
-                    FarmerEventRequest request;
-                    request.id = 0x331;
-                    request.argument = weather;
-                    (*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event(game, &request, 0);
-                    self->state = 0;
-                    CancelFarmerItemDisplay(self);
-                    return;
-                }
-            }
-            self->state = 0x1E;
-            SetFarmerThrownItemIcon(self, 0xA0, 0);
-            return;
         }
         case 8:
         {
