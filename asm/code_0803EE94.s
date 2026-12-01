@@ -112485,7 +112485,7 @@ func_080885AC: @ 0x080885AC
 	ldr r2, [r4]
 	adds r0, r5, #0
 	adds r1, r6, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L08088658
 .L080885DA:
 	cmp r1, #8
@@ -119226,7 +119226,7 @@ func_0808BF8C: @ 0x0808BF8C
 	ldr r2, [r4]
 	adds r0, r6, #0
 	adds r1, r5, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L0808C084
 .L0808C01E:
 	adds r5, r6, #0
@@ -120316,7 +120316,7 @@ func_0808C8F4: @ 0x0808C8F4
 	ldr r2, [r4]
 	adds r0, r5, #0
 	adds r1, r6, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L0808C9A0
 .L0808C922:
 	cmp r1, #8
@@ -128762,7 +128762,7 @@ func_08091280: @ 0x08091280
 	ldr r2, [r4]
 	adds r0, r6, #0
 	adds r1, r5, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L08091378
 .L08091312:
 	adds r5, r6, #0
@@ -131464,7 +131464,7 @@ func_08092940: @ 0x08092940
 	ldr r2, [r4]
 	adds r0, r6, #0
 	adds r1, r5, #0
-	bl func_080CF67C
+	bl InventoryMenu_GetHeldItemDescription
 	b .L08092A38
 .L080929D2:
 	adds r5, r6, #0

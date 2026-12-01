@@ -384,6 +384,7 @@ SECTIONS
         asm/hardware.o(.text.after_08009744);
         src/hardware.o(.text.OamBuffer_Commit);
         asm/hardware.o(.text.after_0800977C);
+        src/hardware.o(.text.OamBuffer_CommitByPriority);
         src/hardware.o(.text.OamBuffer_Reset);
         asm/hardware.o(.text.after_08009834);
         src/hardware.o(.text.OamBuffer_CommitAndReset);
@@ -430,6 +431,7 @@ SECTIONS
         asm/more_items.o(.text.after_0800FFF4);
         src/more_items.o(.text.set);
         asm/more_items.o(.text.clear);
+        src/game_scene.o(.text.GameScene_RunScript);
         asm/game_scene.o(.text);
         src/game_scene.o(.text);
         asm/game_scene.o(.text.tail);
@@ -1686,6 +1688,7 @@ SECTIONS
         asm/code_080C8360.o(.text.g5_after_080CE3DC);
         src/g5_commands.o(.text.g5_080CE480);
         asm/code_080C8360.o(.text.g5_after_080CE480);
+        src/g5_paged_sprites.o(.text.g5_080CE790);
         src/g5_panels.o(.text.g5_080CEB5C);
         src/g5_panels.o(.text.g5_080CEB80);
         asm/code_080C8360.o(.text.g5_after_080CEB80);
@@ -1695,6 +1698,7 @@ SECTIONS
         asm/code_080C8360.o(.text.g5_after_080CECD0);
         src/g5_helpers.o(.text.g5_080CF050);
         asm/code_080C8360.o(.text.g5_080CF05C);
+        src/g5_held_item_text.o(.text.g5_080CF67C);
         src/g5_item_text.o(.text.g5_080CFA38);
         src/g5_panels.o(.text.g5_080CFB28);
         asm/code_080C8360.o(.text.g5_after_080CFB28);
