@@ -930,6 +930,1236 @@ struct GameStateFrameTaskDispatch
 EC GameStateFrameTaskDispatch & VBlankDispatcher_GetTasks(void * dispatcher);
 EC void VBlankDispatcher_Wait(void * dispatcher);
 
+// 0x08017C30
+struct GameStateClockWord
+{
+    u32 dayOfWeek : 3;
+    u32 year : 5;
+    u32 season : 2;
+    u32 day : 5;
+    u32 : 1;
+    u32 hour : 5;
+    u32 minute : 6;
+    u32 : 5;
+};
+
+struct GameStateMapUpdateView
+{
+    u32 id;
+    void * map;
+    STRUCT_PAD(0x8, 0x90);
+    void * inner;
+};
+
+struct GameStateMapFieldSlot
+{
+    u8 timer;
+    u8 mode;
+    STRUCT_PAD(0x2, 0x8);
+    void * interaction;
+};
+
+struct GameStateMapMarkerSlot
+{
+    void * object;
+    u32 position;
+    u8 flag;
+    STRUCT_PAD(0x9, 0xC);
+};
+
+struct GameStateMapSceneUpdateView
+{
+    void const * vtable;
+    GameStateMapUpdateView * mapView;
+    void * entities[100];
+    STRUCT_PAD(0x198, 0x1024);
+    void * mapEffect;
+    void * tileEffects;
+    GameStateMapMarkerSlot litteringMarker;
+    u8 * saveData;
+    u8 entitiesEnabled;
+    u8 reserved0x103D;
+    GameStateClockWord * clock;
+    u8 clockTicks;
+    STRUCT_PAD(0x1045, 0x1054);
+    GameStateScript * script;
+    STRUCT_PAD(0x1058, 0x106C);
+    void * pairedScenery[2];
+    void * seasonalScenery[2];
+    void * mapOverlay;
+    GameStateMapFieldSlot fieldObjects[4];
+    STRUCT_PAD(0x10B0, 0x10C8);
+    bool dayUpdateRequested;
+    bool skipDayUpdateEvents;
+};
+
+typedef char GameStateMapSceneUpdateLayout[
+    offsetof(GameStateMapSceneUpdateView, mapView) == 4 &&
+    offsetof(GameStateMapSceneUpdateView, litteringMarker) == 0x102C &&
+    offsetof(GameStateMapSceneUpdateView, saveData) == 0x1038 &&
+    offsetof(GameStateMapSceneUpdateView, clock) == 0x1040 &&
+    offsetof(GameStateMapSceneUpdateView, clockTicks) == 0x1044 &&
+    offsetof(GameStateMapSceneUpdateView, script) == 0x1054 &&
+    offsetof(GameStateMapSceneUpdateView, pairedScenery) == 0x106C &&
+    offsetof(GameStateMapSceneUpdateView, mapOverlay) == 0x107C &&
+    offsetof(GameStateMapSceneUpdateView, fieldObjects) == 0x1080 &&
+    offsetof(GameStateMapSceneUpdateView, skipDayUpdateEvents) == 0x10C9 ? 1 : -1];
+
+typedef u32 GameStateUpdateMethod(void * self, u32 a0, u32 a1);
+
+static inline GameStateUpdateMethod ** GameStateUpdateVtable(void * self)
+{
+    return *reinterpret_cast<GameStateUpdateMethod ***>(self);
+}
+
+static inline GameStateUpdateMethod ** GameStateEntityMethodTable(void * entity)
+{
+    return *reinterpret_cast<GameStateUpdateMethod ***>(reinterpret_cast<char *>(entity) + 0x14);
+}
+
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+EC u32 func_0800E4FC(void * farmer);
+EC u32 func_0805E8F0(void * spriteAnimation);
+EC void func_0805E860(void * spriteAnimation, u32 animation);
+EC void UpdateGameStateMapOverlay(void * overlay);
+EC void UpdateMapTileEffectQueue(void * queue);
+EC void SetMapCameraPosition(GameStateMapUpdateView * view, i32 x, i32 y);
+EC void GameStateRefreshMapDaylightPalettes(GameStateMapSceneUpdateView * scene, u32 hour, u32 minute, u32 forceRebuild);
+EC void GameStateRefreshMapMusic(GameStateMapSceneUpdateView * scene);
+EC void * InitializeAnimatedMapSpriteSinglePalette(void * object, void * base, u32 animation, GameStateMapSceneUpdateView * scene, u32 a, u32 b, u8 c);
+EC void GameStateQueueScriptEvent(GameStateMapSceneUpdateView * scene, GameStateScriptEvent const & event, u32 queue);
+EC GameStateAudioList * GameStateGetAudioList(GameStateMapSceneUpdateView * scene);
+EC bool HasPendingScriptEvents(void const * events);
+EC void GameScript_PlaySound(GameStateScript & script, i32 mode, u32 songId);
+EC u32 GameScript_IsMusicActive(GameStateScript & script);
+
+struct GameStateUpdateFrame
+{
+    u32 param;
+    u8 clockAdvanced;
+};
+
+static void GameStateAdvanceClock(GameStateClockWord & clock)
+{
+    clock.minute = (clock.minute + 1) & 0x3F;
+    if (clock.minute > 0x3B)
+    {
+        clock.minute = 0;
+        clock.hour = (clock.hour + 1) & 0x1F;
+        if (clock.hour > 0x17)
+        {
+            clock.hour = 0;
+            u32 day = clock.day + 1;
+            if (day == 0x1E)
+            {
+                clock.season = (clock.season + 1) & 3;
+                day = 0;
+            }
+            clock.day = day;
+            if ((reinterpret_cast<u8 *>(&clock)[1] & 0x7F) == 0)
+            {
+                u32 dayOfWeek = clock.dayOfWeek + 1;
+                if (dayOfWeek > 6)
+                {
+                    u32 year = clock.year;
+                    if (year <= 0x1C)
+                        clock.year = year + 1;
+                }
+                clock.dayOfWeek = dayOfWeek & 7;
+            }
+        }
+    }
+}
+
+static bool GameStateSceneryIdle(void * scenery)
+{
+    if (reinterpret_cast<u8 *>(scenery)[0x3F] != 0)
+    {
+        reinterpret_cast<u8 *>(scenery)[0x3F] = 0;
+        return false;
+    }
+    if (static_cast<i32>(func_0805E8F0(reinterpret_cast<u8 *>(scenery) + 0x28) << 0x1E) < 0)
+    {
+        reinterpret_cast<u8 *>(scenery)[0x3C] = 1;
+        return true;
+    }
+    return false;
+}
+
+EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateMapSceneUpdateView * scene, u32 * frameParam)
+{
+    void * farmer = scene->saveData + 0x1BD8;
+    u32 previousField = func_0800E4FC(farmer);
+    if (scene->dayUpdateRequested)
+    {
+        scene->dayUpdateRequested = false;
+        GameStateUpdateVtable(scene)[0x3C / 4](scene, 0x4B, 0);
+        func_0800ED2C(*reinterpret_cast<Farmer *>(farmer));
+        Location * location = reinterpret_cast<Location *>(scene->saveData + 0x1CCC);
+        if (!scene->skipDayUpdateEvents)
+        {
+            GameStateAudioList * audioList = GameStateGetAudioList(*scene);
+            void ** end = audioList->end;
+            void * player;
+            void ** cursor = audioList->begin;
+            if (cursor == end)
+            {
+                player = end[-1];
+            }
+            else
+            {
+                player = nullptr;
+                while (cursor != end)
+                {
+                    if (!(u8) AudioPlayer_IsPlaying(*cursor))
+                    {
+                        player = *cursor;
+                        break;
+                    }
+                    cursor++;
+                }
+                if (player == nullptr)
+                    player = end[-1];
+            }
+            AudioPlayer_StartSong(player, 0x6D);
+            if (func_080A45A8(location) != 2)
+            {
+                ApplyRosterLitteringPenalty(reinterpret_cast<G1NpcRoster *>(scene->saveData + 0x1CD4),
+                    location, reinterpret_cast<SavedScriptEvents const *>(scene->saveData + 0x214C));
+                u8 * packed = reinterpret_cast<u8 *>(location);
+                u16 position[2];
+                position[0] = (packed[1] >> 2) | ((reinterpret_cast<u16 *>(packed + 2)[0] & 0x3FF) << 6);
+                position[1] = (packed[3] >> 2) | ((reinterpret_cast<u16 *>(packed + 4)[0] & 0x3FF) << 6);
+                void * base = reinterpret_cast<void *>(GameStateUpdateVtable(scene)[0x64 / 4](scene, 0, 0));
+                if (scene->litteringMarker.object != nullptr)
+                    (*reinterpret_cast<u32 **>(reinterpret_cast<u8 *>(scene->litteringMarker.object) + 0x24))[2](
+                        scene->litteringMarker.object, 3);
+                scene->litteringMarker.object = nullptr;
+                scene->litteringMarker.position = *reinterpret_cast<u32 *>(position);
+                scene->litteringMarker.flag = 0;
+                void * marker = InitializeAnimatedMapSpriteSinglePalette(
+                    __builtin_new(0x40), base, 0x1A9, scene, 2, 3, 0);
+                if (scene->litteringMarker.object != nullptr)
+                    (*reinterpret_cast<u32 **>(reinterpret_cast<u8 *>(scene->litteringMarker.object) + 0x24))[2](
+                        scene->litteringMarker.object, 3);
+                scene->litteringMarker.object = marker;
+            }
+            else
+            {
+                GameStateScriptEvent event(0x23B, 0);
+                GameStateQueueScriptEvent(*scene, event, 0);
+            }
+        }
+    }
+    void * weatherTarget = reinterpret_cast<void *>(GameStateUpdateVtable(scene)[0x40 / 4](scene, 0, 0));
+    GameStateMapUpdateView * view = scene->mapView;
+    GameStateUpdateVtable(view->inner)[3](view, 0, 0);
+    bool interior = reinterpret_cast<MapData const *>(GetMapData(view->map))->is_interior;
+    u32 mapId = view->id;
+    GameStateUpdateFrame frame;
+    frame.param = *frameParam;
+    frame.clockAdvanced = 0;
+    if (!scene->entitiesEnabled && !scene->saveData[0x34C4] && !interior &&
+        !(u8) GameStateEntityMethodTable(weatherTarget)[0x98 / 4](weatherTarget, 0, 0))
+    {
+        if (++scene->clockTicks >= 0x19)
+        {
+            scene->clockTicks = interior;
+            GameStateAdvanceClock(*scene->clock);
+            u32 hour = scene->clock->hour;
+            u32 minute = scene->clock->minute;
+            if (hour == 6 && minute == 0)
+            {
+                if (!(u8) GameStateEntityMethodTable(weatherTarget)[0x64 / 4](weatherTarget, 0, 10))
+                {
+                    GameStateScriptEvent event(0x3D5, minute);
+                    GameStateUpdateVtable(scene)[0x140 / 4](scene, reinterpret_cast<u32>(&event), 2);
+                }
+            }
+            else
+            {
+                GameStateRefreshMapDaylightPalettes(scene, hour, minute, 0);
+                if (hour == 0x14 && minute == 0)
+                {
+                    GameScript_PlaySound(*scene->script, 0, 0x9E);
+                    GameStateRefreshMapMusic(scene);
+                }
+                else if (hour == 0 && minute == 0)
+                {
+                    GameStateEntityMethodTable(weatherTarget)[0x64 / 4](weatherTarget, 0, 3);
+                }
+                else if (hour == 2 && minute == 0)
+                {
+                    GameStateEntityMethodTable(weatherTarget)[0x64 / 4](weatherTarget, 0, 4);
+                }
+                else if (hour == 4 && minute == 0)
+                {
+                    GameStateEntityMethodTable(weatherTarget)[0x64 / 4](weatherTarget, 0, 5);
+                }
+            }
+            frame.clockAdvanced = 1;
+        }
+    }
+    void ** end = scene->entities + 100;
+    for (void ** cursor = scene->entities; cursor != end; ++cursor)
+    {
+        void * entity = *cursor;
+        if (entity == nullptr)
+            continue;
+        if ((u8) GameStateEntityMethodTable(entity)[0x28 / 4](entity, 0, 0))
+        {
+            GameStateEntityMethodTable(entity)[0x2C / 4](entity, reinterpret_cast<u32>(&frame), 0);
+        }
+        else if (!interior || mapId == reinterpret_cast<u16 *>(entity)[2])
+        {
+            GameStateEntityMethodTable(entity)[0x18 / 4](entity, reinterpret_cast<u32>(&frame), 0);
+        }
+    }
+    if (scene->mapOverlay != nullptr)
+        UpdateGameStateMapOverlay(scene->mapOverlay);
+    if (scene->tileEffects != nullptr)
+        UpdateMapTileEffectQueue(scene->tileEffects);
+    for (u32 i = 0; i < 2; ++i)
+    {
+        void * scenery = scene->pairedScenery[i];
+        if (scenery != nullptr)
+            GameStateSceneryIdle(scenery);
+    }
+    for (u32 i = 0; i < 2; ++i)
+    {
+        void * scenery = scene->seasonalScenery[i];
+        if (scenery != nullptr)
+            GameStateSceneryIdle(scenery);
+    }
+    for (u32 i = 0; i < 4; ++i)
+    {
+        GameStateMapFieldSlot & slot = scene->fieldObjects[i];
+        if ((slot.mode & 3) != 1)
+            continue;
+        void * interaction = slot.interaction;
+        u8 * bytes = reinterpret_cast<u8 *>(interaction);
+        switch ((slot.mode >> 2) & 3)
+        {
+        case 0:
+        {
+            bool active;
+            if (bytes[0x3F] != 0)
+            {
+                bytes[0x3F] = 0;
+                active = false;
+            }
+            else
+            {
+                u32 result = func_0805E8F0(interaction + 40);
+                if (static_cast<i32>(result << 0x1E) < 0)
+                    bytes[0x3C] = 1;
+                active = result;
+            }
+            if (static_cast<i32>(active << 0x1D) >= 0)
+                break;
+            slot.mode = (slot.mode & ~0xC) | 4;
+            func_0805E860(interaction + 40, 0x86B);
+            bytes[0x3C] = 1;
+            bytes[0x3E] = 0;
+            bytes[0x3F] = 1;
+            slot.timer = 0x78;
+            break;
+        }
+        case 1:
+        {
+            if (--slot.timer != 0)
+                break;
+            slot.mode = (slot.mode & ~0xC) | 8;
+            func_0805E860(interaction + 40, 0x873);
+            bytes[0x3C] = 1;
+            bytes[0x3E] = 0;
+            bytes[0x3F] = 1;
+            break;
+        }
+        case 2:
+        {
+            bool active;
+            if (bytes[0x3F] != 0)
+            {
+                bytes[0x3F] = 0;
+                active = false;
+            }
+            else
+            {
+                u32 result = func_0805E8F0(interaction + 40);
+                if (static_cast<i32>(result << 0x1E) < 0)
+                    bytes[0x3C] = 1;
+                active = result;
+            }
+            if (static_cast<i32>(active << 0x1D) >= 0)
+                break;
+            slot.mode &= ~3;
+            if (slot.interaction != nullptr)
+                (*reinterpret_cast<u32 **>(bytes + 0x24))[2](slot.interaction, 3);
+            slot.interaction = nullptr;
+            break;
+        }
+        }
+    }
+    if (!scene->entitiesEnabled)
+    {
+        u8 * cameraTarget = reinterpret_cast<u8 *>(scene->entities[0]);
+        SetMapCameraPosition(view,
+            *reinterpret_cast<i16 *>(cameraTarget + 0xA), *reinterpret_cast<i16 *>(cameraTarget + 0xE));
+    }
+    if (func_0800E4FC(farmer) != previousField &&
+        (u8) GameScript_IsMusicActive(*scene->script) &&
+        !(u8) HasPendingScriptEvents(scene->saveData + 0x214C))
+    {
+        GameStateRefreshMapMusic(scene);
+    }
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateMapSceneUpdateView * scene, u32 * frameParam)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        sub sp, #0x3c\n\
+        mov r8, r0\n\
+        str r1, [sp, #0x28]\n\
+        ldr r4, .L08017D74 @ =0x00001038\n\
+        add r4, r8\n\
+        ldr r0, [r4]\n\
+        ldr r1, .L08017D78 @ =0x00001BD8\n\
+        adds r0, r0, r1\n\
+        bl func_0800E4FC\n\
+        str r0, [sp, #0x2c]\n\
+        ldr r1, .L08017D7C @ =0x000010C8\n\
+        add r1, r8\n\
+        ldrb r0, [r1]\n\
+        add r2, sp, #0x20\n\
+        mov sb, r2\n\
+        cmp r0, #0\n\
+        bne .L08017C60\n\
+        b .L08017DBE\n\
+        .L08017C60:\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        mov r3, r8\n\
+        ldr r0, [r3]\n\
+        ldr r2, [r0, #0x3c]\n\
+        mov r0, r8\n\
+        movs r1, #0x4b\n\
+        bl _call_via_r2\n\
+        ldr r0, [r4]\n\
+        ldr r1, .L08017D78 @ =0x00001BD8\n\
+        adds r0, r0, r1\n\
+        bl func_0800ED2C\n\
+        ldr r0, [r4]\n\
+        ldr r2, .L08017D80 @ =0x00001CCC\n\
+        adds r6, r0, r2\n\
+        ldr r0, .L08017D84 @ =0x000010C9\n\
+        add r0, r8\n\
+        ldrb r0, [r0]\n\
+        cmp r0, #0\n\
+        beq .L08017C8E\n\
+        b .L08017DBE\n\
+        .L08017C8E:\n\
+        mov r3, r8\n\
+        ldr r0, [r3]\n\
+        movs r1, #0xa6\n\
+        lsls r1, r1, #1\n\
+        adds r0, r0, r1\n\
+        ldr r1, [r0]\n\
+        mov r0, r8\n\
+        bl _call_via_r1\n\
+        ldr r4, [r0]\n\
+        ldr r5, [r0, #4]\n\
+        cmp r4, r5\n\
+        beq .L08017CBA\n\
+        .L08017CA8:\n\
+        ldr r0, [r4]\n\
+        bl AudioPlayer_IsPlaying\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        beq .L08017D9C\n\
+        adds r4, #4\n\
+        cmp r4, r5\n\
+        bne .L08017CA8\n\
+        .L08017CBA:\n\
+        subs r0, r5, #4\n\
+        ldr r0, [r0]\n\
+        .L08017CBE:\n\
+        movs r1, #0x6d\n\
+        bl AudioPlayer_StartSong\n\
+        adds r0, r6, #0\n\
+        bl func_080A45A8\n\
+        cmp r0, #2\n\
+        beq .L08017DA0\n\
+        ldr r0, .L08017D74 @ =0x00001038\n\
+        add r0, r8\n\
+        ldr r2, [r0]\n\
+        ldr r3, .L08017D88 @ =0x00001CD4\n\
+        adds r0, r2, r3\n\
+        ldr r1, .L08017D8C @ =0x0000214C\n\
+        adds r2, r2, r1\n\
+        adds r1, r6, #0\n\
+        bl ApplyRosterLitteringPenalty\n\
+        ldrb r0, [r6, #1]\n\
+        lsrs r0, r0, #2\n\
+        ldrh r2, [r6, #2]\n\
+        ldr r3, .L08017D90 @ =0x000003FF\n\
+        ands r2, r3\n\
+        lsls r2, r2, #6\n\
+        orrs r2, r0\n\
+        ldrb r1, [r6, #3]\n\
+        lsrs r1, r1, #2\n\
+        ldrh r0, [r6, #4]\n\
+        ands r0, r3\n\
+        lsls r0, r0, #6\n\
+        orrs r0, r1\n\
+        lsls r0, r0, #0x10\n\
+        asrs r0, r0, #0x10\n\
+        add r3, sp, #0xc\n\
+        adds r1, r3, #0\n\
+        strh r2, [r1]\n\
+        strh r0, [r3, #2]\n\
+        mov r2, r8\n\
+        ldr r0, [r2]\n\
+        ldr r1, [r0, #0x64]\n\
+        mov r0, r8\n\
+        bl _call_via_r1\n\
+        ldr r5, .L08017D94 @ =0x0000102C\n\
+        add r5, r8\n\
+        adds r6, r0, #0\n\
+        ldr r0, [sp, #0xc]\n\
+        str r0, [r5, #4]\n\
+        movs r4, #0\n\
+        ldr r1, [r5]\n\
+        cmp r4, r1\n\
+        beq .L08017D36\n\
+        cmp r1, #0\n\
+        beq .L08017D36\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017D36:\n\
+        str r4, [r5]\n\
+        movs r4, #0\n\
+        strb r4, [r5, #8]\n\
+        movs r0, #0x40\n\
+        bl __builtin_new\n\
+        movs r1, #2\n\
+        str r1, [sp]\n\
+        movs r1, #3\n\
+        str r1, [sp, #4]\n\
+        add r1, sp, #8\n\
+        strb r4, [r1]\n\
+        adds r1, r6, #0\n\
+        ldr r2, .L08017D98 @ =0x000001A9\n\
+        mov r3, r8\n\
+        bl InitializeAnimatedMapSpriteSinglePalette\n\
+        adds r4, r0, #0\n\
+        ldr r1, [r5]\n\
+        cmp r4, r1\n\
+        beq .L08017D70\n\
+        cmp r1, #0\n\
+        beq .L08017D70\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08017D70:\n\
+        str r4, [r5]\n\
+        b .L08017DBE\n\
+        .align 2, 0\n\
+        .L08017D74: .4byte 0x00001038\n\
+        .L08017D78: .4byte 0x00001BD8\n\
+        .L08017D7C: .4byte 0x000010C8\n\
+        .L08017D80: .4byte 0x00001CCC\n\
+        .L08017D84: .4byte 0x000010C9\n\
+        .L08017D88: .4byte 0x00001CD4\n\
+        .L08017D8C: .4byte 0x0000214C\n\
+        .L08017D90: .4byte 0x000003FF\n\
+        .L08017D94: .4byte 0x0000102C\n\
+        .L08017D98: .4byte 0x000001A9\n\
+        .L08017D9C:\n\
+        ldr r0, [r4]\n\
+        b .L08017CBE\n\
+        .L08017DA0:\n\
+        mov r3, r8\n\
+        ldr r0, [r3]\n\
+        movs r1, #0xa0\n\
+        lsls r1, r1, #1\n\
+        adds r0, r0, r1\n\
+        add r1, sp, #0x10\n\
+        ldr r2, .L08017E48 @ =0x0000023B\n\
+        movs r3, #0\n\
+        str r2, [sp, #0x10]\n\
+        str r3, [r1, #4]\n\
+        ldr r3, [r0]\n\
+        mov r0, r8\n\
+        movs r2, #0\n\
+        bl _call_via_r3\n\
+        .L08017DBE:\n\
+        mov r2, r8\n\
+        ldr r0, [r2]\n\
+        ldr r2, [r0, #0x40]\n\
+        mov r0, r8\n\
+        movs r1, #0\n\
+        bl _call_via_r2\n\
+        adds r6, r0, #0\n\
+        mov r3, r8\n\
+        ldr r0, [r3, #4]\n\
+        adds r1, r0, #0\n\
+        adds r1, #0x90\n\
+        ldr r1, [r1]\n\
+        ldr r1, [r1, #0xc]\n\
+        bl _call_via_r1\n\
+        mov r1, r8\n\
+        ldr r0, [r1, #4]\n\
+        ldr r0, [r0, #4]\n\
+        bl GetMapData\n\
+        adds r0, #0x24\n\
+        ldrb r0, [r0]\n\
+        mov sl, r0\n\
+        mov r2, r8\n\
+        ldr r0, [r2, #4]\n\
+        ldr r0, [r0]\n\
+        str r0, [sp, #0x30]\n\
+        movs r3, #0\n\
+        str r3, [sp, #0x34]\n\
+        ldr r0, .L08017E4C @ =0x0000103C\n\
+        add r0, r8\n\
+        ldrb r0, [r0]\n\
+        cmp r0, #0\n\
+        beq .L08017E06\n\
+        b .L08018002\n\
+        .L08017E06:\n\
+        ldr r0, .L08017E50 @ =0x00001038\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        ldr r1, .L08017E54 @ =0x000034C4\n\
+        adds r0, r0, r1\n\
+        ldrb r0, [r0]\n\
+        cmp r0, #0\n\
+        beq .L08017E18\n\
+        b .L08018002\n\
+        .L08017E18:\n\
+        mov r2, sl\n\
+        cmp r2, #0\n\
+        beq .L08017E20\n\
+        b .L08018002\n\
+        .L08017E20:\n\
+        ldr r0, [r6, #0x14]\n\
+        adds r0, #0x98\n\
+        ldr r1, [r0]\n\
+        adds r0, r6, #0\n\
+        bl _call_via_r1\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        beq .L08017E34\n\
+        b .L08018002\n\
+        .L08017E34:\n\
+        movs r5, #0x82\n\
+        lsls r5, r5, #5\n\
+        add r5, r8\n\
+        ldrb r0, [r5, #4]\n\
+        adds r0, #1\n\
+        cmp r0, #0x19\n\
+        bhs .L08017E58\n\
+        strb r0, [r5, #4]\n\
+        movs r0, #0\n\
+        b .L08017F2E\n\
+        .align 2, 0\n\
+        .L08017E48: .4byte 0x0000023B\n\
+        .L08017E4C: .4byte 0x0000103C\n\
+        .L08017E50: .4byte 0x00001038\n\
+        .L08017E54: .4byte 0x000034C4\n\
+        .L08017E58:\n\
+        mov r3, sl\n\
+        strb r3, [r5, #4]\n\
+        ldr r4, [r5]\n\
+        ldr r1, [r4]\n\
+        lsls r1, r1, #5\n\
+        lsrs r1, r1, #0x1a\n\
+        adds r1, #1\n\
+        movs r2, #0x3f\n\
+        ands r2, r1\n\
+        lsls r2, r2, #5\n\
+        ldrh r3, [r4, #2]\n\
+        ldr r7, .L08017F80 @ =0xFFFFF81F\n\
+        adds r0, r7, #0\n\
+        ands r0, r3\n\
+        orrs r0, r2\n\
+        strh r0, [r4, #2]\n\
+        movs r0, #0x3f\n\
+        ands r1, r0\n\
+        cmp r1, #0x3b\n\
+        bls .L08017F2C\n\
+        ldr r2, [r5]\n\
+        ldrh r1, [r2, #2]\n\
+        adds r0, r7, #0\n\
+        ands r0, r1\n\
+        strh r0, [r2, #2]\n\
+        ldr r2, [r5]\n\
+        ldr r1, [r2]\n\
+        lsls r1, r1, #0xb\n\
+        lsrs r1, r1, #0x1b\n\
+        adds r1, #1\n\
+        movs r7, #0x1f\n\
+        ands r1, r7\n\
+        ldrb r3, [r2, #2]\n\
+        movs r4, #0x20\n\
+        rsbs r4, r4, #0\n\
+        adds r0, r4, #0\n\
+        ands r0, r3\n\
+        orrs r0, r1\n\
+        strb r0, [r2, #2]\n\
+        cmp r1, #0x17\n\
+        bls .L08017F2C\n\
+        ldr r2, [r5]\n\
+        ldrb r1, [r2, #2]\n\
+        adds r0, r4, #0\n\
+        ands r0, r1\n\
+        strb r0, [r2, #2]\n\
+        ldr r4, [r5]\n\
+        ldrb r3, [r4, #1]\n\
+        lsls r0, r3, #0x19\n\
+        lsrs r0, r0, #0x1b\n\
+        adds r0, #1\n\
+        cmp r0, #0x1e\n\
+        bne .L08017ED8\n\
+        lsls r0, r3, #0x1e\n\
+        lsrs r0, r0, #0x1e\n\
+        movs r1, #4\n\
+        rsbs r1, r1, #0\n\
+        adds r0, #1\n\
+        movs r2, #3\n\
+        ands r0, r2\n\
+        ands r1, r3\n\
+        orrs r1, r0\n\
+        strb r1, [r4, #1]\n\
+        movs r0, #0\n\
+        .L08017ED8:\n\
+        ands r0, r7\n\
+        lsls r2, r0, #2\n\
+        ldrb r1, [r4, #1]\n\
+        movs r0, #0x7d\n\
+        rsbs r0, r0, #0\n\
+        ands r0, r1\n\
+        orrs r0, r2\n\
+        strb r0, [r4, #1]\n\
+        ldr r2, [r5]\n\
+        movs r3, #0\n\
+        ldrb r1, [r2, #1]\n\
+        movs r0, #0x7f\n\
+        ands r0, r1\n\
+        cmp r0, #0\n\
+        bne .L08017EF8\n\
+        movs r3, #1\n\
+        .L08017EF8:\n\
+        cmp r3, #0\n\
+        beq .L08017F2C\n\
+        ldrb r5, [r2]\n\
+        lsls r0, r5, #0x1d\n\
+        lsrs r0, r0, #0x1d\n\
+        adds r3, r0, #1\n\
+        cmp r3, #6\n\
+        bls .L08017F1C\n\
+        movs r3, #0\n\
+        lsrs r1, r5, #3\n\
+        cmp r1, #0x1c\n\
+        bhi .L08017F1C\n\
+        adds r1, #1\n\
+        lsls r1, r1, #3\n\
+        movs r0, #7\n\
+        ands r0, r5\n\
+        orrs r0, r1\n\
+        strb r0, [r2]\n\
+        .L08017F1C:\n\
+        movs r0, #7\n\
+        ands r3, r0\n\
+        ldrb r1, [r2]\n\
+        movs r0, #8\n\
+        rsbs r0, r0, #0\n\
+        ands r0, r1\n\
+        orrs r0, r3\n\
+        strb r0, [r2]\n\
+        .L08017F2C:\n\
+        movs r0, #1\n\
+        .L08017F2E:\n\
+        cmp r0, #0\n\
+        beq .L08018002\n\
+        movs r0, #0x82\n\
+        lsls r0, r0, #5\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        ldr r0, [r0]\n\
+        lsls r1, r0, #0xb\n\
+        lsrs r5, r1, #0x1b\n\
+        lsls r0, r0, #5\n\
+        lsrs r4, r0, #0x1a\n\
+        cmp r5, #6\n\
+        bne .L08017F88\n\
+        cmp r4, #0\n\
+        bne .L08017F88\n\
+        ldr r0, [r6, #0x14]\n\
+        ldr r3, [r0, #0x64]\n\
+        adds r0, r6, #0\n\
+        movs r1, #0\n\
+        movs r2, #0xa\n\
+        bl _call_via_r3\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08017FFE\n\
+        mov r0, r8\n\
+        ldr r2, [r0]\n\
+        movs r1, #0xa0\n\
+        lsls r1, r1, #1\n\
+        adds r2, r2, r1\n\
+        add r1, sp, #0x18\n\
+        ldr r0, .L08017F84 @ =0x000003D5\n\
+        str r0, [sp, #0x18]\n\
+        str r4, [r1, #4]\n\
+        ldr r3, [r2]\n\
+        mov r0, r8\n\
+        movs r2, #2\n\
+        bl _call_via_r3\n\
+        b .L08017FFE\n\
+        .align 2, 0\n\
+        .L08017F80: .4byte 0xFFFFF81F\n\
+        .L08017F84: .4byte 0x000003D5\n\
+        .L08017F88:\n\
+        mov r0, r8\n\
+        adds r1, r5, #0\n\
+        adds r2, r4, #0\n\
+        movs r3, #0\n\
+        bl GameStateRefreshMapDaylightPalettes\n\
+        cmp r5, #0x14\n\
+        bne .L08017FB8\n\
+        cmp r4, #0\n\
+        bne .L08017FB8\n\
+        ldr r0, .L08017FB4 @ =0x00001054\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        movs r1, #0\n\
+        movs r2, #0x9e\n\
+        bl GameScript_PlaySound\n\
+        mov r0, r8\n\
+        bl GameStateRefreshMapMusic\n\
+        b .L08017FFE\n\
+        .align 2, 0\n\
+        .L08017FB4: .4byte 0x00001054\n\
+        .L08017FB8:\n\
+        cmp r5, #0\n\
+        bne .L08017FD0\n\
+        cmp r4, #0\n\
+        bne .L08017FD0\n\
+        ldr r0, [r6, #0x14]\n\
+        ldr r3, [r0, #0x64]\n\
+        adds r0, r6, #0\n\
+        movs r1, #0\n\
+        movs r2, #3\n\
+        bl _call_via_r3\n\
+        b .L08017FFE\n\
+        .L08017FD0:\n\
+        cmp r5, #2\n\
+        bne .L08017FE8\n\
+        cmp r4, #0\n\
+        bne .L08017FE8\n\
+        ldr r0, [r6, #0x14]\n\
+        ldr r3, [r0, #0x64]\n\
+        adds r0, r6, #0\n\
+        movs r1, #0\n\
+        movs r2, #4\n\
+        bl _call_via_r3\n\
+        b .L08017FFE\n\
+        .L08017FE8:\n\
+        cmp r5, #4\n\
+        bne .L08017FFE\n\
+        cmp r4, #0\n\
+        bne .L08017FFE\n\
+        ldr r0, [r6, #0x14]\n\
+        ldr r3, [r0, #0x64]\n\
+        adds r0, r6, #0\n\
+        movs r1, #0\n\
+        movs r2, #5\n\
+        bl _call_via_r3\n\
+        .L08017FFE:\n\
+        movs r2, #1\n\
+        str r2, [sp, #0x34]\n\
+        .L08018002:\n\
+        mov r5, r8\n\
+        adds r5, #8\n\
+        movs r7, #0xcc\n\
+        lsls r7, r7, #1\n\
+        add r7, r8\n\
+        ldr r3, [sp, #0x28]\n\
+        ldr r0, [r3]\n\
+        str r0, [sp, #0x20]\n\
+        add r0, sp, #0x34\n\
+        ldrb r1, [r0]\n\
+        mov r0, sb\n\
+        strb r1, [r0, #4]\n\
+        cmp r5, r7\n\
+        beq .L08018064\n\
+        .L0801801E:\n\
+        ldr r4, [r5]\n\
+        adds r6, r4, #0\n\
+        cmp r4, #0\n\
+        beq .L0801805E\n\
+        ldr r0, [r4, #0x14]\n\
+        ldr r1, [r0, #0x28]\n\
+        adds r0, r4, #0\n\
+        bl _call_via_r1\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        beq .L08018044\n\
+        ldr r0, [r4, #0x14]\n\
+        ldr r2, [r0, #0x2c]\n\
+        adds r0, r4, #0\n\
+        mov r1, sb\n\
+        bl _call_via_r2\n\
+        b .L0801805E\n\
+        .L08018044:\n\
+        mov r1, sl\n\
+        cmp r1, #0\n\
+        beq .L08018052\n\
+        ldr r2, [sp, #0x30]\n\
+        ldrh r4, [r4, #4]\n\
+        cmp r2, r4\n\
+        bne .L0801805E\n\
+        .L08018052:\n\
+        ldr r0, [r6, #0x14]\n\
+        ldr r2, [r0, #0x18]\n\
+        adds r0, r6, #0\n\
+        mov r1, sb\n\
+        bl _call_via_r2\n\
+        .L0801805E:\n\
+        adds r5, #4\n\
+        cmp r5, r7\n\
+        bne .L0801801E\n\
+        .L08018064:\n\
+        ldr r0, .L080180AC @ =0x0000107C\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        cmp r0, #0\n\
+        beq .L08018072\n\
+        bl UpdateGameStateMapOverlay\n\
+        .L08018072:\n\
+        ldr r0, .L080180B0 @ =0x00001028\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        cmp r0, #0\n\
+        beq .L08018080\n\
+        bl UpdateMapTileEffectQueue\n\
+        .L08018080:\n\
+        movs r6, #0\n\
+        ldr r5, .L080180B4 @ =0x0000106C\n\
+        add r5, r8\n\
+        .L08018086:\n\
+        ldr r4, [r5]\n\
+        cmp r4, #0\n\
+        beq .L080180BC\n\
+        adds r1, r4, #0\n\
+        adds r1, #0x3f\n\
+        ldrb r0, [r1]\n\
+        cmp r0, #0\n\
+        bne .L080180B8\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x28\n\
+        bl func_0805E8F0\n\
+        lsls r0, r0, #0x1e\n\
+        cmp r0, #0\n\
+        bge .L080180BC\n\
+        adds r1, r4, #0\n\
+        adds r1, #0x3c\n\
+        movs r0, #1\n\
+        b .L080180BA\n\
+        .align 2, 0\n\
+        .L080180AC: .4byte 0x0000107C\n\
+        .L080180B0: .4byte 0x00001028\n\
+        .L080180B4: .4byte 0x0000106C\n\
+        .L080180B8:\n\
+        movs r0, #0\n\
+        .L080180BA:\n\
+        strb r0, [r1]\n\
+        .L080180BC:\n\
+        adds r5, #4\n\
+        adds r6, #1\n\
+        cmp r6, #1\n\
+        bls .L08018086\n\
+        movs r6, #0\n\
+        ldr r5, .L080180F0 @ =0x00001074\n\
+        add r5, r8\n\
+        .L080180CA:\n\
+        ldr r4, [r5]\n\
+        cmp r4, #0\n\
+        beq .L080180F8\n\
+        adds r1, r4, #0\n\
+        adds r1, #0x3f\n\
+        ldrb r0, [r1]\n\
+        cmp r0, #0\n\
+        bne .L080180F4\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x28\n\
+        bl func_0805E8F0\n\
+        lsls r0, r0, #0x1e\n\
+        cmp r0, #0\n\
+        bge .L080180F8\n\
+        adds r1, r4, #0\n\
+        adds r1, #0x3c\n\
+        movs r0, #1\n\
+        b .L080180F6\n\
+        .align 2, 0\n\
+        .L080180F0: .4byte 0x00001074\n\
+        .L080180F4:\n\
+        movs r0, #0\n\
+        .L080180F6:\n\
+        strb r0, [r1]\n\
+        .L080180F8:\n\
+        adds r5, #4\n\
+        adds r6, #1\n\
+        cmp r6, #1\n\
+        bls .L080180CA\n\
+        movs r3, #0\n\
+        mov sl, r3\n\
+        ldr r0, .L08018130 @ =0x00001088\n\
+        add r0, r8\n\
+        mov sb, r0\n\
+        movs r6, #0x84\n\
+        lsls r6, r6, #5\n\
+        add r6, r8\n\
+        .L08018110:\n\
+        ldrb r1, [r6, #1]\n\
+        lsls r0, r1, #0x1e\n\
+        lsrs r7, r0, #0x1e\n\
+        cmp r7, #1\n\
+        beq .L0801811C\n\
+        b .L0801823A\n\
+        .L0801811C:\n\
+        lsls r0, r1, #0x1c\n\
+        lsrs r5, r0, #0x1e\n\
+        cmp r5, #1\n\
+        beq .L080181A4\n\
+        cmp r5, #1\n\
+        bgt .L08018134\n\
+        cmp r5, #0\n\
+        beq .L0801813A\n\
+        b .L0801823A\n\
+        .align 2, 0\n\
+        .L08018130: .4byte 0x00001088\n\
+        .L08018134:\n\
+        cmp r5, #2\n\
+        beq .L080181E0\n\
+        b .L0801823A\n\
+        .L0801813A:\n\
+        ldr r4, [r6, #8]\n\
+        adds r1, r4, #0\n\
+        adds r1, #0x3f\n\
+        ldrb r0, [r1]\n\
+        cmp r0, #0\n\
+        bne .L08018160\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x28\n\
+        bl func_0805E8F0\n\
+        adds r1, r0, #0\n\
+        lsls r0, r1, #0x1e\n\
+        cmp r0, #0\n\
+        bge .L0801815C\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x3c\n\
+        strb r7, [r0]\n\
+        .L0801815C:\n\
+        adds r0, r1, #0\n\
+        b .L08018164\n\
+        .L08018160:\n\
+        strb r5, [r1]\n\
+        movs r0, #2\n\
+        .L08018164:\n\
+        lsls r0, r0, #0x1d\n\
+        cmp r0, #0\n\
+        bge .L0801823A\n\
+        ldrb r1, [r6, #1]\n\
+        movs r2, #0xd\n\
+        rsbs r2, r2, #0\n\
+        adds r0, r2, #0\n\
+        ands r1, r0\n\
+        movs r0, #4\n\
+        orrs r1, r0\n\
+        strb r1, [r6, #1]\n\
+        ldr r4, [r6, #8]\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x28\n\
+        ldr r1, .L080181A0 @ =0x0000086B\n\
+        bl func_0805E860\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x3c\n\
+        movs r2, #0\n\
+        movs r1, #1\n\
+        strb r1, [r0]\n\
+        adds r0, #2\n\
+        strb r2, [r0]\n\
+        adds r0, #1\n\
+        strb r1, [r0]\n\
+        movs r0, #0x78\n\
+        strb r0, [r6]\n\
+        b .L0801823A\n\
+        .align 2, 0\n\
+        .L080181A0: .4byte 0x0000086B\n\
+        .L080181A4:\n\
+        ldrb r0, [r6]\n\
+        subs r0, #1\n\
+        strb r0, [r6]\n\
+        lsls r0, r0, #0x18\n\
+        lsrs r7, r0, #0x18\n\
+        cmp r7, #0\n\
+        bne .L0801823A\n\
+        movs r3, #0xd\n\
+        rsbs r3, r3, #0\n\
+        adds r0, r3, #0\n\
+        ands r0, r1\n\
+        movs r1, #8\n\
+        orrs r0, r1\n\
+        strb r0, [r6, #1]\n\
+        ldr r4, [r6, #8]\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x28\n\
+        ldr r1, .L080181DC @ =0x00000873\n\
+        bl func_0805E860\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x3c\n\
+        strb r5, [r0]\n\
+        adds r0, #2\n\
+        strb r7, [r0]\n\
+        adds r0, #1\n\
+        strb r5, [r0]\n\
+        b .L0801823A\n\
+        .align 2, 0\n\
+        .L080181DC: .4byte 0x00000873\n\
+        .L080181E0:\n\
+        ldr r4, [r6, #8]\n\
+        adds r1, r4, #0\n\
+        adds r1, #0x3f\n\
+        ldrb r0, [r1]\n\
+        cmp r0, #0\n\
+        bne .L08018206\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x28\n\
+        bl func_0805E8F0\n\
+        adds r1, r0, #0\n\
+        lsls r0, r1, #0x1e\n\
+        cmp r0, #0\n\
+        bge .L08018202\n\
+        adds r0, r4, #0\n\
+        adds r0, #0x3c\n\
+        strb r7, [r0]\n\
+        .L08018202:\n\
+        adds r0, r1, #0\n\
+        b .L0801820C\n\
+        .L08018206:\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        movs r0, #2\n\
+        .L0801820C:\n\
+        lsls r0, r0, #0x1d\n\
+        cmp r0, #0\n\
+        bge .L0801823A\n\
+        ldrb r0, [r6, #1]\n\
+        movs r2, #4\n\
+        rsbs r2, r2, #0\n\
+        adds r1, r2, #0\n\
+        ands r0, r1\n\
+        strb r0, [r6, #1]\n\
+        mov r4, sb\n\
+        movs r5, #0\n\
+        ldr r1, [r6, #8]\n\
+        cmp r5, r1\n\
+        beq .L08018238\n\
+        cmp r1, #0\n\
+        beq .L08018238\n\
+        ldr r0, [r1, #0x24]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08018238:\n\
+        str r5, [r4]\n\
+        .L0801823A:\n\
+        movs r3, #0xc\n\
+        add sb, r3\n\
+        adds r6, #0xc\n\
+        movs r0, #1\n\
+        add sl, r0\n\
+        mov r1, sl\n\
+        cmp r1, #3\n\
+        bhi .L0801824C\n\
+        b .L08018110\n\
+        .L0801824C:\n\
+        ldr r0, .L080182B4 @ =0x0000103C\n\
+        add r0, r8\n\
+        ldrb r0, [r0]\n\
+        cmp r0, #0\n\
+        bne .L08018268\n\
+        mov r3, r8\n\
+        ldr r2, [r3, #8]\n\
+        ldr r0, [r3, #4]\n\
+        movs r3, #0xa\n\
+        ldrsh r1, [r2, r3]\n\
+        movs r3, #0xe\n\
+        ldrsh r2, [r2, r3]\n\
+        bl SetMapCameraPosition\n\
+        .L08018268:\n\
+        ldr r4, .L080182B8 @ =0x00001038\n\
+        add r4, r8\n\
+        ldr r0, [r4]\n\
+        ldr r1, .L080182BC @ =0x00001BD8\n\
+        adds r0, r0, r1\n\
+        bl func_0800E4FC\n\
+        ldr r2, [sp, #0x2c]\n\
+        cmp r0, r2\n\
+        beq .L080182A2\n\
+        ldr r0, .L080182C0 @ =0x00001054\n\
+        add r0, r8\n\
+        ldr r0, [r0]\n\
+        bl GameScript_IsMusicActive\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        beq .L080182A2\n\
+        ldr r0, [r4]\n\
+        ldr r3, .L080182C4 @ =0x0000214C\n\
+        adds r0, r0, r3\n\
+        bl HasPendingScriptEvents\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080182A2\n\
+        mov r0, r8\n\
+        bl GameStateRefreshMapMusic\n\
+        .L080182A2:\n\
+        add sp, #0x3c\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L080182B4: .4byte 0x0000103C\n\
+        .L080182B8: .4byte 0x00001038\n\
+        .L080182BC: .4byte 0x00001BD8\n\
+        .L080182C0: .4byte 0x00001054\n\
+        .L080182C4: .4byte 0x0000214C");
+}
+
+#endif
+
 // 0x080146FC
 #if defined(NONMATCHING) && NONMATCHING != 0
 

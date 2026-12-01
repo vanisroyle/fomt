@@ -712,6 +712,7 @@ SECTIONS
         asm/game_state.o(.text.game_state_080175B4);
         src/game_state_part1.o(.text.game_state_080179CC);
         src/game_state_part1.o(.text.game_state_08017C00);
+        src/game_state_part1.o(.text.game_state_08017C30);
         asm/game_state.o(.text.game_state_08017C30);
         *(SORT_BY_NAME(.text.game_state_c2.*));
         src/entity.o(.text);
