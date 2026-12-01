@@ -70,6 +70,14 @@ struct LinkonceOwnedHandle
     u32 handle;
 };
 
+struct LinkonceHandleVector
+{
+    LinkonceOwnedHandle * begin;
+    LinkonceOwnedHandle * end;
+    u32 unused;
+    LinkonceOwnedHandle * limit;
+};
+
 struct LinkonceCacheNode
 {
     u8 color;
@@ -166,8 +174,11 @@ EC void TaskList_SwapHeads(void *, void *);
 EC void TaskList_Destroy(void *, u32);
 EC void IrqTaskList_Clear(void *);
 EC u8 const gIrqTaskListVtable[];
+EC void ResourceHandles_Initialize(LinkonceOwnedHandle *);
+EC u32 ResourceHandle_Retain(LinkonceOwnedHandle *, u32);
 EC void ResourceHandle_Release(LinkonceOwnedHandle *, u32);
 EC void ResourceHandles_Destroy(LinkonceOwnedHandle *, u32);
+EC void TileHeapOwner_Initialize(LinkonceOwnedHandle *);
 EC void TileHandle_Release(LinkonceOwnedHandle *, u32);
 EC u32 TileHandle_Retain(LinkonceOwnedHandle *, u32);
 EC void TileHeapOwner_Destroy(LinkonceOwnedHandle *, u32);
@@ -423,6 +434,124 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D71AC") void AllocationTre
     }
 }
 asm(".pushsection .text.linkonce.after_animal_assignment.080D71AC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_animal_assignment.080D6DB8") void ReserveResourceHandleVector(LinkonceHandleVector * slots, u32 capacity)
+{
+    LinkonceHandleVector * vector = slots;
+    asm("" : "+l"(vector));
+    register LinkonceOwnedHandle * limit asm("r0");
+    register LinkonceOwnedHandle * oldBegin asm("r2");
+    limit = vector->limit;
+    oldBegin = vector->begin;
+    asm("" : "+l"(limit), "+l"(oldBegin));
+    if (static_cast<u32>(limit - oldBegin) >= capacity)
+        return;
+    register LinkonceOwnedHandle * oldEnd asm("r3");
+    oldEnd = vector->end;
+    asm("" : "+l"(oldEnd));
+    register u32 count asm("sl") = oldEnd - oldBegin;
+    asm("" : "+h"(count));
+    register LinkonceOwnedHandle * newBegin asm("r6");
+    register u32 bytes asm("r8");
+    if (oldBegin)
+    {
+        register LinkonceOwnedHandle * source asm("r5") = oldBegin;
+        register LinkonceOwnedHandle * end asm("r6") = oldEnd;
+        asm("" : "+l"(source), "+l"(end));
+        register LinkonceOwnedHandle * allocated asm("r0");
+        if (capacity)
+        {
+            register u32 request asm("r4") = capacity * sizeof(LinkonceOwnedHandle);
+            asm("" : "+l"(request));
+            allocated = static_cast<LinkonceOwnedHandle *>(malloc(request));
+            bytes = request;
+            asm("" : "+h"(bytes), "+l"(allocated));
+            if (!allocated)
+                allocated = static_cast<LinkonceOwnedHandle *>(RetryAllocationWithFailureHandler(bytes));
+        }
+        else
+        {
+            allocated = 0;
+            asm("" : "+l"(allocated));
+            bytes = reinterpret_cast<u32>(allocated);
+            asm("" : "+h"(bytes));
+        }
+        register LinkonceOwnedHandle * allocation asm("sb") = allocated;
+        asm("" : "+h"(allocation));
+        register LinkonceOwnedHandle * destination asm("r4") = allocation;
+        asm("" : "+l"(destination));
+        count *= sizeof(LinkonceOwnedHandle);
+        asm("" : "+h"(count));
+        for (; source != end; ++source, ++destination)
+        {
+            if (destination)
+            {
+                ResourceHandles_Initialize(destination);
+                destination->handle = ResourceHandle_Retain(destination, source->handle);
+            }
+        }
+        newBegin = allocation;
+        asm("" : "+l"(newBegin));
+        register LinkonceOwnedHandle * finish asm("r5");
+        register LinkonceOwnedHandle * cursor asm("r4");
+        finish = vector->end;
+        cursor = vector->begin;
+        asm("" : "+l"(finish), "+l"(cursor));
+        for (; cursor != finish; ++cursor)
+        {
+            register u32 handle asm("r1") = cursor->handle;
+            asm("" : "+l"(handle) : "l"(cursor));
+            ResourceHandle_Release(cursor, handle);
+            asm("" : "+l"(cursor));
+            ResourceHandles_Destroy(cursor, 2);
+        }
+        register LinkonceOwnedHandle * before asm("r0");
+        before = vector->begin;
+        asm("" : "+l"(before));
+        if (before)
+            free(before);
+    }
+    else
+    {
+        register LinkonceOwnedHandle * allocated asm("r0");
+        if (capacity)
+        {
+            register u32 request asm("r4") = capacity * sizeof(LinkonceOwnedHandle);
+            asm("" : "+l"(request));
+            allocated = static_cast<LinkonceOwnedHandle *>(malloc(request));
+            bytes = request;
+            asm("" : "+h"(bytes), "+l"(allocated));
+            if (!allocated)
+                allocated = static_cast<LinkonceOwnedHandle *>(RetryAllocationWithFailureHandler(bytes));
+        }
+        else
+        {
+            allocated = 0;
+            asm("" : "+l"(allocated));
+            bytes = reinterpret_cast<u32>(allocated);
+            asm("" : "+h"(bytes));
+        }
+        newBegin = allocated;
+        asm("" : "+l"(newBegin));
+        // Convert the retained slot count to bytes using the original scratch register.
+        asm("mov r1, %0\n\tlsl r1, r1, #3\n\tmov %0, r1" : "+h"(count) : : "r1");
+    }
+    register u32 offset asm("r2") = count;
+    asm("" : "+l"(offset));
+    register LinkonceOwnedHandle * newEnd asm("r0");
+    // Add the live byte count to the new allocation base.
+    asm("add %0, %1, %2" : "=l"(newEnd) : "l"(offset), "l"(newBegin));
+    offset = bytes;
+    asm("" : "+l"(offset));
+    register LinkonceOwnedHandle * newLimit asm("r1");
+    // Compute the allocation limit in the same operand order.
+    asm("add %0, %1, %2" : "=l"(newLimit) : "l"(offset), "l"(newBegin));
+    vector->begin = newBegin;
+    vector->end = newEnd;
+    vector->limit = newLimit;
+}
+// Retain the original word alignment after the Thumb return.
+asm(".pushsection .text.linkonce.after_animal_assignment.080D6DB8,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_animal_assignment.080D7014") void AllocationTreeFourLeafSubtree_MarkRangeFull(LinkonceAllocationNode<2> * self, u32 start, u32 count)
 {
@@ -864,6 +993,124 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D76C0") void AllocationTre
         AllocationTreeBranch_MarkEmpty(self);
 }
 asm(".pushsection .text.linkonce.after_animal_assignment.080D76C0,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_animal_assignment.080D772C") void ReserveTileHandleVector(LinkonceHandleVector * slots, u32 capacity)
+{
+    LinkonceHandleVector * vector = slots;
+    asm("" : "+l"(vector));
+    register LinkonceOwnedHandle * limit asm("r0");
+    register LinkonceOwnedHandle * oldBegin asm("r2");
+    limit = vector->limit;
+    oldBegin = vector->begin;
+    asm("" : "+l"(limit), "+l"(oldBegin));
+    if (static_cast<u32>(limit - oldBegin) >= capacity)
+        return;
+    register LinkonceOwnedHandle * oldEnd asm("r3");
+    oldEnd = vector->end;
+    asm("" : "+l"(oldEnd));
+    register u32 count asm("sl") = oldEnd - oldBegin;
+    asm("" : "+h"(count));
+    register LinkonceOwnedHandle * newBegin asm("r6");
+    register u32 bytes asm("r8");
+    if (oldBegin)
+    {
+        register LinkonceOwnedHandle * source asm("r5") = oldBegin;
+        register LinkonceOwnedHandle * end asm("r6") = oldEnd;
+        asm("" : "+l"(source), "+l"(end));
+        register LinkonceOwnedHandle * allocated asm("r0");
+        if (capacity)
+        {
+            register u32 request asm("r4") = capacity * sizeof(LinkonceOwnedHandle);
+            asm("" : "+l"(request));
+            allocated = static_cast<LinkonceOwnedHandle *>(malloc(request));
+            bytes = request;
+            asm("" : "+h"(bytes), "+l"(allocated));
+            if (!allocated)
+                allocated = static_cast<LinkonceOwnedHandle *>(RetryAllocationWithFailureHandler(bytes));
+        }
+        else
+        {
+            allocated = 0;
+            asm("" : "+l"(allocated));
+            bytes = reinterpret_cast<u32>(allocated);
+            asm("" : "+h"(bytes));
+        }
+        register LinkonceOwnedHandle * allocation asm("sb") = allocated;
+        asm("" : "+h"(allocation));
+        register LinkonceOwnedHandle * destination asm("r4") = allocation;
+        asm("" : "+l"(destination));
+        count *= sizeof(LinkonceOwnedHandle);
+        asm("" : "+h"(count));
+        for (; source != end; ++source, ++destination)
+        {
+            if (destination)
+            {
+                TileHeapOwner_Initialize(destination);
+                destination->handle = TileHandle_Retain(destination, source->handle);
+            }
+        }
+        newBegin = allocation;
+        asm("" : "+l"(newBegin));
+        register LinkonceOwnedHandle * finish asm("r5");
+        register LinkonceOwnedHandle * cursor asm("r4");
+        finish = vector->end;
+        cursor = vector->begin;
+        asm("" : "+l"(finish), "+l"(cursor));
+        for (; cursor != finish; ++cursor)
+        {
+            register u32 handle asm("r1") = cursor->handle;
+            asm("" : "+l"(handle) : "l"(cursor));
+            TileHandle_Release(cursor, handle);
+            asm("" : "+l"(cursor));
+            TileHeapOwner_Destroy(cursor, 2);
+        }
+        register LinkonceOwnedHandle * before asm("r0");
+        before = vector->begin;
+        asm("" : "+l"(before));
+        if (before)
+            free(before);
+    }
+    else
+    {
+        register LinkonceOwnedHandle * allocated asm("r0");
+        if (capacity)
+        {
+            register u32 request asm("r4") = capacity * sizeof(LinkonceOwnedHandle);
+            asm("" : "+l"(request));
+            allocated = static_cast<LinkonceOwnedHandle *>(malloc(request));
+            bytes = request;
+            asm("" : "+h"(bytes), "+l"(allocated));
+            if (!allocated)
+                allocated = static_cast<LinkonceOwnedHandle *>(RetryAllocationWithFailureHandler(bytes));
+        }
+        else
+        {
+            allocated = 0;
+            asm("" : "+l"(allocated));
+            bytes = reinterpret_cast<u32>(allocated);
+            asm("" : "+h"(bytes));
+        }
+        newBegin = allocated;
+        asm("" : "+l"(newBegin));
+        // Convert the retained slot count to bytes using the original scratch register.
+        asm("mov r1, %0\n\tlsl r1, r1, #3\n\tmov %0, r1" : "+h"(count) : : "r1");
+    }
+    register u32 offset asm("r2") = count;
+    asm("" : "+l"(offset));
+    register LinkonceOwnedHandle * newEnd asm("r0");
+    // Add the live byte count to the new allocation base.
+    asm("add %0, %1, %2" : "=l"(newEnd) : "l"(offset), "l"(newBegin));
+    offset = bytes;
+    asm("" : "+l"(offset));
+    register LinkonceOwnedHandle * newLimit asm("r1");
+    // Compute the allocation limit in the same operand order.
+    asm("add %0, %1, %2" : "=l"(newLimit) : "l"(offset), "l"(newBegin));
+    vector->begin = newBegin;
+    vector->end = newEnd;
+    vector->limit = newLimit;
+}
+// Retain the original word alignment after the Thumb return.
+asm(".pushsection .text.linkonce.after_animal_assignment.080D772C,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_animal_assignment.080D782C") bool RunDmaCommandVectorTask(LinkonceDmaTask<DmaCommandVector> * task)
 {
