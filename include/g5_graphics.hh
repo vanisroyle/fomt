@@ -77,6 +77,8 @@ EC void QueuePagedPanelTileDraw(u8 * panel, void * destination, u16 tile, u32 wi
 EC void QueuePagedPanelNumberDraw(u8 * panel, u32 value, void * destination, u16 style, u16 palette, u32 stride); // 0x080CE510
 EC void MapGraphics_LoadPaletteBuffer(u8 * renderer, u32 unused, u32 buffer_index); // 0x080CFB5C
 EC void MapGraphics_DrawFieldPlot(u8 * renderer, int x, int y, FieldPlot * plot, Unk_Something const * variant); // 0x080CFEA8
+// Redraw the center and valid vertical neighbors after an unchecked field write.
+EC void MapGraphics_UpdateFieldPlotAndVerticalNeighbors(u8 * renderer, int column, int row, FieldPlot const * value); // 0x080CFFC0
 
 // Set the special-slot graphics and queue its tilemap and optional quantity draw.
 EC void InventoryMenu_SetSpecialSlotEntry(u8 *panel, u32 tile_data, u32 palette_data, u32 value); // 0x080CBDD4
