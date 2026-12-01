@@ -8598,7 +8598,7 @@ struct FarmerUpdateGameVTable
     u8 (*hoe_tile)(GameObject * game, Location const * location, u32 level);
     u8 (*use_tool_c8)(GameObject * game, Location const * location, u32 * action);
     u8 (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
-    u8 (*water_tile)(GameObject * game, Location const * location, u32 level);
+    bool (*water_tile)(GameObject * game, Location const & location, u32 level);
     u8 (*sickle_tile)(GameObject * game, Location const * location);
     u8 (*water_area_tile)(GameObject * game, Location const * location);
     void (*plant_seed)(GameObject * game, Location const * location, u32 crop);
@@ -8606,7 +8606,7 @@ struct FarmerUpdateGameVTable
     void (*place_article)(GameObject * game, Location const * location, u8 const * article);
     STRUCT_PAD(0xE8, 0xEC);
     u8 (*hoe_map)(GameObject * game, u32 map, u32 level);
-    u8 (*water_map)(GameObject * game, u32 map, u32 level);
+    bool (*water_map)(GameObject * game, u32 map, u32 level);
     void (*vfunc_F4)(GameObject * game);
     void (*vfunc_F8)(GameObject * game);
     STRUCT_PAD(0xFC, 0x12C);
@@ -9140,8 +9140,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 i32 y = i16(self->y_q16 >> 16);
                 AdjustFarmerToolLocation(self, x, y, 16);
                 GameObject * game = self->game_object;
-                Location location(self->location_map, x, y);
-                self->unk_78 = FARMER_UPDATE_GAME(game)->water_tile(game, &location, self->tool_level);
+                self->unk_78 = FARMER_UPDATE_GAME(game)->water_tile(game, Location(self->location_map, x, y), self->tool_level);
             }
             GainFarmerToolExperience(self, 2);
             self->state = 0;
