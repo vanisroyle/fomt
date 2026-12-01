@@ -1600,6 +1600,13 @@ EC SECTION(".text.message_window.08050E98") u32 ClearMessageWindowButtonMask(Mes
     return previous;
 }
 
+EC SECTION(".text.message_window.08050EBC") u32 SetMessageWindowButtonMask(MessageWindow * window, u32 mask)
+{
+    u32 previous = window->state->inputFlags.buttons;
+    window->state->inputFlags.buttons = mask | previous;
+    return previous;
+}
+
 inline void ClearMessageGlyphTile(MessageGlyphTile * tile)
 {
     void * buffer = tile->tileBuffer;
