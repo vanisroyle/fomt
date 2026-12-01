@@ -1634,3 +1634,334 @@ EC SECTION(".text.linkonce.after_script_search.080E14B8") RaceSubstitution* Buil
     return output;
 }
 asm(".pushsection .text.linkonce.after_script_search.080E14B8,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+#define RELEASE_DIALOGUE_RESOURCE(slot, offsetReg, handleType, owner) \
+    { \
+        register u32 offset asm(offsetReg) = slot; \
+        asm("" : "+l"(offset)); \
+        offset *= sizeof(TileResource); \
+        asm("" : "+l"(offset)); \
+        register TileResource * resource asm("r4") = reinterpret_cast<TileResource *>(context + offset); \
+        asm("" : "+l"(resource)); \
+        handleType##_Release(resource, resource->handle); \
+        owner##_Destroy(resource, 2); \
+    }
+
+EC SECTION(".text.linkonce.after_script_search.080E11EC") void DestroyFrisbeeDialogue(u8 * scene, u32 flags)
+{
+    u8 * context = scene;
+    register u32 releaseFlags asm("sl") = flags;
+    asm("" : "+l"(context), "+h"(releaseFlags));
+
+    register u32 vtableOffset asm("r0") = 0x23A0;
+    asm("" : "+l"(vtableOffset));
+
+    register u8 const ** derivedVtable asm("r1") = reinterpret_cast<u8 const **>(context + vtableOffset);
+    asm("" : "+l"(derivedVtable));
+    *derivedVtable = vtable_unk_080E76F8;
+
+    register u32 tileOffset asm("r1") = 0xa8;
+    asm("" : "+l"(tileOffset));
+    tileOffset *= 8;
+    asm("" : "+l"(tileOffset));
+
+    register TileResource * tiles asm("r5") = reinterpret_cast<TileResource *>(context + tileOffset);
+    asm("" : "+l"(tiles));
+
+    register u32 resourceOffset asm("r2") = 0xa9;
+    asm("" : "+l"(resourceOffset));
+    resourceOffset *= 8;
+    asm("" : "+l"(resourceOffset));
+
+    register TileResource * first asm("r0") = reinterpret_cast<TileResource *>(context + resourceOffset);
+    asm("" : "+l"(first));
+    if (first)
+    {
+        tileOffset += 0x18;
+        asm("" : "+l"(tileOffset));
+        register TileResource * resource asm("r4") = reinterpret_cast<TileResource *>(context + tileOffset);
+        asm("" : "+l"(resource));
+        if (first != resource)
+        {
+            register TileResource * stop asm("r7") = first;
+            asm("" : "+l"(stop));
+            do
+            {
+                --resource;
+                ResourceHandle_Release(resource, resource->handle);
+                ResourceHandles_Destroy(resource, 2);
+            } while (stop != resource);
+        }
+    }
+
+    TileHandle_Release(tiles, tiles->handle);
+    TileHeapOwner_Destroy(tiles, 2);
+
+    register u32 pairOffset asm("r2") = 0xa0;
+    asm("" : "+l"(pairOffset));
+    pairOffset *= 8;
+    asm("" : "+l"(pairOffset));
+
+    register TileResource * pairFirst asm("r0") = reinterpret_cast<TileResource *>(context + pairOffset);
+    asm("" : "+l"(pairFirst));
+    register u32 panelOffset asm("r1") = 0xE0;
+    asm("" : "+l"(panelOffset));
+    register u8 const ** upperPanel asm("r8") = reinterpret_cast<u8 const **>(panelOffset + context);
+    asm("" : "+h"(upperPanel));
+    u8 const ** middlePanel = reinterpret_cast<u8 const **>(context + 0xB0);
+    asm("" : "+l"(middlePanel));
+    register u32 lowerOffset asm("r2") = 0x80;
+    asm("" : "+l"(lowerOffset));
+    register u8 const ** lowerPanel asm("sb") = reinterpret_cast<u8 const **>(lowerOffset + context);
+    asm("" : "+h"(lowerPanel));
+    if (pairFirst)
+    {
+        register u32 limitOffset asm("r1") = 0xa8;
+        asm("" : "+l"(limitOffset));
+        limitOffset *= 8;
+        asm("" : "+l"(limitOffset));
+        register TileResource * pair asm("r5") = reinterpret_cast<TileResource *>(context + limitOffset);
+        asm("" : "+l"(pair));
+        if (pairFirst != pair)
+        {
+            do
+            {
+                pair -= 2;
+                asm("" : "+l"(pair));
+                register TileResource * resource asm("r4") = pair + 1;
+                asm("" : "+l"(resource));
+
+                ResourceHandle_Release(resource, resource->handle);
+                ResourceHandles_Destroy(resource, 2);
+
+                TileHandle_Release(pair, pair->handle);
+                TileHeapOwner_Destroy(pair, 2);
+
+                register u32 compareOffset asm("r2") = 0xa0;
+                asm("" : "+l"(compareOffset));
+                compareOffset *= 8;
+                asm("" : "+l"(compareOffset));
+                register TileResource * stop asm("r0") = reinterpret_cast<TileResource *>(context + compareOffset);
+                asm("" : "+l"(stop));
+                if (stop == pair)
+                    break;
+            } while (true);
+        }
+    }
+    RELEASE_DIALOGUE_RESOURCE(0x9f, "r0", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x9e, "r1", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x9d, "r2", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x9c, "r0", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x9b, "r1", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x9a, "r2", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x99, "r0", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x98, "r1", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x97, "r2", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x96, "r0", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x95, "r1", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x94, "r2", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x93, "r0", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x92, "r1", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x91, "r2", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x90, "r0", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x8f, "r1", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0x8e, "r2", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0x8d, "r0", TileHandle, TileHeapOwner)
+
+    register u32 slotOffset asm("r2") = 0xe8;
+    asm("" : "+l"(slotOffset));
+    slotOffset *= 2;
+    asm("" : "+l"(slotOffset));
+
+    register u8 const ** location asm("r1") = reinterpret_cast<u8 const **>(context + slotOffset);
+    asm("" : "+l"(location));
+    register u8 const * baseVtable asm("r0") = vtable_unk_080E5A28;
+    asm("" : "+l"(baseVtable));
+    *location = baseVtable;
+
+    slotOffset -= 0x30;
+    asm("" : "+l"(slotOffset));
+    location = reinterpret_cast<u8 const **>(context + slotOffset);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+
+    slotOffset -= 0x30;
+    asm("" : "+l"(slotOffset));
+    location = reinterpret_cast<u8 const **>(context + slotOffset);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+
+    slotOffset -= 0x30;
+    asm("" : "+l"(slotOffset));
+    location = reinterpret_cast<u8 const **>(context + slotOffset);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+
+    slotOffset -= 0x30;
+    asm("" : "+l"(slotOffset));
+    location = reinterpret_cast<u8 const **>(context + slotOffset);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+
+    *upperPanel = baseVtable;
+    *middlePanel = baseVtable;
+    register u8 const ** lastPanel asm("r2") = lowerPanel;
+    asm("" : "+l"(lastPanel));
+    *lastPanel = baseVtable;
+    *reinterpret_cast<u8 const **>(context + 0x50) = baseVtable;
+    *reinterpret_cast<u8 const **>(context + 0x20) = baseVtable;
+
+    void * window = *reinterpret_cast<void **>(context + 0x10);
+    if (window)
+        DestroyMessageWindow(window, 3);
+    HardwareContext_Destroy(context, releaseFlags);
+}
+asm(".pushsection .text.linkonce.after_script_search.080E11EC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_script_search.080E15C0") void DestroyHorseRaceDialogue(u8 * scene, u32 flags)
+{
+    u8 * context = scene;
+    register u32 releaseFlags asm("r8") = flags;
+    asm("" : "+l"(context), "+h"(releaseFlags));
+
+    register u32 vtableOffset asm("r0") = 0xa7;
+    asm("" : "+l"(vtableOffset));
+    vtableOffset *= 32;
+    asm("" : "+l"(vtableOffset));
+
+    register u8 const ** derivedVtable asm("r1") = reinterpret_cast<u8 const **>(context + vtableOffset);
+    asm("" : "+l"(derivedVtable));
+    *derivedVtable = vtable_unk_080E76F8;
+
+    register u32 firstOffset asm("r1") = 0xcb;
+    asm("" : "+l"(firstOffset));
+    firstOffset *= 8;
+    asm("" : "+l"(firstOffset));
+
+    register TileResource * first asm("r0") = reinterpret_cast<TileResource *>(context + firstOffset);
+    asm("" : "+l"(first));
+    if (first)
+    {
+        register u32 endOffset asm("r2") = 0xd7;
+        asm("" : "+l"(endOffset));
+        endOffset *= 8;
+        asm("" : "+l"(endOffset));
+
+        register TileResource * group asm("r5") = reinterpret_cast<TileResource *>(context + endOffset);
+        asm("" : "+l"(group));
+        if (first != group)
+        {
+            do
+            {
+                group -= 3;
+                asm("" : "+l"(group));
+                register TileResource * resourceStart asm("r0") = group + 1;
+                asm("" : "+l"(resourceStart));
+                if (resourceStart)
+                {
+                    register TileResource * resource asm("r4") = group + 3;
+                    asm("" : "+l"(resource));
+                    if (resourceStart != resource)
+                    {
+                        register TileResource * resourceFirst asm("r6") = resourceStart;
+                        asm("" : "+l"(resourceFirst));
+                        do
+                        {
+                            --resource;
+                        ResourceHandle_Release(resource, resource->handle);
+                        ResourceHandles_Destroy(resource, 2);
+
+                        } while (resourceFirst != resource);
+                    }
+                }
+
+            TileHandle_Release(group, group->handle);
+            TileHeapOwner_Destroy(group, 2);
+
+            register u32 compareOffset asm("r1") = 0xcb;
+            asm("" : "+l"(compareOffset));
+            compareOffset *= 8;
+            asm("" : "+l"(compareOffset));
+
+                register TileResource * groupFirst asm("r0") = reinterpret_cast<TileResource *>(context + compareOffset);
+                asm("" : "+l"(groupFirst));
+                if (groupFirst == group)
+                    break;
+            } while (true);
+        }
+    }
+    RELEASE_DIALOGUE_RESOURCE(0xca, "r2", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xc9, "r0", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xc8, "r1", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xc7, "r2", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xc6, "r0", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xc5, "r1", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xc4, "r2", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xc3, "r0", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xc2, "r1", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xc1, "r2", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xc0, "r0", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xbf, "r1", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xbe, "r2", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xbd, "r0", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xbc, "r1", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xbb, "r2", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xba, "r0", TileHandle, TileHeapOwner)
+    RELEASE_DIALOGUE_RESOURCE(0xb9, "r1", ResourceHandle, ResourceHandles)
+    RELEASE_DIALOGUE_RESOURCE(0xb8, "r2", TileHandle, TileHeapOwner)
+
+    register u32 lastSlot asm("r0") = 0xd0;
+    asm("" : "+l"(lastSlot));
+    lastSlot *= 2;
+    asm("" : "+l"(lastSlot));
+
+    register u8 const ** location asm("r1") = reinterpret_cast<u8 const **>(context + lastSlot);
+    asm("" : "+l"(location));
+    register u8 const * baseVtable asm("r0") = vtable_unk_080E5A28;
+    asm("" : "+l"(baseVtable));
+    *location = baseVtable;
+
+    register u32 slotOffset asm("r2") = 0xb8;
+    asm("" : "+l"(slotOffset));
+    slotOffset *= 2;
+    asm("" : "+l"(slotOffset));
+
+
+    location = reinterpret_cast<u8 const **>(context + slotOffset);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+
+    slotOffset -= 0x30;
+    asm("" : "+l"(slotOffset));
+
+    location = reinterpret_cast<u8 const **>(context + slotOffset);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+
+    slotOffset -= 0x30;
+    asm("" : "+l"(slotOffset));
+
+    location = reinterpret_cast<u8 const **>(context + slotOffset);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+
+    location = reinterpret_cast<u8 const **>(context + 0xE0);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+    location = reinterpret_cast<u8 const **>(reinterpret_cast<u8 *>(location) - 0x30);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+    location = reinterpret_cast<u8 const **>(reinterpret_cast<u8 *>(location) - 0x30);
+    asm("" : "+l"(location));
+    *location = baseVtable;
+    *reinterpret_cast<u8 const **>(context + 0x50) = baseVtable;
+    *reinterpret_cast<u8 const **>(context + 0x20) = baseVtable;
+
+    void * window = *reinterpret_cast<void **>(context + 0x10);
+    if (window)
+        DestroyMessageWindow(window, 3);
+    HardwareContext_Destroy(context, releaseFlags);
+}
+asm(".pushsection .text.linkonce.after_script_search.080E15C0,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+#undef RELEASE_DIALOGUE_RESOURCE

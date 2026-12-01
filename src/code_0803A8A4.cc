@@ -5311,7 +5311,7 @@ ROM_TEXT(0803EDCC) unsigned SelectNpcSchedule_080F8678(NpcScheduleContext const 
 struct AudioPlayer;
 
 EC void func_0803BE50(DialogWindow &, int);
-EC void DestroyPauseMenuGraphics(PauseMenuGraphics *, int) asm("func_080E0C38");
+EC void DestroyPauseMenuGraphics(PauseMenuGraphics *, int);
 EC char const gPauseMenuWindowVtable[];
 EC char const gClockHudVTable[];
 
