@@ -17,6 +17,9 @@ EC void InventoryMenu_DestroyHardwareContext(u8 * context, u32 destroy_flags); /
 // Configure the inventory backgrounds, glyph tiles, auxiliary state and frame palettes.
 EC void InventoryMenu_InitializeDisplay(u8 * menu); // 0x080C85A0
 
+// Update the message window, visible inventory resources, OAM and animated frame uploads.
+EC void InventoryMenu_UpdateDisplay(u8 * menu); // 0x080C96C4
+
 // Configure the message menu backgrounds, queue its frame tiles and open its window.
 EC void InventoryMenu_InitializeMessageDisplay(u8 * menu); // 0x080CD620
 
