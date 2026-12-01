@@ -9598,15 +9598,18 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 continue;
             i32 forward = self->tool_effect.swing.row + 1;
             i32 side = column - 2;
-            i32 dx = forward;
-            i32 dy = side;
+            i32 delta_storage[2];
+            i32 * delta = delta_storage;
+            i32 * rotated = delta;
+            delta[0] = forward;
+            rotated[1] = side;
             switch (self->facing)
             {
-            case 0: dx = side; dy = forward; break;
-            case 1: dx = -side; dy = -forward; break;
-            case 2: dx = -forward; break;
+            case 0: { i32 t = delta[0]; rotated[0] = rotated[1]; rotated[1] = t; break; }
+            case 1: { i32 t = delta[0]; rotated[0] = -rotated[1]; rotated[1] = -t; break; }
+            case 2: rotated[0] = -delta[0]; break;
             }
-            Location cell_location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
             Location location = cell_location;
             FarmerTerrainGrid grid;
             reinterpret_cast<FarmerDiscardGameVTable const *>(FARMER_UPDATE_GAME(game))->get_grid(&grid, game, location.map);
@@ -9672,15 +9675,18 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             u32 offset = cell - pattern;
             i32 a = offset % 15 - 7;
             i32 b = offset / 15 - 7;
-            i32 dx = a;
-            i32 dy = b;
+            i32 delta_storage[2];
+            i32 * delta = delta_storage;
+            i32 * rotated = delta;
+            delta[0] = a;
+            rotated[1] = b;
             switch (self->facing)
             {
-            case 0: dx = b; dy = a; break;
-            case 1: dx = -b; dy = -a; break;
-            case 2: dx = -a; break;
+            case 0: { i32 t = delta[0]; rotated[0] = rotated[1]; rotated[1] = t; break; }
+            case 1: { i32 t = delta[0]; rotated[0] = -rotated[1]; rotated[1] = -t; break; }
+            case 2: rotated[0] = -delta[0]; break;
             }
-            Location cell_location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
             Location location = cell_location;
             GameObject * game = self->game_object;
             bool hit_before = self->unk_78;
@@ -9719,16 +9725,19 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         i32 a = i8(self->tool_effect.swing.row) + self->tool_effect.swing.columns[0];
         i32 b = i8(self->tool_effect.swing.last_row) + self->tool_effect.swing.columns[1];
-        i32 dx = a;
-        i32 dy = b;
+        i32 delta_storage[2];
+        i32 * delta = delta_storage;
+        i32 * rotated = delta;
+        delta[0] = a;
+        rotated[1] = b;
         switch (self->facing)
         {
-        case 0: dx = b; dy = a; break;
-        case 1: dx = -b; dy = -a; break;
-        case 2: dx = -a; break;
+        case 0: { i32 t = delta[0]; rotated[0] = rotated[1]; rotated[1] = t; break; }
+        case 1: { i32 t = delta[0]; rotated[0] = -rotated[1]; rotated[1] = -t; break; }
+        case 2: rotated[0] = -delta[0]; break;
         }
         GameObject * game = self->game_object;
-        Location cell_location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+        Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
         Location location = cell_location;
         bool hit_before = self->unk_78;
         self->unk_78 = FARMER_UPDATE_GAME(game)->water_area_tile(game, &location) || hit_before;
