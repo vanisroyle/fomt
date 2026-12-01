@@ -469,6 +469,7 @@ EC FloatingParticleAnimation const gUnk_080F1684[];
 EC u8 const gUnk_080F1672[];
 EC u32 const gUnk_080F1678[];
 
+// Add the byte offset to the animation table base in place.
 #define INDEX_STYLE(offset, base, result) \
     asm(".syntax unified\n\tadds %0, %0, %1\n\t.syntax divided" : "+l"(offset) : "l"(base)); \
     FloatingParticleAnimation const * result = reinterpret_cast<FloatingParticleAnimation const *>(offset)
@@ -504,6 +505,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
     asm("" : "+l"(list));
     list->count = zero;
     register MapSpriteWithPlayback * sprite asm("r5");
+    // Address the temporary sprite in its original stack slot.
     asm("add %0, sp, #12" : "=l"(sprite) : "m"(frame.index));
     register MapSpriteAnimationOwner * graphicsObject asm("r2") = graphics;
     asm("" : "+l"(graphicsObject));
@@ -517,6 +519,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
     else
         clip = gUnk_080F1684[0].clip[0];
     register u8 * initialFlag asm("r4");
+    // Set the palette, tile, and mode stack arguments; keep the mode byte address for later particles.
     asm volatile(
         "mov r0, #6\n\tstr r0, [sp]\n\tmov r0, #29\n\tstr r0, [sp, #4]\n\t"
         "add %2, sp, #8\n\tmov r0, #0\n\tstrb r0, [%2]\n\tadd r0, %4, #0\n\tmov r3, %5\n\tbl InitializeAnimatedMapSpriteSinglePalette"
@@ -552,6 +555,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
         if (slot)
         {
             register MapSpriteWithPlayback * source asm("r1");
+            // Address the temporary sprite in its original stack slot.
             asm("add %0, sp, #12" : "=l"(source) : "m"(frame.index));
             CopyMapSpritePlaybackState(slot, source);
         }
@@ -561,6 +565,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
     }
     {
         register MapSpriteWithPlayback * toDestroy asm("r0");
+        // Address the temporary sprite in its original stack slot.
         asm("add %0, sp, #12" : "=l"(toDestroy) : "m"(frame.index));
         DestroyMapSpriteResource(toDestroy, 2);
     }
@@ -569,13 +574,16 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
     frame.index = firstIndex;
     asm("" : "+m"(frame.index));
     MapSpriteWithPlayback * nextSprite;
+    // Address the temporary sprite in its original stack slot.
     asm("add %0, sp, #12" : "=l"(nextSprite) : "m"(frame.index));
     register u8 * activeAddress asm("r3");
+    // Keep the temporary sprite's active byte address for the particle loop.
     asm("mov %0, sp\n\tadd %0, #89" : "=l"(activeAddress) : "m"(frame.index));
     frame.activeAddress = activeAddress;
     asm("" : "+m"(frame.activeAddress));
     register u32 nextIndex asm("r2");
     {
+        // Back edge for the randomized particles.
         asm volatile("3:" : : : "memory");
         register i32 animation asm("r6") = rand() % 3;
         asm("" : "+l"(animation));
@@ -585,6 +593,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
         asm("" : "+l"(speeds));
         register i32 speedIndex asm("r0") = rand() % 3;
         asm("" : "+l"(speedIndex));
+        // Address the selected speed-table byte.
         asm(".syntax unified\n\tadds %0, %0, %1\n\t.syntax divided" : "+l"(speedIndex) : "l"(speeds));
         register u8 const * speedAddress asm("r0") = reinterpret_cast<u8 const *>(speedIndex);
         asm("" : "+l"(speedAddress));
@@ -594,6 +603,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
         asm("" : "+l"(accelerationOffset));
         register u32 const * accelerations asm("r1") = gUnk_080F1678;
         asm("" : "+l"(accelerations));
+        // Address the selected acceleration-table word.
         asm(".syntax unified\n\tadds %0, %0, %1\n\t.syntax divided" : "+l"(accelerationOffset) : "l"(accelerations));
         register u32 acceleration asm("sb") = *reinterpret_cast<u32 const *>(accelerationOffset);
         asm("" : "+h"(acceleration));
@@ -621,6 +631,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
             INDEX_STYLE(animationOffset, styles, style);
             clip = style->clip[0];
         }
+        // Reuse the mode byte slot while initializing the randomized particle.
         asm volatile(
         "mov r0, #6\n\tstr r0, [sp]\n\tmov r0, #29\n\tstr r0, [sp, #4]\n\t"
         "mov r0, #0\n\tldr r3, [sp, #104]\n\tstrb r0, [r3]\n\tadd r0, %3, #0\n\tmov r3, %4\n\tbl InitializeAnimatedMapSpriteSinglePalette"
@@ -630,11 +641,13 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
         register u32 fixedPosition asm("r0") = position << 16;
         asm("" : "+l"(fixedPosition));
         asm("" : "+l"(nextSprite));
+        // Store the particle's fixed-point position.
         asm("str %1, [%0, #64]" : : "l"(nextSprite), "l"(fixedPosition) : "memory");
         register u16 * nextSpeed asm("r0") = &nextSprite->tileIndex;
         asm("" : "+l"(nextSpeed));
         *nextSpeed = speed;
         register u32 fixedAcceleration asm("r0") = acceleration;
+        // Store the particle's fixed-point acceleration.
         asm("str %1, [%0, #72]" : : "l"(nextSprite), "l"(fixedAcceleration) : "memory");
         register u32 animationOffset asm("r0") = animation * 8;
         asm("" : "+l"(animationOffset));
@@ -661,6 +674,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
             if (slot)
             {
                 register MapSpriteWithPlayback * source asm("r1");
+                // Address the temporary sprite in its original stack slot.
                 asm("add %0, sp, #12" : "=l"(source) : "m"(frame.index));
                 CopyMapSpritePlaybackState(slot, source);
             }
@@ -670,6 +684,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
         }
         {
             register MapSpriteWithPlayback * toDestroy asm("r0");
+            // Address the temporary sprite in its original stack slot.
             asm("add %0, sp, #12" : "=l"(toDestroy) : "m"(frame.index));
             DestroyMapSpriteResource(toDestroy, 2);
         }
@@ -677,6 +692,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080DCB7C") NpcFloatingParticles * 
         asm("" : "+l"(nextIndex));
         frame.index = nextIndex;
         asm("" : : "m"(frame.index));
+        // Generate four randomized particles with a backward unsigned branch.
         asm volatile("cmp %0, #3\n\tbls 3b" : : "l"(nextIndex) : "cc", "memory");
     }
     return reinterpret_cast<NpcFloatingParticles *>(collection);
@@ -1198,6 +1214,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E2F74") CategoryMenuInsertion * 
                 register MenuResourceKey const * keyForCall asm("r6") = item;
                 register MenuResourceNode * hintForCall asm("r4") = hint;
                 register MenuResourceNode * parentForCall asm("r5") = parent;
+                // Pass the key and forceRight flag on the stack; return the leftmost node in insertedAtStart.
                 asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #16\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertCategoryMenuResourceNode"
                     :
                     : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1235,6 +1252,7 @@ EC SECTION(".text.linkonce.after_farm_report.080E2F74") CategoryMenuInsertion * 
             register MenuResourceKey const * keyForCall asm("r6") = item;
             register MenuResourceNode * hintForCall asm("r4") = hint;
             register MenuResourceNode * parentForCall asm("r5") = parent;
+            // Pass the key and forceRight flag on the stack; return the new node in firstOrInserted.
             asm volatile("str %0, [sp]\n\tmov r0, #0\n\tstr r0, [sp, #4]\n\tadd r0, sp, #12\n\tmov r1, %1\n\tadd r2, %2, #0\n\tadd r3, %3, #0\n\tbl InsertCategoryMenuResourceNode"
                 :
                 : "l"(keyForCall), "h"(tree), "l"(hintForCall), "l"(parentForCall)
@@ -1247,12 +1265,12 @@ EC SECTION(".text.linkonce.after_farm_report.080E2F74") CategoryMenuInsertion * 
         insertedNode = frame.firstOrInserted;
     setResult:
         result->node = insertedNode;
-        asm("strb %1, [%0, #4]" : : "l"(result), "l"(inserted) : "memory");
+        result->inserted = inserted;
     }
     else
     {
         result->node = predecessor;
-        asm("strb %1, [%0, #4]" : : "l"(result), "l"(precedes) : "memory");
+        result->inserted = precedes;
     }
     return result;
 }

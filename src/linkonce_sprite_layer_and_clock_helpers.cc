@@ -424,6 +424,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080E0A94") PauseMenuGraphics * Ini
         asm("" : "+h"(tabSlot));
         --slot;
         asm("" : "+l"(slot));
+        // Store the installed tab and advance the slot pointer.
         asm volatile("stmia %0!, {%1}" : "+l"(slot) : "l"(tab) : "memory");
         register u32 advance asm("r0") = 1;
         asm("" : "+l"(advance));
@@ -436,6 +437,7 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080E0A94") PauseMenuGraphics * Ini
     } while (true);
     return reinterpret_cast<PauseMenuGraphics *>(state);
 }
+// Zero-pad this routine to the next word boundary.
 asm(".pushsection .text.linkonce.after_npc_wrappers.080E0A94,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_npc_wrappers.080E0C38") void DestroyPauseMenuGraphics(PauseMenuGraphics * graphics, int flags)
