@@ -9837,8 +9837,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             self->y_q16 = horse->y_q16;
             self->x_speed_q16 = 0;
             self->y_speed_q16 = 0;
-            if (self->facing != horse->facing)
-                self->SetAnimFacing(horse->facing);
+            u8 horse_facing = horse->facing;
+            if (self->facing != horse_facing)
+                self->SetAnimFacing(horse_facing);
             self->state = 7;
             return;
         }
