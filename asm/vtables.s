@@ -1054,7 +1054,7 @@ vtable_unk_080E768C:
 vtable_unk_080E76A4:
 	.incbin "baserom.gba", 0xE76A4, 0x8
 	.4byte DestroyWalkingActivitySpriteVariant1
-	.incbin "baserom.gba", 0xE76B0, 0x4
+	.4byte UpdateActivitySpriteWanderingVariant1
 	.4byte DrawWalkingActivitySpriteVariant1
 	.4byte SaveActivitySpriteVariant1
 
@@ -1064,9 +1064,10 @@ vtable_unk_080E76BC:
 
 	.global vtable_unk_080E76D4
 vtable_unk_080E76D4:
-	.incbin "baserom.gba", 0xE76D4, 0xC
+	.incbin "baserom.gba", 0xE76D4, 0x8
+	.4byte DestroyScriptSpriteLayers
 	.4byte UpdateAllScriptSpriteLayers
-	.incbin "baserom.gba", 0xE76E4, 0x4
+	.4byte DispatchScriptSpriteLayerUpdates
 
 	.global gGameScriptTextVariablesVTable
 gGameScriptTextVariablesVTable:
