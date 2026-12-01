@@ -9,7 +9,7 @@ struct HardwareContext;
 EC void DisplayRegisters_Commit(DisplayRegisterBuffer *);
 EC void OamBuffer_CommitAndReset(OamBuffer *);
 EC void ResetEntityReaction(AEntity *) asm("vfunc_14__7AEntity");
-EC void DestroyScriptSceneBase(void *, u32) asm("func_080E0908");
+EC void DestroyScriptSceneBase(void *, u32);
 EC void DestroyJoybusScene(void *, u32) asm("func_08093308");
 EC void RequestJoybusHandshakeState(u32) asm("func_080D0454");
 EC u32 ReadJoybusHandshakeResult() asm("func_080D0678");
