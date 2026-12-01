@@ -8935,7 +8935,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     chicken->AddAffection(1);
                 }
                 GameObject * game = self->game_object;
-                FARMER_UPDATE_GAME(game)->load_entity(game, chicken_index + 0x2E);
+                u32 entity_id = chicken_index + 0x2E;
+                FARMER_UPDATE_GAME(game)->load_entity(game, entity_id);
                 AEntity * entity = FARMER_UPDATE_GAME(game)->get_entity(game, chicken_index + 0x2E);
                 if (entity)
                 {
