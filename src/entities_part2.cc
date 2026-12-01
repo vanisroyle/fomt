@@ -8574,9 +8574,10 @@ struct FarmerUpdateVTable
 inline void DispatchFarmerEvent(FarmerEntity * farmer, FarmerEventRequest * request, u32 id, u32 mode)
 {
     GameObject * game = farmer->game_object;
+    FarmerEventDispatch const * dispatch = &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
     request->id = id;
     request->argument = 0;
-    (*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event(game, request, mode);
+    (*dispatch)(game, request, mode);
 }
 
 struct G1MapRegionRewardRaw
