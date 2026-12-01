@@ -26,7 +26,7 @@ struct ANpcEntity : public AActorEntity
 };
 
 EC void func_08034F00(ANpcEntity * self, int arg_unk_1);
-EC void func_08035380(ANpcEntity & self);
+EC void UpdateNpcScheduledPath(ANpcEntity & self);
 
 static inline void TMP_ChangeAnim(ANpcEntity & self, u32 new_anim_id)
 {
@@ -102,7 +102,7 @@ EC void func_08034EA0(ANpcEntity & self)
 
 EC void func_08034EB4(ANpcEntity & self)
 {
-    func_08035380(self);
+    UpdateNpcScheduledPath(self);
 
     if (self.unk_24 != 0)
         self.unk_24--;
