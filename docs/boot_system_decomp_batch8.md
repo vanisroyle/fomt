@@ -68,3 +68,40 @@ The exact seed/diagnostic is in
 Host checks in `080097A4/check_priority.cc` cover empty, singleton, mixed
 stable priorities, 127/128 sprites, sequential affine coefficients, hidden
 tail entries, unchanged source and output bounds.
+
+## DisplayFade_Update — 0x080093AC — score 40
+
+Blocked after approximately 20 minutes: 1581 → 812 → 613 → 40.
+All stack, branch, instruction-count, literal-pool and ordering differences
+are eliminated. Eight register operands remain: brightness addressing uses
+r2 rather than r1 in its two address calculations, literal load and final
+store; the mosaic packing OR and following shift exchange r0/r1.
+
+Explicit buffered/hardware writes restored the control and mosaic branch
+shapes. A private one-pointer brightness-register proxy restored the
+brightness branch and literal-pool placement. Tried pointer/reference and
+inline/member/quantizer accessors, type matrices, equivalent mosaic packing
+expressions, endpoint control-flow forms and bounded six-worker searches.
+The validated score-40 source and exact diagnostic are preserved at
+`/home/ubuntu/boot-system3/080093AC/proxy-resume/`
+(`base.c`, `proxy.log`); additional matrices are in `types40-resume/`.
+The routine remains in assembly.
+
+## 08007A28 — partial retry — score 1497
+
+Retried for approximately eight minutes before the overall resumed budget
+expired: 2283 → 1778 → 1742 → 1497. This was not a full new 20-minute plateau.
+Caching the initial allocation count, separating the two free-list cursor
+uses, restoring the direct bounded loop and ordering pointer declarations
+eliminated all stack differences. The remaining diagnostic is: branch
+differences 7, register operands 38, reorderings 5, insertions 6, deletions 4.
+In particular, the tile index uses r1 rather than r3, the order remains in
+r4 rather than being re-extracted from r2, the initial count pointer/load
+exchange r0/r1, and the literal pool moves inside the function.
+
+The reviewed score-1497 source and exact diagnostic are at
+`/home/ubuntu/boot-system3/08007A28/valid1497-resume/`
+(`base.c`, `diagnostic.log`). Two bounded six-worker searches are preserved
+in `resume-batch8/` and `random1742-resume/`. Raw scores 1400, 1256 and 1237
+were rejected because their loop bounds wrap or become constant, allowing
+the entry scan to run beyond 256 slots. No nonzero candidate was integrated.
