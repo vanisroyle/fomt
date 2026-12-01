@@ -3,6 +3,11 @@
 
 #include "prelude.h"
 
+struct HeldItem;
+
+// Animal and wrapped-item text uses the caller's 100-byte description buffer.
+EC char const * InventoryMenu_GetHeldItemDescription(u8 * menu, char * description, HeldItem const * item); // 0x080CF67C
+
 // Position records are four packed bytes. Helpers adjust only x; drawing
 // uses byte 1 as y. The remaining bytes have not been identified.
 struct G5Position

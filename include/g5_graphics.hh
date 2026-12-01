@@ -65,6 +65,7 @@ EC void PruneInactivePanelDrawCommands(u8 * panel); // 0x080CAF6C
 EC void QueuePanelTileDraw(u8 * panel, void * destination, u16 tile, u32 width, u32 height, u16 palette, u32 stride); // 0x080CAE60
 EC void QueuePanelNumberDraw(u8 * panel, u32 value, void * destination, u16 style, u16 palette, u32 stride); // 0x080CAEEC
 EC u8 * InventoryMenu_InitializePagedDrawPanel(u8 * panel, void * owner); // 0x080CE2FC
+EC void InventoryMenu_DrawPagedPanelSprites(u8 * panel); // 0x080CE790
 EC void DestroyPagedPanelDrawCommands(u8 * panel, u32 flags); // 0x080CE3DC
 EC void QueuePagedPanelTileDraw(u8 * panel, void * destination, u16 tile, u32 width, u32 height, u16 palette, u32 stride); // 0x080CE480
 EC void QueuePagedPanelNumberDraw(u8 * panel, u32 value, void * destination, u16 style, u16 palette, u32 stride); // 0x080CE510
