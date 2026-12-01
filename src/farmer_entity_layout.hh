@@ -28,6 +28,8 @@ struct ThrownItemMotion
         z_velocity = 0;
     }
 
+    bool IsActive() const { return active == true; }
+
     void Launch(i32 x, i32 y, i32 z)
     {
         x_speed = x;

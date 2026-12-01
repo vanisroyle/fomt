@@ -9875,8 +9875,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 self->y_speed_q16 = (i16(self->unk_84) << 16) - self->y_q16;
                 break;
             }
-            if (self->thrown_item.active == true)
-                self->thrown_item.z_speed = 0x150000;
+            ThrownItemMotion & motion = self->thrown_item;
+            if (motion.IsActive())
+                motion.z_speed = 0x150000;
             TickFarmerPedometer(self);
             return;
         }
