@@ -9111,16 +9111,28 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 if (AdvanceCursedAxeOrRodProgress(reinterpret_cast<u8 *>(self->game_state) + 0x3480, 21))
                 {
                     self->farmer->unk_5C = ToolStack(Tool(22), 1);
+                    GameObject * game = self->game_object;
+                    FarmerEventDispatch const * dispatch =
+                        &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
                     FarmerEventRequest request;
-                    DispatchFarmerEvent(self, &request, 0x3DE, 0);
+                    FarmerEventRequest * args = &request;
+                    args->id = 0x3DE;
+                    args->argument = 0;
+                    (*dispatch)(game, args, 0);
                 }
                 break;
             case 45:
                 if (AdvanceCursedAxeOrRodProgress(reinterpret_cast<u8 *>(self->game_state) + 0x3480, 45))
                 {
                     self->farmer->unk_5C = ToolStack(Tool(46), 1);
+                    GameObject * game = self->game_object;
+                    FarmerEventDispatch const * dispatch =
+                        &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
                     FarmerEventRequest request;
-                    DispatchFarmerEvent(self, &request, 0x3DE, 0);
+                    FarmerEventRequest * args = &request;
+                    args->id = 0x3DE;
+                    args->argument = 0;
+                    (*dispatch)(game, args, 0);
                 }
                 break;
             }
