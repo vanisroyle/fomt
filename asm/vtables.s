@@ -304,7 +304,7 @@ vtable_unk_080E5D64:
 vtable_unk_080E5D74:
 	.incbin "baserom.gba", 0xE5D74, 0x8
 	.4byte DestroyGameStateNestedSceneFactory
-	.incbin "baserom.gba", 0xE5D80, 0x4
+	.4byte CreateGameStateNestedScene
 
 	.global vtable_unk_080E5D84
 vtable_unk_080E5D84:
@@ -1726,7 +1726,7 @@ vtable_unk_080E825C:
 vtable_unk_080E8268:
 	.incbin "baserom.gba", 0xE8268, 0x8
 	.4byte DestroyNpcCalendarTextSubstitutions
-	.incbin "baserom.gba", 0xE8274, 0x4
+	.4byte BuildNpcCalendarTextSubstitution
 
 	.global vtable_unk_080E8278
 vtable_unk_080E8278:

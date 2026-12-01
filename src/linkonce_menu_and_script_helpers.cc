@@ -1635,6 +1635,192 @@ EC SECTION(".text.linkonce.after_script_search.080E14B8") RaceSubstitution* Buil
 }
 asm(".pushsection .text.linkonce.after_script_search.080E14B8,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
+EC char const gUnk_08104938[];
+EC char const gUnk_08104940[];
+EC char const gUnk_08104948[];
+EC char const gUnk_08104950[];
+
+struct NpcCalendarSubstitutionSource
+{
+    void const * vtable;
+    i8 number;
+    i8 selection;
+    char const * description;
+};
+
+struct NpcCalendarTextSubstitution
+{
+    u8 available;
+    char padding[3];
+    char text[32];
+};
+
+EC SECTION(".text.linkonce.after_farm_report.080E3F40") NpcCalendarTextSubstitution * BuildNpcCalendarTextSubstitution(
+    NpcCalendarTextSubstitution * destination, NpcCalendarSubstitutionSource const * context, i32 code)
+{
+    union
+    {
+        struct { char number[8]; char description[32]; } input;
+        struct { char formatted[32]; char truncated[32]; } text;
+    } buffer;
+    // Keep r7 in the saved register set when the text pointer is allocated there.
+    {
+        register u32 savedRegister asm("r7");
+        asm volatile("" : "=l"(savedRegister));
+    }
+    register NpcCalendarTextSubstitution * output asm("r6") = destination;
+    register NpcCalendarSubstitutionSource const * source asm("r3") = context;
+    asm("" : "+l"(output), "+l"(source));
+    register char const * name asm("r5");
+    register char * truncated asm("r5");
+    register u32 length asm("r4");
+    register char const * copySource asm("r1");
+    register char * copyDestination asm("r0");
+    switch (code)
+    {
+    case 240:
+        {
+            register u32 fieldOffset asm("r5") = offsetof(NpcCalendarSubstitutionSource, selection);
+            asm("" : "+l"(fieldOffset));
+            register i32 selection asm("r5");
+            asm("ldrsb %0, [%1, %0]" : "=l"(selection) : "l"(source), "0"(fieldOffset) : "memory");
+            asm("" : "+l"(selection));
+            switch (selection)
+            {
+            case 0:
+                {
+                    char const * name = gUnk_08104938;
+                    asm volatile("" : : : "r7");
+                    asm("" : "+l"(name));
+                    length = strlen(name);
+                    asm("" : "+l"(length));
+                    if (length > 31)
+                        length = 31;
+                    CopySubstitutionText(buffer.text.formatted, name, length);
+                    register char * stackText asm("r1") = buffer.text.formatted;
+                    asm("" : "+l"(stackText));
+                    register char * terminator asm("r0") = stackText + length;
+                    asm("" : "+l"(terminator));
+                    *terminator = selection;
+                    output->available = 1;
+                    asm volatile("" : "+l"(output) : "l"(stackText));
+                    strcpy(output->text, stackText);
+                    asm volatile("" : : "l"(output));
+                    return output;
+                }
+            case 1:
+                {
+                    register char const * name asm("r7") = gUnk_08104940;
+                    asm volatile("" : : : "r7");
+                    asm("" : "+l"(name));
+                    length = strlen(name);
+                    asm("" : "+l"(length));
+                    if (length > 31)
+                        length = 31;
+                    CopySubstitutionText(buffer.text.formatted, name, length);
+                    register char * stackText asm("r1") = buffer.text.formatted;
+                    asm("" : "+l"(stackText));
+                    register char * terminator asm("r0") = stackText + length;
+                    asm("" : "+l"(terminator));
+                    register u32 zero asm("r1") = 0;
+                    asm("" : "+l"(zero));
+                    *terminator = zero;
+                    output->available = selection;
+                    goto useFormattedText;
+                }
+            case 2:
+                name = gUnk_08104948;
+                goto useNamedSelection;
+            case 3:
+                name = gUnk_08104950;
+            useNamedSelection:
+                {
+                    length = strlen(name);
+                    asm("" : "+l"(length));
+                    if (length > 31)
+                        length = 31;
+                    CopySubstitutionText(buffer.text.formatted, name, length);
+                    register char * stackText asm("r0") = buffer.text.formatted;
+                    asm("" : "+l"(stackText));
+                    register char * terminator asm("r1") = stackText + length;
+                    asm("" : "+l"(terminator));
+                    *terminator = 0;
+                    output->available = 1;
+                }
+            useFormattedText:
+                strcpy(output->text, buffer.text.formatted);
+                asm volatile("" : : "l"(output));
+                return output;
+            default:
+                goto missingSelection;
+            }
+        }
+    case 241:
+        {
+            if (source->number <= 9)
+            {
+                buffer.text.formatted[0] = 0x81;
+                buffer.text.formatted[1] = 0x40;
+                FormatMessageInteger(source->number, buffer.text.formatted + 2, 0);
+            }
+            else
+            FormatMessageInteger(source->number, buffer.text.formatted, 0);
+            truncated = buffer.text.truncated;
+            asm("" : "+l"(truncated));
+            length = strlen(buffer.text.formatted);
+            asm("" : "+l"(length));
+            if (length > 31)
+                length = 31;
+            copyDestination = truncated;
+            copySource = buffer.text.formatted;
+            asm("" : "+l"(copyDestination), "+l"(copySource));
+            goto copyTruncated;
+        }
+    case 242:
+        {
+            truncated = buffer.input.description;
+            asm("" : "+l"(truncated));
+            char const * description = source->description;
+            asm volatile("" : : : "r7");
+            asm("" : "+l"(description));
+            length = strlen(description);
+            asm("" : "+l"(length));
+            if (length > 31)
+                length = 31;
+            copyDestination = truncated;
+            copySource = description;
+            asm("" : "+l"(copyDestination), "+l"(copySource));
+            goto copyTruncated;
+        }
+default:
+        goto missingSelection;
+    }
+copyTruncated:
+    {
+        CopySubstitutionText(copyDestination, copySource, length);
+        register char * terminator asm("r1") = truncated + length;
+        asm("" : "+l"(terminator));
+        *terminator = 0;
+        output->available = 1;
+        strcpy(output->text, truncated);
+        asm volatile("" : : : "r7");
+        asm volatile("" : : "l"(output));
+        return output;
+    }
+missingSelection:
+    {
+        register char * stackText asm("r1") = buffer.text.formatted;
+        asm("" : "+l"(stackText));
+        register u32 unavailable asm("r0") = 0;
+        asm("" : "+l"(unavailable));
+        stackText[0] = unavailable;
+        output->available = unavailable;
+        strcpy(output->text, stackText);
+        return output;
+    }
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E3F40,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
 #define RELEASE_DIALOGUE_RESOURCE(slot, offsetReg, handleType, owner) \
     { \
         register u32 offset asm(offsetReg) = slot; \
