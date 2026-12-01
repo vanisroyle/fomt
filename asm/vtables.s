@@ -101,15 +101,19 @@ gHardwareContextVtable:
 
 	.global gVBlankIrqSubscriptionVtable
 gVBlankIrqSubscriptionVtable:
-	.incbin "baserom.gba", 0xE5B0C, 0xC
+	.incbin "baserom.gba", 0xE5B0C, 0x8
+	.4byte DestroyVBlankTaskListOwnerFromRegistration
 
 	.global gVBlankRootTaskListVtable
 gVBlankRootTaskListVtable:
-	.incbin "baserom.gba", 0xE5B18, 0x24
+	.incbin "baserom.gba", 0xE5B18, 0xC
+	.4byte DestroyVBlankTaskListOwner
+	.incbin "baserom.gba", 0xE5B28, 0x14
 
 	.global vtable_unk_080E5B3C
 vtable_unk_080E5B3C:
-	.incbin "baserom.gba", 0xE5B3C, 0xC
+	.incbin "baserom.gba", 0xE5B3C, 0x8
+	.4byte DestroyVBlankIrqRegistration
 
 	.global vtable_unk_080E5B48
 vtable_unk_080E5B48:
@@ -554,7 +558,9 @@ vtable_unk_080E65F4:
 
 	.global vtable_unk_080E6644
 vtable_unk_080E6644:
-	.incbin "baserom.gba", 0xE6644, 0x10
+	.incbin "baserom.gba", 0xE6644, 0x8
+	.4byte DestroyLayeredReactionSprite
+	.incbin "baserom.gba", 0xE6650, 0x4
 	.4byte DrawItemDisplayGraphics
 
 	.global vtable_unk_080E6658
@@ -917,7 +923,7 @@ vtable_unk_080E7568:
 vtable_unk_080E759C:
 	.incbin "baserom.gba", 0xE759C, 0x8
 	.4byte DestroyPairedActivitySprite
-	.incbin "baserom.gba", 0xE75A8, 0x4
+	.4byte UpdatePairedActivityAnimation
 	.4byte DrawPairedActivitySprite
 	.incbin "baserom.gba", 0xE75B0, 0x4
 
@@ -933,7 +939,7 @@ vtable_unk_080E75B4:
 vtable_unk_080E75CC:
 	.incbin "baserom.gba", 0xE75CC, 0x8
 	.4byte DestroyWalkingActivitySpriteVariant10
-	.incbin "baserom.gba", 0xE75D8, 0x4
+	.4byte UpdateActivitySpriteWanderingVariant10
 	.4byte DrawWalkingActivitySpriteVariant10
 	.4byte SaveActivitySpriteVariant10
 
@@ -965,7 +971,9 @@ vtable_unk_080E7614:
 vtable_unk_080E762C:
 	.incbin "baserom.gba", 0xE762C, 0x8
 	.4byte DestroyRandomizedActivitySprite
-	.incbin "baserom.gba", 0xE7638, 0xC
+	.incbin "baserom.gba", 0xE7638, 0x4
+	.4byte DrawActivitySpriteVariant6
+	.4byte SaveActivitySpriteVariant6
 
 	.global vtable_unk_080E7644
 vtable_unk_080E7644:
@@ -979,7 +987,7 @@ vtable_unk_080E7644:
 vtable_unk_080E765C:
 	.incbin "baserom.gba", 0xE765C, 0x8
 	.4byte DestroyWalkingActivitySpriteVariant4
-	.incbin "baserom.gba", 0xE7668, 0x4
+	.4byte UpdateActivitySpriteWanderingVariant4
 	.4byte DrawTimedActivitySprite
 	.4byte SaveActivitySpriteVariant4
 
@@ -987,7 +995,7 @@ vtable_unk_080E765C:
 vtable_unk_080E7674:
 	.incbin "baserom.gba", 0xE7674, 0x8
 	.4byte DestroyWalkingActivitySpriteVariant3
-	.incbin "baserom.gba", 0xE7680, 0x4
+	.4byte UpdateActivitySpriteWanderingVariant3
 	.4byte DrawWalkingActivitySpriteVariant4
 	.4byte SaveActivitySpriteVariant3
 
@@ -995,7 +1003,7 @@ vtable_unk_080E7674:
 vtable_unk_080E768C:
 	.incbin "baserom.gba", 0xE768C, 0x8
 	.4byte DestroyWalkingActivitySpriteVariant2
-	.incbin "baserom.gba", 0xE7698, 0x4
+	.4byte UpdateActivitySpriteWanderingVariant2
 	.4byte DrawWalkingActivitySpriteVariant3
 	.4byte SaveActivitySpriteVariant2
 
@@ -1082,7 +1090,8 @@ gPauseMenuWindowVtable:
 
 	.global vtable_unk_080E77D0
 vtable_unk_080E77D0:
-	.incbin "baserom.gba", 0xE77D0, 0xC
+	.incbin "baserom.gba", 0xE77D0, 0x8
+	.4byte RunClockUploadTask
 	.4byte DestroyClockUploadTask
 
 	.global gClockHudVTable
@@ -1218,7 +1227,8 @@ gSpriteAnimationDataVTable:
 
 	.global vtable_unk_080E79DC
 vtable_unk_080E79DC:
-	.incbin "baserom.gba", 0xE79DC, 0xC
+	.incbin "baserom.gba", 0xE79DC, 0x8
+	.4byte DestroyChildhoodMemoryDialogue
 
 	.global gChildhoodMemoryFarmerNameVTable
 gChildhoodMemoryFarmerNameVTable:
@@ -1540,11 +1550,29 @@ vtable_unk_080E7DF4:
 	.incbin "baserom.gba", 0xE7E34, 0xC
 	.4byte ReadJoybusSceneHandshakeResult
 	.4byte JoybusScene_IsReady
-	.incbin "baserom.gba", 0xE7E48, 0xC
+	.4byte JoybusSceneTransferIsReady
+	.4byte JoybusSceneHasUnexpectedTransferWord
+	.incbin "baserom.gba", 0xE7E50, 0x4
 	.4byte DestroyJoybusSceneFromLinkInterface
-	.incbin "baserom.gba", 0xE7E58, 0x4C
+	.incbin "baserom.gba", 0xE7E58, 0x8
+	.4byte ShowJoybusFirstPrompt
+	.4byte WasJoybusSceneCancelPressed
+	.incbin "baserom.gba", 0xE7E68, 0xC
+	.4byte ShowJoybusSecondPrompt
+	.incbin "baserom.gba", 0xE7E78, 0x10
+	.4byte ShowJoybusThirdPrompt
+	.incbin "baserom.gba", 0xE7E8C, 0x10
+	.4byte ShowJoybusTransferPrompt
+	.incbin "baserom.gba", 0xE7EA0, 0x4
 	.4byte IgnoreJoybusSceneIdleTick
-	.incbin "baserom.gba", 0xE7EA8, 0x4C
+	.incbin "baserom.gba", 0xE7EA8, 0x8
+	.4byte ShowAlternateJoybusFirstPrompt
+	.4byte WasAlternateJoybusSceneCancelPressed
+	.incbin "baserom.gba", 0xE7EB8, 0xC
+	.4byte ShowAlternateJoybusSecondPrompt
+	.incbin "baserom.gba", 0xE7EC8, 0x24
+	.4byte ShowAlternateJoybusTransferPrompt
+	.incbin "baserom.gba", 0xE7EF0, 0x4
 	.4byte IgnoreAlternateJoybusSceneIdleTick
 	.4byte ReadJoybusSceneHeldKeys
 	.4byte ReadJoybusScenePressedKeys
@@ -1567,7 +1595,9 @@ vtable_unk_080E7F0C:
 	.incbin "baserom.gba", 0xE7F4C, 0xC
 	.4byte ReadJoybusSceneHandshakeResult
 	.4byte JoybusScene_IsReady
-	.incbin "baserom.gba", 0xE7F60, 0xC
+	.4byte JoybusSceneTransferIsReady
+	.4byte JoybusSceneHasUnexpectedTransferWord
+	.incbin "baserom.gba", 0xE7F68, 0x4
 	.4byte DestroyJoybusLink
 	.incbin "baserom.gba", 0xE7F70, 0xA8
 
@@ -1609,7 +1639,9 @@ vtable_unk_080E8268:
 
 	.global vtable_unk_080E8278
 vtable_unk_080E8278:
-	.incbin "baserom.gba", 0xE8278, 0x10
+	.incbin "baserom.gba", 0xE8278, 0x8
+	.4byte DestroySceneWithOwnedSceneAndResource
+	.incbin "baserom.gba", 0xE8284, 0x4
 
 	.global vtable_unk_080E8288
 vtable_unk_080E8288:
@@ -1658,7 +1690,9 @@ vtable_unk_080E8344:
 vtable_unk_080E8404:
 	.incbin "baserom.gba", 0xE8404, 0x8
 	.4byte DestroyMapSceneReactionEntity
-	.incbin "baserom.gba", 0xE8410, 0x30
+	.incbin "baserom.gba", 0xE8410, 0x24
+	.4byte CreateMapSceneActorGraphics
+	.incbin "baserom.gba", 0xE8438, 0x8
 
 	.global vtable_unk_080E8440
 vtable_unk_080E8440:
@@ -1708,7 +1742,8 @@ vtable_unk_080E8570:
 
 	.global vtable_unk_080E857C
 vtable_unk_080E857C:
-	.incbin "baserom.gba", 0xE857C, 0xC
+	.incbin "baserom.gba", 0xE857C, 0x8
+	.4byte DestroyMenuIrqRegistration
 
 	.global vtable_unk_080E8588
 vtable_unk_080E8588:

@@ -1,32 +1,6 @@
 
 	.INCLUDE "asm/macro.inc"
 	.SYNTAX UNIFIED
-	.section .text.linkonce.before_animal_assignment.080D3BC0, "ax", %progbits
-
-
-	thumb_func_start func_080D3BC0
-func_080D3BC0: @ 0x080D3BC0
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	ldr r5, .L080D3BD0 @ =gUnk_03000CD4
-.L080D3BC6:
-	ldr r0, [r5]
-	cmp r0, #0
-	bne .L080D3BD4
-.L080D3BCC:
-	b .L080D3BCC
-	.align 2, 0
-.L080D3BD0: .4byte gUnk_03000CD4
-.L080D3BD4:
-	bl _call_via_r0
-	adds r0, r4, #0
-	bl malloc
-	cmp r0, #0
-	beq .L080D3BC6
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-
 	.section .text.linkonce.before_animal_assignment.080D3C78, "ax", %progbits
 
 
@@ -6125,7 +6099,7 @@ func_080D6DB8: @ 0x080D6DB8
 	cmp r0, #0
 	bne .L080D6DFE
 	mov r0, r8
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080D6DFE
 .L080D6DFA:
 	movs r0, #0
@@ -6184,7 +6158,7 @@ func_080D6DB8: @ 0x080D6DB8
 	cmp r0, #0
 	bne .L080D6E72
 	mov r0, r8
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080D6E72
 .L080D6E6E:
 	movs r0, #0
@@ -7333,7 +7307,7 @@ func_080D772C: @ 0x080D772C
 	cmp r0, #0
 	bne .L080D7772
 	mov r0, r8
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080D7772
 .L080D776E:
 	movs r0, #0
@@ -7392,7 +7366,7 @@ func_080D772C: @ 0x080D772C
 	cmp r0, #0
 	bne .L080D77E6
 	mov r0, r8
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080D77E6
 .L080D77E2:
 	movs r0, #0
@@ -7468,118 +7442,14 @@ func_080D782C: @ 0x080D782C
 	.byte 0x0D, 0x1C, 0x06, 0x48, 0xA0, 0x60, 0x20, 0x1C, 0x31, 0xF7, 0x50, 0xFE, 0x20, 0x1C, 0x29, 0x1C
 	.byte 0x32, 0xF7, 0x04, 0xF8, 0x30, 0xBC, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00, 0x90, 0x5B, 0x0E, 0x08
 
-	thumb_func_start func_080D78E0
-func_080D78E0: @ 0x080D78E0
-	push {lr}
-	ldr r0, .L080D78F4 @ =gUnk_03000410
-	ldr r0, [r0]
-	ldr r0, [r0]
-	ldr r1, [r0, #8]
-	ldr r1, [r1, #8]
-	bl _call_via_r1
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080D78F4: .4byte gUnk_03000410
-
-	thumb_func_start func_080D78F8
-func_080D78F8: @ 0x080D78F8
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	ldr r0, .L080D7934 @ =vtable_unk_080E5B3C
-	str r0, [r5, #0x14]
-	ldr r0, [r1]
-	str r0, [r5]
-	movs r4, #1
-	movs r0, #1
-	bl Irq_Disable
-	ands r4, r0
-	strh r4, [r5, #4]
-	ldr r0, .L080D7938 @ =gUnk_03000410
-	ldr r1, [r0]
-	str r5, [r0]
-	str r1, [r5, #8]
-	ldr r0, .L080D793C @ =vtable_unk_080E5B48
-	str r0, [r5, #0xc]
-	ldr r1, .L080D7940 @ =func_080D78E0
-	movs r0, #0
-	bl Irq_SetHandler
-	str r0, [r5, #0x10]
-	movs r0, #1
-	bl Irq_AcknowledgeAndEnable
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L080D7934: .4byte vtable_unk_080E5B3C
-.L080D7938: .4byte gUnk_03000410
-.L080D793C: .4byte vtable_unk_080E5B48
-.L080D7940: .4byte func_080D78E0
-
-	thumb_func_start func_080D7944
-func_080D7944: @ 0x080D7944
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r0, .L080D7984 @ =vtable_unk_080E5B3C
-	str r0, [r4, #0x14]
-	movs r0, #1
-	bl Irq_Disable
-	ldr r1, [r4, #0x10]
-	movs r0, #0
-	bl Irq_SetHandler
-	ldr r0, .L080D7988 @ =vtable_unk_080E5B54
-	str r0, [r4, #0xc]
-	ldr r1, .L080D798C @ =gUnk_03000410
-	ldr r0, [r4, #8]
-	str r0, [r1]
-	ldrh r0, [r4, #4]
-	cmp r0, #0
-	beq .L080D7970
-	bl Irq_Enable
-.L080D7970:
-	movs r0, #1
-	ands r5, r0
-	cmp r5, #0
-	beq .L080D797E
-	adds r0, r4, #0
-	bl __builtin_delete
-.L080D797E:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080D7984: .4byte vtable_unk_080E5B3C
-.L080D7988: .4byte vtable_unk_080E5B54
-.L080D798C: .4byte gUnk_03000410
+	.section .text.linkonce.after_animal_assignment.080D7990, "ax", %progbits
 .L080D7990:
 	.byte 0x70, 0xB5, 0x46, 0x46, 0x40, 0xB4, 0x81, 0xB0, 0x06, 0x1C, 0x88, 0x46, 0x6D, 0x46, 0x01, 0x24
 	.byte 0x01, 0x20, 0x28, 0xF7, 0xC1, 0xFD, 0x04, 0x40, 0x2C, 0x80, 0x30, 0x1C, 0x41, 0x46, 0x31, 0xF7
 	.byte 0xC7, 0xFF, 0x69, 0x46, 0x08, 0x88, 0x00, 0x28, 0x01, 0xD0, 0x28, 0xF7, 0x9B, 0xFD, 0x01, 0xB0
 	.byte 0x08, 0xBC, 0x98, 0x46, 0x70, 0xBC, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00
 
-	thumb_func_start func_080D79CC
-func_080D79CC: @ 0x080D79CC
-	push {r4, r5, lr}
-	adds r5, r1, #0
-	adds r4, r0, #0
-	subs r4, #0x1c
-	ldr r1, .L080D79F0 @ =gVBlankIrqSubscriptionVtable
-	str r1, [r4, #0x30]
-	ldr r1, .L080D79F4 @ =gVBlankRootTaskListVtable
-	str r1, [r4, #8]
-	movs r1, #0
-	bl func_080D7944
-	adds r0, r4, #0
-	adds r1, r5, #0
-	bl IrqTaskList_Destroy
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080D79F0: .4byte gVBlankIrqSubscriptionVtable
-.L080D79F4: .4byte gVBlankRootTaskListVtable
+	.section .text.linkonce.after_animal_assignment.080D79F8, "ax", %progbits
 .L080D79F8:
 	.byte 0x70, 0xB5, 0x46, 0x46, 0x40, 0xB4, 0x81, 0xB0
 	.byte 0x06, 0x1C, 0x88, 0x46, 0x6D, 0x46, 0x01, 0x24, 0x01, 0x20, 0x28, 0xF7, 0x8D, 0xFD, 0x04, 0x40
@@ -7593,31 +7463,6 @@ func_080D79CC: @ 0x080D79CC
 	.byte 0x01, 0x20, 0x28, 0xF7, 0x51, 0xFD, 0x04, 0x40, 0x2C, 0x80, 0x30, 0x1C, 0x41, 0x46, 0x31, 0xF7
 	.byte 0xA1, 0xFF, 0x69, 0x46, 0x08, 0x88, 0x00, 0x28, 0x01, 0xD0, 0x28, 0xF7, 0x2B, 0xFD, 0x01, 0xB0
 	.byte 0x08, 0xBC, 0x98, 0x46, 0x70, 0xBC, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00
-
-	.section .text.linkonce.after_animal_assignment.080D7AD4, "ax", %progbits
-
-	thumb_func_start func_080D7AD4
-func_080D7AD4: @ 0x080D7AD4
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r0, .L080D7AFC @ =gVBlankIrqSubscriptionVtable
-	str r0, [r4, #0x30]
-	ldr r0, .L080D7B00 @ =gVBlankRootTaskListVtable
-	str r0, [r4, #8]
-	adds r0, r4, #0
-	adds r0, #0x1c
-	movs r1, #0
-	bl func_080D7944
-	adds r0, r4, #0
-	adds r1, r5, #0
-	bl IrqTaskList_Destroy
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080D7AFC: .4byte gVBlankIrqSubscriptionVtable
-.L080D7B00: .4byte gVBlankRootTaskListVtable
 
 	.section .text.linkonce.before_npc_wrappers.080D7CFC, "ax", %progbits
 
@@ -7718,55 +7563,6 @@ func_080D7ECC: @ 0x080D7ECC
 	pop {r4, r5, r6}
 	pop {r1}
 	bx r1
-	.align 2, 0
-
-	thumb_func_start func_080D7F08
-func_080D7F08: @ 0x080D7F08
-	push {r4, r5, lr}
-	movs r4, #1
-	adds r5, r0, #0
-	adds r5, #0xa8
-.L080D7F10:
-	ldr r0, [r5]
-	ldr r1, [r0]
-	ldr r2, [r1, #0x40]
-	adds r1, r4, #0
-	bl _call_via_r2
-	adds r1, r0, #0
-	cmp r1, #0
-	beq .L080D7F2E
-	ldr r0, [r1, #0x14]
-	ldr r2, [r0, #0x3c]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L080D7F2E:
-	adds r4, #1
-	cmp r4, #0x23
-	bls .L080D7F10
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080D7F3C
-func_080D7F3C: @ 0x080D7F3C
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0xa8
-	ldr r0, [r0]
-	ldr r1, [r0]
-	movs r2, #0x92
-	lsls r2, r2, #1
-	adds r1, r1, r2
-	ldr r1, [r1]
-	bl _call_via_r1
-	adds r4, #0x9c
-	movs r0, #2
-	str r0, [r4]
-	pop {r4}
-	pop {r0}
-	bx r0
 	.align 2, 0
 
 	.section .text.linkonce.before_npc_wrappers.080D7F9C, "ax", %progbits
@@ -8222,7 +8018,7 @@ sub_080D8178: @ 0x080D8178
 	cmp r0, #0
 	bne .L080D8358
 	mov r0, sb
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080D8358
 	.align 2, 0
 .L080D8350: .4byte 0x00000474
@@ -8417,7 +8213,7 @@ sub_080D8178: @ 0x080D8178
 	cmp r0, #0
 	bne .L080D84E4
 	mov r0, r8
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080D84E4
 	.align 2, 0
 .L080D84DC: .4byte 0x0000047C
@@ -8533,7 +8329,7 @@ sub_080D8178: @ 0x080D8178
 	cmp r0, #0
 	bne .L080D85C4
 	mov r0, r8
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080D85C4
 	.align 2, 0
 .L080D85BC: .4byte 0x0000048C
@@ -8647,7 +8443,7 @@ sub_080D8178: @ 0x080D8178
 	cmp r0, #0
 	bne .L080D869C
 	mov r0, r8
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080D869C
 	.align 2, 0
 .L080D8694: .4byte 0x00000494
@@ -8968,7 +8764,7 @@ sub_080D8178: @ 0x080D8178
 	ldr r1, .L080D89C0 @ =0x00000363
 	mov r0, sl
 	movs r2, #0
-	bl func_080DC294
+	bl LoadGameScriptSceneById
 	ldr r0, .L080D89C4 @ =gActiveGameScene
 	ldr r2, [r0]
 	movs r3, #0xdb
@@ -9696,7 +9492,7 @@ sub_080D8178: @ 0x080D8178
 	bl Push__12ScriptEnginei
 .L080D8F8E:
 	mov r0, sl
-	bl func_080D7F3C
+	bl RefreshGameScriptScene
 	b .L080D8FE8
 	.align 2, 0
 .L080D8F98: .4byte 0x0000F0FF
@@ -9733,7 +9529,7 @@ sub_080D8178: @ 0x080D8178
 	ldrb r1, [r1]
 	bl Push__12ScriptEnginei
 	mov r0, sl
-	bl func_080D7F3C
+	bl RefreshGameScriptScene
 .L080D8FE8:
 	add r0, sp, #0x10
 	bl KeyRepeat_Poll
@@ -12759,7 +12555,7 @@ sub_080DA76C: @ 0x080DA76C
 	cmp r0, #0
 	bne .L080DA936
 	adds r0, r4, #0
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080DA936
 	.align 2, 0
 .L080DA924: .4byte 0x00000584
@@ -13120,7 +12916,7 @@ sub_080DA76C: @ 0x080DA76C
 	cmp r0, #0
 	bne .L080DABEC
 	mov r0, sb
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080DABEC
 	.align 2, 0
 .L080DABE4: .4byte 0x000004C4
@@ -13752,7 +13548,7 @@ sub_080DA76C: @ 0x080DA76C
 	ldr r1, [r0]
 	ldr r2, [r3, #4]
 	mov r0, sl
-	bl func_080DC294
+	bl LoadGameScriptSceneById
 .L080DB0BC:
 	mov r0, sl
 	add r1, sp, #0x34
@@ -14206,23 +14002,7 @@ func_080DC068: @ 0x080DC068
 	pop {r1}
 	bx r1
 
-	.section .text.linkonce.before_npc_wrappers.080DC294, "ax", %progbits
-
-	thumb_func_start func_080DC294
-func_080DC294: @ 0x080DC294
-	push {r4, lr}
-	adds r4, r0, #0
-	ldr r0, .L080DC2B0 @ =gActiveGameScene
-	ldr r0, [r0]
-	adds r0, #8
-	bl LoadById__12ScriptEngineii
-	adds r0, r4, #0
-	bl func_080D7F3C
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080DC2B0: .4byte gActiveGameScene
+	.section .text.linkonce.before_npc_wrappers.080DC2B4, "ax", %progbits
 
 	thumb_func_start func_080DC2B4
 func_080DC2B4: @ 0x080DC2B4
@@ -14297,7 +14077,7 @@ func_080DC2B4: @ 0x080DC2B4
 	movs r2, #1
 	bl _call_via_r3
 	ldr r0, [sp, #8]
-	bl func_080D7F08
+	bl ResetGameScriptSceneActors
 	add sp, #0xc
 	pop {r3, r4, r5}
 	mov r8, r3
@@ -14482,36 +14262,7 @@ func_080DC67C: @ 0x080DC67C
 	.byte 0x00, 0x28, 0x02, 0xD0, 0x20, 0x1C, 0x23, 0xF7, 0x77, 0xFF, 0x30, 0xBC, 0x01, 0xBC, 0x00, 0x47
 	.byte 0x50, 0x62, 0x0E, 0x08
 
-	thumb_func_start func_080DC724
-func_080DC724: @ 0x080DC724
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	adds r0, #0x8c
-	movs r1, #2
-	bl DestroyMapSpriteResource
-	adds r0, r5, #0
-	adds r0, #0x48
-	movs r1, #2
-	bl DestroyMapSpriteResource
-	adds r0, r5, #0
-	adds r0, #8
-	movs r1, #2
-	bl DestroyMapSpriteResource
-	ldr r0, .L080DC760 @ =vtable_unk_080E65E0
-	str r0, [r5, #4]
-	movs r0, #1
-	ands r0, r4
-	cmp r0, #0
-	beq .L080DC758
-	adds r0, r5, #0
-	bl __builtin_delete
-.L080DC758:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080DC760: .4byte vtable_unk_080E65E0
+	.section .text.linkonce.before_npc_wrappers.080DC764, "ax", %progbits
 
 	thumb_func_start func_080DC764
 func_080DC764: @ 0x080DC764
@@ -15543,37 +15294,6 @@ func_080DCFE0: @ 0x080DCFE0
 	.byte 0x0A, 0x70, 0x02, 0x6D, 0x4A, 0x60, 0x02, 0x1C, 0x54, 0x32, 0x12, 0x88, 0x0A, 0x81, 0x56, 0x30
 	.byte 0x00, 0x88, 0x48, 0x81, 0x70, 0x47, 0x00, 0x00
 
-	.section .text.linkonce.after_npc_wrappers.080DD3D4, "ax", %progbits
-
-	thumb_func_start func_080DD3D4
-func_080DD3D4: @ 0x080DD3D4
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r1, r4, #0
-	adds r1, #0x47
-	ldrb r0, [r1]
-	cmp r0, #0
-	bne .L080DD3F8
-	adds r0, r4, #0
-	adds r0, #0x30
-	bl func_0805E8F0
-	lsls r0, r0, #0x1e
-	cmp r0, #0
-	bge .L080DD3FC
-	adds r1, r4, #0
-	adds r1, #0x44
-	movs r0, #1
-	b .L080DD3FA
-.L080DD3F8:
-	movs r0, #0
-.L080DD3FA:
-	strb r0, [r1]
-.L080DD3FC:
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-
 	.section .text.linkonce.after_npc_wrappers.080DD460, "ax", %progbits
 
 	thumb_func_start func_080DD460
@@ -15648,46 +15368,6 @@ func_080DD460: @ 0x080DD460
 	pop {r0}
 	bx r0
 	.align 2, 0
-
-	.section .text.linkonce.after_npc_wrappers.080DD540, "ax", %progbits
-
-	thumb_func_start func_080DD540
-func_080DD540: @ 0x080DD540
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r1, r4, #0
-	adds r1, #0x50
-	movs r2, #0x80
-	lsls r2, r2, #9
-	bl UpdateActivityNpcWandering
-	cmp r0, #0
-	beq .L080DD57E
-	ldr r0, [r4, #0x50]
-	ldr r1, .L080DD584 @ =0x000009A9
-	adds r5, r0, r1
-	ldrh r0, [r4, #4]
-	cmp r0, r5
-	beq .L080DD57E
-	adds r0, r4, #0
-	adds r0, #0x30
-	adds r1, r5, #0
-	bl func_0805E860
-	adds r0, r4, #0
-	adds r0, #0x44
-	movs r2, #0
-	movs r1, #1
-	strb r1, [r0]
-	adds r0, #2
-	strb r2, [r0]
-	adds r0, #1
-	strb r1, [r0]
-	strh r5, [r4, #4]
-.L080DD57E:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080DD584: .4byte 0x000009A9
 
 	.section .text.linkonce.after_npc_wrappers.080DD5E4, "ax", %progbits
 
@@ -16036,81 +15716,7 @@ func_080DD8BC: @ 0x080DD8BC
 	.align 2, 0
 .L080DD934: .4byte 0x0000087B
 
-	.section .text.linkonce.after_npc_wrappers.080DD944, "ax", %progbits
-
-
-	thumb_func_start func_080DD944
-func_080DD944: @ 0x080DD944
-	push {r4, lr}
-	mov ip, r0
-	ldrb r2, [r1]
-	movs r3, #0x10
-	rsbs r3, r3, #0
-	adds r0, r3, #0
-	ands r0, r2
-	movs r2, #6
-	orrs r0, r2
-	strb r0, [r1]
-	mov r2, ip
-	ldr r0, [r2, #0x50]
-	str r0, [r1, #4]
-	mov r0, ip
-	adds r0, #0x54
-	ldrh r0, [r0]
-	strh r0, [r1, #8]
-	mov r0, ip
-	adds r0, #0x56
-	ldrh r0, [r0]
-	strh r0, [r1, #0xa]
-	mov r0, ip
-	adds r0, #0x78
-	ldrb r2, [r0]
-	movs r4, #0xf
-	adds r0, r4, #0
-	ands r0, r2
-	ldrb r2, [r1, #0xc]
-	ands r3, r2
-	orrs r3, r0
-	mov r0, ip
-	adds r0, #0x79
-	ldrb r0, [r0]
-	lsls r0, r0, #4
-	ands r3, r4
-	orrs r3, r0
-	strb r3, [r1, #0xc]
-	pop {r4}
-	pop {r0}
-	bx r0
-
-	thumb_func_start func_080DD994
-func_080DD994: @ 0x080DD994
-	push {r4, lr}
-	sub sp, #0x10
-	mov ip, r0
-	adds r0, #0x54
-	movs r4, #0
-	ldrsh r0, [r0, r4]
-	str r0, [sp]
-	mov r0, ip
-	adds r0, #0x56
-	movs r4, #0
-	ldrsh r0, [r0, r4]
-	str r0, [sp, #4]
-	mov r0, ip
-	adds r0, #0x84
-	ldrb r0, [r0]
-	lsls r0, r0, #0x18
-	asrs r0, r0, #0x18
-	str r0, [sp, #8]
-	movs r0, #1
-	str r0, [sp, #0xc]
-	mov r0, ip
-	bl DrawActivityNpcSprite
-	add sp, #0x10
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_npc_wrappers.080DD9CC, "ax", %progbits
 
 	thumb_func_start func_080DD9CC
 func_080DD9CC: @ 0x080DD9CC
@@ -16673,124 +16279,6 @@ func_080DDC78: @ 0x080DDC78
 	mov r8, r3
 	mov sb, r4
 	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-
-	.section .text.linkonce.after_npc_wrappers.080DDEC4, "ax", %progbits
-
-	thumb_func_start func_080DDEC4
-func_080DDEC4: @ 0x080DDEC4
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r1, r4, #0
-	adds r1, #0x50
-	movs r2, #0x80
-	lsls r2, r2, #6
-	bl UpdateActivityNpcWandering
-	cmp r0, #0
-	beq .L080DDF02
-	ldr r0, [r4, #0x50]
-	ldr r1, .L080DDF08 @ =0x00000806
-	adds r5, r0, r1
-	ldrh r0, [r4, #4]
-	cmp r0, r5
-	beq .L080DDF02
-	adds r0, r4, #0
-	adds r0, #0x30
-	adds r1, r5, #0
-	bl func_0805E860
-	adds r0, r4, #0
-	adds r0, #0x44
-	movs r2, #0
-	movs r1, #1
-	strb r1, [r0]
-	adds r0, #2
-	strb r2, [r0]
-	adds r0, #1
-	strb r1, [r0]
-	strh r5, [r4, #4]
-.L080DDF02:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080DDF08: .4byte 0x00000806
-
-	.section .text.linkonce.after_npc_wrappers.080DDF68, "ax", %progbits
-
-	thumb_func_start func_080DDF68
-func_080DDF68: @ 0x080DDF68
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r1, r4, #0
-	adds r1, #0x50
-	movs r2, #0x80
-	lsls r2, r2, #7
-	bl UpdateActivityNpcWandering
-	cmp r0, #0
-	beq .L080DDFA6
-	ldr r0, [r4, #0x50]
-	ldr r1, .L080DDFAC @ =0x000003DB
-	adds r5, r0, r1
-	ldrh r0, [r4, #4]
-	cmp r0, r5
-	beq .L080DDFA6
-	adds r0, r4, #0
-	adds r0, #0x30
-	adds r1, r5, #0
-	bl func_0805E860
-	adds r0, r4, #0
-	adds r0, #0x44
-	movs r2, #0
-	movs r1, #1
-	strb r1, [r0]
-	adds r0, #2
-	strb r2, [r0]
-	adds r0, #1
-	strb r1, [r0]
-	strh r5, [r4, #4]
-.L080DDFA6:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080DDFAC: .4byte 0x000003DB
-
-	.section .text.linkonce.after_npc_wrappers.080DE00C, "ax", %progbits
-
-	thumb_func_start func_080DE00C
-func_080DE00C: @ 0x080DE00C
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r1, r4, #0
-	adds r1, #0x50
-	movs r2, #0x80
-	lsls r2, r2, #8
-	bl UpdateActivityNpcWandering
-	cmp r0, #0
-	beq .L080DE04A
-	ldr r0, [r4, #0x50]
-	adds r5, r0, #0
-	adds r5, #0x10
-	ldrh r0, [r4, #4]
-	cmp r0, r5
-	beq .L080DE04A
-	adds r0, r4, #0
-	adds r0, #0x30
-	adds r1, r5, #0
-	bl func_0805E860
-	adds r0, r4, #0
-	adds r0, #0x44
-	movs r2, #0
-	movs r1, #1
-	strb r1, [r0]
-	adds r0, #2
-	strb r2, [r0]
-	adds r0, #1
-	strb r1, [r0]
-	strh r5, [r4, #4]
-.L080DE04A:
-	pop {r4, r5}
 	pop {r0}
 	bx r0
 
@@ -20760,7 +20248,7 @@ func_080E0094: @ 0x080E0094
 	cmp r0, #0
 	bne .L080E0156
 	mov r0, sb
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080E0156
 .L080E0152:
 	movs r0, #0
@@ -20867,7 +20355,7 @@ func_080E0094: @ 0x080E0094
 	cmp r0, #0
 	bne .L080E021E
 	mov r0, sb
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080E021E
 .L080E021A:
 	movs r0, #0
@@ -20957,7 +20445,7 @@ func_080E0094: @ 0x080E0094
 	cmp r0, #0
 	bne .L080E02C4
 	mov r0, sb
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080E02C4
 .L080E02C0:
 	movs r0, #0
@@ -21047,7 +20535,7 @@ func_080E0094: @ 0x080E0094
 	cmp r0, #0
 	bne .L080E036A
 	mov r0, sb
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080E036A
 .L080E0366:
 	movs r0, #0
@@ -21625,7 +21113,7 @@ func_080E0094: @ 0x080E0094
 	cmp r0, #0
 	bne .L080E0816
 	mov r0, sb
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	b .L080E0816
 .L080E0812:
 	movs r0, #0
@@ -22264,18 +21752,6 @@ func_080E0C38: @ 0x080E0C38
 	bx r0
 	.align 2, 0
 .L080E0D4C: .4byte vtable_unk_080E5A28
-
-	thumb_func_start func_080E0D50
-func_080E0D50: @ 0x080E0D50
-	push {lr}
-	ldr r3, [r0, #0xc]
-	ldr r1, [r0, #0x10]
-	ldr r2, [r0, #0x14]
-	adds r0, r3, #0
-	bl Dma3_Copy
-	movs r0, #0
-	pop {r1}
-	bx r1
 
 	.section .text.linkonce.after_npc_wrappers.080E0D70, "ax", %progbits
 
@@ -23535,32 +23011,6 @@ func_080E18A4: @ 0x080E18A4
 .L080E195C: .4byte vtable_unk_080E76F8
 .L080E1960: .4byte vtable_unk_080E5A28
 
-	.section .text.linkonce.after_childhood_memory.080E19F8, "ax", %progbits
-	thumb_func_start func_080E19F8
-func_080E19F8: @ 0x080E19F8
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r0, .L080E1A20 @ =0x00006428
-	adds r1, r4, r0
-	ldr r0, .L080E1A24 @ =vtable_unk_080E76F8
-	str r0, [r1]
-	ldr r0, [r4, #0x10]
-	cmp r0, #0
-	beq .L080E1A12
-	movs r1, #3
-	bl DestroyMessageWindow
-.L080E1A12:
-	adds r0, r4, #0
-	adds r1, r5, #0
-	bl HardwareContext_Destroy
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E1A20: .4byte 0x00006428
-.L080E1A24: .4byte vtable_unk_080E76F8
-
 	.section .text.linkonce.after_childhood_memory.080E1A70, "ax", %progbits
 
 	thumb_func_start func_080E1A70
@@ -24267,7 +23717,7 @@ func_080E2018: @ 0x080E2018
 	subs r4, #0x30
 	adds r0, r4, #0
 	movs r1, #0
-	bl func_080E20C0
+	bl DestroyFarmReportBuffers
 	cmp r6, r4
 	bne .L080E2030
 .L080E203E:
@@ -24340,37 +23790,6 @@ func_080E2094: @ 0x080E2094
 	bx lr
 	.align 2, 0
 
-	thumb_func_start func_080E20C0
-func_080E20C0: @ 0x080E20C0
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r0, [r4, #0x20]
-	cmp r0, #0
-	beq .L080E20D0
-	bl free
-.L080E20D0:
-	ldr r0, [r4, #0x10]
-	cmp r0, #0
-	beq .L080E20DA
-	bl free
-.L080E20DA:
-	ldr r0, [r4]
-	cmp r0, #0
-	beq .L080E20E4
-	bl free
-.L080E20E4:
-	movs r0, #1
-	ands r0, r5
-	cmp r0, #0
-	beq .L080E20F2
-	adds r0, r4, #0
-	bl __builtin_delete
-.L080E20F2:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-
 	.section .text.linkonce.after_farm_report.080E211C, "ax", %progbits
 
 	thumb_func_start func_080E211C
@@ -24418,75 +23837,7 @@ func_080E211C: @ 0x080E211C
 .L080E2168: .4byte vtable_unk_080E5A28
 .L080E216C: .4byte 0x000005B4
 
-	thumb_func_start func_080E2170
-func_080E2170: @ 0x080E2170
-	push {lr}
-	adds r2, r0, #0
-	ldr r3, [r2, #0xc]
-	ldr r0, [r3, #8]
-	str r0, [r2, #0xc]
-	ldr r0, [r3, #8]
-	cmp r0, #0
-	beq .L080E2182
-	str r2, [r0, #4]
-.L080E2182:
-	ldr r0, [r2, #4]
-	str r0, [r3, #4]
-	ldr r0, [r1]
-	cmp r2, r0
-	bne .L080E2190
-	str r3, [r1]
-	b .L080E219E
-.L080E2190:
-	ldr r1, [r2, #4]
-	ldr r0, [r1, #8]
-	cmp r2, r0
-	bne .L080E219C
-	str r3, [r1, #8]
-	b .L080E219E
-.L080E219C:
-	str r3, [r1, #0xc]
-.L080E219E:
-	str r2, [r3, #8]
-	str r3, [r2, #4]
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080E21A8
-func_080E21A8: @ 0x080E21A8
-	push {lr}
-	adds r2, r0, #0
-	ldr r3, [r2, #8]
-	ldr r0, [r3, #0xc]
-	str r0, [r2, #8]
-	ldr r0, [r3, #0xc]
-	cmp r0, #0
-	beq .L080E21BA
-	str r2, [r0, #4]
-.L080E21BA:
-	ldr r0, [r2, #4]
-	str r0, [r3, #4]
-	ldr r0, [r1]
-	cmp r2, r0
-	bne .L080E21C8
-	str r3, [r1]
-	b .L080E21D6
-.L080E21C8:
-	ldr r1, [r2, #4]
-	ldr r0, [r1, #0xc]
-	cmp r2, r0
-	bne .L080E21D4
-	str r3, [r1, #0xc]
-	b .L080E21D6
-.L080E21D4:
-	str r3, [r1, #8]
-.L080E21D6:
-	str r2, [r3, #0xc]
-	str r3, [r2, #4]
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E21E0, "ax", %progbits
 
 	thumb_func_start func_080E21E0
 func_080E21E0: @ 0x080E21E0
@@ -24523,7 +23874,7 @@ func_080E21E0: @ 0x080E21E0
 	adds r4, r1, #0
 	adds r0, r4, #0
 	adds r1, r5, #0
-	bl func_080E2170
+	bl RotateFarmReportIndexLeft
 .L080E2222:
 	ldr r0, [r4, #4]
 	strb r6, [r0]
@@ -24533,7 +23884,7 @@ func_080E21E0: @ 0x080E21E0
 	ldr r0, [r4, #4]
 	ldr r0, [r0, #4]
 	adds r1, r5, #0
-	bl func_080E21A8
+	bl RotateFarmReportIndexRight
 	b .L080E2278
 .L080E2238:
 	cmp r0, #0
@@ -24558,7 +23909,7 @@ func_080E21E0: @ 0x080E21E0
 	adds r4, r1, #0
 	adds r0, r4, #0
 	adds r1, r5, #0
-	bl func_080E21A8
+	bl RotateFarmReportIndexRight
 .L080E2264:
 	ldr r0, [r4, #4]
 	strb r6, [r0]
@@ -24568,7 +23919,7 @@ func_080E21E0: @ 0x080E21E0
 	ldr r0, [r4, #4]
 	ldr r0, [r0, #4]
 	adds r1, r5, #0
-	bl func_080E2170
+	bl RotateFarmReportIndexLeft
 .L080E2278:
 	ldr r0, [r5]
 	cmp r4, r0
@@ -24617,7 +23968,7 @@ func_080E2294: @ 0x080E2294
 	cmp r2, #0
 	bne .L080E22D2
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r2, r0, #0
 .L080E22D2:
 	adds r1, r2, #0
@@ -24651,7 +24002,7 @@ func_080E2294: @ 0x080E2294
 	cmp r2, #0
 	bne .L080E2312
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r2, r0, #0
 .L080E2312:
 	adds r1, r2, #0
@@ -24880,7 +24231,7 @@ func_080E2444: @ 0x080E2444
 .L080E2498:
 	str r3, [sp, #8]
 	adds r0, r3, #0
-	bl func_080E2B28
+	bl AdvanceMenuResourceIndex
 	adds r2, r0, #0
 	str r2, [sp, #8]
 	ldr r0, [r6, #4]
@@ -24985,7 +24336,7 @@ func_080E2444: @ 0x080E2444
 	mov r1, r8
 	ldr r0, [r1]
 	str r0, [sp, #0xc]
-	bl func_080E2B28
+	bl AdvanceMenuResourceIndex
 	mov ip, r0
 	str r0, [sp, #0xc]
 	movs r0, #1
@@ -25233,7 +24584,7 @@ func_080E25FC: @ 0x080E25FC
 	strb r1, [r4]
 	adds r0, r4, #0
 	mov r1, r8
-	bl func_080E2170
+	bl RotateFarmReportIndexLeft
 	ldr r2, [r4, #0xc]
 .L080E270C:
 	ldr r3, [r2, #8]
@@ -25266,7 +24617,7 @@ func_080E25FC: @ 0x080E25FC
 	strb r0, [r2]
 	adds r0, r2, #0
 	mov r1, r8
-	bl func_080E21A8
+	bl RotateFarmReportIndexRight
 	ldr r2, [r4, #0xc]
 .L080E2746:
 	ldrb r0, [r4]
@@ -25280,7 +24631,7 @@ func_080E25FC: @ 0x080E25FC
 .L080E2756:
 	adds r0, r4, #0
 	mov r1, r8
-	bl func_080E2170
+	bl RotateFarmReportIndexLeft
 	b .L080E27E8
 .L080E2760:
 	adds r2, r0, #0
@@ -25292,7 +24643,7 @@ func_080E25FC: @ 0x080E25FC
 	strb r1, [r4]
 	adds r0, r4, #0
 	mov r1, r8
-	bl func_080E21A8
+	bl RotateFarmReportIndexRight
 	ldr r2, [r4, #8]
 .L080E2778:
 	ldr r3, [r2, #0xc]
@@ -25331,7 +24682,7 @@ func_080E25FC: @ 0x080E25FC
 	strb r0, [r2]
 	adds r0, r2, #0
 	mov r1, r8
-	bl func_080E2170
+	bl RotateFarmReportIndexLeft
 	ldr r2, [r4, #8]
 .L080E27BC:
 	ldrb r0, [r4]
@@ -25345,7 +24696,7 @@ func_080E25FC: @ 0x080E25FC
 .L080E27CC:
 	adds r0, r4, #0
 	mov r1, r8
-	bl func_080E21A8
+	bl RotateFarmReportIndexRight
 	b .L080E27E8
 .L080E27D6:
 	mov r1, r8
@@ -25401,7 +24752,7 @@ func_080E27FC: @ 0x080E27FC
 	cmp r2, #0
 	bne .L080E283A
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r2, r0, #0
 .L080E283A:
 	adds r1, r2, #0
@@ -25435,7 +24786,7 @@ func_080E27FC: @ 0x080E27FC
 	cmp r2, #0
 	bne .L080E287A
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r2, r0, #0
 .L080E287A:
 	adds r1, r2, #0
@@ -25624,7 +24975,7 @@ func_080E2970: @ 0x080E2970
 .L080E29C4:
 	str r3, [sp, #8]
 	adds r0, r3, #0
-	bl func_080E2B28
+	bl AdvanceMenuResourceIndex
 	adds r2, r0, #0
 	str r2, [sp, #8]
 	ldr r0, [r6, #4]
@@ -25729,7 +25080,7 @@ func_080E2970: @ 0x080E2970
 	mov r1, r8
 	ldr r0, [r1]
 	str r0, [sp, #0xc]
-	bl func_080E2B28
+	bl AdvanceMenuResourceIndex
 	mov ip, r0
 	str r0, [sp, #0xc]
 	movs r0, #1
@@ -25815,39 +25166,6 @@ func_080E2970: @ 0x080E2970
 	pop {r1}
 	bx r1
 	.align 2, 0
-
-	thumb_func_start func_080E2B28
-func_080E2B28: @ 0x080E2B28
-	push {lr}
-	adds r1, r0, #0
-	ldr r0, [r1, #0xc]
-	cmp r0, #0
-	beq .L080E2B46
-	adds r1, r0, #0
-	ldr r0, [r1, #8]
-	cmp r0, #0
-	beq .L080E2B56
-.L080E2B3A:
-	ldr r1, [r1, #8]
-	ldr r0, [r1, #8]
-	cmp r0, #0
-	bne .L080E2B3A
-	b .L080E2B56
-.L080E2B44:
-	adds r1, r2, #0
-.L080E2B46:
-	ldr r2, [r1, #4]
-	ldr r0, [r2, #0xc]
-	cmp r1, r0
-	beq .L080E2B44
-	ldr r0, [r1, #0xc]
-	cmp r0, r2
-	beq .L080E2B56
-	adds r1, r2, #0
-.L080E2B56:
-	adds r0, r1, #0
-	pop {r1}
-	bx r1
 
 	.section .text.linkonce.after_farm_report.080E2BB4, "ax", %progbits
 
@@ -26154,7 +25472,7 @@ func_080E2DC8: @ 0x080E2DC8
 	cmp r0, #0
 	bne .L080E2DE8
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 .L080E2DE8:
 	str r0, [r4, #4]
 	str r5, [r4, #8]
@@ -26176,7 +25494,7 @@ func_080E2DC8: @ 0x080E2DC8
 	cmp r0, #0
 	bne .L080E2E18
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 .L080E2E18:
 	str r0, [r4, #4]
 	str r5, [r4, #8]
@@ -26241,7 +25559,7 @@ func_080E2EA4: @ 0x080E2EA4
 	cmp r1, #0
 	bne .L080E2EF2
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r1, r0, #0
 .L080E2EF2:
 	adds r2, r1, #0
@@ -26275,7 +25593,7 @@ func_080E2EA4: @ 0x080E2EA4
 	cmp r1, #0
 	bne .L080E2F32
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r1, r0, #0
 .L080E2F32:
 	adds r2, r1, #0
@@ -26523,7 +25841,7 @@ func_080E3054: @ 0x080E3054
 .L080E30E8:
 	str r5, [sp, #8]
 	adds r0, r5, #0
-	bl func_080E2B28
+	bl AdvanceMenuResourceIndex
 	adds r2, r0, #0
 	str r2, [sp, #8]
 	ldr r0, [r6, #4]
@@ -26675,7 +25993,7 @@ func_080E3054: @ 0x080E3054
 	mov r1, sl
 	ldr r0, [r1]
 	str r0, [sp, #0xc]
-	bl func_080E2B28
+	bl AdvanceMenuResourceIndex
 	str r0, [sp, #0xc]
 	movs r0, #1
 	mov r1, sb
@@ -26964,114 +26282,7 @@ func_080E3504: @ 0x080E3504
 	.align 2, 0
 .L080E35D8: .4byte vtable_unk_080E5A28
 
-	.section .text.linkonce.after_farm_report.080E35E8, "ax", %progbits
-
-	thumb_func_start func_080E35E8
-func_080E35E8: @ 0x080E35E8
-	push {r4, lr}
-	adds r4, r0, #0
-	movs r0, #0xe4
-	lsls r0, r0, #1
-	adds r4, r4, r0
-	ldr r1, .L080E360C @ =gUnk_081004E0
-	adds r0, r4, #0
-	movs r2, #0
-	movs r3, #0
-	bl SetMessageWindowTextOptions
-	adds r0, r4, #0
-	movs r1, #0x39
-	bl SetMessageWindowPortrait
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E360C: .4byte gUnk_081004E0
-
-	thumb_func_start func_080E3610
-func_080E3610: @ 0x080E3610
-	push {lr}
-	subs r0, #8
-	bl HardwareContext_GetPressedKeys
-	movs r1, #2
-	ands r0, r1
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	rsbs r0, r0, #0
-	lsrs r0, r0, #0x1f
-	pop {r1}
-	bx r1
-
-	thumb_func_start func_080E3628
-func_080E3628: @ 0x080E3628
-	push {r4, lr}
-	adds r4, r0, #0
-	movs r0, #0xe4
-	lsls r0, r0, #1
-	adds r4, r4, r0
-	ldr r1, .L080E364C @ =gUnk_08100524
-	adds r0, r4, #0
-	movs r2, #0
-	movs r3, #0
-	bl SetMessageWindowTextOptions
-	adds r0, r4, #0
-	movs r1, #0x38
-	bl SetMessageWindowPortrait
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E364C: .4byte gUnk_08100524
-
-	thumb_func_start func_080E3650
-func_080E3650: @ 0x080E3650
-	push {r4, lr}
-	adds r4, r0, #0
-	movs r0, #0xe4
-	lsls r0, r0, #1
-	adds r4, r4, r0
-	ldr r1, .L080E3674 @ =gUnk_08100540
-	adds r0, r4, #0
-	movs r2, #0
-	movs r3, #0
-	bl SetMessageWindowTextOptions
-	adds r0, r4, #0
-	movs r1, #0x38
-	bl SetMessageWindowPortrait
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E3674: .4byte gUnk_08100540
-
-	thumb_func_start func_080E3678
-func_080E3678: @ 0x080E3678
-	push {r4, lr}
-	adds r2, r0, #0
-	movs r1, #0xf6
-	lsls r1, r1, #2
-	adds r0, r2, r1
-	movs r1, #0
-	str r1, [r0]
-	movs r3, #0xf7
-	lsls r3, r3, #2
-	adds r0, r2, r3
-	str r1, [r0]
-	movs r0, #0xe4
-	lsls r0, r0, #1
-	adds r4, r2, r0
-	ldr r1, .L080E36B0 @ =gUnk_08100558
-	adds r0, r4, #0
-	movs r2, #0
-	movs r3, #0
-	bl SetMessageWindowTextOptions
-	adds r0, r4, #0
-	movs r1, #0x3a
-	bl SetMessageWindowPortrait
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E36B0: .4byte gUnk_08100558
+	.section .text.linkonce.after_farm_report.080E36B4, "ax", %progbits
 
 	thumb_func_start func_080E36B4
 func_080E36B4: @ 0x080E36B4
@@ -27137,96 +26348,11 @@ func_080E36B4: @ 0x080E36B4
 	pop {r1}
 	bx r1
 
-	.section .text.linkonce.after_farm_report.080E3734, "ax", %progbits
-
-	thumb_func_start func_080E3734
-func_080E3734: @ 0x080E3734
-	push {r4, lr}
-	adds r4, r0, #0
-	movs r0, #0xe4
-	lsls r0, r0, #1
-	adds r4, r4, r0
-	ldr r1, .L080E3758 @ =gUnk_08100594
-	adds r0, r4, #0
-	movs r2, #0
-	movs r3, #0
-	bl SetMessageWindowTextOptions
-	adds r0, r4, #0
-	movs r1, #0x38
-	bl SetMessageWindowPortrait
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E3758: .4byte gUnk_08100594
-
-	thumb_func_start func_080E375C
-func_080E375C: @ 0x080E375C
-	push {lr}
-	subs r0, #8
-	bl HardwareContext_GetPressedKeys
-	movs r1, #2
-	ands r0, r1
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	rsbs r0, r0, #0
-	lsrs r0, r0, #0x1f
-	pop {r1}
-	bx r1
-
-	thumb_func_start func_080E3774
-func_080E3774: @ 0x080E3774
-	push {r4, lr}
-	adds r4, r0, #0
-	movs r0, #0xe4
-	lsls r0, r0, #1
-	adds r4, r4, r0
-	ldr r1, .L080E3794 @ =gUnk_081005D8
-	adds r0, r4, #0
-	bl SetMessageWindowText
-	adds r0, r4, #0
-	movs r1, #0x38
-	bl SetMessageWindowPortrait
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E3794: .4byte gUnk_081005D8
+	.section .text.linkonce.after_farm_report.080E3798, "ax", %progbits
 .L080E3798:
 	.byte 0x70, 0x47, 0x00, 0x00
 
-	thumb_func_start func_080E379C
-func_080E379C: @ 0x080E379C
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	movs r1, #0xf6
-	lsls r1, r1, #2
-	adds r0, r5, r1
-	movs r1, #0
-	str r1, [r0]
-	movs r2, #0xf7
-	lsls r2, r2, #2
-	adds r0, r5, r2
-	str r1, [r0]
-	movs r0, #0xe4
-	lsls r0, r0, #1
-	adds r4, r5, r0
-	ldr r1, .L080E37D8 @ =gUnk_081005EC
-	adds r0, r4, #0
-	bl SetMessageWindowText
-	adds r0, r4, #0
-	movs r1, #0x3a
-	bl SetMessageWindowPortrait
-	movs r2, #0xea
-	lsls r2, r2, #1
-	adds r1, r5, r2
-	movs r0, #4
-	str r0, [r1]
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E37D8: .4byte gUnk_081005EC
+	.section .text.linkonce.after_farm_report.080E37DC, "ax", %progbits
 
 	thumb_func_start func_080E37DC
 func_080E37DC: @ 0x080E37DC
@@ -27332,65 +26458,6 @@ func_080E3874: @ 0x080E3874
 	pop {r1}
 	bx r1
 	.align 2, 0
-
-	thumb_func_start func_080E38B0
-func_080E38B0: @ 0x080E38B0
-	push {lr}
-	adds r1, r0, #0
-	movs r2, #0xdc
-	lsls r2, r2, #1
-	adds r0, r1, r2
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq .L080E38C8
-	adds r2, #2
-	adds r0, r1, r2
-	ldrb r0, [r0]
-	b .L080E38DC
-.L080E38C8:
-	ldr r0, [r1, #0x14]
-	ldr r2, [r0, #4]
-	cmp r2, #0
-	beq .L080E38DA
-	ldr r0, [r1, #0x18]
-	cmp r2, r0
-	beq .L080E38DA
-	movs r0, #1
-	b .L080E38DC
-.L080E38DA:
-	movs r0, #0
-.L080E38DC:
-	pop {r1}
-	bx r1
-
-	thumb_func_start func_080E38E0
-func_080E38E0: @ 0x080E38E0
-	push {lr}
-	adds r2, r0, #0
-	movs r1, #0xdc
-	lsls r1, r1, #1
-	adds r0, r2, r1
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq .L080E38F8
-	adds r1, #1
-	adds r0, r2, r1
-	ldrb r0, [r0]
-	b .L080E390C
-.L080E38F8:
-	ldr r0, [r2]
-	ldr r1, [r0, #0x4c]
-	adds r0, r2, #0
-	bl _call_via_r1
-	cmp r0, #0
-	beq .L080E390A
-	movs r0, #0
-	b .L080E390C
-.L080E390A:
-	movs r0, #1
-.L080E390C:
-	pop {r1}
-	bx r1
 
 	.section .text.linkonce.after_farm_report.080E3938, "ax", %progbits
 
@@ -28404,37 +27471,6 @@ func_080E40A0: @ 0x080E40A0
 .L080E4188: .4byte vtable_unk_080E76F8
 .L080E418C: .4byte vtable_unk_080E5A28
 
-	.section .text.linkonce.after_farm_report.080E41B0, "ax", %progbits
-
-	thumb_func_start func_080E41B0
-func_080E41B0: @ 0x080E41B0
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r1, [r4, #8]
-	cmp r1, #0
-	beq .L080E41C8
-	ldr r0, [r1]
-	ldr r2, [r0, #8]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L080E41C8:
-	ldr r1, [r4, #4]
-	cmp r1, #0
-	beq .L080E41DA
-	ldr r0, [r1, #4]
-	ldr r2, [r0, #8]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L080E41DA:
-	adds r0, r4, #0
-	adds r1, r5, #0
-	bl Scene_DestroyBase
-	pop {r4, r5}
-	pop {r0}
-	bx r0
 	.section .text.linkonce.after_farm_report.080E4244, "ax", %progbits
 
 
@@ -28469,7 +27505,7 @@ func_080E4244: @ 0x080E4244
 	cmp r2, #0
 	bne .L080E4282
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r2, r0, #0
 .L080E4282:
 	adds r1, r2, #0
@@ -28503,7 +27539,7 @@ func_080E4244: @ 0x080E4244
 	cmp r2, #0
 	bne .L080E42C2
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r2, r0, #0
 .L080E42C2:
 	adds r1, r2, #0
@@ -28693,7 +27729,7 @@ func_080E43FC: @ 0x080E43FC
 	cmp r0, #0
 	bne .L080E441A
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 .L080E441A:
 	str r0, [r4, #4]
 	str r5, [r4, #8]
@@ -28778,31 +27814,6 @@ func_080E4438: @ 0x080E4438
 	pop {r1}
 	bx r1
 	.align 2, 0
-
-	.section .text.linkonce.after_farm_report.080E44E4, "ax", %progbits
-
-	thumb_func_start func_080E44E4
-func_080E44E4: @ 0x080E44E4
-	push {r4, lr}
-	sub sp, #0x10
-	adds r4, r0, #0
-	movs r0, #0x8c
-	bl __builtin_new
-	movs r1, #1
-	str r1, [sp]
-	movs r1, #0
-	str r1, [sp, #4]
-	str r1, [sp, #8]
-	add r2, sp, #0xc
-	strb r1, [r2]
-	adds r1, r4, #0
-	movs r2, #5
-	movs r3, #0x1b
-	bl InitializeSideActorSpriteLayers
-	add sp, #0x10
-	pop {r4}
-	pop {r1}
-	bx r1
 
 	.section .text.linkonce.after_farm_report.080E4564, "ax", %progbits
 
@@ -30493,80 +29504,6 @@ func_080E5324: @ 0x080E5324
 	bx r0
 	.align 2, 0
 
-	.section .text.linkonce.after_farm_report.080E542C, "ax", %progbits
-
-	thumb_func_start func_080E542C
-func_080E542C: @ 0x080E542C
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	ldr r0, .L080E5468 @ =vtable_unk_080E857C
-	str r0, [r5, #0x14]
-	ldr r0, [r1]
-	str r0, [r5]
-	movs r4, #4
-	movs r0, #4
-	bl Irq_Disable
-	ands r4, r0
-	strh r4, [r5, #4]
-	ldr r0, .L080E546C @ =gUnk_03000414
-	ldr r1, [r0]
-	str r5, [r0]
-	str r1, [r5, #8]
-	ldr r0, .L080E5470 @ =vtable_unk_080E8588
-	str r0, [r5, #0xc]
-	ldr r1, .L080E5474 @ =DispatchMenuScanlineInterrupt
-	movs r0, #2
-	bl Irq_SetHandler
-	str r0, [r5, #0x10]
-	movs r0, #4
-	bl Irq_AcknowledgeAndEnable
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L080E5468: .4byte vtable_unk_080E857C
-.L080E546C: .4byte gUnk_03000414
-.L080E5470: .4byte vtable_unk_080E8588
-.L080E5474: .4byte DispatchMenuScanlineInterrupt
-
-	thumb_func_start func_080E5478
-func_080E5478: @ 0x080E5478
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r0, .L080E54B8 @ =vtable_unk_080E857C
-	str r0, [r4, #0x14]
-	movs r0, #4
-	bl Irq_Disable
-	ldr r1, [r4, #0x10]
-	movs r0, #2
-	bl Irq_SetHandler
-	ldr r0, .L080E54BC @ =vtable_unk_080E8594
-	str r0, [r4, #0xc]
-	ldr r1, .L080E54C0 @ =gUnk_03000414
-	ldr r0, [r4, #8]
-	str r0, [r1]
-	ldrh r0, [r4, #4]
-	cmp r0, #0
-	beq .L080E54A4
-	bl Irq_Enable
-.L080E54A4:
-	movs r0, #1
-	ands r0, r5
-	cmp r0, #0
-	beq .L080E54B2
-	adds r0, r4, #0
-	bl __builtin_delete
-.L080E54B2:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080E54B8: .4byte vtable_unk_080E857C
-.L080E54BC: .4byte vtable_unk_080E8594
-.L080E54C0: .4byte gUnk_03000414
-
 	.section .text.linkonce.after_farm_report.080E54F0, "ax", %progbits
 
 	thumb_func_start func_080E54F0
@@ -30600,7 +29537,7 @@ func_080E54F0: @ 0x080E54F0
 	cmp r2, #0
 	bne .L080E552E
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r2, r0, #0
 .L080E552E:
 	adds r1, r2, #0
@@ -30634,7 +29571,7 @@ func_080E54F0: @ 0x080E54F0
 	cmp r2, #0
 	bne .L080E556E
 	movs r0, #0x18
-	bl func_080D3BC0
+	bl RetryAllocationWithFailureHandler
 	adds r2, r0, #0
 .L080E556E:
 	adds r1, r2, #0
@@ -30823,7 +29760,7 @@ func_080E5664: @ 0x080E5664
 .L080E56B8:
 	str r3, [sp, #8]
 	adds r0, r3, #0
-	bl func_080E2B28
+	bl AdvanceMenuResourceIndex
 	adds r2, r0, #0
 	str r2, [sp, #8]
 	ldr r0, [r6, #4]
@@ -30928,7 +29865,7 @@ func_080E5664: @ 0x080E5664
 	mov r1, r8
 	ldr r0, [r1]
 	str r0, [sp, #0xc]
-	bl func_080E2B28
+	bl AdvanceMenuResourceIndex
 	mov ip, r0
 	str r0, [sp, #0xc]
 	movs r0, #1
@@ -31015,34 +29952,7 @@ func_080E5664: @ 0x080E5664
 	bx r1
 	.align 2, 0
 
-	.section .text.linkonce.after_farm_report.080E586C, "ax", %progbits
-
-	thumb_func_start func_080E586C
-func_080E586C: @ 0x080E586C
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	ldr r0, [r5, #4]
-	ldr r4, [r0]
-	cmp r4, r0
-	beq .L080E588A
-.L080E5878:
-	adds r0, r4, #0
-	ldr r4, [r4]
-	cmp r0, #0
-	beq .L080E5884
-	bl free
-.L080E5884:
-	ldr r0, [r5, #4]
-	cmp r4, r0
-	bne .L080E5878
-.L080E588A:
-	ldr r0, [r5, #4]
-	str r0, [r0]
-	str r0, [r0, #4]
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.linkonce.after_farm_report.080E5898, "ax", %progbits
 
 	thumb_func_start func_080E5898
 func_080E5898: @ 0x080E5898
