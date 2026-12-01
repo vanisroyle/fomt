@@ -3458,9 +3458,11 @@ EC void ShowItemDisplayIcon(ItemDisplayEntity * display, u16 icon, u8 use_actor_
 EC void ShowItemDisplayIcon(ItemDisplayEntity * display, u16 icon, u8 use_actor_sprites)
 {
     display->display_icon = icon;
+    u8 on = 1;
+    u8 off = 0;
     ThrownItemMotion * motion = &display->thrown_item;
-    motion->active = true;
-    motion->display_mode = 0;
+    motion->active = on;
+    motion->display_mode = off;
     motion->Launch(0, 0, 0x150000);
     FarmerIconGraphics * graphics = static_cast<FarmerIconGraphics *>(display->unk_10.Get());
     if (graphics)
@@ -3477,9 +3479,9 @@ EC void ShowItemDisplayIcon(ItemDisplayEntity * display, u16 icon, u8 use_actor_
             void * sprites = (*reinterpret_cast<FarmerIconGameVTable const **>(game))->get_actor_sprites(game);
             BindSpriteAnimator(&graphics->icon_animator, reinterpret_cast<SpriteAnimationSource const *>(sprites), icon);
         }
-        graphics->icon_state.enabled = 1;
-        graphics->icon_state.frame_state = 0;
-        graphics->icon_state.restart = 1;
+        graphics->icon_state.enabled = on;
+        graphics->icon_state.frame_state = off;
+        graphics->icon_state.restart = on;
     }
     display->state = 3;
     switch (display->facing)
