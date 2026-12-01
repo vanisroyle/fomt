@@ -2345,6 +2345,17 @@ typedef char GameStateMapSceneCleanupLayout[
 // 0x080175B4
 #if defined(NONMATCHING) && NONMATCHING != 0
 
+struct GameStateMapInitSlot
+{
+    u8 reserved;
+    u8 kind : 2;
+    u8 action : 2;
+    u16 reserved2;
+    u16 tileX;
+    u16 tileY;
+    void * interaction;
+};
+
 struct GameStateMapSceneInitView
 {
     void const * vtable;
@@ -2365,17 +2376,17 @@ struct GameStateMapSceneInitView
     STRUCT_PAD(0x104D, 0x1050);
     u8 * farm_terrain;
     void * script;
-    SmartPtr<GameStateMapCleanupResource> interaction;
-    SmartPtr<GameStateMapCleanupResource> scenery;
+    void * interaction;
+    void * scenery;
     u8 scenery_active;
     STRUCT_PAD(0x1061, 0x1064);
-    SmartPtr<GameStateMapCleanupResource> timed_interaction;
-    SmartPtr<GameStateMapCleanupResource> vase_display;
-    SmartPtr<GameStateMapCleanupResource> paired_scenery[2];
-    SmartPtr<GameStateMapCleanupResource> seasonal_scenery[2];
+    void * timed_interaction;
+    void * vase_display;
+    void * paired_scenery[2];
+    void * seasonal_scenery[2];
     GameStateMapOverlay * map_overlay;
-    GameStateMapCleanupSlots field_objects;
-    GameStateMapSpecialResources transition_icons;
+    GameStateMapInitSlot field_objects[4];
+    void * transition_icons[6];
     bool day_update_requested;
     bool skip_day_update_events;
 };
@@ -2400,12 +2411,12 @@ struct GameStateTransitionIconSpec
 
 extern u8 const vtable_unk_080E6038[];
 extern u8 const vtable_unk_080E602C[];
-EC void InitializeMapSceneContents(GameStateMapSceneInitView * scene, void ** contents);
+EC void InitializeMapSceneContents(void * contents, void ** contentsRef);
 EC u32 GameStateGetTimeOfDayBand(GameStateMapSceneInitView const & scene, u32 hour);
 EC u32 func_0800E324(u8 const * state);
 EC void func_0800E924(void * out, Farmer const & farmer);
-EC u32 GetMapTimePalette(u32 hour, u32 minute, u32 variant);
-EC void LoadMapAtLocation(u32 * map_view, void const * location, u32 band, u32 argument);
+EC u32 GetMapTimePalette(u32 hour, u32 minute, u32 variant, u32 band);
+EC void LoadMapAtLocation(u32 * map_view, void const * location, u32 band, u32 amount, u32 complement);
 EC void * __builtin_vec_new(u32 size);
 EC bool HasPendingScriptEvents(u8 const * events);
 EC u32 GameScript_IsMusicActive(void * script);
@@ -2432,14 +2443,15 @@ EC GameStateMapSceneInitView * SECTION(".text.game_state_080175B4") GameStateMap
     scene->vtable = vtable_unk_080E5EC4;
     void * contents = *viewRef;
     *viewRef = nullptr;
-    InitializeMapSceneContents(scene, &contents);
+    InitializeMapSceneContents(reinterpret_cast<u8 *>(scene) + 4, &contents);
     scene->state = state;
     scene->entities_enabled = false;
     scene->clock = state + 0x10;
     scene->clock_flag = 0;
     GameStateMapClockView const & clock = *reinterpret_cast<GameStateMapClockView const *>(scene->clock);
     scene->daylight_band = GameStateGetTimeOfDayBand(*scene, clock.hour);
-    scene->daylight_amount = GetMapTimePalette(clock.hour, clock.minute, func_0800E324(state + 0x20));
+    scene->daylight_amount = GetMapTimePalette(
+        clock.hour, clock.minute, func_0800E324(scene->clock), scene->daylight_band);
     scene->farm_terrain = reinterpret_cast<u8 *>(__builtin_vec_new(0xB000));
     scene->script = script;
     scene->interaction = nullptr;
@@ -2453,19 +2465,20 @@ EC GameStateMapSceneInitView * SECTION(".text.game_state_080175B4") GameStateMap
     scene->map_overlay = nullptr;
     for (u32 i = 0; i < 4; i++)
     {
-        scene->field_objects.entries[i].kind = 0;
-        scene->field_objects.entries[i].interaction = nullptr;
+        scene->field_objects[i].kind = 0;
+        scene->field_objects[i].interaction = nullptr;
     }
     for (u32 i = 0; i < 6; i++)
-        scene->transition_icons.entries[i] = nullptr;
+        scene->transition_icons[i] = nullptr;
     scene->day_update_requested = false;
 
     u8 position[0x10];
     func_0800E924(position, *reinterpret_cast<Farmer const *>(state + 0x1BD8));
-    LoadMapAtLocation(scene->map_view, position, scene->daylight_band, 0x1E - scene->daylight_amount);
+    LoadMapAtLocation(
+        scene->map_view, position, scene->daylight_band, scene->daylight_amount, 0x1E - scene->daylight_amount);
     if (scene->map_view[0] != 2)
         GameStateMap_BuildFarmTerrain(reinterpret_cast<u32 *>(scene->farm_terrain),
-            reinterpret_cast<Farm *>(state + 0x14), func_0800E324(state + 0x20) == 3);
+            reinterpret_cast<Farm *>(state + 0x14), func_0800E324(state + 0x10) == 3);
     if (restoreEvents && !(HasPendingScriptEvents(state + 0x214C) && (u8) GameScript_IsMusicActive(scene->script)))
         GameStateRefreshMapMusic(*scene);
 
@@ -2517,15 +2530,22 @@ EC GameStateMapSceneInitView * SECTION(".text.game_state_080175B4") GameStateMap
         u8 * icon = reinterpret_cast<u8 *>(__builtin_new(0x4C));
         InitializeMapSpriteSinglePalette(icon, *scene, 2, 0x1B);
         *reinterpret_cast<void const **>(icon + 0x24) = vtable_unk_080E602C;
-        typedef void (* GameStateTransitionIconLoader)(void * cell, u16 resource, u16 ** out);
-        typedef void (* GameStateTransitionIconApplier)(void * cell, u16 resource, void * target);
+        typedef void (* GameStateTransitionIconLoader)(u16 ** out, void * cell, u16 resource);
+        typedef void (* GameStateTransitionIconApplier)(void * target, void * cell, u16 resource);
         void * cell = reinterpret_cast<u8 *>(scene) + 0xDE4;
         void ** methods = *reinterpret_cast<void ***>(cell);
         u16 * resource;
-        reinterpret_cast<GameStateTransitionIconLoader>(methods[3])(cell, spec->resource, &resource);
-        reinterpret_cast<GameStateTransitionIconApplier>(methods[4])(cell, *resource, icon + 0x28);
+        reinterpret_cast<GameStateTransitionIconLoader>(methods[3])(&resource, cell, spec->resource);
+        reinterpret_cast<GameStateTransitionIconApplier>(methods[4])(icon + 0x28, cell, *resource);
         icon[0x48] = spec->kind;
-        scene->transition_icons.entries[i] = reinterpret_cast<GameStateMapCleanupResource *>(icon);
+        void * previous = scene->transition_icons[i];
+        if (icon != previous && previous != nullptr)
+        {
+            typedef void (* GameStateIconDestroy)(void *, u32);
+            reinterpret_cast<GameStateIconDestroy const *>(*reinterpret_cast<u8 **>(
+                reinterpret_cast<u8 *>(previous) + 0x24))[2](previous, 3);
+        }
+        scene->transition_icons[i] = icon;
     }
 
     if (state[0x34C4] != 0)
