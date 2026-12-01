@@ -108,7 +108,16 @@ gUnk_080F0748:
 
 	.global gUnk_080F0770
 gUnk_080F0770:
-	.incbin "baserom.gba", 0xF0770, 0xC8
+	.incbin "baserom.gba", 0xF0770, 0x90
+
+	.global gGameStatePlotToolStrengths
+gGameStatePlotToolStrengths:
+	.incbin "baserom.gba", 0xF0800, 0x7
+
+	.global gGameStateDebrisToolStrengths
+gGameStateDebrisToolStrengths:
+	.incbin "baserom.gba", 0xF0807, 0x7
+	.incbin "baserom.gba", 0xF080E, 0x2A
 
 	.global gUnk_080F0838
 gUnk_080F0838:

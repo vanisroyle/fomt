@@ -1129,4 +1129,13 @@ gClockFont:
 
 	.global gUnk_0875B444
 gUnk_0875B444:
-	.incbin "baserom.gba", 0x75B444, 0x5B4
+	.incbin "baserom.gba", 0x75B444, 0x3D4
+
+	.global gMenuFrameTiles
+gMenuFrameTiles:
+	.incbin "baserom.gba", 0x75B818, 0x120
+
+	.global gMenuFramePalette
+gMenuFramePalette:
+	.incbin "baserom.gba", 0x75B938, 0x20
+	.incbin "baserom.gba", 0x75B958, 0xA0

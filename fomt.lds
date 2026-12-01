@@ -3,16 +3,16 @@ OUTPUT_ARCH(arm)
 _M4aNumMusicPlayers = 5;
 _M4aMaxLines = 0x50;
 
-gMPlayJumpTableTemplate = 0x08139A88;
-gScaleTable = 0x08139B18;
-gFreqTable = 0x08139BCC;
-gPcmSamplesPerVBlankTable = 0x08139BFC;
-gCgbScaleTable = 0x08139C14;
-gCgbFreqTable = 0x08139C98;
-gNoiseTable = 0x08139CB0;
-gCgb3Vol = 0x08139CEC;
-gClockTable = 0x08139CFC;
-gXcmdTable = 0x08139D30;
+gMPlayJumpTableTemplate = gUnk_08139A88;
+gScaleTable = gUnk_08139B18;
+gFreqTable = gUnk_08139BCC;
+gPcmSamplesPerVBlankTable = gUnk_08139BFC;
+gCgbScaleTable = gUnk_08139C14;
+gCgbFreqTable = gUnk_08139C98;
+gNoiseTable = gUnk_08139CB0;
+gCgb3Vol = gUnk_08139CEC;
+gClockTable = gUnk_08139CFC;
+gXcmdTable = gUnk_08139D30;
 
 MEMORY
 {
