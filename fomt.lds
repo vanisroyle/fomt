@@ -384,6 +384,7 @@ SECTIONS
         asm/hardware.o(.text.after_08009744);
         src/hardware.o(.text.OamBuffer_Commit);
         asm/hardware.o(.text.after_0800977C);
+        src/hardware.o(.text.OamBuffer_CommitByPriority);
         src/hardware.o(.text.OamBuffer_Reset);
         asm/hardware.o(.text.after_08009834);
         src/hardware.o(.text.OamBuffer_CommitAndReset);
@@ -430,6 +431,7 @@ SECTIONS
         asm/more_items.o(.text.after_0800FFF4);
         src/more_items.o(.text.set);
         asm/more_items.o(.text.clear);
+        src/game_scene.o(.text.GameScene_RunScript);
         asm/game_scene.o(.text);
         src/game_scene.o(.text);
         asm/game_scene.o(.text.tail);
