@@ -930,6 +930,636 @@ struct GameStateFrameTaskDispatch
 EC GameStateFrameTaskDispatch & VBlankDispatcher_GetTasks(void * dispatcher);
 EC void VBlankDispatcher_Wait(void * dispatcher);
 
+// 0x080146FC
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+struct GameStateRuntimeBackgroundView
+{
+    STRUCT_PAD(0x0, 0xEE);
+    u8 scriptBackgroundBlend;
+    u8 scriptBackgroundFlags;
+};
+
+EC void * RetryDmaAllocation(u32 byte_count) asm("func_080D3BC0");
+EC DmaCommand * DmaCommand_InitializeFill(DmaCommand * self, u32 fill_value, void * destination, u32 byte_count);
+
+static void GameStateQueueDmaCommand(GameStateRuntimeDmaQueue & queue, DmaCommand const & command)
+{
+    DmaCommand * end = static_cast<DmaCommand *>(queue.end);
+    if (end != static_cast<DmaCommand *>(queue.capacityEnd))
+    {
+        if (end != nullptr)
+            *end = command;
+        queue.end = end + 1;
+        return;
+    }
+    DmaCommand * begin = static_cast<DmaCommand *>(queue.begin);
+    u32 count = end - begin;
+    u32 growth = count >= 1 ? count : 1;
+    u32 newCapacity = count + growth;
+    DmaCommand * buffer = nullptr;
+    if (newCapacity != 0)
+    {
+        buffer = static_cast<DmaCommand *>(malloc(newCapacity * sizeof(DmaCommand)));
+        if (buffer == nullptr)
+            buffer = static_cast<DmaCommand *>(RetryDmaAllocation(newCapacity * sizeof(DmaCommand)));
+    }
+    DmaCommand * to = buffer;
+    for (DmaCommand const * from = begin; from != end; ++from, ++to)
+        if (to != nullptr)
+            *to = *from;
+    if (to != nullptr)
+        *to = command;
+    ++to;
+    if (begin != nullptr)
+        free(begin);
+    queue.begin = buffer;
+    queue.end = to;
+    queue.capacityEnd = buffer + newCapacity;
+}
+
+EC void SECTION(".text.game_state_080146FC") GameScript_SetSolidColorBackground(GameStateScript & script, u16 color)
+{
+    GameStateRuntime * runtime = script.runtime;
+    runtime->scriptBackgroundEnabled = true;
+    runtime->scriptBackgroundColor = color;
+    runtime->displayControl |= 0x100;
+    runtime->displayRegisters[3] = 0x1F0C;
+    runtime->displayRegisters[7] = 0;
+    runtime->displayRegisters[8] = 0;
+
+    DmaCommand command;
+    DmaCommand_InitializeFill(&command, color, reinterpret_cast<void *>(0x05000002), 2);
+    GameStateQueueDmaCommand(runtime->dmaQueue, command);
+    DmaCommand_InitializeFill(&command, 0x11111111, reinterpret_cast<void *>(0x0600FD00), 0x20);
+    GameStateQueueDmaCommand(runtime->dmaQueue, command);
+    DmaCommand_InitializeFill(&command, 0x1E801E8, reinterpret_cast<void *>(0x0600F800), 0x500);
+    GameStateQueueDmaCommand(runtime->dmaQueue, command);
+
+    runtime->displayRegisters[0x27] = 0x3E41;
+    GameStateRuntimeBackgroundView & background = *reinterpret_cast<GameStateRuntimeBackgroundView *>(runtime);
+    background.scriptBackgroundBlend = 0x10;
+    runtime->displayRegisters[0x28] = 0x1010;
+    background.scriptBackgroundFlags = 0;
+    runtime->pendingCommand = 0x1A;
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_080146FC") GameScript_SetSolidColorBackground(GameStateScript & script, u16 color)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        sub sp, #0x54\n\
+        ldr r5, [r0, #4]\n\
+        adds r0, r5, #0\n\
+        adds r0, #0xea\n\
+        movs r4, #1\n\
+        strb r4, [r0]\n\
+        adds r3, r5, #0\n\
+        adds r3, #0xec\n\
+        strh r1, [r3]\n\
+        adds r2, r5, #0\n\
+        adds r2, #0x10\n\
+        ldrh r0, [r5, #0x10]\n\
+        movs r6, #0x80\n\
+        lsls r6, r6, #1\n\
+        adds r1, r6, #0\n\
+        orrs r0, r1\n\
+        strh r0, [r5, #0x10]\n\
+        mov r1, sp\n\
+        ldr r0, .L080147A4 @ =0x00001F0C\n\
+        strh r0, [r1]\n\
+        strh r0, [r5, #0x18]\n\
+        mov r0, sp\n\
+        movs r7, #0\n\
+        strh r7, [r0]\n\
+        movs r0, #0\n\
+        strh r0, [r2, #0x10]\n\
+        mov r0, sp\n\
+        movs r1, #0\n\
+        strh r1, [r0]\n\
+        strh r1, [r5, #0x22]\n\
+        ldrh r1, [r3]\n\
+        mov r8, r5\n\
+        add r0, sp, #4\n\
+        ldr r2, .L080147A8 @ =0x05000002\n\
+        movs r3, #2\n\
+        bl DmaCommand_InitializeFill\n\
+        add r2, sp, #4\n\
+        mov sb, r2\n\
+        ldr r1, [r5, #4]\n\
+        ldr r0, [r5, #0xc]\n\
+        cmp r1, r0\n\
+        beq .L080147AC\n\
+        cmp r1, #0\n\
+        beq .L0801476C\n\
+        adds r0, r1, #0\n\
+        mov r1, sb\n\
+        ldm r1!, {r3, r4, r6}\n\
+        stm r0!, {r3, r4, r6}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L0801476C:\n\
+        ldr r0, [r5, #4]\n\
+        adds r0, #0x10\n\
+        str r0, [r5, #4]\n\
+        movs r7, #3\n\
+        lsls r7, r7, #9\n\
+        str r7, [sp, #0x38]\n\
+        movs r0, #0\n\
+        str r0, [sp, #0x3c]\n\
+        movs r1, #0x1f\n\
+        lsls r1, r1, #0xb\n\
+        str r1, [sp, #0x40]\n\
+        adds r2, r5, #0\n\
+        adds r2, #0x60\n\
+        str r2, [sp, #0x44]\n\
+        adds r3, r5, #0\n\
+        adds r3, #0xee\n\
+        str r3, [sp, #0x30]\n\
+        adds r4, r5, #0\n\
+        adds r4, #0x62\n\
+        str r4, [sp, #0x48]\n\
+        adds r6, r5, #0\n\
+        adds r6, #0xef\n\
+        str r6, [sp, #0x34]\n\
+        adds r7, r5, #0\n\
+        adds r7, #0x9c\n\
+        str r7, [sp, #0x2c]\n\
+        b .L080148A0\n\
+        .align 2, 0\n\
+        .L080147A4: .4byte 0x00001F0C\n\
+        .L080147A8: .4byte 0x05000002\n\
+        .L080147AC:\n\
+        str r1, [sp, #0x4c]\n\
+        str r4, [sp, #0x18]\n\
+        ldr r0, [r5]\n\
+        subs r0, r1, r0\n\
+        asrs r4, r0, #4\n\
+        str r4, [sp, #0x14]\n\
+        add r1, sp, #0x18\n\
+        add r0, sp, #0x14\n\
+        cmp r4, #1\n\
+        bhs .L080147C2\n\
+        adds r0, r1, #0\n\
+        .L080147C2:\n\
+        ldr r0, [r0]\n\
+        adds r0, r4, r0\n\
+        cmp r0, #0\n\
+        beq .L080147E0\n\
+        lsls r4, r0, #4\n\
+        adds r0, r4, #0\n\
+        bl malloc\n\
+        mov sl, r4\n\
+        cmp r0, #0\n\
+        bne .L080147E4\n\
+        mov r0, sl\n\
+        bl func_080D3BC0\n\
+        b .L080147E4\n\
+        .L080147E0:\n\
+        movs r0, #0\n\
+        mov sl, r0\n\
+        .L080147E4:\n\
+        adds r4, r0, #0\n\
+        str r4, [sp, #0x50]\n\
+        mov r3, r8\n\
+        ldr r2, [r3]\n\
+        adds r3, r4, #0\n\
+        movs r4, #3\n\
+        lsls r4, r4, #9\n\
+        str r4, [sp, #0x38]\n\
+        movs r6, #0\n\
+        lsls r6, r6, #0xc\n\
+        str r6, [sp, #0x3c]\n\
+        movs r7, #0x1f\n\
+        lsls r7, r7, #0xb\n\
+        str r7, [sp, #0x40]\n\
+        adds r0, r5, #0\n\
+        adds r0, #0x60\n\
+        str r0, [sp, #0x44]\n\
+        adds r1, r5, #0\n\
+        adds r1, #0xee\n\
+        str r1, [sp, #0x30]\n\
+        adds r4, r5, #0\n\
+        adds r4, #0x62\n\
+        str r4, [sp, #0x48]\n\
+        adds r6, r5, #0\n\
+        adds r6, #0xef\n\
+        str r6, [sp, #0x34]\n\
+        adds r7, r5, #0\n\
+        adds r7, #0x9c\n\
+        str r7, [sp, #0x2c]\n\
+        b .L08014834\n\
+        .L08014820:\n\
+        cmp r3, #0\n\
+        beq .L08014830\n\
+        adds r0, r3, #0\n\
+        adds r1, r2, #0\n\
+        ldm r1!, {r4, r6, r7}\n\
+        stm r0!, {r4, r6, r7}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L08014830:\n\
+        adds r2, #0x10\n\
+        adds r3, #0x10\n\
+        .L08014834:\n\
+        ldr r0, [sp, #0x4c]\n\
+        cmp r2, r0\n\
+        bne .L08014820\n\
+        adds r4, r3, #0\n\
+        ldr r0, [sp, #0x18]\n\
+        cmp r0, #1\n\
+        bne .L08014856\n\
+        cmp r4, #0\n\
+        beq .L08014852\n\
+        adds r0, r4, #0\n\
+        mov r1, sb\n\
+        ldm r1!, {r2, r3, r6}\n\
+        stm r0!, {r2, r3, r6}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L08014852:\n\
+        adds r4, #0x10\n\
+        b .L08014878\n\
+        .L08014856:\n\
+        adds r3, r0, #0\n\
+        adds r2, r4, #0\n\
+        cmp r3, #0\n\
+        beq .L08014876\n\
+        .L0801485E:\n\
+        cmp r2, #0\n\
+        beq .L0801486E\n\
+        adds r0, r2, #0\n\
+        mov r1, sb\n\
+        ldm r1!, {r4, r6, r7}\n\
+        stm r0!, {r4, r6, r7}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L0801486E:\n\
+        subs r3, #1\n\
+        adds r2, #0x10\n\
+        cmp r3, #0\n\
+        bne .L0801485E\n\
+        .L08014876:\n\
+        adds r4, r2, #0\n\
+        .L08014878:\n\
+        mov r7, r8\n\
+        ldr r2, [r7, #4]\n\
+        ldr r0, [r7]\n\
+        adds r1, r0, #0\n\
+        cmp r0, r2\n\
+        beq .L0801488A\n\
+        .L08014884:\n\
+        adds r1, #0x10\n\
+        cmp r1, r2\n\
+        bne .L08014884\n\
+        .L0801488A:\n\
+        cmp r0, #0\n\
+        beq .L08014892\n\
+        bl free\n\
+        .L08014892:\n\
+        ldr r0, [sp, #0x50]\n\
+        add r0, sl\n\
+        ldr r1, [sp, #0x50]\n\
+        mov r2, r8\n\
+        str r1, [r2]\n\
+        str r4, [r2, #4]\n\
+        str r0, [r2, #0xc]\n\
+        .L080148A0:\n\
+        ldr r1, .L080148E0 @ =0x11111111\n\
+        ldr r3, [sp, #0x38]\n\
+        movs r4, #0xf4\n\
+        lsls r4, r4, #1\n\
+        adds r2, r3, r4\n\
+        mov r8, r5\n\
+        lsls r2, r2, #5\n\
+        movs r6, #0xc0\n\
+        lsls r6, r6, #0x13\n\
+        adds r2, r2, r6\n\
+        mov r0, sp\n\
+        movs r3, #0x20\n\
+        bl DmaCommand_InitializeFill\n\
+        mov sl, sp\n\
+        ldr r1, [r5, #4]\n\
+        ldr r0, [r5, #0xc]\n\
+        cmp r1, r0\n\
+        beq .L080148E4\n\
+        cmp r1, #0\n\
+        beq .L080148D6\n\
+        adds r0, r1, #0\n\
+        mov r1, sp\n\
+        ldm r1!, {r2, r3, r7}\n\
+        stm r0!, {r2, r3, r7}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L080148D6:\n\
+        ldr r0, [r5, #4]\n\
+        adds r0, #0x10\n\
+        str r0, [r5, #4]\n\
+        b .L080149B0\n\
+        .align 2, 0\n\
+        .L080148E0: .4byte 0x11111111\n\
+        .L080148E4:\n\
+        str r1, [sp, #0x4c]\n\
+        movs r0, #1\n\
+        str r0, [sp, #0x20]\n\
+        ldr r0, [r5]\n\
+        adds r4, r1, #0\n\
+        subs r0, r4, r0\n\
+        asrs r4, r0, #4\n\
+        str r4, [sp, #0x1c]\n\
+        add r1, sp, #0x20\n\
+        add r0, sp, #0x1c\n\
+        cmp r4, #1\n\
+        bhs .L080148FE\n\
+        adds r0, r1, #0\n\
+        .L080148FE:\n\
+        ldr r0, [r0]\n\
+        adds r0, r4, r0\n\
+        cmp r0, #0\n\
+        beq .L0801491C\n\
+        lsls r4, r0, #4\n\
+        adds r0, r4, #0\n\
+        bl malloc\n\
+        mov sb, r4\n\
+        cmp r0, #0\n\
+        bne .L08014920\n\
+        mov r0, sb\n\
+        bl func_080D3BC0\n\
+        b .L08014920\n\
+        .L0801491C:\n\
+        movs r0, #0\n\
+        mov sb, r0\n\
+        .L08014920:\n\
+        adds r4, r0, #0\n\
+        str r4, [sp, #0x50]\n\
+        mov r6, r8\n\
+        ldr r2, [r6]\n\
+        adds r3, r4, #0\n\
+        ldr r7, [sp, #0x4c]\n\
+        cmp r2, r7\n\
+        beq .L0801494A\n\
+        .L08014930:\n\
+        cmp r3, #0\n\
+        beq .L08014940\n\
+        adds r0, r3, #0\n\
+        adds r1, r2, #0\n\
+        ldm r1!, {r4, r6, r7}\n\
+        stm r0!, {r4, r6, r7}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L08014940:\n\
+        adds r2, #0x10\n\
+        adds r3, #0x10\n\
+        ldr r0, [sp, #0x4c]\n\
+        cmp r2, r0\n\
+        bne .L08014930\n\
+        .L0801494A:\n\
+        adds r4, r3, #0\n\
+        ldr r0, [sp, #0x20]\n\
+        cmp r0, #1\n\
+        bne .L08014966\n\
+        cmp r4, #0\n\
+        beq .L08014962\n\
+        adds r0, r4, #0\n\
+        mov r1, sl\n\
+        ldm r1!, {r2, r3, r6}\n\
+        stm r0!, {r2, r3, r6}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L08014962:\n\
+        adds r4, #0x10\n\
+        b .L08014988\n\
+        .L08014966:\n\
+        adds r3, r0, #0\n\
+        adds r2, r4, #0\n\
+        cmp r3, #0\n\
+        beq .L08014986\n\
+        .L0801496E:\n\
+        cmp r2, #0\n\
+        beq .L0801497E\n\
+        adds r0, r2, #0\n\
+        mov r1, sl\n\
+        ldm r1!, {r4, r6, r7}\n\
+        stm r0!, {r4, r6, r7}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L0801497E:\n\
+        subs r3, #1\n\
+        adds r2, #0x10\n\
+        cmp r3, #0\n\
+        bne .L0801496E\n\
+        .L08014986:\n\
+        adds r4, r2, #0\n\
+        .L08014988:\n\
+        mov r7, r8\n\
+        ldr r2, [r7, #4]\n\
+        ldr r0, [r7]\n\
+        adds r1, r0, #0\n\
+        cmp r0, r2\n\
+        beq .L0801499A\n\
+        .L08014994:\n\
+        adds r1, #0x10\n\
+        cmp r1, r2\n\
+        bne .L08014994\n\
+        .L0801499A:\n\
+        cmp r0, #0\n\
+        beq .L080149A2\n\
+        bl free\n\
+        .L080149A2:\n\
+        ldr r0, [sp, #0x50]\n\
+        add r0, sb\n\
+        ldr r1, [sp, #0x50]\n\
+        mov r2, r8\n\
+        str r1, [r2]\n\
+        str r4, [r2, #4]\n\
+        str r0, [r2, #0xc]\n\
+        .L080149B0:\n\
+        movs r3, #0xf0\n\
+        lsls r3, r3, #8\n\
+        adds r0, r3, #0\n\
+        ldr r1, [sp, #0x3c]\n\
+        ands r1, r0\n\
+        movs r4, #0xf4\n\
+        lsls r4, r4, #1\n\
+        orrs r1, r4\n\
+        lsls r0, r1, #0x10\n\
+        orrs r1, r0\n\
+        ldr r6, [sp, #0x40]\n\
+        movs r7, #0xc0\n\
+        lsls r7, r7, #0x13\n\
+        adds r2, r6, r7\n\
+        mov r0, sp\n\
+        movs r3, #0xa0\n\
+        lsls r3, r3, #3\n\
+        bl DmaCommand_InitializeFill\n\
+        mov sb, sp\n\
+        ldr r1, [r5, #4]\n\
+        ldr r0, [r5, #0xc]\n\
+        cmp r1, r0\n\
+        beq .L080149F8\n\
+        cmp r1, #0\n\
+        beq .L080149F0\n\
+        adds r0, r1, #0\n\
+        mov r1, sp\n\
+        ldm r1!, {r2, r3, r4}\n\
+        stm r0!, {r2, r3, r4}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L080149F0:\n\
+        ldr r0, [r5, #4]\n\
+        adds r0, #0x10\n\
+        str r0, [r5, #4]\n\
+        b .L08014AB8\n\
+        .L080149F8:\n\
+        mov sl, r1\n\
+        movs r0, #1\n\
+        str r0, [sp, #0x28]\n\
+        ldr r0, [r5]\n\
+        subs r0, r1, r0\n\
+        asrs r4, r0, #4\n\
+        str r4, [sp, #0x24]\n\
+        add r1, sp, #0x28\n\
+        add r0, sp, #0x24\n\
+        cmp r4, #1\n\
+        bhs .L08014A10\n\
+        adds r0, r1, #0\n\
+        .L08014A10:\n\
+        ldr r0, [r0]\n\
+        adds r0, r4, r0\n\
+        cmp r0, #0\n\
+        beq .L08014A2E\n\
+        lsls r4, r0, #4\n\
+        adds r0, r4, #0\n\
+        bl malloc\n\
+        mov r8, r4\n\
+        cmp r0, #0\n\
+        bne .L08014A32\n\
+        mov r0, r8\n\
+        bl func_080D3BC0\n\
+        b .L08014A32\n\
+        .L08014A2E:\n\
+        movs r0, #0\n\
+        mov r8, r0\n\
+        .L08014A32:\n\
+        adds r4, r0, #0\n\
+        str r4, [sp, #0x50]\n\
+        ldr r2, [r5]\n\
+        adds r3, r4, #0\n\
+        cmp r2, sl\n\
+        beq .L08014A56\n\
+        .L08014A3E:\n\
+        cmp r3, #0\n\
+        beq .L08014A4E\n\
+        adds r0, r3, #0\n\
+        adds r1, r2, #0\n\
+        ldm r1!, {r4, r6, r7}\n\
+        stm r0!, {r4, r6, r7}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L08014A4E:\n\
+        adds r2, #0x10\n\
+        adds r3, #0x10\n\
+        cmp r2, sl\n\
+        bne .L08014A3E\n\
+        .L08014A56:\n\
+        adds r4, r3, #0\n\
+        ldr r0, [sp, #0x28]\n\
+        cmp r0, #1\n\
+        bne .L08014A72\n\
+        cmp r4, #0\n\
+        beq .L08014A6E\n\
+        adds r0, r4, #0\n\
+        mov r1, sb\n\
+        ldm r1!, {r2, r6, r7}\n\
+        stm r0!, {r2, r6, r7}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L08014A6E:\n\
+        adds r4, #0x10\n\
+        b .L08014A94\n\
+        .L08014A72:\n\
+        adds r3, r0, #0\n\
+        adds r2, r4, #0\n\
+        cmp r3, #0\n\
+        beq .L08014A92\n\
+        .L08014A7A:\n\
+        cmp r2, #0\n\
+        beq .L08014A8A\n\
+        adds r0, r2, #0\n\
+        mov r1, sb\n\
+        ldm r1!, {r4, r6, r7}\n\
+        stm r0!, {r4, r6, r7}\n\
+        ldr r1, [r1]\n\
+        str r1, [r0]\n\
+        .L08014A8A:\n\
+        subs r3, #1\n\
+        adds r2, #0x10\n\
+        cmp r3, #0\n\
+        bne .L08014A7A\n\
+        .L08014A92:\n\
+        adds r4, r2, #0\n\
+        .L08014A94:\n\
+        ldr r2, [r5, #4]\n\
+        ldr r0, [r5]\n\
+        adds r1, r0, #0\n\
+        cmp r0, r2\n\
+        beq .L08014AA4\n\
+        .L08014A9E:\n\
+        adds r1, #0x10\n\
+        cmp r1, r2\n\
+        bne .L08014A9E\n\
+        .L08014AA4:\n\
+        cmp r0, #0\n\
+        beq .L08014AAC\n\
+        bl free\n\
+        .L08014AAC:\n\
+        ldr r0, [sp, #0x50]\n\
+        add r0, r8\n\
+        ldr r1, [sp, #0x50]\n\
+        str r1, [r5]\n\
+        str r4, [r5, #4]\n\
+        str r0, [r5, #0xc]\n\
+        .L08014AB8:\n\
+        mov r1, sp\n\
+        ldr r2, .L08014AF0 @ =0x00003E41\n\
+        adds r0, r2, #0\n\
+        strh r0, [r1]\n\
+        ldr r3, [sp, #0x44]\n\
+        strh r0, [r3]\n\
+        movs r2, #0\n\
+        movs r0, #0x10\n\
+        ldr r4, [sp, #0x30]\n\
+        strb r0, [r4]\n\
+        ldr r0, .L08014AF4 @ =0x00001010\n\
+        strh r0, [r1]\n\
+        ldr r6, [sp, #0x48]\n\
+        strh r0, [r6]\n\
+        ldr r7, [sp, #0x34]\n\
+        strb r2, [r7]\n\
+        movs r0, #0x1a\n\
+        ldr r1, [sp, #0x2c]\n\
+        str r0, [r1]\n\
+        add sp, #0x54\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L08014AF0: .4byte 0x00003E41\n\
+        .L08014AF4: .4byte 0x00001010");
+}
+
+#endif
+
 // 0x0801531C
 #if defined(NONMATCHING) && NONMATCHING != 0
 
