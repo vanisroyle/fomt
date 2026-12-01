@@ -930,7 +930,561 @@ struct GameStateFrameTaskDispatch
 EC GameStateFrameTaskDispatch & VBlankDispatcher_GetTasks(void * dispatcher);
 EC void VBlankDispatcher_Wait(void * dispatcher);
 
-// 0x08011CD8
+// 0x08011934
+struct GameStateLivestockSaveView
+{
+    STRUCT_PAD(0x0, 0x14);
+    Farm farm;
+};
+
+struct GameStateLivestockOwnerView
+{
+    STRUCT_PAD(0x0, 0x8C);
+    GameStateLivestockSaveView * saveData;
+};
+
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+extern char const gUnk_080F0654[];
+extern char const gUnk_080F0658[];
+
+inline void GameStateAppendBounded(char * buffer, char const * text, u8 terminator)
+{
+    char * dest = buffer + strlen(buffer);
+    u32 room = 0x383 - strlen(buffer);
+    if (room != 0)
+    {
+        u32 length = strlen(text);
+        if (length > room)
+            length = room;
+        memcpy(dest, text, length);
+        dest[length] = terminator;
+    }
+}
+
+EC void SECTION(".text.game_state_08011934") GameState_AppendLivestockStateNames(
+    GameStateLivestockOwnerView * self, u32 state, char * buffer)
+{
+    char lineBreak[3];
+    memcpy(lineBreak, gUnk_080F0654, sizeof(lineBreak));
+    char tail[2];
+    memcpy(tail, gUnk_080F0658, sizeof(tail));
+    u8 first = 1;
+    u32 count = 0;
+
+    u32 capacity = self->saveData->farm.coop.GetCapacity();
+    for (u32 i = 0; i < capacity; i++)
+    {
+        Chicken const * animal = self->saveData->farm.coop.GetChicken(i);
+        if (animal == nullptr || GetLivestockStatus(animal) != state)
+            continue;
+        if (first)
+            first = 0;
+        else
+            GameStateAppendBounded(buffer, gUnk_080F0654, first);
+        GameStateAppendBounded(buffer, animal->GetName(), '\0');
+        if (++count > 2)
+        {
+            GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+            count = 0;
+        }
+    }
+
+    capacity = self->saveData->farm.barn.GetCapacity();
+    for (u32 i = 0; i < capacity; i++)
+    {
+        Cow const * animal = self->saveData->farm.barn.GetCow(i);
+        if (animal == nullptr || GetLivestockStatus(animal) != state)
+            continue;
+        if (first)
+            first = 0;
+        else
+            GameStateAppendBounded(buffer, gUnk_080F0654, first);
+        GameStateAppendBounded(buffer, animal->GetName(), '\0');
+        if (++count > 2)
+        {
+            GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+            count = 0;
+        }
+    }
+
+    for (u32 i = 0; i < capacity; i++)
+    {
+        Sheep const * animal = self->saveData->farm.barn.GetSheep(i);
+        if (animal == nullptr || GetLivestockStatus(animal) != state)
+            continue;
+        if (first)
+            first = 0;
+        else
+            GameStateAppendBounded(buffer, gUnk_080F0654, first);
+        GameStateAppendBounded(buffer, animal->GetName(), '\0');
+        if (++count > 2)
+        {
+            GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+            count = 0;
+        }
+    }
+
+    if (count != 0)
+        GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_08011934") GameState_AppendLivestockStateNames(
+    GameStateLivestockOwnerView * self, u32 state, char * buffer)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        sub sp, #0x2c\n\
+        str r0, [sp, #8]\n\
+        str r1, [sp, #0xc]\n\
+        mov sb, r2\n\
+        ldr r1, .L080119AC @ =gUnk_080F0654\n\
+        mov r0, sp\n\
+        movs r2, #3\n\
+        bl memcpy\n\
+        add r0, sp, #4\n\
+        ldr r1, .L080119B0 @ =gUnk_080F0658\n\
+        movs r2, #2\n\
+        bl memcpy\n\
+        movs r0, #1\n\
+        str r0, [sp, #0x10]\n\
+        movs r1, #0\n\
+        mov sl, r1\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #0x8c\n\
+        ldr r0, [r0]\n\
+        movs r2, #0x82\n\
+        lsls r2, r2, #3\n\
+        adds r0, r0, r2\n\
+        bl GetCapacity__C4Coop\n\
+        str r0, [sp, #0x14]\n\
+        movs r0, #0\n\
+        str r0, [sp, #0x18]\n\
+        ldr r1, [sp, #0x14]\n\
+        cmp sl, r1\n\
+        bhs .L08011A70\n\
+        .L0801197E:\n\
+        ldr r0, [sp, #8]\n\
+        adds r0, #0x8c\n\
+        ldr r0, [r0]\n\
+        movs r2, #0x82\n\
+        lsls r2, r2, #3\n\
+        adds r0, r0, r2\n\
+        ldr r1, [sp, #0x18]\n\
+        bl GetChicken__4CoopUi\n\
+        adds r7, r0, #0\n\
+        cmp r7, #0\n\
+        beq .L08011A64\n\
+        bl method_0809B514__C9Livestock\n\
+        ldr r1, [sp, #0xc]\n\
+        cmp r0, r1\n\
+        bne .L08011A64\n\
+        ldr r2, [sp, #0x10]\n\
+        cmp r2, #0\n\
+        beq .L080119B4\n\
+        movs r0, #0\n\
+        str r0, [sp, #0x10]\n\
+        b .L080119EA\n\
+        .align 2, 0\n\
+        .L080119AC: .4byte gUnk_080F0654\n\
+        .L080119B0: .4byte gUnk_080F0658\n\
+        .L080119B4:\n\
+        ldr r1, .L08011ABC @ =gUnk_080F0654\n\
+        mov r8, r1\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r2, sb\n\
+        adds r6, r2, r0\n\
+        ldr r1, .L08011AC0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080119EA\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080119D8\n\
+        adds r4, r5, #0\n\
+        .L080119D8:\n\
+        adds r0, r6, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r0, r6, r4\n\
+        mov r2, sp\n\
+        ldrb r2, [r2, #0x10]\n\
+        strb r2, [r0]\n\
+        .L080119EA:\n\
+        adds r0, r7, #0\n\
+        bl GetName__C6Animal\n\
+        adds r7, r0, #0\n\
+        adds r4, r7, #0\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r1, sb\n\
+        adds r6, r1, r0\n\
+        ldr r2, .L08011AC0 @ =0x00000383\n\
+        subs r5, r2, r0\n\
+        cmp r5, #0\n\
+        beq .L08011A24\n\
+        adds r0, r4, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011A14\n\
+        adds r4, r5, #0\n\
+        .L08011A14:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08011A24:\n\
+        movs r0, #1\n\
+        add sl, r0\n\
+        mov r1, sl\n\
+        cmp r1, #2\n\
+        bls .L08011A64\n\
+        ldr r7, .L08011AC4 @ =gUnk_080F0658\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r2, sb\n\
+        adds r6, r2, r0\n\
+        ldr r1, .L08011AC0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08011A60\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011A50\n\
+        adds r4, r5, #0\n\
+        .L08011A50:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08011A60:\n\
+        movs r2, #0\n\
+        mov sl, r2\n\
+        .L08011A64:\n\
+        ldr r0, [sp, #0x18]\n\
+        adds r0, #1\n\
+        str r0, [sp, #0x18]\n\
+        ldr r1, [sp, #0x14]\n\
+        cmp r0, r1\n\
+        blo .L0801197E\n\
+        .L08011A70:\n\
+        ldr r4, [sp, #8]\n\
+        adds r4, #0x8c\n\
+        ldr r0, [r4]\n\
+        movs r2, #0xbe\n\
+        lsls r2, r2, #3\n\
+        adds r0, r0, r2\n\
+        bl GetCapacity__C4Barn\n\
+        str r0, [sp, #0x1c]\n\
+        movs r0, #0\n\
+        str r0, [sp, #0x20]\n\
+        str r4, [sp, #0x28]\n\
+        ldr r1, [sp, #0x1c]\n\
+        cmp r0, r1\n\
+        bhs .L08011B84\n\
+        .L08011A8E:\n\
+        ldr r2, [sp, #0x28]\n\
+        ldr r0, [r2]\n\
+        movs r1, #0xbe\n\
+        lsls r1, r1, #3\n\
+        adds r0, r0, r1\n\
+        ldr r1, [sp, #0x20]\n\
+        bl GetCow__4BarnUi\n\
+        adds r7, r0, #0\n\
+        cmp r7, #0\n\
+        beq .L08011B78\n\
+        bl method_0809B514__C9Livestock\n\
+        ldr r2, [sp, #0xc]\n\
+        cmp r0, r2\n\
+        bne .L08011B78\n\
+        ldr r0, [sp, #0x10]\n\
+        cmp r0, #0\n\
+        beq .L08011AC8\n\
+        movs r1, #0\n\
+        str r1, [sp, #0x10]\n\
+        b .L08011AFE\n\
+        .align 2, 0\n\
+        .L08011ABC: .4byte gUnk_080F0654\n\
+        .L08011AC0: .4byte 0x00000383\n\
+        .L08011AC4: .4byte gUnk_080F0658\n\
+        .L08011AC8:\n\
+        ldr r2, .L08011BBC @ =gUnk_080F0654\n\
+        mov r8, r2\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r1, sb\n\
+        adds r6, r1, r0\n\
+        ldr r2, .L08011BC0 @ =0x00000383\n\
+        subs r5, r2, r0\n\
+        cmp r5, #0\n\
+        beq .L08011AFE\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011AEC\n\
+        adds r4, r5, #0\n\
+        .L08011AEC:\n\
+        adds r0, r6, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r0, r6, r4\n\
+        mov r1, sp\n\
+        ldrb r1, [r1, #0x10]\n\
+        strb r1, [r0]\n\
+        .L08011AFE:\n\
+        adds r0, r7, #0\n\
+        bl GetName__C6Animal\n\
+        mov r8, r0\n\
+        mov r6, r8\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r2, sb\n\
+        adds r7, r2, r0\n\
+        ldr r1, .L08011BC0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08011B38\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011B28\n\
+        adds r4, r5, #0\n\
+        .L08011B28:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08011B38:\n\
+        movs r2, #1\n\
+        add sl, r2\n\
+        mov r0, sl\n\
+        cmp r0, #2\n\
+        bls .L08011B78\n\
+        ldr r7, .L08011BC4 @ =gUnk_080F0658\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r1, sb\n\
+        adds r6, r1, r0\n\
+        ldr r2, .L08011BC0 @ =0x00000383\n\
+        subs r5, r2, r0\n\
+        cmp r5, #0\n\
+        beq .L08011B74\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011B64\n\
+        adds r4, r5, #0\n\
+        .L08011B64:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08011B74:\n\
+        movs r0, #0\n\
+        mov sl, r0\n\
+        .L08011B78:\n\
+        ldr r1, [sp, #0x20]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x20]\n\
+        ldr r2, [sp, #0x1c]\n\
+        cmp r1, r2\n\
+        blo .L08011A8E\n\
+        .L08011B84:\n\
+        movs r0, #0\n\
+        str r0, [sp, #0x24]\n\
+        ldr r1, [sp, #0x1c]\n\
+        cmp r0, r1\n\
+        bhs .L08011C84\n\
+        .L08011B8E:\n\
+        ldr r2, [sp, #0x28]\n\
+        ldr r0, [r2]\n\
+        movs r1, #0xbe\n\
+        lsls r1, r1, #3\n\
+        adds r0, r0, r1\n\
+        ldr r1, [sp, #0x24]\n\
+        bl GetSheep__4BarnUi\n\
+        adds r7, r0, #0\n\
+        cmp r7, #0\n\
+        beq .L08011C78\n\
+        bl method_0809B514__C9Livestock\n\
+        ldr r2, [sp, #0xc]\n\
+        cmp r0, r2\n\
+        bne .L08011C78\n\
+        ldr r0, [sp, #0x10]\n\
+        cmp r0, #0\n\
+        beq .L08011BC8\n\
+        movs r1, #0\n\
+        str r1, [sp, #0x10]\n\
+        b .L08011BFE\n\
+        .align 2, 0\n\
+        .L08011BBC: .4byte gUnk_080F0654\n\
+        .L08011BC0: .4byte 0x00000383\n\
+        .L08011BC4: .4byte gUnk_080F0658\n\
+        .L08011BC8:\n\
+        ldr r2, .L08011CCC @ =gUnk_080F0654\n\
+        mov r8, r2\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r1, sb\n\
+        adds r6, r1, r0\n\
+        ldr r2, .L08011CD0 @ =0x00000383\n\
+        subs r5, r2, r0\n\
+        cmp r5, #0\n\
+        beq .L08011BFE\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011BEC\n\
+        adds r4, r5, #0\n\
+        .L08011BEC:\n\
+        adds r0, r6, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r0, r6, r4\n\
+        mov r1, sp\n\
+        ldrb r1, [r1, #0x10]\n\
+        strb r1, [r0]\n\
+        .L08011BFE:\n\
+        adds r0, r7, #0\n\
+        bl GetName__C6Animal\n\
+        mov r8, r0\n\
+        mov r6, r8\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r2, sb\n\
+        adds r7, r2, r0\n\
+        ldr r1, .L08011CD0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08011C38\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011C28\n\
+        adds r4, r5, #0\n\
+        .L08011C28:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08011C38:\n\
+        movs r2, #1\n\
+        add sl, r2\n\
+        mov r0, sl\n\
+        cmp r0, #2\n\
+        bls .L08011C78\n\
+        ldr r7, .L08011CD4 @ =gUnk_080F0658\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r1, sb\n\
+        adds r6, r1, r0\n\
+        ldr r2, .L08011CD0 @ =0x00000383\n\
+        subs r5, r2, r0\n\
+        cmp r5, #0\n\
+        beq .L08011C74\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011C64\n\
+        adds r4, r5, #0\n\
+        .L08011C64:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08011C74:\n\
+        movs r0, #0\n\
+        mov sl, r0\n\
+        .L08011C78:\n\
+        ldr r1, [sp, #0x24]\n\
+        adds r1, #1\n\
+        str r1, [sp, #0x24]\n\
+        ldr r2, [sp, #0x1c]\n\
+        cmp r1, r2\n\
+        blo .L08011B8E\n\
+        .L08011C84:\n\
+        mov r0, sl\n\
+        cmp r0, #0\n\
+        beq .L08011CBC\n\
+        ldr r7, .L08011CD4 @ =gUnk_080F0658\n\
+        mov r0, sb\n\
+        bl strlen\n\
+        mov r1, sb\n\
+        adds r6, r1, r0\n\
+        ldr r1, .L08011CD0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08011CBC\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08011CAC\n\
+        adds r4, r5, #0\n\
+        .L08011CAC:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08011CBC:\n\
+        add sp, #0x2c\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L08011CCC: .4byte gUnk_080F0654\n\
+        .L08011CD0: .4byte 0x00000383\n\
+        .L08011CD4: .4byte gUnk_080F0658");
+}
+
+#endif
+
 EC void SECTION(".text.game_state_08011CD8") GameState_RunVBlankFrameTasks(GameStateRuntime & runtime, void * oamBuffer)
 {
     u8 * hardware = reinterpret_cast<u8 *>(&runtime);
