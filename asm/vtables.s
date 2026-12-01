@@ -447,10 +447,10 @@ vtable_unk_080E5EC4: @ game object
 	.word GameStateRemoveEntitySlot
 	.word GameStateGetEntitySlot
 	.word GameStateGetConstEntitySlot
-	.word 0x0801B5C1
+	.word GameStateCallback_0801B5C0
 	.word GameStateClearSpriteCacheEntry
 	.word GameStateGetCachedSpriteSlot
-	.word 0x0801B9E9
+	.word GameStateCallback_0801B9E8
 	.word GameStateGetMapEffect
 	.word GameStateGetSpriteArchive2
 	.word GameStateGetSpriteArchive3
@@ -478,20 +478,20 @@ vtable_unk_080E5EC4: @ game object
 	.word GameStateRefreshMapDaylight
 	.word GameStateAdvanceClockToTime
 	.word GameStateHoeFarmPlot
-	.word 0x0801CA1D
-	.word 0x0801C49D
-	.word 0x0801CAD9
-	.word 0x0801CEFD
-	.word 0x0801D23D
-	.word 0x0801D3FD
-	.word 0x0801D4E1
-	.word 0x0801D5BD
-	.word 0x0801D7B1
+	.word GameStateCallback_0801CA1C
+	.word GameStateCallback_0801C49C
+	.word GameStateCallback_0801CAD8
+	.word GameStateCallback_0801CEFC
+	.word GameStateCallback_0801D23C
+	.word GameStateCallback_0801D3FC
+	.word GameStateCallback_0801D4E0
+	.word GameStateCallback_0801D5BC
+	.word GameStateCallback_0801D7B0
 	.word GameStateCheckFarmPlotPlacement
-	.word 0x0801CBB1
-	.word 0x0801CFB9
+	.word GameStateCallback_0801CBB0
+	.word GameStateCallback_0801CFB8
 	.word GameStateNoOpMapAction
-	.word 0x0801C3E1
+	.word GameStateCallback_0801C3E0
 	.word GameStateApplyMapTilePatchAtRow20
 	.word GameStateApplyMapTilePatchAtRow23
 	.word GameStateQueueMapEvent1D
@@ -506,19 +506,19 @@ vtable_unk_080E5EC4: @ game object
 	.word GameStateDisableEntities
 	.word GameStateLookupEntitySlot
 	.word GameStateLookupConstEntitySlot
-	.word 0x0801B499
-	.word 0x0801E085
+	.word GameStateCallback_0801B498
+	.word GameStateCallback_0801E084
 	.word GameStateRequestDayUpdate
 	.word GameStateQueueScriptEvent
 	.word GameStateGetPlayerData
-	.word 0x0801D9BD
+	.word GameStateCallback_0801D9BC
 	.word GameStateGetAudioList
-	.word 0x0801F519
+	.word GameStateCallback_0801F518
 	.word GameStateSetVaseArticle
 	.word GameStateDisplayDroppedItem
 	.word GameStateShipProduct
-	.word 0x0801C551
-	.word 0x0801C69D
+	.word GameStateCallback_0801C550
+	.word GameStateCallback_0801C69C
 
 	.global vtable_unk_080E602C
 vtable_unk_080E602C:
@@ -541,97 +541,194 @@ vtable_unk_080E61A0:
 
 	.global vtable_unk_080E6284
 vtable_unk_080E6284:
-	.incbin "baserom.gba", 0xE6284, 0xC
+	.incbin "baserom.gba", 0xE6284, 0x8
+	.4byte EntityCallback_080238F4
 	.4byte AEntity_GetStandardCollisionBox
 	.4byte vfunc_10__7AEntity
 	.4byte vfunc_14__7AEntity
-	.incbin "baserom.gba", 0xE629C, 0x4
+	.4byte EntityCallback_0802398C
 	.4byte vfunc_1C__7AEntityUi
 	.4byte vfunc_20__7AEntity
 	.4byte vfunc_24__7AEntity
 	.4byte vfunc_28__C7AEntity
 	.4byte AdvanceSideEntitySlide
-	.incbin "baserom.gba", 0xE62B4, 0x4
+	.4byte EntityCallback_080244EC
 	.4byte SideEntityNeverBlocks
 	.4byte SideActorIdleNoOp
-	.incbin "baserom.gba", 0xE62C0, 0x50
+	.4byte EntityCallback_080240D0
+	.4byte EntityCallback_080241AC
+	.4byte EntityCallback_080241F8
+	.4byte EntityCallback_080202D0
+	.4byte EntityCallback_080241FC
+	.4byte EntityCallback_08024224
+	.4byte EntityCallback_080202DC
+	.4byte EntityCallback_08024234
+	.4byte EntityCallback_08024240
+	.4byte EntityCallback_0802424C
+	.4byte EntityCallback_0802427C
+	.4byte EntityCallback_080202F0
+	.4byte EntityCallback_0802430C
+	.4byte EntityCallback_08024318
+	.4byte EntityCallback_080202FC
+	.4byte EntityCallback_08024378
+	.4byte EntityCallback_080243B8
+	.4byte EntityCallback_080243DC
+	.4byte EntityCallback_08024468
+	.4byte EntityCallback_08023948
 
 	.global vtable_unk_080E6310
 vtable_unk_080E6310:
-	.incbin "baserom.gba", 0xE6310, 0xC
+	.incbin "baserom.gba", 0xE6310, 0x8
+	.4byte EntityCallback_08022C60
 	.4byte AEntity_GetStandardCollisionBox
 	.4byte vfunc_10__7AEntity
 	.4byte vfunc_14__7AEntity
-	.incbin "baserom.gba", 0xE6328, 0x4
+	.4byte EntityCallback_08022CF8
 	.4byte vfunc_1C__7AEntityUi
 	.4byte vfunc_20__7AEntity
 	.4byte vfunc_24__7AEntity
 	.4byte vfunc_28__C7AEntity
 	.4byte AdvanceSideEntitySlide
-	.incbin "baserom.gba", 0xE6340, 0x4
+	.4byte EntityCallback_08023820
 	.4byte SideEntityNeverBlocks
 	.4byte SideActorIdleNoOp
-	.incbin "baserom.gba", 0xE634C, 0x50
+	.4byte EntityCallback_08023414
+	.4byte EntityCallback_080234F8
+	.4byte EntityCallback_08023544
+	.4byte EntityCallback_08023548
+	.4byte EntityCallback_080202D4
+	.4byte EntityCallback_08023570
+	.4byte EntityCallback_08023580
+	.4byte EntityCallback_080202E0
+	.4byte EntityCallback_0802358C
+	.4byte EntityCallback_08023598
+	.4byte EntityCallback_080235C8
+	.4byte EntityCallback_08023658
+	.4byte EntityCallback_080202F4
+	.4byte EntityCallback_08023664
+	.4byte EntityCallback_080236C4
+	.4byte EntityCallback_08020300
+	.4byte EntityCallback_080236E4
+	.4byte EntityCallback_08023708
+	.4byte EntityCallback_08023794
+	.4byte EntityCallback_08022CB4
 
 	.global vtable_unk_080E639C
 vtable_unk_080E639C:
-	.incbin "baserom.gba", 0xE639C, 0x10
+	.incbin "baserom.gba", 0xE639C, 0x8
+	.4byte EntityCallback_080223F0
+	.4byte EntityCallback_08022B38
 	.4byte vfunc_10__7AEntity
 	.4byte vfunc_14__7AEntity
-	.incbin "baserom.gba", 0xE63B4, 0x4
+	.4byte EntityCallback_08022488
 	.4byte vfunc_1C__7AEntityUi
 	.4byte vfunc_20__7AEntity
 	.4byte vfunc_24__7AEntity
 	.4byte vfunc_28__C7AEntity
-	.incbin "baserom.gba", 0xE63C8, 0x8
+	.4byte EntityCallback_080224BC
+	.4byte EntityCallback_08022B70
 	.4byte SideEntityNeverBlocks
 	.4byte SideActorIdleNoOp
 	.4byte func_080202C4
 	.4byte func_080202C8
-	.incbin "baserom.gba", 0xE63E0, 0x48
+	.4byte EntityCallback_080229B8
+	.4byte EntityCallback_080202D0
+	.4byte EntityCallback_080202D4
+	.4byte EntityCallback_080202D8
+	.4byte EntityCallback_080202DC
+	.4byte EntityCallback_080202E0
+	.4byte EntityCallback_080229BC
+	.4byte EntityCallback_080229C8
+	.4byte EntityCallback_080229F8
+	.4byte EntityCallback_080202F0
+	.4byte EntityCallback_080202F4
+	.4byte EntityCallback_080202F8
+	.4byte EntityCallback_080202FC
+	.4byte EntityCallback_08020300
+	.4byte EntityCallback_08022A88
+	.4byte EntityCallback_08022AAC
+	.4byte EntityCallback_0802030C
+	.4byte EntityCallback_08022444
 
 	.global vtable_unk_080E6428
 vtable_unk_080E6428:
-	.incbin "baserom.gba", 0xE6428, 0xC
+	.incbin "baserom.gba", 0xE6428, 0x8
+	.4byte EntityCallback_0802173C
 	.4byte AEntity_GetStandardCollisionBox
 	.4byte vfunc_10__7AEntity
 	.4byte vfunc_14__7AEntity
-	.incbin "baserom.gba", 0xE6440, 0x4
+	.4byte EntityCallback_080217EC
 	.4byte vfunc_1C__7AEntityUi
 	.4byte vfunc_20__7AEntity
 	.4byte vfunc_24__7AEntity
 	.4byte vfunc_28__C7AEntity
-	.incbin "baserom.gba", 0xE6454, 0x8
+	.4byte EntityCallback_08021EA8
+	.4byte EntityCallback_08022348
 	.4byte SideEntityNeverBlocks
 	.4byte SideActorIdleNoOp
 	.4byte func_080202C4
-	.incbin "baserom.gba", 0xE6468, 0x4C
+	.4byte EntityCallback_08022100
+	.4byte EntityCallback_080202CC
+	.4byte EntityCallback_080202D0
+	.4byte EntityCallback_080202D4
+	.4byte EntityCallback_08022154
+	.4byte EntityCallback_080202DC
+	.4byte EntityCallback_080202E0
+	.4byte EntityCallback_080202E4
+	.4byte EntityCallback_080202E8
+	.4byte EntityCallback_080202EC
+	.4byte EntityCallback_080202F0
+	.4byte EntityCallback_080202F4
+	.4byte EntityCallback_08022164
+	.4byte EntityCallback_080202FC
+	.4byte EntityCallback_08020300
+	.4byte EntityCallback_08020304
+	.4byte EntityCallback_08020308
+	.4byte EntityCallback_0802219C
+	.4byte EntityCallback_080217A8
 
 	.global vtable_unk_080E64B4
 vtable_unk_080E64B4:
 	.incbin "baserom.gba", 0xE64B4, 0x8
 	.4byte DestroyTwoLayerReactionSprite
 	.4byte UpdateSideActorAnimationLayers
-	.incbin "baserom.gba", 0xE64C4, 0x4
+	.4byte EntityCallback_080222F4
 
 	.global vtable_unk_080E64C8
 vtable_unk_080E64C8:
-	.incbin "baserom.gba", 0xE64C8, 0xC
+	.incbin "baserom.gba", 0xE64C8, 0x8
+	.4byte EntityCallback_080203A4
 	.4byte DogEntity_GetCollisionBox
 	.4byte vfunc_10__7AEntity
 	.4byte vfunc_14__7AEntity
-	.incbin "baserom.gba", 0xE64E0, 0x4
+	.4byte EntityCallback_08020474
 	.4byte vfunc_1C__7AEntityUi
 	.4byte vfunc_20__7AEntity
 	.4byte vfunc_24__7AEntity
 	.4byte vfunc_28__C7AEntity
-	.incbin "baserom.gba", 0xE64F4, 0x8
+	.4byte EntityCallback_080204A8
+	.4byte DogEntity_CreateSpriteLayers
 	.4byte SideEntityNeverBlocks
 	.4byte SideActorIdleNoOp
 	.4byte func_080202C4
 	.4byte func_080202C8
 	.4byte DogEntity_IsBehaviorOverrideInactive
-	.incbin "baserom.gba", 0xE6510, 0x40
+	.4byte EntityCallback_080202D0
+	.4byte EntityCallback_080202D4
+	.4byte EntityCallback_080202D8
+	.4byte EntityCallback_080202DC
+	.4byte EntityCallback_080202E0
+	.4byte EntityCallback_080202E4
+	.4byte EntityCallback_080202E8
+	.4byte EntityCallback_080213B0
+	.4byte EntityCallback_080202F0
+	.4byte EntityCallback_080202F4
+	.4byte EntityCallback_080202F8
+	.4byte EntityCallback_080202FC
+	.4byte EntityCallback_08020300
+	.4byte EntityCallback_08020304
+	.4byte EntityCallback_08020308
+	.4byte EntityCallback_0802030C
 	.4byte DogEntity_ResetBehavior
 
 	.global __vt_15Entity_080E6554
@@ -641,7 +738,7 @@ __vt_15Entity_080E6554:
 	.4byte AEntity_GetStandardCollisionBox
 	.4byte vfunc_10__7AEntity
 	.4byte vfunc_14__7AEntity
-	.incbin "baserom.gba", 0xE656C, 0x4
+	.4byte EntityCallback_0802459C
 	.4byte vfunc_1C__7AEntityUi
 	.4byte vfunc_20__7AEntity
 	.4byte vfunc_24__7AEntity
@@ -652,7 +749,24 @@ __vt_15Entity_080E6554:
 	.4byte SideActorIdleNoOp
 	.4byte func_080202C4
 	.4byte func_080202C8
-	.incbin "baserom.gba", 0xE6598, 0x48
+	.4byte EntityCallback_080202CC
+	.4byte EntityCallback_080202D0
+	.4byte EntityCallback_080202D4
+	.4byte EntityCallback_080202D8
+	.4byte EntityCallback_080202DC
+	.4byte EntityCallback_080202E0
+	.4byte EntityCallback_080202E4
+	.4byte EntityCallback_080202E8
+	.4byte EntityCallback_080202EC
+	.4byte EntityCallback_080202F0
+	.4byte EntityCallback_080202F4
+	.4byte EntityCallback_080202F8
+	.4byte EntityCallback_080202FC
+	.4byte EntityCallback_08020300
+	.4byte EntityCallback_08020304
+	.4byte EntityCallback_08020308
+	.4byte EntityCallback_0802030C
+	.incbin "baserom.gba", 0xE65DC, 0x4
 
 	.global vtable_unk_080E65E0
 vtable_unk_080E65E0:
@@ -740,7 +854,7 @@ vtable_unk_080E6708:
 	.incbin "baserom.gba", 0xE6708, 0x8
 	.4byte DestroyReactionSpriteWithAttachedLayers
 	.4byte TickFarmerEffectGraphics
-	.incbin "baserom.gba", 0xE6718, 0x4
+	.4byte DrawFarmerEffectGraphics
 
 	.global vtable_unk_080E671C
 vtable_unk_080E671C:
@@ -1734,11 +1848,22 @@ vtable_unk_080E74DC:
 	.4byte func_080202C4
 	.4byte func_080202C8
 	.4byte IsNpcActivityNotFour
-	.incbin "baserom.gba", 0xE7524, 0x1C
+	.4byte EntityCallback_080202D0
+	.4byte EntityCallback_080202D4
+	.4byte EntityCallback_080202D8
+	.4byte EntityCallback_080202DC
+	.4byte EntityCallback_080202E0
+	.4byte EntityCallback_080202E4
+	.4byte EntityCallback_080202E8
 	.4byte StartNpcPauseActivity
-	.incbin "baserom.gba", 0xE7544, 0x18
+	.4byte EntityCallback_080202F0
+	.4byte EntityCallback_080202F4
+	.4byte EntityCallback_080202F8
+	.4byte EntityCallback_080202FC
+	.4byte EntityCallback_08020300
+	.4byte EntityCallback_08020304
 	.4byte StartNpcAlternatePauseActivity
-	.incbin "baserom.gba", 0xE7560, 0x4
+	.4byte EntityCallback_0802030C
 	.4byte ActiveNpcIdleNoOp
 
 	.global vtable_unk_080E7568
