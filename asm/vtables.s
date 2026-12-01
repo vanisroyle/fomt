@@ -1324,7 +1324,7 @@ vtable_unk_080E7A18:
 gHarvestSpriteReportVTable:
 	.incbin "baserom.gba", 0xE7A28, 0x8
 	.4byte DestroySingleQueueFarmReportPanel
-	.incbin "baserom.gba", 0xE7A34, 0x4
+	.4byte DrawHarvestSpriteReportRows
 
 	.global gSheepReportVTable
 gSheepReportVTable:
