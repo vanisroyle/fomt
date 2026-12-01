@@ -5,6 +5,9 @@
 #include "sprite_rendering.hh"
 #include "rucksack.hh"
 #include "dma_queue.hh"
+#include "scene.hh"
+
+typedef SmartPtr<AScene> FestivalRunResult;
 
 struct AnimalFestivalScore
 {
@@ -38,7 +41,7 @@ struct FestivalResultsController
 
 EC u8 vtable_unk_080E7934[];
 EC FestivalResultsScreen * InitializeFestivalResultsScreen(void *, void *);
-EC void RunFestivalResultsScreen(FestivalScene **, FestivalResultsScreen *);
+EC FestivalRunResult RunFestivalResultsScreen(FestivalResultsScreen *);
 EC void Scene_DestroyBase(void *, u32);
 EC u8 vtable_unk_080E7960[];
 EC FestivalResultsScreen * InitializeFrisbeeScreen(void *, void *, u8);
@@ -174,10 +177,7 @@ EC SECTION(".text.festival_results.080521BC") void DestroyFestivalResultsControl
 
 EC SECTION(".text.festival_results.080521FC") FestivalScene ** RunFestivalResultsController(FestivalScene ** result, FestivalResultsController * controller) // 0x080521FC
 {
-    FestivalScene * completed;
-    RunFestivalResultsScreen(&completed, controller->screen);
-    if (completed != nullptr)
-        completed->vtable->destroy(completed, 3);
+    RunFestivalResultsScreen(controller->screen);
     FestivalScene * next = controller->continuation;
     controller->continuation = nullptr;
     *result = next;
@@ -1686,4 +1686,191 @@ EC SECTION(".text.frisbee.080550AC") void UploadFrisbeeBackground(void * inputSc
     asm("" : "+r"(vram));
     DmaCommand_InitializeCopy(destination, source, vram, 0x500);
     AppendFrisbeeDmaCommand(queue, &command);
+}
+
+struct FestivalResultsRunState
+{
+    u8 padding0000[0x8b8];
+    u16 scrollY;
+    u16 padding08ba;
+    i32 phase;
+};
+
+struct FestivalResultsDisplayState
+{
+    u8 padding00[0x16];
+    u16 background1ScrollY;
+    u8 padding18[0x50 - 0x18];
+    u16 blendControl;
+};
+
+struct FestivalFadeTask;
+struct FestivalFadeTaskVtable
+{
+    u32 header[2];
+    bool (*run)(FestivalFadeTask *);
+    void (*destroy)(FestivalFadeTask *, u32);
+    void (*append)(void *, FestivalFadeTask *);
+};
+
+EC FestivalFadeTaskVtable gDisplayFadeTaskVtable;
+EC void DisplayFade_Initialize(void *, void *);
+EC void DisplayFade_StartIn(void *, u32, u32, u32);
+EC void DisplayFade_StartOut(void *, u32, u32, u32);
+struct FrisbeeDisplayRegisters;
+EC FrisbeeDisplayRegisters * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void HardwareContext_ForceBlank(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void HardwareContext_UpdateKeys(void *);
+EC u32 HardwareContext_GetHeldKeys(void *);
+EC u32 HardwareContext_GetPressedKeys(void *);
+EC void AudioPlayer_StartSong(void *, u32);
+EC void LoadFestivalResultsGraphics(void *);
+EC void DrawFestivalResultsFrame(void *);
+
+struct FestivalFadeTask
+{
+    void * previous;
+    void * next;
+    FestivalFadeTaskVtable * vtable;
+    void * fade;
+
+    FestivalFadeTask(void * registers, u32 & initialPhase)
+    {
+        u32 initialValue = 0;
+        asm("" : "+r"(initialValue));
+        initialPhase = initialValue;
+        previous = (void *) initialValue;
+        next = (void *) initialValue;
+        vtable = &gDisplayFadeTaskVtable;
+        DisplayFade_Initialize(&fade, registers);
+    }
+};
+
+struct FestivalFadeOwner
+{
+    FestivalFadeTask * volatile task;
+    FestivalFadeOwner(FestivalFadeTask * task) : task(task) {}
+    ~FestivalFadeOwner()
+    {
+        FestivalFadeTask * owned = task;
+        if (owned) owned->vtable->destroy(owned, 3);
+    }
+};
+
+inline FestivalFadeTask * CreateFestivalFade(void * screen, u32 & initialPhase)
+{
+    return new FestivalFadeTask(HardwareContext_GetDisplayRegisters(screen), initialPhase);
+}
+
+inline bool IsFestivalFadeScheduled(FestivalFadeTask * task)
+{
+    return task->previous != 0;
+}
+
+inline void AppendFestivalFade(void * tasks, const FestivalFadeOwner & fade)
+{
+    FestivalFadeTask * node = (FestivalFadeTask *) tasks;
+    register FestivalFadeTaskVtable * table asm("r2") = node->vtable;
+    asm("" : "+r"(table));
+    table->append(tasks, fade.task);
+}
+
+inline u32 ReadFestivalHeld(void * state, u32 mask)
+{
+    register u32 keys asm("r0") = HardwareContext_GetHeldKeys(state);
+    asm("" : "+r"(keys));
+    register u32 bit asm("r1") = mask;
+    asm("" : "+r"(bit));
+    keys &= bit;
+    asm("" : "+r"(keys));
+    return keys;
+}
+inline u32 ReadFestivalPressed(void * state, u32 mask)
+{
+    register u32 keys asm("r0") = HardwareContext_GetPressedKeys(state);
+    asm("" : "+r"(keys));
+    register u32 bit asm("r1") = mask;
+    asm("" : "+r"(bit));
+    keys &= bit;
+    asm("" : "+r"(keys));
+    return keys;
+}
+
+EC SECTION(".text.festival_results.08051504") FestivalRunResult RunFestivalResultsScreen(FestivalResultsScreen * inputScreen)
+{
+    asm volatile("" : : : "r8", "r10");
+    FestivalResultsRunState * state = (FestivalResultsRunState *) inputScreen;
+    volatile u16 settingScratch;
+    HardwareContext_ForceBlank(state);
+    register FestivalResultsDisplayState * display asm("r0") = (FestivalResultsDisplayState *) HardwareContext_GetDisplayRegisters(state);
+    asm("" : "+r"(display));
+    {
+        register volatile u16 * scratch asm("r1") = &settingScratch;
+        asm("" : "+r"(scratch));
+        register u32 value asm("r2") = 0x3f;
+        asm("" : "+r"(value));
+        *scratch = value;
+        display->blendControl = value;
+    }
+    u32 initialPhase;
+    FestivalFadeOwner fade = CreateFestivalFade(state, initialPhase);
+    LoadFestivalResultsGraphics(state);
+    {
+        register FestivalFadeTask * task asm("r0") = fade.task;
+        asm("" : "+r"(task));
+        register u32 mask asm("r1") = 0x889;
+        asm("" : "+r"(mask));
+        DisplayFade_StartIn(&task->fade, mask, 1, 1);
+    }
+    AppendFestivalFade(HardwareContext_GetFrameTasks(state), fade);
+    state->phase = initialPhase;
+    bool done = false;
+    do
+    {
+        HardwareContext_CommitFrame(state);
+        HardwareContext_UpdateKeys(state);
+        switch (state->phase)
+        {
+        case 0:
+            if (!IsFestivalFadeScheduled(fade.task)) state->phase = 1;
+            break;
+        case 1:
+        {
+            u8 down = HardwareContext_GetHeldKeys(state) & 0x80;
+            if (down)
+            {
+                state->scrollY += 4;
+                if ((i16) state->scrollY > 32) state->scrollY = 32;
+            }
+            else if (ReadFestivalHeld(state, 0x40))
+            {
+                state->scrollY -= 4;
+                if ((i16) state->scrollY < 0) state->scrollY = down;
+            }
+            bool close = false;
+            if (ReadFestivalPressed(state, 2) || ReadFestivalPressed(state, 8)) close = true;
+            if (close)
+            {
+                AudioPlayer_StartSong((u8 *) state + 0xc, 0xc6);
+                state->phase = 2;
+            }
+            display = (FestivalResultsDisplayState *) HardwareContext_GetDisplayRegisters(state);
+            settingScratch = state->scrollY;
+            display->background1ScrollY = state->scrollY;
+            break;
+        }
+        case 2:
+            DisplayFade_StartOut(&fade.task->fade, 0x889, 1, 1);
+            AppendFestivalFade(HardwareContext_GetFrameTasks(state), fade);
+            state->phase = 3;
+            break;
+        case 3:
+            if (!IsFestivalFadeScheduled(fade.task)) done = true;
+            break;
+        }
+        DrawFestivalResultsFrame(state);
+    } while (!done);
+    return FestivalRunResult();
 }
