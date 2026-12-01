@@ -9039,8 +9039,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             {
                 if (func_0800E4FC(*self->farmer) == 100)
                     return;
+                GameObject * game = self->game_object;
+                FarmerEventDispatch const * dispatch =
+                    &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
                 FarmerEventRequest request;
-                DispatchFarmerEvent(self, &request, 0x3DF, 0);
+                FarmerEventRequest * args = &request;
+                args->id = 0x3DF;
+                args->argument = 0;
+                (*dispatch)(game, args, 0);
                 return;
             }
             case 0x4B:
