@@ -4,6 +4,8 @@
 #include "entity_actor.hh"
 #include "farm.hh"
 #include "coop.hh"
+#include "barn.hh"
+#include "held_item.hh"
 #include "message_script.hh"
 #include "script_engine.hh"
 #include "scene.hh"
@@ -3108,4 +3110,74 @@ EC void SECTION(".text.game_state_08014AF8") GameScript_RebuildMapScene(GameStat
         u32 hoursSlept = (hour <= 5 ? 6 : 30) - hour;
         player->ChangeStaminaAndFatigue(hoursSlept * 7, -(hoursSlept * 2));
     }
+}
+
+EC u32 func_0800F344(HeldItem const * self);
+EC u32 GetLivestockStatus(Livestock const * livestock) asm("method_0809B514__C9Livestock");
+
+enum
+{
+    GAME_STATE_CHICKEN_ACTOR_BASE = 0x2E,
+    GAME_STATE_BARN_ANIMAL_ACTOR_BASE = 0x36,
+};
+
+static inline Coop & SaveCoop(u8 * saveData) { return *reinterpret_cast<Coop *>(saveData + 0x410); }
+static inline Barn & SaveBarn(u8 * saveData) { return *reinterpret_cast<Barn *>(saveData + 0x5F0); }
+static inline HeldItem & SaveHeldItem(u8 * saveData) { return *reinterpret_cast<HeldItem *>(saveData + 0x1C2C); }
+
+// Reading the scene through its slot pointer keeps &runtime.scene hoisted like the original.
+static inline GameStateObject * LoadScene(GameStateObject * const * slot) { return *slot; }
+
+static inline void RemoveChickensInStatus(GameStateRuntime & runtime, u32 status)
+{
+    u32 chickenCount = SaveCoop(runtime.saveData).GetCapacity();
+    for (u32 index = 0; index < chickenCount; index++)
+    {
+        Chicken * chicken = SaveCoop(runtime.saveData).GetChicken(index);
+        if (chicken != nullptr && GetLivestockStatus(chicken) == status)
+        {
+            LoadScene(&runtime.scene)->RemoveActor(index + GAME_STATE_CHICKEN_ACTOR_BASE);
+            SaveCoop(runtime.saveData).RemoveAndRememberUnk(index);
+        }
+    }
+}
+
+static inline void DropHeldChickenIfRemoved(GameStateRuntime & runtime)
+{
+    HeldItem * heldItem = &SaveHeldItem(runtime.saveData);
+    if (!func_0800F190(heldItem) && func_0800F204(heldItem) == HeldItem::KIND_3
+        && SaveCoop(runtime.saveData).GetChicken(func_0800F344(heldItem)) == nullptr)
+        func_0800F390(&SaveHeldItem(runtime.saveData));
+}
+
+static inline void RemoveBarnAnimalsInStatus(GameStateRuntime & runtime, u32 status)
+{
+    u32 barnAnimalCount = SaveBarn(runtime.saveData).GetCapacity();
+    for (u32 index = 0; index < barnAnimalCount; index++)
+    {
+        BarnAnimal * animal = SaveBarn(runtime.saveData).GetBarnAnimal(index);
+        if (animal != nullptr && GetLivestockStatus(animal) == status)
+        {
+            LoadScene(&runtime.scene)->RemoveActor(index + GAME_STATE_BARN_ANIMAL_ACTOR_BASE);
+            SaveBarn(runtime.saveData).RemoveAndRememberUnk(index);
+        }
+    }
+}
+
+// 0x08015210
+EC void SECTION(".text.game_state_08015210") GameScript_RemoveLivestockInState2(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    RemoveChickensInStatus(runtime, 2);
+    DropHeldChickenIfRemoved(runtime);
+    RemoveBarnAnimalsInStatus(runtime, 2);
+}
+
+// 0x08015790
+EC void SECTION(".text.game_state_08015790") GameScript_RemoveLivestockInState1(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    RemoveChickensInStatus(runtime, 1);
+    DropHeldChickenIfRemoved(runtime);
+    RemoveBarnAnimalsInStatus(runtime, 1);
 }

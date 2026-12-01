@@ -1680,3 +1680,151 @@ EC SECTION(".text.message_rendering.0804E7DC") void FillMessagePixelRect(Message
         }
     }
 }
+
+EC SECTION(".text.festival_results.08051320") void DrawMessageFrame(u16 * inputTilemap, u32 inputX, u32 inputY, u32 inputWidth, volatile u32 height, u32 tile, u32 palette)
+{
+    struct BorderScratch
+    {
+        u32 startOffset, bottomRight, endX;
+    };
+    volatile BorderScratch saved;
+    register u16 * tilemap asm("r10") = inputTilemap;
+    register u32 x asm("r6") = inputX;
+    u32 y = inputY;
+    register u32 width asm("r12") = inputWidth;
+    asm ("" : "+r" (tilemap), "+r" (x), "+r" (y), "+r" (width));
+    x &= 31;
+    if (x + inputWidth > 32) width = 32 - x;
+    y &= 31;
+    register u32 availableHeight asm("r1") = height;
+    asm ("" : "+r" (availableHeight));
+    register u32 bottomY asm("r0") = y + availableHeight;
+    asm ("" : "+r" (bottomY));
+    if (bottomY > 32) height = 32 - y;
+    register u32 mask asm("r2") = 0x3ff;
+    asm ("" : "+r" (mask));
+    register u32 filter asm("r1") = mask;
+    asm ("" : "+r" (filter));
+    register u32 tileValue asm("r0") = tile;
+    asm ("" : "+r" (tileValue));
+    register u32 base asm("r4") = tileValue;
+    asm ("" : "+r" (base));
+    base &= filter;
+    register u32 paletteValue asm("r0") = palette << 12;
+    asm ("" : "+r" (paletteValue));
+    mask = 0xf000;
+    asm ("" : "+r" (mask));
+    filter = mask;
+    asm ("" : "+r" (filter));
+    base |= paletteValue & filter;
+    register u32 rowOffset asm("r0") = y * 64;
+    asm ("" : "+r" (rowOffset));
+    register u8 * topMapBase asm("r1") = (u8 *) tilemap;
+    asm ("" : "+r" (topMapBase));
+    register u16 * row asm("r5") = (u16 *) (topMapBase + rowOffset);
+    asm ("" : "+r" (row));
+    register u32 topMiddle asm("r8") = (u16) (base + 1);
+    asm ("" : "+r" (topMiddle));
+    register u32 topRight asm("r9") = (u16) (base + 4);
+    asm ("" : "+r" (topRight));
+    register u32 startOffset asm("r2") = x * 2;
+    asm ("" : "+r" (startOffset));
+    register u16 * column asm("r3") = (u16 *) ((u8 *) row + startOffset);
+    asm ("" : "+r" (column));
+    *column++ = base;
+    register u32 endX asm("r1") = x + width;
+    asm ("" : "+r" (endX));
+    register u16 * right asm("r0") = (u16 *) ((u8 *) row + (endX * 2 - 2));
+    asm ("" : "+r" (right));
+    saved.endX = endX;
+    y += height;
+    saved.startOffset = startOffset;
+    do
+    {
+        register u32 topTile asm("r2") = topMiddle;
+        asm ("" : "+r" (topTile));
+        *column++ = topTile;
+    } while (column != right);
+    register u32 topRightTile asm("r0") = topRight;
+    asm ("" : "+r" (topRightTile));
+    *column = topRightTile;
+    row += 32;
+    register u32 middleLeft asm("r9") = (u16) (base + 2);
+    asm ("" : "+r" (middleLeft));
+    register u32 middleValue asm("r0") = (base + 3) << 16;
+    asm ("" : "+r" (middleValue));
+    register u32 middle asm("r6") = middleValue >> 16;
+    asm ("" : "+r" (middle));
+    register u32 middleRight asm("r8") = (u16) (base + 8);
+    asm ("" : "+r" (middleRight));
+    register u32 bottomOffset asm("r0") = y * 64 - 64;
+    asm ("" : "+r" (bottomOffset));
+    register u8 * bottomMapBase asm("r1") = (u8 *) tilemap;
+    asm ("" : "+r" (bottomMapBase));
+    register u16 * bottom asm("r2") = (u16 *) (bottomMapBase + bottomOffset);
+    asm ("" : "+r" (bottom));
+    register u32 bottomLeftValue asm("r0") = base + 5;
+    asm ("" : "+r" (bottomLeftValue));
+    register u32 bottomLeft asm("r12") = bottomLeftValue;
+    asm ("" : "+r" (bottomLeft));
+    register u32 bottomMiddleValue asm("r1") = base + 7;
+    asm ("" : "+r" (bottomMiddleValue));
+    register u32 bottomMiddle asm("r10") = bottomMiddleValue;
+    asm ("" : "+r" (bottomMiddle));
+    saved.bottomRight = base + 6;
+    u32 leftOffset = saved.startOffset;
+    asm ("" : "+r" (leftOffset));
+    register u32 lastColumn asm("r1") = saved.endX;
+    asm ("" : "+r" (lastColumn));
+    register u32 lastColumnOffset asm("r0") = lastColumn * 2;
+    asm ("" : "+r" (lastColumnOffset));
+    register u32 endOffset asm("r4") = lastColumnOffset - 2;
+    asm ("" : "+r" (endOffset));
+    register u16 * next asm("r3");
+    do
+    {
+        register u16 * cursor asm("r0") = (u16 *) ((u8 *) row + leftOffset);
+        asm ("" : "+r" (cursor));
+        register u32 firstTile asm("r1") = middleLeft;
+        asm ("" : "+r" (firstTile));
+        *cursor++ = firstTile;
+        register u16 * edge asm("r1") = (u16 *) ((u8 *) row + endOffset);
+        asm ("" : "+r" (edge));
+        next = row + 32;
+        asm ("" : "+r" (next));
+        do
+        {
+            *cursor++ = middle;
+        } while (cursor != edge);
+        *cursor = middleRight;
+        row = next;
+    } while (next != bottom);
+    register u32 finalMiddleValue asm("r2") = bottomMiddle;
+    asm ("" : "+r" (finalMiddleValue));
+    register u32 finalMiddleBits asm("r0") = finalMiddleValue << 16;
+    asm ("" : "+r" (finalMiddleBits));
+    register u32 lastMiddle asm("r4") = finalMiddleBits >> 16;
+    asm ("" : "+r" (lastMiddle));
+    register u32 finalRightValue asm("r1") = saved.bottomRight;
+    asm ("" : "+r" (finalRightValue));
+    register u32 finalRightBits asm("r0") = finalRightValue << 16;
+    asm ("" : "+r" (finalRightBits));
+    register u32 lastRight asm("r5") = finalRightBits >> 16;
+    asm ("" : "+r" (lastRight));
+    register u32 finalOffset asm("r0") = saved.startOffset;
+    asm ("" : "+r" (finalOffset));
+    register u16 * cursor asm("r2") = (u16 *) ((u8 *) next + finalOffset);
+    asm ("" : "+r" (cursor));
+    register u32 finalLeft asm("r1") = bottomLeft;
+    asm ("" : "+r" (finalLeft));
+    *cursor++ = finalLeft;
+    register u32 finalEndX asm("r1") = saved.endX;
+    asm ("" : "+r" (finalEndX));
+    register u16 * edge asm("r0") = (u16 *) ((u8 *) next + (finalEndX * 2 - 2));
+    asm ("" : "+r" (edge));
+    do
+    {
+        *cursor++ = lastMiddle;
+    } while (cursor != edge);
+    *cursor = lastRight;
+}

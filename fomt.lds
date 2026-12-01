@@ -618,6 +618,9 @@ SECTIONS
         asm/game_state.o(.text.game_state_08014D7C);
         src/game_state_part1.o(.text.game_state_08014D7C);
         asm/game_state.o(.text.game_state_08014D9C);
+        src/game_state_part1.o(.text.game_state_08015210);
+        asm/game_state.o(.text.game_state_0801531C);
+        src/game_state_part1.o(.text.game_state_08015790);
         src/game_state_part1.o(.text.game_state_0801589C);
         src/game_state_part1.o(.text.game_state_080158CC);
         src/game_state_part1.o(.text.game_state_080158F8);
