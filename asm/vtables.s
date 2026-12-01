@@ -890,7 +890,9 @@ vtable_unk_080E7328:
 
 	.global vtable_unk_080E736C
 vtable_unk_080E736C:
-	.incbin "baserom.gba", 0xE736C, 0x14
+	.incbin "baserom.gba", 0xE736C, 0x8
+	.4byte DestroyNpcSpriteResourceCollections
+	.incbin "baserom.gba", 0xE7378, 0x8
 
 	.global vtable_unk_080E7380
 vtable_unk_080E7380:
@@ -1052,7 +1054,7 @@ vtable_unk_080E768C:
 vtable_unk_080E76A4:
 	.incbin "baserom.gba", 0xE76A4, 0x8
 	.4byte DestroyWalkingActivitySpriteVariant1
-	.incbin "baserom.gba", 0xE76B0, 0x4
+	.4byte UpdateActivitySpriteWanderingVariant1
 	.4byte DrawWalkingActivitySpriteVariant1
 	.4byte SaveActivitySpriteVariant1
 
@@ -1062,9 +1064,10 @@ vtable_unk_080E76BC:
 
 	.global vtable_unk_080E76D4
 vtable_unk_080E76D4:
-	.incbin "baserom.gba", 0xE76D4, 0xC
+	.incbin "baserom.gba", 0xE76D4, 0x8
+	.4byte DestroyScriptSpriteLayers
 	.4byte UpdateAllScriptSpriteLayers
-	.incbin "baserom.gba", 0xE76E4, 0x4
+	.4byte DispatchScriptSpriteLayerUpdates
 
 	.global gGameScriptTextVariablesVTable
 gGameScriptTextVariablesVTable:
@@ -1113,7 +1116,8 @@ gDialogWindowTilemapTaskVtable:
 
 	.global vtable_unk_080E7768
 vtable_unk_080E7768:
-	.incbin "baserom.gba", 0xE7768, 0xC
+	.incbin "baserom.gba", 0xE7768, 0x8
+	.4byte UploadTilesWithOptionalInterleaving
 	.4byte DestroyDialogFrameGraphicsTask
 
 	.global vtable_unk_080E7778
@@ -1180,7 +1184,8 @@ vtable_unk_080E7888:
 
 	.global vtable_unk_080E7898
 vtable_unk_080E7898:
-	.incbin "baserom.gba", 0xE7898, 0xC
+	.incbin "baserom.gba", 0xE7898, 0x8
+	.4byte RunCpuDmaCommandArrayTask
 	.4byte DestroyCpuDmaQueueTask
 
 	.global vtable_unk_080E78A8
@@ -1233,7 +1238,7 @@ vtable_unk_080E7944:
 vtable_unk_080E7950:
 	.incbin "baserom.gba", 0xE7950, 0x8
 	.4byte DestroyArticleNameSubstitutions
-	.incbin "baserom.gba", 0xE795C, 0x4
+	.4byte BuildMessageArticleSubstitution
 
 	.global vtable_unk_080E7960
 vtable_unk_080E7960:
@@ -1257,7 +1262,8 @@ gHorseRaceSceneVTable:
 
 	.global vtable_unk_080E799C
 vtable_unk_080E799C:
-	.incbin "baserom.gba", 0xE799C, 0xC
+	.incbin "baserom.gba", 0xE799C, 0x8
+	.4byte DestroyChildhoodMemoryResourceScene
 
 	.global gMedalExchangeTextSubstitutionsVTable
 gMedalExchangeTextSubstitutionsVTable:
@@ -1359,7 +1365,8 @@ vtable_unk_080E7AB4:
 
 	.global vtable_unk_080E7AC4
 vtable_unk_080E7AC4:
-	.incbin "baserom.gba", 0xE7AC4, 0xC
+	.incbin "baserom.gba", 0xE7AC4, 0x8
+	.4byte DestroyFarmReportWindowResourcePairs
 
 	.global vtable_unk_080E7AD0
 vtable_unk_080E7AD0:
@@ -1367,7 +1374,8 @@ vtable_unk_080E7AD0:
 
 	.global vtable_unk_080E7AE0
 vtable_unk_080E7AE0:
-	.incbin "baserom.gba", 0xE7AE0, 0xC
+	.incbin "baserom.gba", 0xE7AE0, 0x8
+	.4byte DestroyFarmReportBufferScene
 
 	.global vtable_unk_080E7AEC
 vtable_unk_080E7AEC:
@@ -1434,7 +1442,8 @@ vtable_unk_080E7BA4:
 
 	.global vtable_unk_080E7BB4
 vtable_unk_080E7BB4:
-	.incbin "baserom.gba", 0xE7BB4, 0xC
+	.incbin "baserom.gba", 0xE7BB4, 0x8
+	.4byte DestroyFarmReportClockAndIndexScene
 
 	.global vtable_unk_080E7BC0
 vtable_unk_080E7BC0:
@@ -1610,7 +1619,9 @@ vtable_unk_080E7DF4:
 	.4byte QueueJoybusSceneBufferExchange
 	.4byte QueueJoybusSceneWordExchange
 	.4byte SetBusyJoybusSceneStatus
-	.incbin "baserom.gba", 0xE7E34, 0xC
+	.4byte HasAlternateJoybusStatus
+	.4byte IsAlternateJoybusStatusCancel
+	.4byte IsJoybusStatusOtherThanCancel
 	.4byte ReadJoybusSceneHandshakeResult
 	.4byte JoybusScene_IsReady
 	.4byte JoybusSceneTransferIsReady
@@ -1657,7 +1668,9 @@ vtable_unk_080E7F0C:
 	.4byte QueueJoybusSceneBufferExchange
 	.4byte QueueJoybusSceneWordExchange
 	.4byte SetBusyJoybusSceneStatus
-	.incbin "baserom.gba", 0xE7F4C, 0xC
+	.4byte HasAlternateJoybusStatus
+	.4byte IsAlternateJoybusStatusCancel
+	.4byte IsJoybusStatusOtherThanCancel
 	.4byte ReadJoybusSceneHandshakeResult
 	.4byte JoybusScene_IsReady
 	.4byte JoybusSceneTransferIsReady
@@ -1694,7 +1707,8 @@ vtable_unk_080E824C:
 
 	.global vtable_unk_080E825C
 vtable_unk_080E825C:
-	.incbin "baserom.gba", 0xE825C, 0xC
+	.incbin "baserom.gba", 0xE825C, 0x8
+	.4byte DestroyResourceSelectionScene
 
 	.global vtable_unk_080E8268
 vtable_unk_080E8268:
@@ -1841,7 +1855,8 @@ vtable_unk_080E85CC:
 
 	.global vtable_unk_080E85DC
 vtable_unk_080E85DC:
-	.incbin "baserom.gba", 0xE85DC, 0xC
+	.incbin "baserom.gba", 0xE85DC, 0x8
+	.4byte DestroyPagedPanelWithOwnedDrawCommands
 
 	.global vtable_unk_080E85E8
 vtable_unk_080E85E8:

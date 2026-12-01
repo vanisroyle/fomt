@@ -1,0 +1,1517 @@
+#include "scene.hh"
+#include <stdlib.h>
+#include <string.h>
+#include "dma_queue.hh"
+
+struct TileResource
+{
+    u32 owner;
+    u32 handle;
+};
+
+struct TileStagingTask
+{
+    u32 task[3];
+    u32 const * source;
+    u32 * destination;
+    u8 tileCount;
+    u8 interleave;
+    u8 phase;
+};
+
+struct MessageArticleSubstitution
+{
+    u8 hasArticle;
+    u8 padding[3];
+    char name[32];
+};
+
+struct MessageArticleChoice
+{
+    u32 padding;
+    u16 articleId;
+};
+
+typedef u8 const * FindFirstByteResult;
+
+typedef u16 const * FindFirstEventHalfwordResult;
+
+typedef u16 const * FindFirstAlternateEventHalfwordResult;
+
+struct CopyableMapSpriteResource
+{
+    u32 graphics;
+    TileResource tiles;
+    u16 size;
+    u32 commandCount;
+    u8 commands[16];
+    void const * vtable;
+};
+
+struct LinkonceLookupEntry
+{
+    u16 id;
+    u16 padding;
+    u32 data;
+};
+
+struct ScriptDmaCommandList
+{
+    u32 count;
+    DmaCommand commands[0];
+};
+
+struct ScriptDmaCommandTask
+{
+    u32 task[3];
+    ScriptDmaCommandList * list;
+};
+
+struct EventSlot;
+
+struct EventSlot
+{
+    u32 fields[2];
+};
+
+struct MenuResourceKey
+{
+    u32 index;
+    u32 resource;
+};
+
+struct MenuResourceNode
+{
+    u8 color;
+    MenuResourceNode * parent;
+    MenuResourceNode * left;
+    MenuResourceNode * right;
+    MenuResourceKey item;
+};
+
+struct MenuResourceIndex
+{
+    u32 compare;
+    MenuResourceNode * header;
+    u32 size;
+};
+
+typedef void (*ResourceDestroy)(void *, u32);
+
+struct FarmReportRecord
+{
+    u32 contents[7];
+};
+
+struct FarmReportRecords
+{
+    FarmReportRecord * begin;
+    FarmReportRecord * end;
+};
+
+EC void TileHeapOwner_Initialize(TileResource *);
+EC void TileHeapOwner_Destroy(TileResource *, u32);
+EC void TileHandle_Release(TileResource *, u32);
+EC void ResourceHandles_Destroy(TileResource *, u32);
+EC void ResourceHandle_Release(TileResource *, u32);
+EC void DestroyMessageWindow(void *, u32);
+EC void HardwareContext_Destroy(void *, u32);
+EC void CpuFastSet(u32 const *, u32 *, u32);
+EC u32 func_080D06D0();
+EC u32 func_080D06B4();
+EC void __builtin_delete(void *);
+EC void ConstructArticle(void *, u32) asm("__7ArticleUi");
+EC char const * GetArticleName(void const *) asm("GetName__C7Article");
+EC u32 TileHandle_Retain(TileResource *, u32);
+EC u8 const vtable_unk_080E82D8[];
+EC void DmaCommand_ExecuteCpuRange(DmaCommand const *, DmaCommand const *);
+EC bool NpcEventSlotsEqual(EventSlot const *, EventSlot const *);
+EC u8 const vtable_unk_080E76F8[];
+EC u8 const vtable_unk_080E5A28[];
+EC u8 const vtable_unk_080E65E0[];
+EC void DestroyMapSpriteResource(void *, u32);
+EC void DestroyPagedPanelDrawCommands(void *, u32);
+EC void RefreshScriptSceneSelection(void *, void *, u32, u32, u32, u32) asm("func_080D7F9C");
+EC void * RetryAllocationWithFailureHandler(u32);
+EC void RebalanceMenuResourceIndex(MenuResourceNode *, MenuResourceNode **) asm("func_080E21E0");
+EC void DestroyFarmReportBuffers(void *, u32);
+EC void DestroyFarmReportIndexSubtree(MenuResourceIndex *, MenuResourceNode *);
+EC void DestroyClockDisplay(void *, u32);
+EC void DestroyFarmReportTileState(void *, u32) asm("func_080756D0");
+EC void ResourceHandles_Initialize(TileResource *);
+
+inline void ReleaseTileResource(TileResource * resource)
+{
+    TileHandle_Release(resource, resource->handle);
+    TileHeapOwner_Destroy(resource, 2);
+}
+
+inline void ReleaseOwnedResource(TileResource * resource)
+{
+    ResourceHandle_Release(resource, resource->handle);
+    ResourceHandles_Destroy(resource, 2);
+}
+
+inline TileResource * InitializeTileResourceSlots(TileResource * resources)
+{
+    TileHeapOwner_Initialize(resources);
+    resources->handle = 0;
+    TileResource * slot = resources;
+    return slot;
+}
+
+inline void InitializeEmptyResourceIndex(MenuResourceIndex * index)
+{
+    index->header = 0;
+    MenuResourceNode * header = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+    if (!header)
+        header = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+    index->header = header;
+    index->size = 0;
+    reinterpret_cast<u32 *>(index)[3] = 0;
+    header->color = 0;
+    header->parent = 0;
+    index->header->left = index->header;
+    index->header->right = index->header;
+}
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080D7E64") void SceneResources_Destroy(u8 * resources, u32 destructionFlags)
+{
+    register u8 * scene asm("r3") = resources;
+    register u32 flags asm("r5") = destructionFlags;
+    asm("" : "+l"(scene), "+l"(flags));
+    u32 * farCount = reinterpret_cast<u32 *>(scene + 0x158);
+    u8 * farEnd = reinterpret_cast<u8 *>(farCount) + (4 + *farCount * 8);
+    for (u8 * cursor = scene + 0x15C; cursor != farEnd; cursor += 8)
+        asm("" : "+l"(cursor));
+    u8 * middle = scene + 0x14;
+    u8 * middleEnd = middle + (4 + *reinterpret_cast<u32 *>(scene + 0x14) * 8);
+    u8 * middleFirst = scene + 0x18;
+    u8 * first = scene + 4;
+    u32 count = *reinterpret_cast<u32 *>(scene);
+    asm("" : "+l"(first), "+l"(count));
+    for (; middleFirst != middleEnd; middleFirst += 8)
+        asm("" : "+l"(middleFirst));
+    u8 * end = scene + (4 + count * 8);
+    u8 * cursor = first;
+    asm("" : "+l"(cursor));
+    for (; cursor != end; cursor += 8)
+        asm("" : "+l"(cursor));
+    if (flags & 1)
+        __builtin_delete(scene);
+}
+asm(".pushsection .text.linkonce.before_npc_wrappers.080D7E64,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080D7ECC") LinkonceLookupEntry * FindScriptJumpTableUpperBound(LinkonceLookupEntry * begin, LinkonceLookupEntry * end, u32 const * value)
+{
+    LinkonceLookupEntry * first = begin;
+    asm("" : "+l"(first));
+    register i32 length asm("r1") = end - first;
+    asm("" : "+l"(length));
+    if (length > 0)
+    {
+        u32 key = *value;
+        do
+        {
+            i32 half = length >> 1;
+            LinkonceLookupEntry * middle = first + half;
+            register u32 before asm("r2") = 0;
+            asm("" : "+l"(before));
+            if (key < middle->id)
+                before = 1;
+            if (before)
+                length = half;
+            else
+            {
+                first = middle + 1;
+                register i32 remainder asm("r0") = length - half;
+                asm("" : "+l"(remainder));
+                length = remainder - 1;
+            }
+        } while (length > 0);
+    }
+    return first;
+}
+asm(".pushsection .text.linkonce.before_npc_wrappers.080D7ECC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080DC360") void RefreshScriptSceneSelectionFromContext(u8 * scene, void * target, u32 mode, u32 flags, u32 index)
+{
+    typedef u32 (*ReadSelection)(void *);
+    void * context = *reinterpret_cast<void **>(scene + 0xA8);
+    u32 selection = (*reinterpret_cast<ReadSelection **>(context))[5](context);
+    RefreshScriptSceneSelection(scene, target, selection, mode, flags, index);
+}
+asm(".pushsection .text.linkonce.before_npc_wrappers.080DC360,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080DC67C") FindFirstByteResult FindFarmerAreaCell(u8 const * first, u8 const * last, u8 const * value)
+{
+    u8 const * cursor = first;
+    asm("" : "+l"(cursor), "+l"(last), "+l"(value));
+    int groups = (last - cursor) >> 2;
+    int remainder;
+    if (groups > 0)
+    {
+        u8 key = *value;
+        do
+        {
+
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+        } while (--groups > 0);
+    }
+    remainder = last - cursor;
+    if (remainder == 1)
+        goto finalItem;
+    if (remainder <= 1)
+        goto missing;
+    if (remainder == 2)
+        goto secondItem;
+    if (remainder != 3)
+        goto missing;
+    if (*cursor == *value)
+        goto found;
+    ++cursor;
+    secondItem:
+    if (*cursor == *value)
+        goto found;
+    ++cursor;
+    finalItem:
+    if (*cursor != *value)
+        goto missing;
+    found:
+    return cursor;
+    missing:
+    return last;
+}
+asm(".pushsection .text.linkonce.before_npc_wrappers.080DC67C,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080DC840") CopyableMapSpriteResource * CopyMapSpriteTileResource(CopyableMapSpriteResource * resource, CopyableMapSpriteResource const * source)
+{
+    resource->vtable = vtable_unk_080E82D8;
+    register u32 const * words asm("r6") = reinterpret_cast<u32 const *>(source);
+    u32 graphics = *words++;
+    asm("" : "+l"(graphics), "+l"(words));
+    register u32 * destinationWords asm("r4") = reinterpret_cast<u32 *>(resource);
+    *destinationWords++ = graphics;
+    asm("" : "+l"(destinationWords));
+    TileResource * tiles = reinterpret_cast<TileResource *>(destinationWords);
+    TileHeapOwner_Initialize(tiles);
+    tiles->handle = TileHandle_Retain(tiles, reinterpret_cast<TileResource const *>(words)->handle);
+    resource->size = source->size;
+    resource->commandCount = 0;
+    u32 count = source->commandCount;
+    u8 const * first = source->commands;
+    u8 * destination = resource->commands;
+    u8 const * end = first + count;
+    if (end != first)
+        memmove(destination, first, end - first);
+    resource->commandCount = count;
+    return resource;
+}
+asm(".pushsection .text.linkonce.before_npc_wrappers.080DC840,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080DC96C") LinkonceLookupEntry * FindNpcActivityTableUpperBound(LinkonceLookupEntry * begin, LinkonceLookupEntry * end, u32 const * value)
+{
+    LinkonceLookupEntry * first = begin;
+    asm("" : "+l"(first));
+    register i32 length asm("r1") = end - first;
+    asm("" : "+l"(length));
+    if (length > 0)
+    {
+        u32 key = *value;
+        do
+        {
+            i32 half = length >> 1;
+            LinkonceLookupEntry * middle = first + half;
+            register u32 before asm("r2") = 0;
+            asm("" : "+l"(before));
+            if (key < middle->id)
+                before = 1;
+            if (before)
+                length = half;
+            else
+            {
+                first = middle + 1;
+                register i32 remainder asm("r0") = length - half;
+                asm("" : "+l"(remainder));
+                length = remainder - 1;
+            }
+        } while (length > 0);
+    }
+    return first;
+}
+asm(".pushsection .text.linkonce.before_npc_wrappers.080DC96C,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_npc_wrappers.080DCDB0") void DestroyNpcSpriteResourceCollections(u8 * resources, u32 flags)
+{
+    u8 * allocation = *reinterpret_cast<u8 **>(resources + 0x14);
+    register u8 * firstAllocation asm("r0") = allocation;
+    asm("" : "+l"(firstAllocation));
+    if (firstAllocation)
+    {
+        register u8 * array asm("r6") = firstAllocation;
+        asm("" : "+l"(array));
+        u8 * end = array + (4 + *reinterpret_cast<u32 *>(array) * 0x50);
+        for (u8 * cursor = array + 4; cursor != end; cursor += 0x50)
+            DestroyMapSpriteResource(cursor, 2);
+        __builtin_delete(array);
+    }
+    register u8 * secondAllocation asm("r0") = *reinterpret_cast<u8 **>(resources + 0x10);
+    asm("" : "+l"(secondAllocation));
+    if (secondAllocation)
+    {
+        register u8 * array asm("r6") = secondAllocation;
+        asm("" : "+l"(array));
+        u8 * end = array + (4 + *reinterpret_cast<u32 *>(array) * 0x40);
+        for (u8 * cursor = array + 4; cursor != end; cursor += 0x40)
+            (*reinterpret_cast<void (***)(void *, u32)>(cursor + 0x24))[2](cursor, 2);
+        __builtin_delete(array);
+    }
+    void * resource = *reinterpret_cast<void **>(resources + 0xC);
+    if (resource)
+    {
+        DestroyMapSpriteResource(resource, 2);
+        __builtin_delete(resource);
+    }
+    resource = *reinterpret_cast<void **>(resources + 8);
+    if (resource)
+    {
+        DestroyMapSpriteResource(resource, 2);
+        __builtin_delete(resource);
+    }
+    *reinterpret_cast<void const **>(resources + 4) = vtable_unk_080E65E0;
+    if (flags & 1)
+        __builtin_delete(resources);
+}
+asm(".pushsection .text.linkonce.after_npc_wrappers.080DCDB0,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_npc_wrappers.080E0A08") bool UploadTilesWithOptionalInterleaving(TileStagingTask * task)
+{
+    u32 const * source = task->source;
+    u32 * destination = task->destination;
+    if (task->interleave)
+    {
+        u32 * end = destination + task->tileCount * 8;
+        u32 phase = task->phase;
+        u32 phaseBit = 1;
+        asm("" : "+l"(phaseBit));
+        phase ^= phaseBit;
+        task->phase = phase;
+        u32 firstMask = 0x0F0F0F0F << (phase * 4);
+        u32 secondMask = ~firstMask;
+        do
+        {
+            *destination++ = *source++ & firstMask;
+            *destination++ = *source++ & secondMask;
+            *destination++ = *source++ & firstMask;
+            *destination++ = *source++ & secondMask;
+            *destination++ = *source++ & firstMask;
+            *destination++ = *source++ & secondMask;
+            *destination++ = *source++ & firstMask;
+            *destination++ = *source++ & secondMask;
+        } while (destination != end);
+        return true;
+    }
+    CpuFastSet(source, destination, task->tileCount * 8);
+    return false;
+}
+asm(".pushsection .text.linkonce.after_npc_wrappers.080E0A08,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_npc_wrappers.080E0E80") u8 * FindByteLowerBound(u8 * begin, u8 * end, u32 const * value)
+{
+    register u8 * first asm("r6") = begin;
+    u32 const * key = value;
+    asm("" : "+l"(first), "+l"(key));
+    register i32 length asm("r3") = end - first;
+    testLength:
+    asm("" : "+l"(length));
+    if (length > 0)
+    {
+        register i32 half asm("r2") = length >> 1;
+        asm("" : "+l"(half));
+
+
+        register u8 * middle asm("r5") = first + half;
+        asm("" : "+l"(middle));
+        u32 current = *middle;
+        register u32 before asm("r4") = 0;
+        asm("" : "+l"(before) : "l"(current));
+        if (current < *static_cast<u32 const volatile *>(key))
+            before = 1;
+        if (before)
+        {
+            first = middle + 1;
+            register i32 remainder asm("r0") = length - half;
+            asm("" : "+l"(remainder));
+            length = remainder - 1;
+            goto testLength;
+        }
+        else
+            length = half;
+        goto testLength;
+    }
+    return first;
+}
+asm(".pushsection .text.linkonce.after_npc_wrappers.080E0E80,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_script_search.080E0F48") bool RunCpuDmaCommandArrayTask(ScriptDmaCommandTask * task)
+{
+    ScriptDmaCommandList * list = task->list;
+    u32 empty = 0;
+    asm("" : "+l"(empty));
+    u32 count = list->count;
+    if (count == 0)
+        empty = 1;
+    if (!empty)
+    {
+        DmaCommand * first = list->commands;
+        DmaCommand_ExecuteCpuRange(first, first + count);
+        register DmaCommand * end asm("r0") = reinterpret_cast<DmaCommand *>(reinterpret_cast<u8 *>(list) + (4 + list->count * sizeof(DmaCommand)));
+        asm("" : "+l"(end));
+        register DmaCommand * afterLast asm("r2") = end;
+        register DmaCommand * cursor asm("r1") = first;
+        asm("" : "+l"(afterLast), "+l"(cursor));
+        register u32 remaining asm("r3") = static_cast<ScriptDmaCommandList volatile *>(list)->count;
+        asm("" : "+l"(remaining));
+        while (cursor != afterLast)
+            ++cursor;
+        register u32 countAfterDrain asm("r0") = remaining - (end - first);
+        asm("" : "+l"(countAfterDrain));
+        list->count = countAfterDrain;
+    }
+    return false;
+}
+asm(".pushsection .text.linkonce.after_script_search.080E0F48,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_script_search.080E118C") MessageArticleSubstitution * BuildMessageArticleSubstitution(MessageArticleSubstitution * result, MessageArticleChoice * choice, u32 index)
+{
+    char buffer[32];
+    if (index == 0xFF)
+    {
+        u32 article;
+        ConstructArticle(&article, choice->articleId);
+        char const * name = GetArticleName(&article);
+        u32 length = strlen(name);
+        if (length > 31)
+            length = 31;
+        memcpy(buffer, name, length);
+        buffer[length] = 0;
+        result->hasArticle = true;
+        strcpy(result->name, buffer);
+    }
+    else
+    {
+        buffer[0] = 0;
+        result->hasArticle = false;
+        strcpy(result->name, buffer);
+    }
+    return result;
+}
+asm(".pushsection .text.linkonce.after_script_search.080E118C,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_medal_exchange.080E18A4") void DestroyChildhoodMemoryResourceScene(u8 * scene, u32 flags)
+{
+    *reinterpret_cast<void const **>(scene + 0xaec) = vtable_unk_080E76F8;
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x144));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x13c));
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x134));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x12c));
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x124));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x11c));
+    *reinterpret_cast<void const **>(scene + 0x50) = vtable_unk_080E5A28;
+    *reinterpret_cast<void const **>(scene + 0x20) = vtable_unk_080E5A28;
+    void * window = *reinterpret_cast<void **>(scene + 0x10);
+    if (window)
+        DestroyMessageWindow(window, 3);
+    HardwareContext_Destroy(scene, flags);
+}
+asm(".pushsection .text.linkonce.after_medal_exchange.080E18A4,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E1FAC") void DestroyFarmReportWindowResourcePairs(u8 * panel, u32 flags)
+{
+    TileResource * resource = reinterpret_cast<TileResource *>(panel + 0x30);
+    ReleaseOwnedResource(resource);
+    --resource;
+    ReleaseTileResource(resource);
+    --resource;
+    ReleaseOwnedResource(resource);
+    --resource;
+    ReleaseTileResource(resource);
+    void * window = *reinterpret_cast<void **>(panel + 0xC);
+    if (window)
+        DestroyMessageWindow(window, 3);
+    HardwareContext_Destroy(panel, flags);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E1FAC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E2018") void DestroyFarmReportBufferScene(u8 * report, u32 destructionFlags)
+{
+    register u8 * scene asm("r5") = report;
+    u32 flags = destructionFlags;
+    asm("" : "+l"(scene), "+l"(flags));
+    register u8 * first asm("r0") = report + 0xE0;
+    asm("" : "+l"(first));
+    if (first)
+    {
+        u8 * cursor = scene + 0x1A0;
+        if (first != cursor)
+        {
+            register u8 * start asm("r6") = first;
+            asm("" : "+l"(start));
+            do
+            {
+                cursor -= 0x30;
+                DestroyFarmReportBuffers(cursor, 0);
+            } while (start != cursor);
+        }
+    }
+    FarmReportRecords * records = reinterpret_cast<FarmReportRecords *>(scene + 0xD0);
+    FarmReportRecord * end = records->end;
+    FarmReportRecord * cursor = records->begin;
+    void const ** vtable = reinterpret_cast<void const **>(scene + 0xA0);
+    void * tiles = scene + 0x18;
+    asm("" : "+l"(vtable), "+l"(tiles));
+    while (cursor != end)
+        ++cursor;
+    if (records->begin)
+        free(records->begin);
+    *vtable = vtable_unk_080E5A28;
+    *reinterpret_cast<void const **>(scene + 0x20) = vtable_unk_080E5A28;
+    DestroyFarmReportTileState(tiles, 2);
+    void * child = *reinterpret_cast<void **>(scene + 0xC);
+    if (child)
+        (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    HardwareContext_Destroy(scene, flags);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E2018,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E2094") TileResource * InitializeFarmReportResourceSlots(TileResource * slots)
+{
+    volatile u32 scratch[3];
+    register TileResource * base asm("r2") = slots;
+    asm("" : "+l"(base));
+    register u32 noHandle asm("r0") = 0;
+    asm("" : "+l"(noHandle));
+    base[0].owner = noHandle;
+    base[0].handle = noHandle;
+    TileResource * cursor = base + 1;
+    cursor->handle = noHandle;
+    ++cursor;
+    base[2].owner = noHandle;
+    cursor->handle = noHandle;
+    ++cursor;
+    cursor->handle = noHandle;
+    ++cursor;
+    base[4].owner = noHandle;
+    cursor->handle = noHandle;
+    ++cursor;
+    asm("" : "+l"(cursor));
+    cursor->handle = noHandle;
+    return base;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E2094,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E2294") MenuResourceNode ** InsertFarmReportResourceNode(MenuResourceNode ** result, MenuResourceIndex * tree, MenuResourceNode * hint, MenuResourceNode * position, MenuResourceKey const * input, u32 forceRight)
+{
+    register MenuResourceKey const * item asm("r4") = input;
+    asm("" : "+l"(item));
+    register MenuResourceNode * parent asm("r5") = position;
+    asm("" : "+l"(parent));
+    MenuResourceNode * node;
+    bool less = false;
+    if (parent == tree->header)
+        goto insertLeft;
+    if (forceRight)
+        goto insertRight;
+    if (hint)
+        goto insertLeft;
+    asm("" : "+l"(less));
+    if (item->index < parent->item.index)
+        less = true;
+    if (less)
+    {
+    insertLeft:
+        register MenuResourceNode * allocated asm("r2") = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+        asm("" : "+l"(allocated));
+        if (!allocated)
+            allocated = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+        register MenuResourceKey * value asm("r1") = &allocated->item;
+        asm("" : "+l"(value));
+        if (value)
+        {
+            allocated->item.index = item->index;
+            value->resource = item->resource;
+        }
+        node = allocated;
+        parent->left = node;
+        if (parent == tree->header)
+        {
+            parent->parent = node;
+            tree->header->right = node;
+        }
+        else if (parent == tree->header->left)
+            tree->header->left = node;
+    }
+    else
+    {
+    insertRight:
+        register MenuResourceNode * allocated asm("r2") = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+        asm("" : "+l"(allocated));
+        if (!allocated)
+            allocated = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+        register MenuResourceKey * value asm("r1") = &allocated->item;
+        asm("" : "+l"(value));
+        if (value)
+        {
+            allocated->item.index = item->index;
+            value->resource = item->resource;
+        }
+        node = allocated;
+        parent->right = node;
+        if (parent == tree->header->right)
+            tree->header->right = node;
+    }
+    node->parent = parent;
+    node->left = 0;
+    node->right = 0;
+    RebalanceMenuResourceIndex(node, &tree->header->parent);
+    ++tree->size;
+    *result = node;
+    return result;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E2294,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E27FC") MenuResourceNode ** InsertFarmReportDetailResourceNode(MenuResourceNode ** result, MenuResourceIndex * tree, MenuResourceNode * hint, MenuResourceNode * position, MenuResourceKey const * input, u32 forceRight)
+{
+    register MenuResourceKey const * item asm("r4") = input;
+    asm("" : "+l"(item));
+    register MenuResourceNode * parent asm("r5") = position;
+    asm("" : "+l"(parent));
+    MenuResourceNode * node;
+    bool less = false;
+    if (parent == tree->header)
+        goto insertLeft;
+    if (forceRight)
+        goto insertRight;
+    if (hint)
+        goto insertLeft;
+    asm("" : "+l"(less));
+    if (item->index < parent->item.index)
+        less = true;
+    if (less)
+    {
+    insertLeft:
+        register MenuResourceNode * allocated asm("r2") = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+        asm("" : "+l"(allocated));
+        if (!allocated)
+            allocated = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+        register MenuResourceKey * value asm("r1") = &allocated->item;
+        asm("" : "+l"(value));
+        if (value)
+        {
+            allocated->item.index = item->index;
+            value->resource = item->resource;
+        }
+        node = allocated;
+        parent->left = node;
+        if (parent == tree->header)
+        {
+            parent->parent = node;
+            tree->header->right = node;
+        }
+        else if (parent == tree->header->left)
+            tree->header->left = node;
+    }
+    else
+    {
+    insertRight:
+        register MenuResourceNode * allocated asm("r2") = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+        asm("" : "+l"(allocated));
+        if (!allocated)
+            allocated = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+        register MenuResourceKey * value asm("r1") = &allocated->item;
+        asm("" : "+l"(value));
+        if (value)
+        {
+            allocated->item.index = item->index;
+            value->resource = item->resource;
+        }
+        node = allocated;
+        parent->right = node;
+        if (parent == tree->header->right)
+            tree->header->right = node;
+    }
+    node->parent = parent;
+    node->left = 0;
+    node->right = 0;
+    RebalanceMenuResourceIndex(node, &tree->header->parent);
+    ++tree->size;
+    *result = node;
+    return result;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E27FC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E2DC8") u8 * InitializeFarmReportTileAndResourceIndexes(u8 * report)
+{
+    volatile u32 scratch[4];
+    TileHeapOwner_Initialize(reinterpret_cast<TileResource *>(report));
+    InitializeEmptyResourceIndex(reinterpret_cast<MenuResourceIndex *>(report + 4));
+    ResourceHandles_Initialize(reinterpret_cast<TileResource *>(report + 0x14));
+    InitializeEmptyResourceIndex(reinterpret_cast<MenuResourceIndex *>(report + 0x18));
+    return report;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E2DC8,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E32E8") void DestroyFarmReportClockAndIndexScene(u8 * report, u32 destructionFlags)
+{
+    register u8 * scene asm("r5") = report;
+    register u32 flags asm("r8") = destructionFlags;
+    asm("" : "+l"(scene), "+h"(flags));
+    MenuResourceIndex * menuIndex = reinterpret_cast<MenuResourceIndex *>(scene + 0x1DC);
+    if (menuIndex->size)
+    {
+        DestroyFarmReportIndexSubtree(menuIndex, menuIndex->header->parent);
+        menuIndex->header->left = menuIndex->header;
+        menuIndex->header->parent = 0;
+        menuIndex->header->right = menuIndex->header;
+        menuIndex->size = 0;
+    }
+    if (menuIndex->header)
+        free(menuIndex->header);
+    FarmReportRecords * records = reinterpret_cast<FarmReportRecords *>(scene + 0x1CC);
+    FarmReportRecord * end = records->end;
+    FarmReportRecord * cursor = records->begin;
+    void * tiles = scene + 0x20;
+    void * clock = scene + 0x1C;
+    void * message = scene + 0x18;
+    asm("" : "+l"(tiles), "+l"(clock), "+l"(message));
+    while (cursor != end)
+        ++cursor;
+    if (records->begin)
+        free(records->begin);
+    *reinterpret_cast<void const **>(scene + 0x19C) = vtable_unk_080E5A28;
+    *reinterpret_cast<void const **>(scene + 0x28) = vtable_unk_080E5A28;
+    DestroyFarmReportTileState(tiles, 2);
+    DestroyClockDisplay(clock, 2);
+    DestroyMessageWindow(message, 2);
+    void * child = *reinterpret_cast<void **>(scene + 0xC);
+    if (child)
+        (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    HardwareContext_Destroy(scene, flags);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E32E8,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E3398") u32 * FindWordLowerBound(u32 * begin, u32 * end, u32 const * value)
+{
+    register u32 * first asm("r6") = begin;
+    u32 const * key = value;
+    asm("" : "+l"(first), "+l"(key));
+    register i32 length asm("r3") = end - first;
+    testLength:
+    asm("" : "+l"(length));
+    if (length > 0)
+    {
+        register i32 half asm("r2") = length >> 1;
+        asm("" : "+l"(half));
+        register i32 byteOffset asm("r0") = half * sizeof(u32);
+        asm("" : "+l"(byteOffset));
+        register u32 * middle asm("r4") = reinterpret_cast<u32 *>(reinterpret_cast<u8 *>(first) + byteOffset);
+        asm("" : "+l"(middle));
+
+        register u32 before asm("r5") = 0;
+        asm("" : "+l"(before) : );
+        if (*middle < *static_cast<u32 const volatile *>(key))
+            before = 1;
+        if (before)
+        {
+            first = middle + 1;
+            register i32 remainder asm("r0") = length - half;
+            asm("" : "+l"(remainder));
+            length = remainder - 1;
+            goto testLength;
+        }
+        else
+            length = half;
+        goto testLength;
+    }
+    return first;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E3398,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E3504") void DestroyPagedPanelWithOwnedDrawCommands(u8 * data, u32 destructionFlags)
+{
+    register u8 * panel asm("r6") = data;
+    u32 flags = destructionFlags;
+    asm("" : "+l"(panel), "+l"(flags));
+    void * commands = *reinterpret_cast<void **>(data + 0x94);
+    if (commands)
+        DestroyPagedPanelDrawCommands(commands, 3);
+    u8 * source = *reinterpret_cast<u8 **>(panel + 0x90);
+    if (source)
+    {
+        TileResource * resources = reinterpret_cast<TileResource *>(source + 0x74);
+        ReleaseOwnedResource(resources);
+        ReleaseTileResource(resources - 1);
+        void const * baseVTable = vtable_unk_080E5A28;
+        asm("" : "+l"(baseVTable));
+        *reinterpret_cast<void const **>(source + 4) = baseVTable;
+        __builtin_delete(source);
+    }
+    source = *reinterpret_cast<u8 **>(panel + 0x8C);
+    if (source)
+    {
+        void const * baseVTable = vtable_unk_080E5A28;
+        asm("" : "+l"(baseVTable));
+        *reinterpret_cast<void const **>(source + 0x24) = baseVTable;
+        TileResource * resources = reinterpret_cast<TileResource *>(source + 0x1C);
+        ReleaseOwnedResource(resources);
+        ReleaseTileResource(resources - 1);
+        __builtin_delete(source);
+    }
+    DestroyMessageWindow(panel + 0x80, 2);
+    register u8 * child asm("r1") = *reinterpret_cast<u8 **>(panel + 0x7C);
+    asm("" : "+l"(child));
+    if (child)
+    {
+        register u32 offset asm("r2") = 0x84 << 2;
+        asm("" : "+l"(offset));
+        register u8 * slot asm("r0") = child + offset;
+        asm("" : "+l"(slot));
+        (*reinterpret_cast<void (***)(void *, u32)>(slot))[2](child, 3);
+    }
+    child = *reinterpret_cast<u8 **>(panel + 0x78);
+    asm("" : "+l"(child));
+    if (child)
+    {
+        register u32 offset asm("r2") = 0x84 << 2;
+        asm("" : "+l"(offset));
+        register u8 * slot asm("r0") = child + offset;
+        asm("" : "+l"(slot));
+        (*reinterpret_cast<void (***)(void *, u32)>(slot))[2](child, 3);
+    }
+    *reinterpret_cast<void const **>(panel + 0x10) = vtable_unk_080E5A28;
+    HardwareContext_Destroy(panel, flags);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E3504,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E3938") bool IsJoybusStatusOtherThanCancel(u8 * scene)
+{
+    u32 offset = 0x1B8;
+    asm("" : "+l"(offset));
+    if (scene[offset])
+    {
+        typedef u32 (*ReadStatus)(u8 *);
+        u8 * vtable = *reinterpret_cast<u8 **>(scene);
+        offset -= 0xb4;
+        asm("" : "+l"(offset));
+        ReadStatus readStatus = *reinterpret_cast<ReadStatus *>(vtable + offset);
+        u32 status = readStatus(scene) >> 8;
+        register u32 bit asm("r1") = 1;
+        asm("" : "+l"(bit) : "l"(status));
+        bit &= status;
+        asm("" : "+l"(bit));
+        if (bit)
+            goto inactive;
+        vtable = *reinterpret_cast<u8 **>(scene);
+        readStatus = *reinterpret_cast<ReadStatus *>(vtable + 0x104);
+        status = readStatus(scene) >> 8;
+        register u32 secondBit asm("r1") = 2;
+        asm("" : "+l"(secondBit) : "l"(status));
+        secondBit &= status;
+        asm("" : "+l"(secondBit));
+        if (secondBit)
+            goto active;
+    }
+    {
+        u32 status = func_080D06D0();
+        if (status == 0)
+            goto inactive;
+        if (status != 11)
+            goto active;
+    }
+    inactive:
+    return false;
+    active:
+    return true;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E3938,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E3994") bool IsAlternateJoybusStatusCancel(u8 * scene)
+{
+    u32 offset = 0x1B8;
+    asm("" : "+l"(offset));
+    if (scene[offset])
+    {
+        typedef u32 (*ReadStatus)(u8 *);
+        u8 * vtable = *reinterpret_cast<u8 **>(scene);
+        offset -= 0xb0;
+        asm("" : "+l"(offset));
+        ReadStatus readStatus = *reinterpret_cast<ReadStatus *>(vtable + offset);
+        u32 status = readStatus(scene) >> 8;
+        register u32 bit asm("r1") = 1;
+        asm("" : "+l"(bit) : "l"(status));
+        bit &= status;
+        asm("" : "+l"(bit));
+        if (bit)
+            goto inactive;
+        vtable = *reinterpret_cast<u8 **>(scene);
+        readStatus = *reinterpret_cast<ReadStatus *>(vtable + 0x108);
+        status = readStatus(scene) >> 8;
+        register u32 secondBit asm("r1") = 2;
+        asm("" : "+l"(secondBit) : "l"(status));
+        secondBit &= status;
+        asm("" : "+l"(secondBit));
+        if (secondBit)
+            goto inactive;
+    }
+    if (func_080D06D0() == 11)
+        goto active;
+    inactive:
+    return false;
+    active:
+    return true;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E3994,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E39EC") bool HasAlternateJoybusStatus(u8 * scene)
+{
+    u32 offset = 0x1B8;
+    asm("" : "+l"(offset));
+    if (scene[offset])
+    {
+        typedef u32 (*ReadStatus)(u8 *);
+        u8 * vtable = *reinterpret_cast<u8 **>(scene);
+        offset -= 0xb0;
+        asm("" : "+l"(offset));
+        ReadStatus readStatus = *reinterpret_cast<ReadStatus *>(vtable + offset);
+        u32 status = readStatus(scene) >> 8;
+        register u32 bit asm("r1") = 1;
+        asm("" : "+l"(bit) : "l"(status));
+        bit &= status;
+        asm("" : "+l"(bit));
+        if (bit)
+            return true;
+        vtable = *reinterpret_cast<u8 **>(scene);
+        readStatus = *reinterpret_cast<ReadStatus *>(vtable + 0x108);
+        status = readStatus(scene) >> 8;
+        register u32 secondBit asm("r1") = 2;
+        asm("" : "+l"(secondBit) : "l"(status));
+        secondBit &= status;
+        asm("" : "+l"(secondBit));
+        if (secondBit)
+            return true;
+    }
+    return func_080D06B4() != 0;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E39EC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E3DB4") FindFirstEventHalfwordResult FindFirstEventHalfword(u16 const * first, u16 const * last, u16 const * value)
+{
+    u16 const * cursor = first;
+    asm("" : "+l"(cursor), "+l"(last), "+l"(value));
+    int groups = (last - cursor) >> 2;
+    int remainder;
+    if (groups > 0)
+    {
+        u16 key = *value;
+        do
+        {
+
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+        } while (--groups > 0);
+    }
+    remainder = last - cursor;
+    if (remainder == 1)
+        goto finalItem;
+    if (remainder <= 1)
+        goto missing;
+    if (remainder == 2)
+        goto secondItem;
+    if (remainder != 3)
+        goto missing;
+    if (*cursor == *value)
+        goto found;
+    ++cursor;
+    secondItem:
+    if (*cursor == *value)
+        goto found;
+    ++cursor;
+    finalItem:
+    if (*cursor != *value)
+        goto missing;
+    found:
+    return cursor;
+    missing:
+    return last;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E3DB4,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E3E28") FindFirstAlternateEventHalfwordResult FindFirstAlternateEventHalfword(u16 const * first, u16 const * last, u16 const * value)
+{
+    u16 const * cursor = first;
+    asm("" : "+l"(cursor), "+l"(last), "+l"(value));
+    int groups = (last - cursor) >> 2;
+    int remainder;
+    if (groups > 0)
+    {
+        u16 key = *value;
+        do
+        {
+
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+            if (*cursor == key)
+                goto found;
+            ++cursor;
+        } while (--groups > 0);
+    }
+    remainder = last - cursor;
+    if (remainder == 1)
+        goto finalItem;
+    if (remainder <= 1)
+        goto missing;
+    if (remainder == 2)
+        goto secondItem;
+    if (remainder != 3)
+        goto missing;
+    if (*cursor == *value)
+        goto found;
+    ++cursor;
+    secondItem:
+    if (*cursor == *value)
+        goto found;
+    ++cursor;
+    finalItem:
+    if (*cursor != *value)
+        goto missing;
+    found:
+    return cursor;
+    missing:
+    return last;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E3E28,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E3E9C") EventSlot * FindMatchingNpcEventSlot(EventSlot * first, EventSlot * last, EventSlot const * value)
+{
+    register EventSlot const * key asm("r6") = value;
+    register EventSlot * cursor asm("r4") = first;
+    asm("" : "+l"(last), "+l"(key));
+    asm("" : "+l"(cursor));
+    int groups = (last - cursor) >> 2;
+    int remainder;
+    if (groups > 0)
+    {
+        do
+        {
+
+            if (NpcEventSlotsEqual(cursor, key))
+                goto found;
+            ++cursor;
+            if (NpcEventSlotsEqual(cursor, key))
+                goto found;
+            ++cursor;
+            if (NpcEventSlotsEqual(cursor, key))
+                goto found;
+            ++cursor;
+            if (NpcEventSlotsEqual(cursor, key))
+                goto found;
+            ++cursor;
+        } while (--groups > 0);
+    }
+    remainder = last - cursor;
+    if (remainder == 1)
+        goto finalItem;
+    if (remainder <= 1)
+        goto missing;
+    if (remainder == 2)
+        goto secondItem;
+    if (remainder != 3)
+        goto missing;
+    if (NpcEventSlotsEqual(cursor, key))
+        goto found;
+    ++cursor;
+    secondItem:
+    if (NpcEventSlotsEqual(cursor, key))
+        goto found;
+    ++cursor;
+    finalItem:
+    if (!NpcEventSlotsEqual(cursor, key))
+        goto missing;
+    found:
+    return cursor;
+    missing:
+    return last;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E3E9C,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E40A0") void DestroyResourceSelectionScene(u8 * scene, u32 flags)
+{
+    *reinterpret_cast<void const **>(scene + 0x21c) = vtable_unk_080E76F8;
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x1ac));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x1a4));
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x19c));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x194));
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x18c));
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x184));
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x17c));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x174));
+    *reinterpret_cast<void const **>(scene + 0x80) = vtable_unk_080E5A28;
+    *reinterpret_cast<void const **>(scene + 0x50) = vtable_unk_080E5A28;
+    *reinterpret_cast<void const **>(scene + 0x20) = vtable_unk_080E5A28;
+    void * window = *reinterpret_cast<void **>(scene + 0x10);
+    if (window)
+        DestroyMessageWindow(window, 3);
+    HardwareContext_Destroy(scene, flags);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E40A0,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E4244") MenuResourceNode ** InsertSelectionMenuResourceNode(MenuResourceNode ** result, MenuResourceIndex * tree, MenuResourceNode * hint, MenuResourceNode * position, MenuResourceKey const * input, u32 forceRight)
+{
+    register MenuResourceKey const * item asm("r4") = input;
+    asm("" : "+l"(item));
+    register MenuResourceNode * parent asm("r5") = position;
+    asm("" : "+l"(parent));
+    MenuResourceNode * node;
+    bool less = false;
+    if (parent == tree->header)
+        goto insertLeft;
+    if (forceRight)
+        goto insertRight;
+    if (hint)
+        goto insertLeft;
+    asm("" : "+l"(less));
+    if (static_cast<i32>(item->index) < static_cast<i32>(parent->item.index))
+        less = true;
+    if (less)
+    {
+    insertLeft:
+        register MenuResourceNode * allocated asm("r2") = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+        asm("" : "+l"(allocated));
+        if (!allocated)
+            allocated = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+        register MenuResourceKey * value asm("r1") = &allocated->item;
+        asm("" : "+l"(value));
+        if (value)
+        {
+            allocated->item.index = item->index;
+            value->resource = item->resource;
+        }
+        node = allocated;
+        parent->left = node;
+        if (parent == tree->header)
+        {
+            parent->parent = node;
+            tree->header->right = node;
+        }
+        else if (parent == tree->header->left)
+            tree->header->left = node;
+    }
+    else
+    {
+    insertRight:
+        register MenuResourceNode * allocated asm("r2") = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+        asm("" : "+l"(allocated));
+        if (!allocated)
+            allocated = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+        register MenuResourceKey * value asm("r1") = &allocated->item;
+        asm("" : "+l"(value));
+        if (value)
+        {
+            allocated->item.index = item->index;
+            value->resource = item->resource;
+        }
+        node = allocated;
+        parent->right = node;
+        if (parent == tree->header->right)
+            tree->header->right = node;
+    }
+    node->parent = parent;
+    node->left = 0;
+    node->right = 0;
+    RebalanceMenuResourceIndex(node, &tree->header->parent);
+    ++tree->size;
+    *result = node;
+    return result;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E4244,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E4860") void DestroyTileResourcePack11(TileResource * resources, u32 flags)
+{
+    register u32 destructionFlags asm("r5") = flags;
+    asm("" : "+l"(destructionFlags));
+    TileResource * cursor = resources + 10;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    ReleaseTileResource(resources);
+    if (destructionFlags & 1)
+        __builtin_delete(resources);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E4860,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E4F34") void DestroyTileResourcePack9(TileResource * resources, u32 flags)
+{
+    register u32 destructionFlags asm("r5") = flags;
+    asm("" : "+l"(destructionFlags));
+    TileResource * cursor = resources + 8;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    ReleaseTileResource(resources);
+    if (destructionFlags & 1)
+        __builtin_delete(resources);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E4F34,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E52A0") TileResource * InitializeTileResourcePack12(TileResource * resources)
+{
+    TileResource * slot = InitializeTileResourceSlots(resources);
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    ++slot;
+    TileHeapOwner_Initialize(slot);
+    slot->handle = 0;
+
+    return resources;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E52A0,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E5324") void DestroyTileResourcePack12(TileResource * resources, u32 flags)
+{
+    register u32 destructionFlags asm("r5") = flags;
+    asm("" : "+l"(destructionFlags));
+    TileResource * cursor = resources + 11;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    --cursor;
+    ReleaseTileResource(cursor);
+
+    ReleaseTileResource(resources);
+    if (destructionFlags & 1)
+        __builtin_delete(resources);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E5324,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E54F0") MenuResourceNode ** InsertScanlineMenuResourceNode(MenuResourceNode ** result, MenuResourceIndex * tree, MenuResourceNode * hint, MenuResourceNode * position, MenuResourceKey const * input, u32 forceRight)
+{
+    register MenuResourceKey const * item asm("r4") = input;
+    asm("" : "+l"(item));
+    register MenuResourceNode * parent asm("r5") = position;
+    asm("" : "+l"(parent));
+    MenuResourceNode * node;
+    bool less = false;
+    if (parent == tree->header)
+        goto insertLeft;
+    if (forceRight)
+        goto insertRight;
+    if (hint)
+        goto insertLeft;
+    asm("" : "+l"(less));
+    if (item->index < parent->item.index)
+        less = true;
+    if (less)
+    {
+    insertLeft:
+        register MenuResourceNode * allocated asm("r2") = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+        asm("" : "+l"(allocated));
+        if (!allocated)
+            allocated = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+        register MenuResourceKey * value asm("r1") = &allocated->item;
+        asm("" : "+l"(value));
+        if (value)
+        {
+            allocated->item.index = item->index;
+            value->resource = item->resource;
+        }
+        node = allocated;
+        parent->left = node;
+        if (parent == tree->header)
+        {
+            parent->parent = node;
+            tree->header->right = node;
+        }
+        else if (parent == tree->header->left)
+            tree->header->left = node;
+    }
+    else
+    {
+    insertRight:
+        register MenuResourceNode * allocated asm("r2") = static_cast<MenuResourceNode *>(malloc(sizeof(MenuResourceNode)));
+        asm("" : "+l"(allocated));
+        if (!allocated)
+            allocated = static_cast<MenuResourceNode *>(RetryAllocationWithFailureHandler(sizeof(MenuResourceNode)));
+        register MenuResourceKey * value asm("r1") = &allocated->item;
+        asm("" : "+l"(value));
+        if (value)
+        {
+            allocated->item.index = item->index;
+            value->resource = item->resource;
+        }
+        node = allocated;
+        parent->right = node;
+        if (parent == tree->header->right)
+            tree->header->right = node;
+    }
+    node->parent = parent;
+    node->left = 0;
+    node->right = 0;
+    RebalanceMenuResourceIndex(node, &tree->header->parent);
+    ++tree->size;
+    *result = node;
+    return result;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E54F0,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC LinkonceLookupEntry * func_080D7ECC(LinkonceLookupEntry * begin, LinkonceLookupEntry * end, u32 const * value) ALIAS(FindScriptJumpTableUpperBound);
+EC FindFirstByteResult func_080DC67C(u8 const * first, u8 const * last, u8 const * value) ALIAS(FindFarmerAreaCell);
+EC CopyableMapSpriteResource * func_080DC840(CopyableMapSpriteResource * resource, CopyableMapSpriteResource const * source) ALIAS(CopyMapSpriteTileResource);
+EC LinkonceLookupEntry * func_080DC96C(LinkonceLookupEntry * begin, LinkonceLookupEntry * end, u32 const * value) ALIAS(FindNpcActivityTableUpperBound);
+EC u8 * func_080E0E80(u8 * begin, u8 * end, u32 const * value) ALIAS(FindByteLowerBound);
+EC TileResource * func_080E2094(TileResource * slots) ALIAS(InitializeFarmReportResourceSlots);
+EC u8 * func_080E2DC8(u8 * report) ALIAS(InitializeFarmReportTileAndResourceIndexes);
+EC u32 * func_080E3398(u32 * begin, u32 * end, u32 const * value) ALIAS(FindWordLowerBound);
+EC void func_080E3504(u8 * data, u32 destructionFlags) ALIAS(DestroyPagedPanelWithOwnedDrawCommands);
+EC FindFirstEventHalfwordResult func_080E3DB4(u16 const * first, u16 const * last, u16 const * value) ALIAS(FindFirstEventHalfword);
+EC FindFirstAlternateEventHalfwordResult func_080E3E28(u16 const * first, u16 const * last, u16 const * value) ALIAS(FindFirstAlternateEventHalfword);
+EC EventSlot * func_080E3E9C(EventSlot * first, EventSlot * last, EventSlot const * value) ALIAS(FindMatchingNpcEventSlot);
+EC TileResource * func_080E52A0(TileResource * resources) ALIAS(InitializeTileResourcePack12);
