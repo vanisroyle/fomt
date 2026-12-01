@@ -1605,9 +1605,16 @@ EC void SECTION(".text.DisplayRegisters_Commit") DisplayRegisters_Commit(Display
 
 struct OamEntry
 {
-    u8 y;
-    u8 attribute0_high;
-    u16 attribute1;
+    union
+    {
+        u32 attributes;
+        struct
+        {
+            u8 y;
+            u8 attribute0_high;
+            u16 attribute1;
+        } attribute_components;
+    };
     u16 attribute2;
     u16 affine_parameter;
 };
@@ -1619,6 +1626,12 @@ struct OamBuffer
     u8 affine_count;
     u8 reserved_affine_count;
     OamEntry sprites[128];
+
+    OamEntry * BeginSprites() { return sprites; }
+    OamEntry * EndSprites()
+    {
+        return reinterpret_cast<OamEntry *>(reinterpret_cast<u8 *>(this) + (sprite_count * 8 + 4));
+    }
 };
 
 // 0x08009744
@@ -1630,7 +1643,7 @@ EC SECTION(".text.OamBuffer_Initialize") OamBuffer * OamBuffer_Initialize(OamBuf
     OamEntry * end = self->sprites + 128;
     do
     {
-        sprite->attribute0_high = 2;
+        sprite->attribute_components.attribute0_high = 2;
         ++sprite;
     }
     while (sprite != end);
@@ -1641,6 +1654,49 @@ EC SECTION(".text.OamBuffer_Initialize") OamBuffer * OamBuffer_Initialize(OamBuf
 EC void SECTION(".text.OamBuffer_Commit") OamBuffer_Commit(OamBuffer * self)
 {
     Dma3_Copy(self->sprites, reinterpret_cast<void *>(0x07000000), 0x400);
+}
+
+// 0x080097A4
+EC SECTION(".text.OamBuffer_CommitByPriority") void OamBuffer_CommitByPriority(OamBuffer * self)
+{
+    OamEntry * affine_sprite = self->BeginSprites();
+    volatile OamEntry * hardware_oam = reinterpret_cast<volatile OamEntry *>(0x07000000);
+    OamEntry * sprite_end = self->EndSprites();
+    u32 priority = 0;
+    do
+    {
+        OamEntry * sprite = self->BeginSprites();
+        if (sprite != sprite_end)
+        {
+            do
+            {
+                u16 tile_and_priority = sprite->attribute2;
+                if ((tile_and_priority & 0xC00) == priority)
+                {
+                    hardware_oam->attributes = sprite->attributes;
+                    *reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(hardware_oam) + 4) = tile_and_priority;
+                    *reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(hardware_oam) + 6) = affine_sprite->affine_parameter;
+                    ++affine_sprite;
+                    ++hardware_oam;
+                }
+                ++sprite;
+            }
+            while (sprite != sprite_end);
+        }
+        priority += 0x400;
+    }
+    while (priority <= 0xFFF);
+    if (hardware_oam != reinterpret_cast<volatile OamEntry *>(0x07000400))
+    {
+        do
+        {
+            hardware_oam->attributes = 0x200;
+            *reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(hardware_oam) + 6) = affine_sprite->affine_parameter;
+            ++affine_sprite;
+            ++hardware_oam;
+        }
+        while (hardware_oam != reinterpret_cast<volatile OamEntry *>(0x07000400));
+    }
 }
 
 // 0x08009834
@@ -1654,7 +1710,7 @@ EC void SECTION(".text.OamBuffer_Reset") OamBuffer_Reset(OamBuffer * self)
         OamEntry * end = self->sprites + sprite_count;
         do
         {
-            sprite->attribute0_high = 2;
+            sprite->attribute_components.attribute0_high = 2;
             ++sprite;
         }
         while (sprite != end);

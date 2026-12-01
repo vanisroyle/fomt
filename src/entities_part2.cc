@@ -3422,6 +3422,33 @@ apply_animation:
     graphics->next_step_effect = next;
 }
 
+EC void ShowItemDisplayToolIcon(ItemDisplayEntity * display, u32 tool_id) ENTITY_CODE(0802BCA4);
+EC void ShowItemDisplayToolIcon(ItemDisplayEntity * display, u32 tool_id)
+{
+    ThrownItemMotion * motion = &display->thrown_item;
+    motion->active = true;
+    motion->display_mode = 0;
+    motion->Launch(-0x80000, 0, 0x110000);
+    FarmerIconGraphics * graphics = static_cast<FarmerIconGraphics *>(display->unk_10.Get());
+    if (graphics)
+    {
+        Tool tool(tool_id);
+        u16 icon = tool.GetIconId();
+        GameObject * game = (*reinterpret_cast<AEntity **>(graphics))->game_object;
+        void * sprites = (*reinterpret_cast<FarmerIconGameVTable const **>(game))->get_item_sprites(game);
+        BindSpriteAnimator(&graphics->icon_animator, reinterpret_cast<SpriteAnimationSource const *>(sprites), icon);
+        graphics->icon_state.enabled = 1;
+        graphics->icon_state.frame_state = 0;
+        graphics->icon_state.restart = 1;
+        static_cast<ItemDisplayGraphics *>(graphics)->icon = icon;
+    }
+    display->state = 4;
+    display->transition_timer = 20;
+    display->restart = true;
+    display->SetAnim(static_cast<u16>(GetItemDisplayStateAnimation(display)));
+    display->active = true;
+}
+
 EC void BeginItemDisplayThrow(ItemDisplayEntity * display) ENTITY_CODE(0802BE68);
 EC void BeginItemDisplayThrow(ItemDisplayEntity * display)
 {
@@ -6001,6 +6028,12 @@ EC FarmerHeldItemAnimation * GetFarmerHeldItemAnimation(FarmerEntity * farmer)
     return &farmer->held_anim;
 }
 
+EC bool IsFarmerIdleThisFrame(FarmerEntity const * farmer) ENTITY_CODE(0803202C);
+EC bool IsFarmerIdleThisFrame(FarmerEntity const * farmer)
+{
+    return farmer->idle_this_frame;
+}
+
 EC bool WasFarmerDiscardedItemSpecial(FarmerEntity const * farmer) ENTITY_CODE(08032034);
 EC bool WasFarmerDiscardedItemSpecial(FarmerEntity const * farmer)
 {
@@ -6023,6 +6056,12 @@ EC u8 GetFarmerTargetCowSlot(FarmerEntity const * farmer) ENTITY_CODE(0803204C);
 EC u8 GetFarmerTargetCowSlot(FarmerEntity const * farmer)
 {
     return farmer->target_cow_slot;
+}
+
+EC bool IsFarmerToolActionFinished(FarmerEntity const * farmer) ENTITY_CODE(08032054);
+EC bool IsFarmerToolActionFinished(FarmerEntity const * farmer)
+{
+    return farmer->tool_action_finished;
 }
 
 EC bool IsFarmerState7Or45(FarmerEntity const * farmer) ENTITY_CODE(0803205C);
@@ -8274,3 +8313,1446 @@ after_step_sound:
 
 #undef FARMER_IDLE_ACTOR
 #undef FARMER_IDLE_GAME
+
+struct FarmerUpdateVTable
+{
+    STRUCT_PAD(0x00, 0x28);
+    bool (*vfunc_28)(FarmerEntity * farmer);
+    STRUCT_PAD(0x2C, 0x5C);
+    void (*give_item)(FarmerEntity * farmer, RucksackItem const * item, u32 mode);
+    STRUCT_PAD(0x60, 0x64);
+    bool (*change_stamina_and_fatigue)(FarmerEntity * farmer, i32 stamina, i32 fatigue);
+    STRUCT_PAD(0x68, 0x6C);
+    void (*refresh_after_exhaustion)(FarmerEntity * farmer);
+    void (*vfunc_70)(FarmerEntity * farmer);
+    STRUCT_PAD(0x74, 0x80);
+    void (*vfunc_80)(FarmerEntity * farmer);
+};
+
+#define FARMER_UPDATE_VTABLE(farmer) (reinterpret_cast<FarmerUpdateVTable const **>(farmer)[5])
+
+inline void DispatchFarmerEvent(FarmerEntity * farmer, FarmerEventRequest * request, u32 id, u32 mode)
+{
+    GameObject * game = farmer->game_object;
+    request->id = id;
+    request->argument = 0;
+    (*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event(game, request, mode);
+}
+
+struct G1MapRegionRewardRaw
+{
+    u32 amount;
+    i32 region;
+};
+
+struct FarmerUpdateGameVTable
+{
+    STRUCT_PAD(0x00, 0x38);
+    void (*load_entity)(GameObject * game, u32 slot);
+    STRUCT_PAD(0x3C, 0x40);
+    AEntity * (*get_entity)(GameObject * game, u32 slot);
+    STRUCT_PAD(0x44, 0xC0);
+    u32 (*swing_tile)(GameObject * game, Location const * location);
+    u8 (*hoe_tile)(GameObject * game, Location const * location, u32 level);
+    u8 (*use_tool_c8)(GameObject * game, Location const * location, u32 * action);
+    u8 (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
+    u8 (*water_tile)(GameObject * game, Location const * location, u32 level);
+    u8 (*sickle_tile)(GameObject * game, Location const * location);
+    u8 (*water_area_tile)(GameObject * game, Location const * location);
+    void (*plant_seed)(GameObject * game, Location const * location, u32 crop);
+    STRUCT_PAD(0xE0, 0xE4);
+    void (*place_article)(GameObject * game, Location const * location, u8 const * article);
+    STRUCT_PAD(0xE8, 0xEC);
+    u8 (*hoe_map)(GameObject * game, u32 map, u32 level);
+    u8 (*water_map)(GameObject * game, u32 map, u32 level);
+    void (*vfunc_F4)(GameObject * game);
+    void (*vfunc_F8)(GameObject * game);
+    STRUCT_PAD(0xFC, 0x12C);
+    AEntity * (*get_interaction_entity)(GameObject * game, u32 slot);
+    STRUCT_PAD(0x130, 0x134);
+    u32 (*select_interaction_slot)(GameObject * game, Location const * location, FarmerTargetBounds const * bounds);
+    STRUCT_PAD(0x138, 0x144);
+    u8 const * (*get_time)(GameObject * game);
+    STRUCT_PAD(0x148, 0x158);
+    u8 (*throw_item)(GameObject * game, Location const * location, RucksackItem const * item);
+};
+
+struct FarmerUpdateActorVTable
+{
+    STRUCT_PAD(0x00, 0x20);
+    void (*vfunc_20)(AEntity * entity);
+    STRUCT_PAD(0x24, 0x28);
+    bool (*vfunc_28)(AEntity * entity);
+    STRUCT_PAD(0x2C, 0x34);
+    u16 (*get_interaction_event)(AEntity * entity);
+    STRUCT_PAD(0x38, 0x3C);
+    void (*vfunc_3C)(AEntity * entity, Location const * location);
+    STRUCT_PAD(0x40, 0x44);
+    bool (*can_use_tool[7])(AEntity * entity);
+    STRUCT_PAD(0x60, 0x64);
+    u32 (*use_tool[7])(AEntity * entity);
+    STRUCT_PAD(0x80, 0x88);
+    void (*set_reaction_time)(AEntity * entity, u32 frames);
+};
+
+#define FARMER_UPDATE_GAME(game) (*reinterpret_cast<FarmerUpdateGameVTable const **>(game))
+#define FARMER_UPDATE_ACTOR(entity) (reinterpret_cast<FarmerUpdateActorVTable const **>(entity)[5])
+
+EC void TickFarmerPedometer(FarmerEntity * farmer);
+EC void HorseEntity_EndPlay(AEntity * horse);
+EC void DogEntity_TalkIfNearby(AEntity * dog, Location const * location);
+EC void HorseEntity_TalkIfNearby(AEntity * horse, Location const * location);
+EC void ReactToNearbyNpcLocation(AEntity * npc, Location const * location);
+EC u8 const * FindFarmerAreaCell(u8 const * first, u8 const * last, u8 const * value) asm("func_080DC67C");
+EC bool FarmUnkFlag12(void const * farm) asm("GetUnkFlag12__C4Farm");
+EC void FarmMethod08009F80(void * farm) asm("method_08009F80__4Farm");
+EC void func_0802771C(FarmerEntity * farmer, u32 bonus);
+EC void func_0800ED3C(Farmer & self, unsigned int arg_1);
+EC FarmerHeldItemAnimation func_080A3F4C(i32 region, u32 rod_level, void * game_state);
+EC void func_0800F510(HeldItem * held, u32 item);
+EC FarmerToolTarget const farmer_swing_target asm("gUnk_080F1170");
+EC u8 const farmer_swing_offsets[] asm("gUnk_080F1178");
+EC u8 const farmer_area_pattern[] asm("gUnk_080F1230");
+EC bool AdvanceCursedAxeOrRodProgress(void * progress, u32 tool);
+EC u32 SeedTool_GetCropId(u32 tool);
+EC void FarmerEntity_PerformAction(FarmerEntity * self, u32 action);
+EC G1MapRegionRewardRaw GetMapLocationReward(Location const * location, u8 const * time);
+EC u32 func_080A45A8(Location const * location);
+EC void ItemCollection_SetExtraItems(void * record, Location const & location);
+
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+// NONMATCHING: case bodies are equivalent but register allocation and tail merging differ;
+// the matching build uses asm/code_entities.s (.text.entities_part2.0802F0EC).
+EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick) ENTITY_CODE(0802F0EC);
+inline bool IsFarmerAnimationFinished(FarmerEntity const * self)
+{
+    return self->unk_24 == 0;
+}
+
+inline AEntity * GetFarmerToolTarget(FarmerEntity * self)
+{
+    u32 slot = self->interaction_target_slot;
+    bool is_animal = false;
+    if (slot - 0x2B <= 0x1A)
+        is_animal = true;
+    if (is_animal)
+        return FARMER_UPDATE_GAME(self->game_object)->get_entity(self->game_object, slot);
+    return 0;
+}
+
+inline void AdjustFarmerToolLocation(FarmerEntity * self, i32 & x, i32 & y, i32 distance)
+{
+    switch (self->facing)
+    {
+    case 1: y -= distance; break;
+    case 0: y += distance; break;
+    case 2: x -= distance; break;
+    case 3: x += distance; break;
+    }
+}
+
+inline void GainFarmerToolExperience(FarmerEntity * self, u32 tool)
+{
+    if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
+    {
+        Farmer::ToolLevel & level = func_0800EB2C(*self->farmer, tool);
+        func_0800EF88(level, self->unk_78 ? 100 : 50);
+    }
+}
+
+EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool stamina_tick)
+{
+    self->x_speed_q16 = 0;
+    self->y_speed_q16 = 0;
+    if (self->input_block_frames)
+    {
+        self->input_block_frames--;
+        input = 0;
+    }
+    self->idle_this_frame = false;
+    switch (self->state)
+    {
+    case 0:
+        HandleFarmerIdleInput(self, input);
+        self->idle_this_frame = self->state == 0;
+        break;
+    case 1:
+        HandleFarmerInteractionInput(self, input);
+        break;
+    case 2:
+        HandleFarmerToolChargeInput(self, input);
+        break;
+    case 3:
+        HandleFarmerPetInteractionInput(self, input);
+        self->idle_this_frame = self->state == 3;
+        break;
+    case 4:
+        HandleFarmerHeldItemInput(self, input);
+        break;
+    case 5:
+        HandleFarmerToolCycleInput(self, input);
+        break;
+    case 6:
+        UpdateFarmerTurnInput(self, input);
+        self->idle_this_frame = self->state == 6;
+        break;
+    case 7:
+        UpdateFarmerMovementInput(self, input);
+        break;
+    case 8:
+        if (self->exhaustion_state)
+        {
+            if (self->exhaustion_state == 0x2A)
+            {
+                FarmerEventRequest request;
+                DispatchFarmerEvent(self, &request, 0x2B6, 2);
+                self->exhaustion_state = 0;
+                FARMER_UPDATE_VTABLE(self)->refresh_after_exhaustion(self);
+                return;
+            }
+            self->exhaustion_state = 0;
+        }
+        if (input && (input->repeated & 1))
+        {
+            FarmerEventRequest request;
+            DispatchFarmerEvent(self, &request, 0x56, 0);
+            return;
+        }
+        if (self->unk_3D)
+            self->unk_3D--;
+        if (stamina_tick)
+            FARMER_UPDATE_VTABLE(self)->change_stamina_and_fatigue(self, 1, -1);
+        break;
+    case 12:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0;
+            self->last_discarded_item_kind = 1;
+            self->last_discard_special = false;
+            self->last_discarded_item_id = 0x35;
+        }
+        break;
+    case 14:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0;
+            HeldItem * held = &self->farmer->unk_54;
+            if (!func_0800F190(held))
+            {
+                if (func_0800F204(held) == HeldItem::KIND_ARTICLE)
+                {
+                    u8 article = ReadHeldArticleId(held);
+                    if (reinterpret_cast<Article *>(&article)->GetId() == 0x35)
+                        func_0800ED2C(*self->farmer);
+                }
+                func_0800F390(&self->farmer->unk_54);
+            }
+            CancelFarmerItemDisplay(self);
+        }
+        break;
+    case 13:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0;
+            HeldItem * held = &self->farmer->unk_54;
+            i32 x = i16(self->x_q16 >> 16);
+            i32 y = i16(self->y_q16 >> 16);
+            switch (self->facing)
+            {
+            case 1: y -= 16; break;
+            case 0: y += 16; break;
+            case 2: x -= 16; break;
+            case 3: x += 16; break;
+            }
+            switch (func_0800F204(held))
+            {
+            case HeldItem::KIND_FOOD:
+            case HeldItem::KIND_5:
+                break;
+            case HeldItem::KIND_ARTICLE:
+            {
+                u8 article = ReadHeldArticleId(held);
+                func_0800F390(&self->farmer->unk_54);
+                GameObject * game = self->game_object;
+                Location location(self->location_map, x, y);
+                FARMER_UPDATE_GAME(game)->place_article(game, &location, &article);
+                break;
+            }
+            case HeldItem::KIND_2:
+            {
+                func_0800F390(&self->farmer->unk_54);
+                Dog * dog = reinterpret_cast<Dog *>(reinterpret_cast<u8 *>(self->game_state) + 0x1C70);
+                dog->SetLocation(ActorLocation(Location(self->location_map, x, y), 0));
+                bool first_talk = !dog->HasBeenTalkedTo();
+                if (first_talk)
+                {
+                    dog->SetTalkedTo();
+                    dog->AddAffection(1);
+                }
+                GameObject * game = self->game_object;
+                FARMER_UPDATE_GAME(game)->load_entity(game, 0x2B);
+                AEntity * entity = FARMER_UPDATE_GAME(game)->get_entity(game, 0x2B);
+                if (entity)
+                {
+                    if (FARMER_UPDATE_ACTOR(self)->vfunc_28(self))
+                        FARMER_UPDATE_ACTOR(entity)->vfunc_20(entity);
+                    else
+                    {
+                        FARMER_UPDATE_ACTOR(entity)->set_reaction_time(entity, 60);
+                        if (first_talk)
+                            func_08032384(*static_cast<AActorEntity *>(entity), 1, false);
+                        AudioPlayer_StartSong(FindEntitySoundChannel(game), 0xD2);
+                    }
+                }
+                break;
+            }
+            case HeldItem::KIND_3:
+            {
+                u32 chicken_index = func_0800F344(held);
+                Chicken * chicken = reinterpret_cast<Coop *>(reinterpret_cast<u8 *>(self->game_state) + 0x410)->GetChicken(chicken_index);
+                func_0800F390(&self->farmer->unk_54);
+                chicken->SetLocation(ActorLocation(Location(self->location_map, x, y), 0));
+                bool first_talk = !chicken->HasBeenTalkedTo();
+                if (first_talk)
+                {
+                    chicken->SetTalkedTo();
+                    chicken->AddAffection(1);
+                }
+                GameObject * game = self->game_object;
+                FARMER_UPDATE_GAME(game)->load_entity(game, chicken_index + 0x2E);
+                AEntity * entity = FARMER_UPDATE_GAME(game)->get_entity(game, chicken_index + 0x2E);
+                if (entity)
+                {
+                    if (FARMER_UPDATE_ACTOR(self)->vfunc_28(self))
+                        FARMER_UPDATE_ACTOR(entity)->vfunc_20(entity);
+                    else
+                    {
+                        FARMER_UPDATE_ACTOR(entity)->set_reaction_time(entity, 60);
+                        if (chicken->IsSick())
+                            func_08032384(*static_cast<AActorEntity *>(entity), 7, false);
+                        else if (chicken->IsUnhappy())
+                            func_08032384(*static_cast<AActorEntity *>(entity), 6, false);
+                        else
+                        {
+                            if (first_talk)
+                                func_08032384(*static_cast<AActorEntity *>(entity), 1, false);
+                            void * channel = FindEntitySoundChannel(game);
+                            u32 sound = 0xA5;
+                            if (chicken->GetGrowthStage() == 1)
+                                sound = 0xCC;
+                            AudioPlayer_StartSong(channel, sound);
+                        }
+                    }
+                }
+                break;
+            }
+            case HeldItem::KIND_4:
+            {
+                func_0800F390(&self->farmer->unk_54);
+                ItemCollection_SetExtraItems(reinterpret_cast<u8 *>(self->game_state) + 0x1CA0, Location(self->location_map, x, y));
+                GameObject * game = self->game_object;
+                FARMER_UPDATE_GAME(game)->load_entity(game, 0x4A);
+                break;
+            }
+            }
+            CancelFarmerItemDisplay(self);
+        }
+        break;
+    case 11:
+    {
+        ThrownItemMotion * motion = &self->thrown_item;
+        motion->x_speed += motion->x_velocity;
+        motion->y_speed += motion->y_velocity;
+        motion->z_velocity -= 0x4AAA;
+        i32 z = motion->z_speed + motion->z_velocity;
+        if (z > 0)
+            motion->z_speed = z;
+        else
+        {
+            motion->z_speed = 0;
+            motion->z_velocity = 0;
+        }
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0;
+            RucksackItem item = func_0800F294(&self->farmer->unk_54);
+            self->last_discarded_item_kind = func_0800F204(&self->farmer->unk_54);
+            self->last_discard_special = func_0800F388(&self->farmer->unk_54);
+            switch (self->last_discarded_item_kind)
+            {
+            case HeldItem::KIND_FOOD:
+            {
+                u32 food;
+                CopyHeldFood(reinterpret_cast<Food *>(&food), &self->farmer->unk_54);
+                self->last_discarded_item_id = reinterpret_cast<Food *>(&food)->GetId();
+                break;
+            }
+            case HeldItem::KIND_ARTICLE:
+            {
+                u8 article = ReadHeldArticleId(&self->farmer->unk_54);
+                self->last_discarded_item_id = reinterpret_cast<Article *>(&article)->GetId();
+                break;
+            }
+            }
+            func_0800F390(&self->farmer->unk_54);
+            if (self->last_discarded_item_kind == HeldItem::KIND_ARTICLE && self->last_discarded_item_id == 0x35)
+                func_0800ED2C(*self->farmer);
+            CancelFarmerItemDisplay(self);
+            i32 x = i16(self->x_q16 >> 16);
+            i32 y = i16(self->y_q16 >> 16);
+            switch (self->facing)
+            {
+            case 0: y += 20; break;
+            case 1: y -= 20; break;
+            case 2: x -= 20; break;
+            case 3: x += 20; break;
+            }
+            GameObject * game = self->game_object;
+            Location location(self->location_map, x, y);
+            self->input_block_frames = FARMER_UPDATE_GAME(game)->throw_item(game, &location, &item);
+        }
+        break;
+    }
+    case 10:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 0;
+            self->tool_action_finished = true;
+            CancelFarmerItemDisplay(self);
+            Farmer * farmer = self->farmer;
+            Tool tool = func_0800E550(*farmer, farmer->unk_5C.GetTool());
+            switch (tool.GetId())
+            {
+            case 0x4C:
+                TickFarmerPedometer(self);
+                return;
+            case 0x4D:
+            {
+                if (func_0800E4FC(*self->farmer) == 100)
+                    return;
+                FarmerEventRequest request;
+                DispatchFarmerEvent(self, &request, 0x3DF, 0);
+                return;
+            }
+            case 0x4B:
+            {
+                Location location = self->GetLocation();
+                FarmerTargetBounds box;
+                ReadFarmerInteractionBox(&box, self, self->facing);
+                FarmerTargetBounds bounds = box;
+                GameObject * game = self->game_object;
+                u32 slot = FARMER_UPDATE_GAME(game)->select_interaction_slot(game, &location, &bounds);
+                if (slot - 1 <= 0x29)
+                {
+                    AEntity * target = FARMER_UPDATE_GAME(self->game_object)->get_interaction_entity(self->game_object, slot);
+                    if (!target)
+                        return;
+                    u16 event = FARMER_UPDATE_ACTOR(target)->get_interaction_event(target);
+                    if (!event)
+                        return;
+                    FarmerEventRequest request;
+                    DispatchFarmerEvent(self, &request, event, 0);
+                    return;
+                }
+                switch (self->facing)
+                {
+                case 1: location.y -= 16; break;
+                case 0: location.y += 16; break;
+                case 2: location.x -= 16; break;
+                case 3: location.x += 16; break;
+                }
+                if (func_080A45A8(&location) != 2)
+                    return;
+                FarmerEventRequest request;
+                DispatchFarmerEvent(self, &request, 0x34F, 0);
+                return;
+            }
+            }
+        }
+        break;
+    case 9:
+    {
+        if (self->unk_24 != 0)
+        {
+            if (self->tool_state == 5)
+            {
+                ThrownItemMotion * motion = &self->thrown_item;
+                motion->x_speed += motion->x_velocity;
+                motion->y_speed += motion->y_velocity;
+                motion->z_velocity -= 0x3829;
+                i32 z = motion->z_speed + motion->z_velocity;
+                if (z > 0)
+                    motion->z_speed = z;
+                else
+                {
+                    motion->z_speed = 0;
+                    motion->z_velocity = 0;
+                }
+            }
+            return;
+        }
+        self->unk_78 = false;
+        bool indoors = false;
+        if (self->location_map > 0x33 && self->location_map <= 0x233)
+            indoors = true;
+        switch (self->tool_state)
+        {
+        case 0:
+        case 1:
+        case 3:
+        case 4:
+        {
+            SelectFarmerInteractionTarget(self, farmer_swing_target.predicate, farmer_swing_target.context);
+            AEntity * target = GetFarmerToolTarget(self);
+            if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[0](target))
+                FARMER_UPDATE_ACTOR(target)->use_tool[0](target);
+            break;
+        }
+        }
+        {
+            Farmer * farmer = self->farmer;
+            Tool tool = func_0800E550(*farmer, farmer->unk_5C.GetTool());
+            switch (tool.GetId())
+            {
+            case 21:
+                if (AdvanceCursedAxeOrRodProgress(reinterpret_cast<u8 *>(self->game_state) + 0x3480, 21))
+                {
+                    self->farmer->unk_5C = ToolStack(Tool(22), 1);
+                    FarmerEventRequest request;
+                    DispatchFarmerEvent(self, &request, 0x3DE, 0);
+                }
+                break;
+            case 45:
+                if (AdvanceCursedAxeOrRodProgress(reinterpret_cast<u8 *>(self->game_state) + 0x3480, 45))
+                {
+                    self->farmer->unk_5C = ToolStack(Tool(46), 1);
+                    FarmerEventRequest request;
+                    DispatchFarmerEvent(self, &request, 0x3DE, 0);
+                }
+                break;
+            }
+        }
+        switch (self->tool_state)
+        {
+        case 0:
+            self->tool_effect.area.pattern = farmer_area_pattern;
+            self->tool_effect.area.unk_06 = 1;
+            switch (self->tool_level)
+            {
+            case 0: self->tool_effect.area.progress = 3; self->tool_effect.area.limit = 3; self->tool_effect.area.power = 1; break;
+            case 1: self->tool_effect.area.progress = 2; self->tool_effect.area.limit = 4; self->tool_effect.area.power = 1; break;
+            case 2: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 5; self->tool_effect.area.power = 1; break;
+            case 3: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 8; self->tool_effect.area.power = 1; break;
+            case 4: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 0x18; self->tool_effect.area.power = 2; break;
+            case 5: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 0x50; self->tool_effect.area.power = 3; break;
+            case 6: self->tool_effect.area.progress = 0; self->tool_effect.area.limit = 0xE0; self->tool_effect.area.power = 4; break;
+            }
+            self->state = 0x1C;
+            return;
+        case 1:
+        {
+            if (self->tool_level > 4)
+            {
+                GameObject * game = self->game_object;
+                self->unk_78 = FARMER_UPDATE_GAME(game)->water_map(game, self->location_map, self->tool_level);
+            }
+            else
+            {
+                i32 x = i16(self->x_q16 >> 16);
+                i32 y = i16(self->y_q16 >> 16);
+                AdjustFarmerToolLocation(self, x, y, 16);
+                GameObject * game = self->game_object;
+                Location location(self->location_map, x, y);
+                self->unk_78 = FARMER_UPDATE_GAME(game)->water_tile(game, &location, self->tool_level);
+            }
+            GainFarmerToolExperience(self, 2);
+            self->state = 0;
+            return;
+        }
+        case 2:
+            self->tool_effect.swing.columns[0] = 0;
+            self->tool_effect.swing.columns[1] = 0;
+            switch (self->tool_level)
+            {
+            case 0: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0; self->tool_effect.swing.columns[2] = 1; self->tool_effect.swing.columns[3] = 1; break;
+            case 1: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFF; self->tool_effect.swing.columns[2] = 1; self->tool_effect.swing.columns[3] = 3; break;
+            case 2: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFF; self->tool_effect.swing.columns[2] = 2; self->tool_effect.swing.columns[3] = 3; break;
+            case 3: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFF; self->tool_effect.swing.columns[2] = 3; self->tool_effect.swing.columns[3] = 3; break;
+            case 4: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFE; self->tool_effect.swing.columns[2] = 3; self->tool_effect.swing.columns[3] = 5; break;
+            case 5: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xFA; self->tool_effect.swing.columns[2] = 6; self->tool_effect.swing.columns[3] = 13; break;
+            case 6: self->tool_effect.swing.row = true; self->tool_effect.swing.last_row = 0xF6; self->tool_effect.swing.columns[2] = 12; self->tool_effect.swing.columns[3] = 21; break;
+            }
+            self->state = 0x1A;
+            return;
+        case 3:
+        {
+            if (indoors)
+            {
+                i32 x = i16(self->x_q16 >> 16);
+                i32 y = i16(self->y_q16 >> 16);
+                AdjustFarmerToolLocation(self, x, y, 16);
+                GameObject * game = self->game_object;
+                Location location(self->location_map, x, y);
+                u32 action;
+                self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_c8(game, &location, &action);
+                GainFarmerToolExperience(self, 0);
+                FarmerEntity_PerformAction(self, action);
+                return;
+            }
+            self->tool_effect.swing.row = indoors;
+            self->tool_effect.swing.bonus = indoors;
+            self->tool_effect.swing.special = 0;
+            FARMER_UPDATE_GAME(self->game_object)->vfunc_F4(self->game_object);
+            self->tool_effect.swing.last_row = farmer_swing_offsets[self->tool_level];
+            switch (self->tool_level)
+            {
+            default:
+                self->tool_effect.swing.columns[0] = 0; self->tool_effect.swing.columns[1] = 0; self->tool_effect.swing.columns[2] = 1;
+                self->tool_effect.swing.columns[3] = 0; self->tool_effect.swing.columns[4] = 0;
+                break;
+            case 5:
+                self->tool_effect.swing.columns[0] = 0; self->tool_effect.swing.columns[1] = 1; self->tool_effect.swing.columns[2] = 1;
+                self->tool_effect.swing.columns[3] = 1; self->tool_effect.swing.columns[4] = 0;
+                break;
+            case 6:
+                self->tool_effect.swing.columns[0] = 1; self->tool_effect.swing.columns[1] = 1; self->tool_effect.swing.columns[2] = 1;
+                self->tool_effect.swing.columns[3] = 1; self->tool_effect.swing.columns[4] = 1;
+                break;
+            }
+            self->state = 0x19;
+            return;
+        }
+        case 4:
+        {
+            if (!indoors)
+            {
+                switch (self->tool_level)
+                {
+                case 6:
+                {
+                    GameObject * game = self->game_object;
+                    self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_map(game, self->location_map, self->tool_level);
+                    break;
+                }
+                case 5:
+                    for (i32 row = 0; row <= 8; row++)
+                    {
+                        for (i32 column = 0; column <= 8; column++)
+                        {
+                            i32 dx = column + 1;
+                            i32 dy = row - 4;
+                            switch (self->facing)
+                            {
+                            case 0: { i32 t = dx; dx = dy; dy = t; break; }
+                            case 1: { i32 t = dx; dx = -dy; dy = -t; break; }
+                            case 2: dx = -dx; break;
+                            }
+                            GameObject * game = self->game_object;
+                            Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+                            u8 hit = FARMER_UPDATE_GAME(game)->hoe_tile(game, &location, self->tool_level);
+                            self->unk_78 = self->unk_78 || hit;
+                        }
+                    }
+                    break;
+                default:
+                {
+                    i32 x = i16(self->x_q16 >> 16);
+                    i32 y = i16(self->y_q16 >> 16);
+                    AdjustFarmerToolLocation(self, x, y, 16);
+                    GameObject * game = self->game_object;
+                    Location location(self->location_map, x, y);
+                    self->unk_78 = FARMER_UPDATE_GAME(game)->hoe_tile(game, &location, self->tool_level);
+                    break;
+                }
+                }
+                GainFarmerToolExperience(self, 3);
+                self->state = 0;
+                return;
+            }
+            i32 x = i16(self->x_q16 >> 16);
+            i32 y = i16(self->y_q16 >> 16);
+            AdjustFarmerToolLocation(self, x, y, 16);
+            GameObject * game = self->game_object;
+            Location location(self->location_map, x, y);
+            u32 action;
+            self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_cc(game, &location, &action);
+            GainFarmerToolExperience(self, 3);
+            FarmerEntity_PerformAction(self, action);
+            return;
+        }
+        case 5:
+        {
+            ThrownItemMotion * motion = &self->thrown_item;
+            motion->x_speed += motion->x_velocity;
+            motion->y_speed += motion->y_velocity;
+            motion->z_velocity -= 0x3829;
+            i32 z = motion->z_speed + motion->z_velocity;
+            if (z > 0)
+                motion->z_speed = z;
+            else
+            {
+                motion->z_speed = 0;
+                motion->z_velocity = 0;
+            }
+            u32 map = self->location_map;
+            i32 x = i16(self->x_q16 >> 16);
+            i32 y = i16(self->y_q16 >> 16);
+            switch (self->facing)
+            {
+            case 0: y += 48; break;
+            case 1: y -= 48; break;
+            case 2: x -= 48; break;
+            case 3: x += 48; break;
+            }
+            GameObject * game = self->game_object;
+            FarmerTerrainGrid grid;
+            reinterpret_cast<FarmerDiscardGameVTable const *>(FARMER_UPDATE_GAME(game))->get_grid(&grid, game, map);
+            u32 tile_x = x >> 3;
+            u32 tile_y = y >> 3;
+            u32 const * tile;
+            if (grid.properties && tile_x <= grid.width && tile_y <= grid.height)
+            {
+                u32 index = tile_y * grid.width + tile_x;
+                if (grid.indices)
+                    index = grid.indices[index];
+                tile = &grid.properties[index];
+            }
+            else
+                tile = 0;
+            if (!tile || !(*tile & 2))
+            {
+                FarmerHeldItemAnimation reset;
+                reset.Init();
+                self->held_anim = reset;
+                self->state = 0x20;
+                SetFarmerThrownItemIcon(self, 0xA2, 1);
+                return;
+            }
+            AudioPlayer_StartSong(FindEntitySoundChannel(game), 0x6D);
+            self->fishing_timer = 0;
+            Location location(map, x, y);
+            G1MapRegionRewardRaw reward = GetMapLocationReward(&location, FARMER_UPDATE_GAME(game)->get_time(game) + 0xA);
+            *reinterpret_cast<u32 *>(&self->fishing_bite_wait) = reward.amount;
+            self->fishing_region = reward.region;
+            FarmerHeldItemAnimation reset;
+            reset.Init();
+            self->held_anim = reset;
+            if (self->fishing_region == 0)
+            {
+                u32 weather = reinterpret_cast<u8 *>(self->game_state)[0x218B] & 3;
+                if (weather == 0 && u8(rand() >> 4) <= 1)
+                {
+                    FarmerEventRequest request;
+                    request.id = 0x331;
+                    request.argument = weather;
+                    (*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event(game, &request, 0);
+                    self->state = 0;
+                    CancelFarmerItemDisplay(self);
+                    return;
+                }
+            }
+            self->state = 0x1E;
+            SetFarmerThrownItemIcon(self, 0xA0, 0);
+            return;
+        }
+        case 8:
+        {
+            Farmer * farmer = self->farmer;
+            Tool tool = func_0800E550(*farmer, farmer->unk_5C.GetTool());
+            if (tool.GetId() == 0x44)
+            {
+                for (i32 row = 0; row <= 2; row++)
+                {
+                    for (i32 column = 0; column <= 2; column++)
+                    {
+                        Farmer * owner = self->farmer;
+                        Tool seed = func_0800E550(*owner, owner->unk_5C.GetTool());
+                        u32 crop = SeedTool_GetCropId(seed.GetId());
+                        GameObject * game = self->game_object;
+                        Location location(self->location_map, column * 16 + i16(self->x_q16 >> 16) - 16, row * 16 + i16(self->y_q16 >> 16) - 16);
+                        FARMER_UPDATE_GAME(game)->plant_seed(game, &location, crop);
+                    }
+                }
+            }
+            else
+            {
+                Farmer * owner = self->farmer;
+                Tool seed = func_0800E550(*owner, owner->unk_5C.GetTool());
+                u32 crop = SeedTool_GetCropId(seed.GetId());
+                for (i32 row = 0; row <= 2; row++)
+                {
+                    for (i32 column = 0; column <= 2; column++)
+                    {
+                        GameObject * game = self->game_object;
+                        Location location(self->location_map, column * 16 + i16(self->x_q16 >> 16) - 16, row * 16 + i16(self->y_q16 >> 16) - 16);
+                        FARMER_UPDATE_GAME(game)->plant_seed(game, &location, crop);
+                    }
+                }
+            }
+            self->farmer->unk_5C.SubtractAmount(1);
+            self->state = 0;
+            return;
+        }
+        case 6:
+        case 7:
+        {
+            u32 result = 3;
+            AEntity * target = GetFarmerToolTarget(self);
+            u32 tool = self->tool_state - 5;
+            if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[tool](target))
+            {
+                Barn * barn = reinterpret_cast<Barn *>(reinterpret_cast<u8 *>(self->game_state) + 0x5F0);
+                i32 stall = barn->GetFreePregnancyStall();
+                if (stall >= 0)
+                {
+                    u32 cow = self->interaction_target_slot - 0x36;
+                    if (cow <= 15)
+                    {
+                        FARMER_UPDATE_ACTOR(target)->use_tool[tool](target);
+                        barn->MoveToPregnancyStall(stall, cow);
+                        self->target_cow_slot = cow;
+                        result = 1;
+                    }
+                }
+            }
+            FarmerEventRequest request;
+            DispatchFarmerEvent(self, &request, result, 0);
+            self->farmer->unk_5C.SubtractAmount(1);
+            self->state = 0;
+            return;
+        }
+        case 13:
+        {
+            u32 result = 3;
+            AEntity * target = GetFarmerToolTarget(self);
+            if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[6](target))
+            {
+                FARMER_UPDATE_ACTOR(target)->use_tool[6](target);
+                result = 2;
+            }
+            FarmerEventRequest request;
+            DispatchFarmerEvent(self, &request, result, 0);
+            self->farmer->unk_5C.SubtractAmount(1);
+            self->state = 0;
+            return;
+        }
+        case 9:
+        {
+            AEntity * target = GetFarmerToolTarget(self);
+            if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[3](target))
+                FARMER_UPDATE_ACTOR(target)->use_tool[3](target);
+            self->state = 0;
+            return;
+        }
+        case 10:
+        {
+            AEntity * target = GetFarmerToolTarget(self);
+            if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[4](target))
+            {
+                u32 food = 0x1C;
+                switch (FARMER_UPDATE_ACTOR(target)->use_tool[4](target))
+                {
+                case 0: food = 0x1C; break;
+                case 1: food = 0x1D; break;
+                case 2: food = 0x1E; break;
+                case 3: food = 0x1F; break;
+                case 4: food = 0x20; break;
+                case 5: food = 0x21; break;
+                }
+                RucksackItem item = RucksackItem(Food(food));
+                FARMER_UPDATE_VTABLE(self)->give_item(self, &item, 0);
+            }
+            if (!func_0800F190(reinterpret_cast<HeldItem *>(reinterpret_cast<u8 *>(self->game_state) + 0x1C2C)))
+                return;
+            self->state = 0;
+            return;
+        }
+        case 11:
+        {
+            AEntity * target = GetFarmerToolTarget(self);
+            if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[5](target))
+            {
+                u32 article = 5;
+                switch (FARMER_UPDATE_ACTOR(target)->use_tool[5](target))
+                {
+                case 0: article = 5; break;
+                case 1: article = 6; break;
+                case 2: article = 7; break;
+                case 3: article = 8; break;
+                case 4: article = 9; break;
+                case 5: article = 10; break;
+                }
+                RucksackItem item = RucksackItem(Article(article));
+                FARMER_UPDATE_VTABLE(self)->give_item(self, &item, 0);
+            }
+            if (!func_0800F190(reinterpret_cast<HeldItem *>(reinterpret_cast<u8 *>(self->game_state) + 0x1C2C)))
+                return;
+            self->state = 0;
+            return;
+        }
+        case 12:
+        {
+            Location location = self->GetLocation();
+            for (u32 slot = 0x2B; slot <= 0x45; slot++)
+            {
+                AEntity * entity = FARMER_UPDATE_GAME(self->game_object)->get_entity(self->game_object, slot);
+                if (entity)
+                    FARMER_UPDATE_ACTOR(entity)->vfunc_3C(entity, &location);
+            }
+            self->state = 0;
+            return;
+        }
+        }
+        break;
+    }
+    case 30:
+        if (self->exhaustion_state == 0)
+        {
+            if (input && (input->pressed & 2))
+                goto reel_in;
+            if (!self->fishing_bite_wait)
+                return;
+            if (++self->fishing_timer != self->fishing_bite_wait)
+                return;
+            self->fishing_timer = 0;
+            i32 chance = 30;
+            if (self->tool_level == 6)
+                chance = 60;
+            if (i32(rand() >> 2) % 100 > chance)
+                return;
+            self->state = 0x1F;
+            SetFarmerThrownItemIcon(self, 0xA1, 0);
+            func_08032384(*self, 2, false);
+            self->unk_78 = true;
+            return;
+        }
+    reel_in:
+        self->state = 0x20;
+        SetFarmerThrownItemIcon(self, 0xA2, 1);
+        return;
+    case 31:
+        if (++self->fishing_timer == self->fishing_hook_window)
+        {
+            self->fishing_timer = 0;
+            self->state = 0x1E;
+            SetFarmerThrownItemIcon(self, 0xA0, 0);
+        }
+        if (!input)
+            return;
+        if (!(input->pressed & 2))
+            return;
+        self->held_anim = func_080A3F4C(self->fishing_region, self->tool_level, self->game_state);
+        goto reel_in;
+    case 32:
+    {
+        if (!IsFarmerAnimationFinished(self))
+            return;
+        CancelFarmerItemDisplay(self);
+        GainFarmerToolExperience(self, 5);
+        if (!self->held_anim.HasResult())
+        {
+            self->state = 0;
+            return;
+        }
+        if (self->held_anim.unk_0C)
+        {
+            FARMER_UPDATE_VTABLE(self)->vfunc_80(self);
+            return;
+        }
+        if (self->held_anim.unk_0D)
+        {
+            u32 item;
+            switch (self->held_anim.remaining - 0x35)
+            {
+            default: item = 0x103; break;
+            case 1: item = 7; break;
+            case 2: item = 0x141; break;
+            case 3: item = 0x10A; break;
+            case 4: item = 0x69; break;
+            case 5: item = 0xFF; break;
+            }
+            func_0800F510(&self->farmer->unk_54, item);
+            RefreshFarmerHeldItemDisplay(self);
+            self->state = 0x21;
+            switch (self->facing)
+            {
+            case 2: self->thrown_item.Launch(-0xA0000, 0, 0xC0000); break;
+            case 3: self->thrown_item.Launch(0xA0000, 0, 0xC0000); break;
+            case 1: self->thrown_item.Launch(0, -0xA0000, 0xC0000); break;
+            case 0: self->thrown_item.Launch(0, 0xA0000, 0xC0000); break;
+            }
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6A);
+            return;
+        }
+        if (!self->held_anim.item.IsEmpty())
+        {
+            func_0800F418(&self->farmer->unk_54, self->held_anim.item);
+            RefreshFarmerHeldItemDisplay(self);
+            self->state = 0x21;
+            switch (self->facing)
+            {
+            case 2: self->thrown_item.Launch(-0xA0000, 0, 0xC0000); break;
+            case 3: self->thrown_item.Launch(0xA0000, 0, 0xC0000); break;
+            case 1: self->thrown_item.Launch(0, -0xA0000, 0xC0000); break;
+            case 0: self->thrown_item.Launch(0, 0xA0000, 0xC0000); break;
+            }
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6A);
+            return;
+        }
+        self->state = 0;
+        return;
+    }
+    case 33:
+        if (IsFarmerAnimationFinished(self))
+        {
+            FarmerEventRequest request;
+            DispatchFarmerEvent(self, &request, 0x3D0, 0);
+            self->state = 0;
+            self->thrown_item.Launch(0, 0, 0x150000);
+        }
+        break;
+    case 25:
+    {
+        GameObject * game = self->game_object;
+        for (u32 column = 0; column <= 4; column++)
+        {
+            if (!self->tool_effect.swing.columns[column])
+                continue;
+            i32 forward = self->tool_effect.swing.row + 1;
+            i32 side = column - 2;
+            i32 dx = forward;
+            i32 dy = side;
+            switch (self->facing)
+            {
+            case 0: dx = side; dy = forward; break;
+            case 1: dx = -side; dy = -forward; break;
+            case 2: dx = -forward; break;
+            }
+            Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            FarmerTerrainGrid grid;
+            reinterpret_cast<FarmerDiscardGameVTable const *>(FARMER_UPDATE_GAME(game))->get_grid(&grid, game, location.map);
+            u32 tile_x = location.x / 8;
+            u32 tile_y = location.y / 8;
+            u32 const * tile;
+            if (grid.properties && tile_x <= grid.width && tile_y <= grid.height)
+            {
+                u32 index = tile_y * grid.width + tile_x;
+                if (grid.indices)
+                    index = grid.indices[index];
+                tile = &grid.properties[index];
+            }
+            else
+                tile = 0;
+            if (!tile)
+                continue;
+            if ((*tile & 1) || (*tile & 2))
+            {
+                self->tool_effect.swing.columns[column] = 0;
+                continue;
+            }
+            u32 result = FARMER_UPDATE_GAME(game)->swing_tile(game, &location);
+            if (result == 4 && FarmUnkFlag12(reinterpret_cast<u8 *>(self->game_state) + 0x14))
+                result = 1;
+            switch (result)
+            {
+            case 0:
+            case 1:
+            case 3:
+                break;
+            case 2:
+                self->tool_effect.swing.bonus += rand() % 16 + 5;
+                break;
+            case 4:
+                FarmMethod08009F80(reinterpret_cast<u8 *>(self->game_state) + 0x14);
+                self->tool_effect.swing.special = true;
+                break;
+            }
+            self->unk_78 = self->unk_78 || result;
+        }
+        if (++self->tool_effect.swing.row != self->tool_effect.swing.last_row)
+            return;
+        GainFarmerToolExperience(self, 0);
+        if (self->tool_effect.swing.special)
+            FARMER_UPDATE_VTABLE(self)->vfunc_80(self);
+        else if (self->tool_effect.swing.bonus)
+            func_0802771C(self, self->tool_effect.swing.bonus);
+        else
+            self->state = 0;
+        FARMER_UPDATE_GAME(game)->vfunc_F8(game);
+        return;
+    }
+    case 28:
+    {
+        if (self->tool_effect.area.unk_06 != self->tool_effect.area.power && IsFarmerAnimationFinished(self))
+            self->tool_effect.area.unk_06++;
+        u8 const * pattern = static_cast<u8 const *>(self->tool_effect.area.pattern);
+        u8 const * end = pattern + 15 * 15;
+        u8 const * cell = FindFarmerAreaCell(pattern, end, &self->tool_effect.area.progress);
+        if (cell != end)
+        {
+            u32 offset = cell - pattern;
+            i32 a = offset % 15 - 7;
+            i32 b = offset / 15 - 7;
+            i32 dx = a;
+            i32 dy = b;
+            switch (self->facing)
+            {
+            case 0: dx = b; dy = a; break;
+            case 1: dx = -b; dy = -a; break;
+            case 2: dx = -a; break;
+            }
+            Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            GameObject * game = self->game_object;
+            bool hit_before = self->unk_78;
+            self->unk_78 = FARMER_UPDATE_GAME(game)->sickle_tile(game, &location) || hit_before;
+        }
+        if (self->tool_effect.area.limit <= self->tool_effect.area.progress)
+        {
+            GainFarmerToolExperience(self, 1);
+            if (IsFarmerAnimationFinished(self))
+                self->state = 0;
+            else
+                self->state = 0x1D;
+            return;
+        }
+        self->tool_effect.area.progress++;
+        return;
+    }
+    case 29:
+        if (IsFarmerAnimationFinished(self))
+            self->state = 0;
+        break;
+    case 27:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0;
+            func_0800ED3C(*self->farmer, GetFarmerWateringCanCapacity(self));
+        }
+        break;
+    case 26:
+    {
+        if (!func_0800E94C(*self->farmer))
+        {
+            GainFarmerToolExperience(self, 4);
+            self->state = 0;
+            return;
+        }
+        i32 a = i8(self->tool_effect.swing.row) + self->tool_effect.swing.columns[0];
+        i32 b = i8(self->tool_effect.swing.last_row) + self->tool_effect.swing.columns[1];
+        i32 dx = a;
+        i32 dy = b;
+        switch (self->facing)
+        {
+        case 0: dx = b; dy = a; break;
+        case 1: dx = -b; dy = -a; break;
+        case 2: dx = -a; break;
+        }
+        GameObject * game = self->game_object;
+        Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+        bool hit_before = self->unk_78;
+        self->unk_78 = FARMER_UPDATE_GAME(game)->water_area_tile(game, &location) || hit_before;
+        func_0800ED54(*self->farmer, 1);
+        if (++self->tool_effect.swing.columns[1] != self->tool_effect.swing.columns[3])
+            return;
+        if (++self->tool_effect.swing.columns[0] == self->tool_effect.swing.columns[2])
+        {
+            GainFarmerToolExperience(self, 4);
+            self->state = 0;
+            return;
+        }
+        self->tool_effect.swing.columns[1] = 0;
+        return;
+    }
+    case 21:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 5;
+            CancelFarmerItemDisplay(self);
+        }
+        break;
+    case 22:
+        if (IsFarmerAnimationFinished(self))
+        {
+            GameObject * game = self->game_object;
+            Location location = self->GetLocation();
+            if (self->pet_interaction_flags & 1)
+            {
+                AEntity * dog = FARMER_UPDATE_GAME(game)->get_entity(game, 0x2B);
+                if (dog)
+                    DogEntity_TalkIfNearby(dog, &location);
+            }
+            if (self->pet_interaction_flags & 2)
+            {
+                AEntity * horse = FARMER_UPDATE_GAME(game)->get_entity(game, 0x2C);
+                if (horse)
+                    HorseEntity_TalkIfNearby(horse, &location);
+            }
+            for (u32 slot = 1; slot <= 0x23; slot++)
+            {
+                AEntity * npc = FARMER_UPDATE_GAME(game)->get_entity(game, slot);
+                if (npc)
+                    ReactToNearbyNpcLocation(npc, &location);
+            }
+            self->state = 0;
+        }
+        break;
+    case 18:
+    case 20:
+        if (IsFarmerAnimationFinished(self))
+            self->state = 4;
+        break;
+    case 19:
+        if (IsFarmerAnimationFinished(self))
+        {
+            RefreshFarmerHeldItemDisplay(self);
+            self->state = 0x14;
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6B);
+        }
+        break;
+    case 23:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 6;
+            func_08032384(*self, 8, true);
+        }
+        break;
+    case 34:
+        if (IsFarmerAnimationFinished(self))
+        {
+            GameObject * game = self->game_object;
+            AActorEntity * horse = static_cast<AActorEntity *>(FARMER_UPDATE_GAME(game)->get_entity(game, 0x2C));
+            self->x_q16 = horse->x_q16;
+            self->y_q16 = horse->y_q16;
+            self->x_speed_q16 = 0;
+            self->y_speed_q16 = 0;
+            if (self->facing != horse->facing)
+                self->SetAnimFacing(horse->facing);
+            self->state = 7;
+            return;
+        }
+        self->x_speed_q16 = self->ride_x_speed;
+        self->y_speed_q16 = self->ride_y_speed;
+        return;
+    case 35:
+        if (IsFarmerAnimationFinished(self))
+        {
+            GameObject * game = self->game_object;
+            HorseEntity_EndPlay(FARMER_UPDATE_GAME(game)->get_entity(game, 0x2C));
+            self->state = 0;
+        }
+        break;
+    case 17:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0;
+            self->thrown_item.Launch(0, 0, 0x150000);
+            CheckFarmerCollectionEvents(self);
+        }
+        break;
+    case 15:
+    case 16:
+    case 24:
+        if (IsFarmerAnimationFinished(self))
+            self->state = 0;
+        break;
+    case 36:
+    case 37:
+    case 38:
+    case 39:
+    case 40:
+    case 41:
+        if (IsFarmerAnimationFinished(self))
+            FARMER_UPDATE_VTABLE(self)->vfunc_70(self);
+        break;
+    case 42:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0x2B;
+            FarmerEventRequest request;
+            DispatchFarmerEvent(self, &request, 0x2B6, 2);
+        }
+        break;
+    case 45:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 7;
+            self->motion = 0;
+            switch (self->facing)
+            {
+            case 2:
+            case 3:
+                self->x_speed_q16 = (self->unk_84 << 16) - self->x_q16;
+                break;
+            case 0:
+            case 1:
+                self->y_speed_q16 = (self->unk_84 << 16) - self->y_q16;
+                break;
+            }
+            TickFarmerPedometer(self);
+            return;
+        }
+        switch (self->facing)
+        {
+        case 2:
+        case 3:
+            self->x_speed_q16 = self->unk_80;
+            break;
+        case 0:
+        case 1:
+            self->y_speed_q16 = self->unk_80;
+            break;
+        }
+        return;
+    case 44:
+    {
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0;
+            self->motion = 0;
+            switch (self->facing)
+            {
+            case 2:
+            case 3:
+                self->x_speed_q16 = (self->unk_84 << 16) - self->x_q16;
+                break;
+            case 0:
+            case 1:
+                self->y_speed_q16 = (self->unk_84 << 16) - self->y_q16;
+                break;
+            }
+            if (self->thrown_item.active == true)
+                self->thrown_item.z_speed = 0x150000;
+            TickFarmerPedometer(self);
+            return;
+        }
+        u32 frames = self->unk_24;
+        if (frames <= 16)
+        {
+            switch (self->facing)
+            {
+            case 2:
+            case 3:
+                self->x_speed_q16 = self->unk_80;
+                break;
+            case 0:
+            case 1:
+                self->y_speed_q16 = self->unk_80;
+                break;
+            }
+        }
+        if (self->thrown_item.active != true)
+            return;
+        i32 height = self->thrown_item.z_speed;
+        i32 new_height = height;
+        switch (frames)
+        {
+        case 16:
+        case 4:
+            new_height = 0x1D0000;
+            break;
+        case 12:
+            new_height = 0x210000;
+            break;
+        }
+        if (new_height == height)
+            return;
+        self->thrown_item.z_speed = new_height;
+        return;
+    }
+    case 46:
+        if (IsFarmerAnimationFinished(self))
+        {
+            RefreshFarmerHeldItemDisplay(self);
+            self->state = 0;
+        }
+        break;
+    case 47:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 0x30;
+            self->unk_3D = 30;
+            self->thrown_item.Launch(0, 0, 0x150000);
+        }
+        break;
+    case 48:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 0xF;
+            CancelFarmerItemDisplay(self);
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x65);
+        }
+        break;
+    case 49:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0x32;
+            self->unk_3D = 30;
+        }
+        break;
+    case 50:
+        if (--self->unk_3D == 0)
+        {
+            self->state = 0x33;
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6B);
+        }
+        break;
+    case 51:
+        if (IsFarmerAnimationFinished(self))
+            self->state = 0;
+        break;
+    case 54:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0x38;
+            self->unk_3D = 30;
+        }
+        break;
+    case 56:
+        if (--self->unk_3D == 0)
+        {
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x65);
+            self->thrown_item.active = false;
+            self->state = 0xF;
+        }
+        break;
+    case 55:
+        if (IsFarmerAnimationFinished(self))
+        {
+            self->state = 0x39;
+            self->unk_3D = 30;
+        }
+        break;
+    case 57:
+        if (--self->unk_3D == 0)
+        {
+            AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x66);
+            self->thrown_item.active = false;
+            self->state = 0x10;
+        }
+        break;
+    case 52:
+        if (--self->unk_3D == 0)
+        {
+            CheckFarmerCollectionEvents(self);
+            FARMER_UPDATE_VTABLE(self)->vfunc_70(self);
+        }
+        break;
+    case 53:
+        if (IsFarmerOnSpecialTerrain(self))
+        {
+            switch (self->facing)
+            {
+            case 0: self->y_speed_q16 = u32(-0x10000); return;
+            case 1: self->y_speed_q16 = 0x10000; return;
+            case 3: self->x_speed_q16 = u32(-0x10000); return;
+            case 2: self->x_speed_q16 = 0x10000; return;
+            }
+        }
+        else
+            self->state = 0;
+        break;
+    }
+}
+
+#endif // NONMATCHING
