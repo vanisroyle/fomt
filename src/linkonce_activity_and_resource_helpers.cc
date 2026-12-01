@@ -134,7 +134,7 @@ EC void Scene_DestroyBase(void *, u32);
 EC u8 const vtable_unk_080E7708[];
 EC u8 const vtable_unk_080E7714[];
 EC u8 const vtable_unk_080E7728[];
-EC void RebalanceMenuResourceIndex(MenuResourceNode *, MenuResourceNode **) asm("func_080E21E0");
+EC void RebalanceMenuResourceIndex(MenuResourceNode *, MenuResourceNode **);
 EC void * RetryAllocationWithFailureHandler(u32);
 EC void TaskList_Destroy(void *, u32);
 EC void VBlankDispatcher_Destroy(void *, u32);

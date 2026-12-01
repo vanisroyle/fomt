@@ -1813,7 +1813,8 @@ vtable_unk_080E8528:
 	.global __vt_21SpriteHarvestingScene
 __vt_21SpriteHarvestingScene:
 vtable_unk_080E8538:
-	.incbin "baserom.gba", 0xE8538, 0xC
+	.incbin "baserom.gba", 0xE8538, 0x8
+	.4byte DestroyResourcePack9Scene
 
 	.global vtable_unk_080E8544
 vtable_unk_080E8544:
@@ -1821,7 +1822,8 @@ vtable_unk_080E8544:
 
 	.global vtable_unk_080E8554
 vtable_unk_080E8554:
-	.incbin "baserom.gba", 0xE8554, 0xC
+	.incbin "baserom.gba", 0xE8554, 0x8
+	.4byte DestroyResourcePack12Scene
 
 	.global vtable_unk_080E8560
 vtable_unk_080E8560:
