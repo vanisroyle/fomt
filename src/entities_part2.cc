@@ -8586,6 +8586,8 @@ struct G1MapRegionRewardRaw
     i32 region;
 };
 
+typedef u8 (*FarmerTileCallback)(GameObject * game, Location const * location);
+
 struct FarmerUpdateGameVTable
 {
     STRUCT_PAD(0x00, 0x38);
@@ -8598,8 +8600,8 @@ struct FarmerUpdateGameVTable
     bool (*use_tool_c8)(GameObject * game, Location const & location, u32 * action);
     bool (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
     bool (*water_tile)(GameObject * game, Location const & location, u32 level);
-    u8 (*sickle_tile)(GameObject * game, Location const * location);
-    u8 (*water_area_tile)(GameObject * game, Location const * location);
+    FarmerTileCallback sickle_tile;
+    FarmerTileCallback water_area_tile;
     void (*plant_seed)(GameObject * game, Location const & location, u32 crop);
     STRUCT_PAD(0xE0, 0xE4);
     void (*place_article)(GameObject * game, Location const * location, u8 const * article);
@@ -9711,7 +9713,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             }
             Location location(self->location_map, delta_storage[0] * 16 + i16(self->x_q16 >> 16), delta_storage[1] * 16 + i16(self->y_q16 >> 16));
             GameObject * game = self->game_object;
-            self->unk_78 = (FARMER_UPDATE_GAME(game)->sickle_tile(game, &location) != 0) | (self->unk_78 != 0);
+            self->unk_78 = (self->unk_78 != 0) | (FARMER_UPDATE_GAME(game)->sickle_tile(game, &location) != 0);
         }
         if (self->tool_effect.area.limit <= self->tool_effect.area.progress)
         {
@@ -9755,8 +9757,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         case 2: delta[0] = -delta[0]; break;
         }
         GameObject * game = self->game_object;
+        FarmerTileCallback water_area_tile = FARMER_UPDATE_GAME(game)->water_area_tile;
         Location location(self->location_map, delta_storage[0] * 16 + i16(self->x_q16 >> 16), delta_storage[1] * 16 + i16(self->y_q16 >> 16));
-        self->unk_78 = (FARMER_UPDATE_GAME(game)->water_area_tile(game, &location) != 0) | (self->unk_78 != 0);
+        self->unk_78 = (self->unk_78 != 0) | (water_area_tile(game, &location) != 0);
         func_0800ED54(*self->farmer, 1);
         if (++self->tool_effect.swing.columns[1] != self->tool_effect.swing.columns[3])
             return;
