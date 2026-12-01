@@ -8817,7 +8817,7 @@ func_080AAFC8: @ 0x080AAFC8
 .L080AB272:
 	ldr r0, [sp, #0x84]
 	mov r1, sp
-	bl func_080E4438
+	bl CopyMapTileCacheSnapshot
 	ldr r4, [sp, #0x90]
 	ldr r0, [sp, #0x8c]
 	cmp r0, r4

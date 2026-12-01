@@ -94,6 +94,19 @@ struct LinkonceMapCache
     LinkonceCacheTree tree;
 };
 
+struct MapTileCacheLayer
+{
+    u32 cells[8];
+};
+
+struct MapTileCacheSnapshot
+{
+    u8 width;
+    u8 height;
+    MapTileCacheLayer layers[2];
+    LinkonceOwnedHandle tiles[2];
+};
+
 struct ScriptLayerSet
 {
     STRUCT_PAD(0x00, 0x04);
@@ -156,6 +169,7 @@ EC u8 const gIrqTaskListVtable[];
 EC void ResourceHandle_Release(LinkonceOwnedHandle *, u32);
 EC void ResourceHandles_Destroy(LinkonceOwnedHandle *, u32);
 EC void TileHandle_Release(LinkonceOwnedHandle *, u32);
+EC u32 TileHandle_Retain(LinkonceOwnedHandle *, u32);
 EC void TileHeapOwner_Destroy(LinkonceOwnedHandle *, u32);
 EC void HardwareContext_Destroy(void *, u32);
 EC void DestroyMessageWindow(MessageWindow *, u32);
@@ -1202,6 +1216,67 @@ EC SECTION(".text.linkonce.after_farm_report.080E43FC") LinkonceMapCache * Initi
     return cache;
 }
 asm(".pushsection .text.linkonce.after_farm_report.080E43FC,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E4438") MapTileCacheSnapshot * CopyMapTileCacheSnapshot(MapTileCacheSnapshot * destination, MapTileCacheSnapshot const * source)
+{
+    register MapTileCacheSnapshot * output asm("r8") = destination;
+    register MapTileCacheSnapshot const * input asm("ip") = source;
+    asm("" : "+h"(output), "+h"(input));
+    register u32 width asm("r0") = source->width;
+    asm("" : "+l"(width));
+    register MapTileCacheSnapshot * out asm("r1") = output;
+    asm("" : "+l"(out));
+    out->width = width;
+    register MapTileCacheSnapshot const * in asm("r5") = input;
+    asm("" : "+l"(in));
+    out->height = in->height;
+    register MapTileCacheLayer * layer asm("r3") = output->layers;
+    i32 layerIndex = 1;
+    register MapTileCacheLayer const * incoming asm("r2") = input->layers;
+    register i32 bottom asm("r6") = 1;
+    asm("" : "+l"(bottom));
+    register i32 lastLayer asm("r9") = -bottom;
+    asm("" : "+l"(layer), "+l"(layerIndex), "+l"(incoming), "+h"(lastLayer));
+    do
+    {
+        register MapTileCacheLayer * destinationLayer asm("r1") = layer;
+        register MapTileCacheLayer const * sourceLayer asm("r0") = incoming;
+        asm("" : "+l"(destinationLayer), "+l"(sourceLayer));
+        asm volatile(
+            "ldmia %0!, {r5, r6, r7}\n\tstmia %1!, {r5, r6, r7}\n\t"
+            "ldmia %0!, {r5, r6, r7}\n\tstmia %1!, {r5, r6, r7}\n\t"
+            "ldmia %0!, {r5, r7}\n\tstmia %1!, {r5, r7}"
+            : "+l"(sourceLayer), "+l"(destinationLayer) : : "r5", "r6", "r7", "memory");
+        ++layer;
+        ++incoming;
+        --layerIndex;
+    } while (layerIndex != lastLayer);
+
+    register LinkonceOwnedHandle * tile asm("r4") = output->tiles;
+    register i32 tileIndex asm("r6") = 1;
+    register LinkonceOwnedHandle const * sourceTile asm("r5") = input->tiles;
+    asm("" : "+l"(tile), "+l"(tileIndex), "+l"(sourceTile));
+    do
+    {
+        if (sourceTile != tile)
+        {
+            TileHandle_Release(tile, tile->handle);
+            tile->handle = TileHandle_Retain(tile, sourceTile->handle);
+        }
+        ++tile;
+        ++sourceTile;
+        --tileIndex;
+        asm("" : "+l"(tile), "+l"(tileIndex), "+l"(sourceTile));
+        register i32 lastTile asm("r0") = -1;
+        asm("" : "+l"(lastTile) : "l"(tileIndex));
+        if (tileIndex == lastTile)
+            break;
+    } while (true);
+    register unsigned long long savedLayerCopyRegisters asm("r6");
+    asm volatile("" : "=l"(savedLayerCopyRegisters));
+    return output;
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E4438,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC void GameState_Destroy(void *, u32) ALIAS(DestroyExpandedSaveState);
 EC u32 func_080D7568(LinkonceAllocationNode<4> *, u32) ALIAS(AllocationTreeBranch_AllocateBlock);
