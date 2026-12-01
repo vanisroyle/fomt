@@ -371,7 +371,7 @@ EC void ClearAlternateMapPatch(u32 & flags, u32 index);
 EC void ApplySavedMapTilePatch(MapUpdateState & map, u32 index);
 EC MapData const * GetMapData(u32 map_variant);
 EC u32 func_0800E324(Unk_0800E324 const & clock);
-EC bool func_080A5EB8(GameStateMapView const & view, Location const & location);
+EC bool MapHasSpecialOutdoorTile(GameStateMapView const & view, Location const & location);
 EC u8 * GameScript_GetSoundPlayers(GameStateScript & script);
 EC void GameScript_QueueSceneEvent(GameStateScript & script, GameStateScriptEvent const & event, i32 queue);
 EC bool SaveData_CollectShippingValue(GameStateMapData & state);
@@ -645,7 +645,7 @@ EC SECTION(".text.game_state_c2.08019F38") bool GameStateIsWinterOrSpecialOutdoo
 {
     if (!GetMapData(game.map_view->map)->is_interior &&
         (func_0800E324(reinterpret_cast<Unk_0800E324 const &>(game.map_data->clock)) == SEASON_WINTER ||
-         func_080A5EB8(*game.map_view, location)))
+         MapHasSpecialOutdoorTile(*game.map_view, location)))
         goto winter_or_special;
     return false;
 
@@ -5645,4 +5645,40 @@ display_drop:
     asm("" : "+l"(owner_arg) : "l"(clip_arg), "l"(archive_arg), "l"(sprite));
     SetDropSprite(*display, InitializePreparedDropSprite(sprite, archive_arg, clip_arg, *owner_arg));
     return 0;
+}
+
+EC SECTION(".text.g1_080A5EB8") bool MapHasSpecialOutdoorTile(GameStateMapView const & view, Location const & location)
+{
+    register GameStateMapView const * v asm("r5") = &view;
+    register Location const * loc asm("r2") = &location;
+    if (loc->GetMap() != 1 || v->id != 1 || v->map != 8)
+        return false;
+    int tx = loc->x / 8;
+    register int ty asm("r2") = loc->y / 8;
+    i16 coords[2];
+    i16 * py = coords;
+    i16 * px = coords;
+    px[0] = tx;
+    py[1] = ty;
+    u16 width = GetMapData(8)->width;
+    register u32 i asm("r4") = 0;
+    u16 * const * tilemaps = v->tilemaps;
+    register i16 const * cp2 asm("r1") = coords;
+    u32 xoff = cp2[0] * 2;
+    u32 yoff = cp2[1] * width * 2;
+    register u32 m asm("r3") = 0x3ff;
+    register u32 off asm("r2") = 8;
+    do
+    {
+        u16 tilev = *reinterpret_cast<u16 const *>(
+            reinterpret_cast<u8 const *>(*reinterpret_cast<u16 * const *>(reinterpret_cast<u8 const *>(tilemaps) + off)) + xoff + yoff);
+        register u32 tile asm("r1") = m & tilev;
+        if (tile == m)
+            continue;
+        if (tile - 0x58 <= 0x3c || tile <= 0x33)
+            return true;
+        return false;
+    }
+    while ((off -= 4, ++i <= 2));
+    return false;
 }
