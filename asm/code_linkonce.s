@@ -5494,7 +5494,7 @@ sub_080D8178: @ 0x080D8178
 	mov r0, sl
 	adds r2, r5, #0
 	adds r3, r4, #0
-	bl func_080DC2B4
+	bl LoadGameScriptSceneAtPosition
 	movs r0, #0
 	str r0, [sp]
 	mov r0, sl
@@ -10550,94 +10550,6 @@ func_080DB238: @ 0x080DB238
 	.align 2, 0
 .L080DB2E4: .4byte 0xFF0000FF
 .L080DB2E8: .4byte 0x000003FF
-	.section .text.linkonce.before_npc_wrappers.080DC2B4, "ax", %progbits
-
-	thumb_func_start func_080DC2B4
-func_080DC2B4: @ 0x080DC2B4
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	sub sp, #0xc
-	str r0, [sp, #8]
-	adds r0, #0xa8
-	ldr r0, [r0]
-	ldr r4, [r0]
-	mov ip, r4
-	movs r5, #0xb4
-	add ip, r5
-	mov r8, sp
-	ldr r7, .L080DC358 @ =0x000003FF
-	mov sl, r7
-	mov r4, sl
-	ands r1, r4
-	mov r7, r8
-	ldrh r5, [r7]
-	ldr r6, .L080DC35C @ =0xFFFFFC00
-	adds r4, r6, #0
-	ands r4, r5
-	orrs r4, r1
-	strh r4, [r7]
-	lsls r2, r2, #0x10
-	lsrs r4, r2, #0x10
-	movs r1, #0x3f
-	ands r4, r1
-	lsls r4, r4, #2
-	ldrb r5, [r7, #1]
-	mov sb, r5
-	movs r5, #3
-	adds r1, r5, #0
-	mov r7, sb
-	ands r1, r7
-	orrs r1, r4
-	mov r4, r8
-	strb r1, [r4, #1]
-	lsrs r2, r2, #0x16
-	mov r7, sl
-	ands r2, r7
-	ldrh r4, [r4, #2]
-	adds r1, r6, #0
-	ands r1, r4
-	orrs r1, r2
-	mov r2, r8
-	strh r1, [r2, #2]
-	lsls r3, r3, #0x10
-	lsrs r1, r3, #0x10
-	movs r4, #0x3f
-	ands r1, r4
-	lsls r1, r1, #2
-	ldrb r2, [r2, #3]
-	ands r5, r2
-	orrs r5, r1
-	mov r7, r8
-	strb r5, [r7, #3]
-	lsrs r3, r3, #0x16
-	mov r1, sl
-	ands r3, r1
-	ldrh r1, [r7, #4]
-	ands r6, r1
-	orrs r6, r3
-	strh r6, [r7, #4]
-	mov r2, ip
-	ldr r3, [r2]
-	mov r1, sp
-	movs r2, #1
-	bl _call_via_r3
-	ldr r0, [sp, #8]
-	bl ResetGameScriptSceneActors
-	add sp, #0xc
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080DC358: .4byte 0x000003FF
-.L080DC35C: .4byte 0xFFFFFC00
-
 	.section .text.linkonce.after_npc_wrappers.080DCFE0, "ax", %progbits
 
 	thumb_func_start func_080DCFE0
