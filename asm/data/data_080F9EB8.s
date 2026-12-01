@@ -2685,27 +2685,33 @@ gMapBuildingDoorPatch:
 
 	.global gUnk_081070DC
 gUnk_081070DC:
-	.incbin "baserom.gba", 0x1070DC, 0x8
+	.incbin "baserom.gba", 0x1070DC, 0x4
+	.4byte gMapAnimationFrames_086E4740
 
 	.global gUnk_081070E4
 gUnk_081070E4:
-	.incbin "baserom.gba", 0x1070E4, 0x8
+	.incbin "baserom.gba", 0x1070E4, 0x4
+	.4byte gMapAnimationFrames_086E8540
 
 	.global gUnk_081070EC
 gUnk_081070EC:
-	.incbin "baserom.gba", 0x1070EC, 0x8
+	.incbin "baserom.gba", 0x1070EC, 0x4
+	.4byte gMapAnimationFrames_086E3074
 
 	.global gUnk_081070F4
 gUnk_081070F4:
-	.incbin "baserom.gba", 0x1070F4, 0x8
+	.incbin "baserom.gba", 0x1070F4, 0x4
+	.4byte gMapAnimationFrames_086E6F64
 
 	.global gUnk_081070FC
 gUnk_081070FC:
-	.incbin "baserom.gba", 0x1070FC, 0x8
+	.incbin "baserom.gba", 0x1070FC, 0x4
+	.4byte gMapAnimationFrames_086E6840
 
 	.global gUnk_08107104
 gUnk_08107104:
-	.incbin "baserom.gba", 0x107104, 0x8
+	.incbin "baserom.gba", 0x107104, 0x4
+	.4byte gMapAnimationFrames_086EA5B8
 
 	.global gUnk_0810710C
 gUnk_0810710C:
