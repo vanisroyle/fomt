@@ -1,4 +1,5 @@
 #include "prelude.h"
+#include "actor.hh"
 #include "g5_irq.hh"
 #include "g5_graphics.hh"
 #include <stdlib.h>
@@ -355,6 +356,18 @@ EC SECTION(".text.linkonce.before_npc_wrappers.080DC294") void LoadGameScriptSce
     RefreshGameScriptScene(runtime);
 }
 LINKONCE_END(".text.linkonce.before_npc_wrappers.080DC294")
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080DC2B4")
+void LoadGameScriptSceneAtPosition(GameScriptRuntimeView * runtime, u32 map, u32 x, u32 y)
+{
+    typedef void (*LoadScene)(GameScriptSceneState *, Location const *, u32);
+    GameScriptSceneState * scene = runtime->scene;
+    LoadScene const * entry = reinterpret_cast<LoadScene const *>(scene->methods) + 0xB4 / sizeof(LoadScene);
+    Location location(map, x, y);
+    (*entry)(scene, &location, 1);
+    ResetGameScriptSceneActors(runtime);
+}
+LINKONCE_END(".text.linkonce.before_npc_wrappers.080DC2B4")
 
 EC SECTION(".text.linkonce.before_npc_wrappers.080DC724") void DestroyLayeredReactionSprite(LayeredReactionSprite * sprite, u32 flags)
 {
