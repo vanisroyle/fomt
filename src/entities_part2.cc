@@ -8625,7 +8625,7 @@ struct FarmerUpdateActorVTable
     STRUCT_PAD(0x24, 0x28);
     bool (*vfunc_28)(AEntity * entity);
     STRUCT_PAD(0x2C, 0x34);
-    u16 (*get_interaction_event)(AEntity * entity);
+    u32 (*get_interaction_event)(AEntity * entity);
     STRUCT_PAD(0x38, 0x3C);
     void (*vfunc_3C)(AEntity * entity, Location const * location);
     STRUCT_PAD(0x40, 0x44);
@@ -9042,7 +9042,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     AEntity * target = FARMER_UPDATE_GAME(self->game_object)->get_interaction_entity(self->game_object, slot);
                     if (!target)
                         return;
-                    u16 event = FARMER_UPDATE_ACTOR(target)->get_interaction_event(target);
+                    u32 event = FARMER_UPDATE_ACTOR(target)->get_interaction_event(target);
                     if (!event)
                         return;
                     FarmerEventRequest request;
