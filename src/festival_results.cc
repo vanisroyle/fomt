@@ -8,6 +8,7 @@
 #include "scene.hh"
 #if defined(NONMATCHING) && NONMATCHING != 0
 #include "animal.hh"
+#include "farm.hh"
 #endif
 
 typedef SmartPtr<AScene> FestivalRunResult;
@@ -5139,6 +5140,3353 @@ EC NAKED SECTION(".text.frisbee.08055264") void InitializeFrisbeeGraphics(void *
         ".L080558B8: .4byte 0x06010000\n"
         ".L080558BC: .4byte 0x0000042C\n"
         ".L080558C0: .4byte 0x00000464\n"
+    );
+}
+
+#endif // NONMATCHING
+
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+enum HorseRaceScreenPhase
+{
+    HorseRaceBettingFadeIn = 0,
+    HorseRaceBettingInput,
+    HorseRaceLeaveConfirmation,
+    HorseRaceLeaveResponse,
+    HorseRaceLeaveClosing,
+    HorseRaceLeaveFadeOut,
+    HorseRaceWaitLeaveFade,
+    HorseRaceBetConfirmation,
+    HorseRaceBetResponse,
+    HorseRaceBetClosing,
+    HorseRaceBettingFadeOut,
+    HorseRaceWaitBettingFade,
+    HorseRaceUnusedBettingPhase,
+    HorseRaceCourseFadeIn,
+    HorseRacePlayerIntroduction,
+    HorseRacePlayerName,
+    HorseRacePlayerInstructions,
+    HorseRacePlayerReady,
+    HorseRacePlayerCountdownLong,
+    HorseRacePlayerCountdownShort,
+    HorseRacePlayerCountdownFinish,
+    HorseRacePlayerStartConfirmation,
+    HorseRaceAnnounceEntrants,
+    HorseRaceStartingDelay,
+    HorseRaceRunning,
+    HorseRaceFinishDelay,
+    HorseRaceAnnounceResults,
+    HorseRaceCourseFadeOut,
+    HorseRaceWaitCourseFade,
+    HorseRacePayoutFadeIn,
+    HorseRaceHeatResults,
+    HorseRaceAwardMedals,
+    HorseRacePayoutMessageDelay,
+    HorseRacePostRaceDialogue,
+    HorseRacePayoutFadeOut,
+    HorseRaceWaitPayoutFade,
+    HorseRaceComplete
+};
+
+struct HorseRaceLaneResources
+{
+    FestivalResultsResource tiles;
+    FestivalResultsResource palettes[2];
+};
+
+struct HorseRaceSceneResources
+{
+    FrisbeeSceneResourcePair courseEnd;
+    FrisbeeSceneResourcePair courseMarker;
+    FrisbeeSceneResourcePair startEffect;
+    FrisbeeSceneResourcePair startingBanner;
+    FrisbeeSceneResourcePair betting;
+    FrisbeeSceneResourcePair bettingGlyphs;
+    FestivalResultsResource promptPalette;
+    FestivalResultsResource sprintEffectTiles;
+    FestivalResultsResource laneEffectTiles;
+    FestivalResultsResource sprintEffectPalette;
+    FrisbeeSceneResourcePair bettingCursor;
+    FestivalResultsResource entrantOverlayTiles;
+    HorseRaceLaneResources horses[4];
+};
+
+struct HorseRaceScreenEntrant
+{
+    i32 baseSpeed, sprintSpeed, acceleration, deceleration, speed, distanceLeft;
+    i16 phaseTimer, stamina;
+    u8 staminaTimer, paceRating, sprintRating, finishRank;
+    u16 entrantId, sprintPhase;
+    u8 sprintChances[4];
+    i16 odds, medalsWagered;
+};
+
+struct HorseRaceTextArguments
+{
+    void * vtable;
+    u32 entrants[4];
+    i32 heatNumber;
+    const char * horseName;
+};
+
+union HorseRaceSavedProgress
+{
+    u32 packed;
+    struct
+    {
+        u16 heatAndMedals;
+        u8 flags;
+        u8 reserved;
+    } bytes;
+};
+
+struct HorseRaceGameData
+{
+    u8 padding0000[0x1aa8];
+    u32 wallet;
+    u8 padding1aac[0x2c1c - 0x1aac];
+    u8 entrants[12];
+    HorseRaceLineup::Racer racers[4];
+    HorseRaceSavedProgress progress;
+};
+
+struct HorseRaceScreenState
+{
+    u32 hardware;
+    FestivalSceneVtable * vtable;
+    HorseRaceGameData * game;
+    u32 messageState;
+    void * messageWindow;
+    u32 audioPlayers[3];
+    u8 animationData[9][0x30];
+    FrisbeeSceneSprite courseEnd;
+    FrisbeeSceneSprite horses[5];
+    FrisbeeSceneSprite startEffect;
+    FrisbeeSceneSprite bettingGraphics;
+    FrisbeeSceneSprite sprintEffects[4];
+    FrisbeeSceneSprite laneEffects[4];
+    FrisbeeSceneSprite bettingCursor;
+    FrisbeeSceneSprite entrantOverlay;
+    HorseRaceSceneResources resources;
+    u8 padding06b8[0x13fc - 0x6b8];
+    i16 finishCount;
+    i16 finishOrder[4];
+    i16 timer;
+    i16 playerEffortClip;
+    i16 selectedHorse;
+    u8 padding140c[2];
+    u8 playerIsRacing;
+    u8 reserved140f;
+    u32 funds;
+    u32 remainingFunds;
+    i32 medalBalance;
+    i16 heat;
+    i16 medalPayout;
+    i16 totalTickets;
+    i16 awardDelay;
+    i16 phase;
+    u8 helpVisible;
+    u8 raceFlags;
+    u8 startOnCourse;
+    u8 dialoguePhase;
+    u8 exitRequested;
+    u8 reserved142b;
+    HorseRaceScreenEntrant racers[4];
+    Animal * playerHorse;
+    HorseRaceTextArguments textArguments;
+};
+
+typedef char HorseRaceScreenLayout[
+    offsetof(HorseRaceScreenState, courseEnd) == 0x1d0 &&
+    offsetof(HorseRaceScreenState, resources) == 0x5c0 &&
+    offsetof(HorseRaceScreenState, finishCount) == 0x13fc &&
+    offsetof(HorseRaceScreenState, timer) == 0x1406 &&
+    offsetof(HorseRaceScreenState, funds) == 0x1410 &&
+    offsetof(HorseRaceScreenState, phase) == 0x1424 &&
+    offsetof(HorseRaceScreenState, racers) == 0x142c &&
+    offsetof(HorseRaceScreenState, playerHorse) == 0x14dc &&
+    offsetof(HorseRaceScreenState, textArguments) == 0x14e0 &&
+    sizeof(HorseRaceScreenEntrant) == 0x2c && sizeof(HorseRaceScreenState) == 0x14fc &&
+    offsetof(HorseRaceGameData, progress) == 0x2c48 ? 1 : -1];
+
+EC const u8 gUnk_0872EE78[], gUnk_0873CCB4[], gUnk_0873D234[], gUnk_0873CF90[];
+EC const u8 gUnk_087401A4[], gUnk_08728208[];
+EC u8 vtable_unk_080E7970[], vtable_unk_080E797C[];
+EC void InitHorseRaceEntrants(void *);
+EC void LoadHorseRaceBettingScreenGraphics(void *);
+EC void LoadHorseRaceBettingTableGraphics(void *, u32);
+EC void LoadHorseRaceHelpTextTiles(void *);
+EC void UpdateRaceDisplayGlyphs(void *, u32);
+EC void DrawHorseRaceBettingScreenObjects(void *);
+EC void LoadHorseRaceCourseGraphics(void *);
+EC void UpdateHorseRaceCourseScroll(void *);
+EC void LoadHorseRaceObjectGraphics(void *);
+EC void DrawHorseRaceSceneObjects(void *);
+EC i32 UpdateHorseRaceProgress(void *);
+EC u32 HardwareContext_GetRepeatedKeys(void *);
+EC void ClearMessageWindowPortrait(void *);
+EC void SetMessageWindowPortrait(void *, u32);
+EC u32 func_0809ACC0(void *, u32);
+
+inline HorseRaceLineup * GetHorseRaceLineup(HorseRaceGameData * game)
+{
+    return (HorseRaceLineup *) game->entrants;
+}
+
+EC SECTION(".text.horse_race.0805806C") FestivalResultsScreen * InitializeHorseRaceScreen(void * memory, void * game, u8 startOnCourse)
+{
+    HorseRaceScreenState * screen = (HorseRaceScreenState *) memory;
+    FestivalResultsKeyRepeat repeat(30, 1);
+    HardwareContext_InitializeWithKeyRepeat(screen, &repeat);
+    screen->vtable = (FestivalSceneVtable *) vtable_unk_080E7970;
+    screen->game = (HorseRaceGameData *) game;
+    screen->messageState = 0;
+    void * message = operator new(4);
+    u32 tilePool;
+    u32 palettePool;
+    TilePool_Initialize(&tilePool);
+    ResourcePool_Initialize(&palettePool);
+    screen->messageWindow = CreateMessageWindow(message, 0, 31, 0, screen->messageState, &tilePool, &palettePool);
+    ResourcePool_Destroy(&palettePool, 2);
+    TilePool_Destroy(&tilePool, 2);
+    AudioPlayer_Initialize(&screen->audioPlayers[0], 1);
+    AudioPlayer_Initialize(&screen->audioPlayers[1], 0);
+    AudioPlayer_Initialize(&screen->audioPlayers[2], 2);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[0], gUnk_0872EE78);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[1], gUnk_0873CCB4);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[2], gUnk_0873D234);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[3], gUnk_0873CF90);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[4], gUnk_0873DE44);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[5], gUnk_0873ED1C);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[6], gUnk_087401A4);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[7], gUnk_08728208);
+    InitSpriteAnimationData((SpriteAnimationData *) screen->animationData[8], gUnk_0858BA28);
+    InitializeFrisbeeSceneSprite(&screen->courseEnd, screen->animationData[0], 0);
+    InitializeFrisbeeSceneSprite(&screen->horses[0], screen->animationData[8], 0x762);
+    InitializeFrisbeeSceneSprite(&screen->horses[1], screen->animationData[8], 0x73e);
+    InitializeFrisbeeSceneSprite(&screen->horses[2], screen->animationData[8], 0x74a);
+    InitializeFrisbeeSceneSprite(&screen->horses[3], screen->animationData[8], 0x756);
+    InitializeFrisbeeSceneSprite(&screen->horses[4], screen->animationData[8], 0x76e);
+    InitializeFrisbeeSceneSprite(&screen->startEffect, screen->animationData[2], 0);
+    InitializeFrisbeeSceneSprite(&screen->bettingGraphics, screen->animationData[3], 0);
+    for (u32 lane = 0; lane < 4; ++lane)
+        InitializeFrisbeeSceneSprite(&screen->sprintEffects[lane], screen->animationData[5], 0);
+    for (u32 lane = 0; lane < 4; ++lane)
+        InitializeFrisbeeSceneSprite(&screen->laneEffects[lane], screen->animationData[6], 0);
+    InitializeFrisbeeSceneSprite(&screen->bettingCursor, screen->animationData[7], 0);
+    InitializeFrisbeeSceneSprite(&screen->entrantOverlay, screen->animationData[8], 0x91c);
+    HorseRaceSceneResources * resources = &screen->resources;
+    InitializeFrisbeeTileResource(&resources->courseEnd.tiles, 4);
+    InitializeFrisbeePaletteResource(&resources->courseEnd.palette, false);
+    InitializeFrisbeeTileResource(&resources->courseMarker.tiles, 4);
+    InitializeFrisbeePaletteResource(&resources->courseMarker.palette, false);
+    InitializeFrisbeeTileResource(&resources->startEffect.tiles, 5);
+    InitializeFrisbeePaletteResource(&resources->startEffect.palette, false);
+    InitializeFrisbeeTileResource(&resources->startingBanner.tiles, 6);
+    InitializeFrisbeePaletteResource(&resources->startingBanner.palette, false);
+    InitializeFrisbeeTileResource(&resources->betting.tiles, 4);
+    InitializeFrisbeePaletteResource(&resources->betting.palette, true);
+    InitializeFrisbeeTileResource(&resources->bettingGlyphs.tiles, 7);
+    InitializeFrisbeePaletteResource(&resources->bettingGlyphs.palette, true);
+    InitializeFrisbeePaletteResource(&resources->promptPalette, true);
+    InitializeFrisbeeTileResource(&resources->sprintEffectTiles, 4);
+    InitializeFrisbeeTileResource(&resources->laneEffectTiles, 4);
+    InitializeFrisbeePaletteResource(&resources->sprintEffectPalette, false);
+    InitializeFrisbeeTileResource(&resources->bettingCursor.tiles, 2);
+    InitializeFrisbeePaletteResource(&resources->bettingCursor.palette, true);
+    InitializeFrisbeeTileResource(&resources->entrantOverlayTiles, 3);
+    for (u32 lane = 0; lane < 4; ++lane)
+    {
+        InitializeFrisbeeTileResource(&resources->horses[lane].tiles, 5);
+        for (u32 palette = 0; palette < 2; ++palette)
+            InitializeFrisbeePaletteResource(&resources->horses[lane].palettes[palette], false);
+        for (u32 palette = 0; palette < 2; ++palette)
+            RenewFrisbeePalette(&resources->horses[lane].palettes[palette]);
+    }
+    screen->textArguments.vtable = vtable_unk_080E797C;
+    for (u32 entrant = 0; entrant < 4; ++entrant) screen->textArguments.entrants[entrant] = 0;
+    screen->textArguments.heatNumber = 0;
+    screen->textArguments.horseName = 0;
+    HorseRaceLineup * lineup = GetHorseRaceLineup(screen->game);
+    if (AreHorseRaceHeatsFinished(lineup)) InitializeHorseRaceLineup(lineup, 0, 1);
+    screen->startOnCourse = startOnCourse;
+    screen->funds = screen->game->wallet;
+    screen->remainingFunds = screen->game->wallet;
+    screen->medalBalance = (screen->game->progress.packed >> 2) & 0x1ffff;
+    if (screen->medalBalance > 99999) screen->medalBalance = 99999;
+    screen->playerEffortClip = 0;
+    screen->medalPayout = 0;
+    screen->totalTickets = 0;
+    screen->heat = screen->game->progress.packed & 3;
+    screen->playerIsRacing = screen->heat == 2 ? (screen->game->progress.bytes.flags >> 5) & 1 : 0;
+    screen->raceFlags = 0;
+    screen->helpVisible = 0;
+    screen->phase = HorseRaceBettingFadeIn;
+    screen->dialoguePhase = HorseRaceDialogueComplete;
+    screen->playerHorse = ((Farm *) ((u8 *) screen->game + 0x14))->GetHorse();
+    return (FestivalResultsScreen *) screen;
+}
+
+inline void ClearHorseRacePalette(FestivalResultsResource * resource)
+{
+    ResourceHandle_Release((ResourceHandleOwner *) resource, resource->handle);
+    resource->handle = 0;
+}
+
+inline bool StepHorseRaceBetting(HorseRaceScreenState * screen, const FestivalFadeOwner & fade)
+{
+    switch (screen->phase)
+    {
+    case HorseRaceBettingFadeIn:
+        if (!IsFestivalFadeScheduled(fade.task))
+        {
+            screen->selectedHorse = 0;
+            ++screen->phase;
+        }
+        break;
+    case HorseRaceBettingInput:
+        if (!screen->helpVisible)
+        {
+            if (HardwareContext_GetHeldKeys(screen) & 4)
+            {
+                HardwareContext_GetDisplayRegisters(screen)->control = 0x0c40;
+                HardwareContext_GetDisplayRegisters(screen)->backgroundControl[2] = 0x1f49;
+                screen->helpVisible = 1;
+                break;
+            }
+        }
+        else
+        {
+            if (!(HardwareContext_GetHeldKeys(screen) & 4))
+            {
+                HardwareContext_GetDisplayRegisters(screen)->control = 0x1e40;
+                HardwareContext_GetDisplayRegisters(screen)->backgroundControl[2] = 0x1d41;
+                screen->helpVisible = 0;
+            }
+            break;
+        }
+        if (HardwareContext_GetPressedKeys(screen) & 0x40)
+        {
+            screen->selectedHorse = screen->selectedHorse > 0 ? screen->selectedHorse - 1 : 4;
+            AudioPlayer_StartSong(&screen->audioPlayers[2], 0xcb);
+        }
+        else if (HardwareContext_GetPressedKeys(screen) & 0x80)
+        {
+            screen->selectedHorse = screen->selectedHorse > 3 ? 0 : screen->selectedHorse + 1;
+            AudioPlayer_StartSong(&screen->audioPlayers[2], 0xcb);
+        }
+        if (screen->selectedHorse != 4)
+        {
+            i32 change = 0;
+            if (HardwareContext_GetRepeatedKeys(screen) & 0x10) change = 1;
+            else if (HardwareContext_GetRepeatedKeys(screen) & 0x20) change = -1;
+            else if (HardwareContext_GetRepeatedKeys(screen) & 0x100) change = 10;
+            else if (HardwareContext_GetRepeatedKeys(screen) & 0x200) change = -10;
+            if (change)
+            {
+                AdjustHorseRaceBet((HorseRaceBettingState *) screen, change);
+                AudioPlayer_StartSong(&screen->audioPlayers[2], 0xcb);
+                break;
+            }
+        }
+        if (HardwareContext_GetPressedKeys(screen) & 2)
+        {
+            AudioPlayer_StartSong(&screen->audioPlayers[2], 0xc6);
+            screen->dialoguePhase = HorseRaceDialogueStart;
+            screen->phase = HorseRaceLeaveConfirmation;
+        }
+        else if ((HardwareContext_GetPressedKeys(screen) & 8) ||
+            ((HardwareContext_GetPressedKeys(screen) & 1) && screen->selectedHorse == 4))
+        {
+            AudioPlayer_StartSong(&screen->audioPlayers[2], 0xc5);
+            screen->totalTickets = 0;
+            for (u32 entrant = 0; entrant < 4; ++entrant)
+                screen->totalTickets += screen->racers[entrant].medalsWagered;
+            screen->dialoguePhase = HorseRaceDialogueStart;
+            screen->phase = screen->totalTickets > 0 ? HorseRaceBetConfirmation : HorseRaceLeaveConfirmation;
+        }
+        break;
+    case HorseRaceLeaveConfirmation: case HorseRaceLeaveResponse: case HorseRaceLeaveClosing:
+    case HorseRaceBetConfirmation: case HorseRaceBetResponse: case HorseRaceBetClosing:
+    {
+        bool leaving = screen->phase <= HorseRaceLeaveClosing;
+        UpdateHorseRaceDialogue((HorseRaceDialogueState *) screen);
+        if (screen->dialoguePhase == HorseRaceDialogueComplete)
+        {
+            if (!screen->exitRequested)
+                screen->phase = leaving ? HorseRaceLeaveFadeOut : HorseRaceBettingFadeOut;
+            else
+            {
+                screen->phase = HorseRaceBettingInput;
+                LoadHorseRaceHelpTextTiles(screen);
+            }
+        }
+        break;
+    }
+    case HorseRaceLeaveFadeOut: case HorseRaceBettingFadeOut:
+        DisplayFade_StartOut(&fade.task->fade, 0x889, 1, 1);
+        AppendFestivalFade(HardwareContext_GetFrameTasks(screen), fade);
+        ++screen->phase;
+        break;
+    case HorseRaceWaitLeaveFade:
+        if (!IsFestivalFadeScheduled(fade.task))
+        {
+            screen->game->progress.bytes.flags |= 0x40;
+            return false;
+        }
+        break;
+    case HorseRaceWaitBettingFade:
+        if (!IsFestivalFadeScheduled(fade.task))
+        {
+            func_0809ACC0(&screen->game->wallet, screen->totalTickets * 50);
+            screen->funds -= screen->totalTickets * 50;
+            screen->phase = HorseRaceCourseFadeIn;
+        }
+        break;
+    }
+    return true;
+}
+
+inline void StepHorseRaceCourse(HorseRaceScreenState * screen, const FestivalFadeOwner & fade)
+{
+    switch (screen->phase)
+    {
+    case HorseRaceCourseFadeIn:
+        if (!IsFestivalFadeScheduled(fade.task))
+        {
+            screen->dialoguePhase = HorseRaceDialogueStart;
+            if (!screen->playerIsRacing)
+            {
+                ClearMessageWindowPortrait(screen->messageWindow);
+                screen->phase = HorseRaceAnnounceEntrants;
+            }
+            else
+            {
+                SetMessageWindowPortrait(screen->messageWindow, 0x75);
+                ++screen->phase;
+            }
+        }
+        break;
+    case HorseRacePlayerIntroduction: case HorseRacePlayerName: case HorseRacePlayerInstructions:
+    case HorseRacePlayerReady: case HorseRacePlayerCountdownLong: case HorseRacePlayerCountdownShort:
+    case HorseRacePlayerCountdownFinish: case HorseRacePlayerStartConfirmation:
+        UpdateHorseRaceDialogue((HorseRaceDialogueState *) screen);
+        if (screen->dialoguePhase == HorseRaceDialogueComplete)
+        {
+            screen->dialoguePhase = HorseRaceDialogueStart;
+            ClearMessageWindowPortrait(screen->messageWindow);
+            ++screen->phase;
+        }
+        break;
+    case HorseRaceAnnounceEntrants:
+        for (u32 entrant = 0; entrant < 4; ++entrant)
+            screen->textArguments.entrants[entrant] = screen->racers[entrant].entrantId;
+        screen->textArguments.horseName = screen->playerHorse->GetName();
+        UpdateHorseRaceDialogue((HorseRaceDialogueState *) screen);
+        if (screen->dialoguePhase == HorseRaceDialogueComplete)
+        {
+            ++screen->phase;
+            screen->timer = 120;
+            screen->raceFlags |= 2;
+        }
+        break;
+    case HorseRaceStartingDelay:
+        screen->timer = (i16) (screen->timer - 1);
+        if (screen->timer <= 0)
+        {
+            SetSpriteAnimatorClip(&screen->horses[0].sprite.animator, 0x766);
+            SetSpriteAnimatorClip(&screen->horses[1].sprite.animator, 0x742);
+            SetSpriteAnimatorClip(&screen->horses[2].sprite.animator, 0x74e);
+            SetSpriteAnimatorClip(&screen->horses[3].sprite.animator, 0x75a);
+            SetSpriteAnimatorClip(&screen->horses[4].sprite.animator, 0x772);
+            screen->finishCount = 0;
+            for (i32 entrant = 3; entrant >= 0; --entrant) screen->finishOrder[entrant] = entrant;
+            AudioPlayer_StartSong(&screen->audioPlayers[2], 0xb9);
+            ++screen->phase;
+        }
+        break;
+    case HorseRaceRunning:
+        if (UpdateHorseRaceProgress(screen) > 3)
+        {
+            screen->timer = 120;
+            ++screen->phase;
+        }
+        UpdateHorseRaceCourseScroll(screen);
+        break;
+    case HorseRaceFinishDelay:
+        screen->timer = (i16) (screen->timer - 1);
+        if (screen->timer <= 0)
+        {
+            if (screen->playerIsRacing == 1 && screen->finishOrder[0] == 2)
+            {
+                screen->game->progress.bytes.flags |= 0x80;
+                screen->playerHorse->SetFestivalWinner();
+            }
+            screen->raceFlags &= ~2;
+            screen->dialoguePhase = HorseRaceDialogueStart;
+            ++screen->phase;
+        }
+        break;
+    case HorseRaceAnnounceResults:
+        for (u32 place = 0; place < 4; ++place)
+            screen->textArguments.entrants[place] = screen->racers[screen->finishOrder[place]].entrantId;
+        UpdateHorseRaceDialogue((HorseRaceDialogueState *) screen);
+        if (screen->dialoguePhase == HorseRaceDialogueComplete) ++screen->phase;
+        break;
+    case HorseRaceCourseFadeOut:
+        DisplayFade_StartOut(&fade.task->fade, 0x889, 1, 1);
+        AppendFestivalFade(HardwareContext_GetFrameTasks(screen), fade);
+        ++screen->phase;
+        break;
+    case HorseRaceWaitCourseFade:
+        if (!IsFestivalFadeScheduled(fade.task)) ++screen->phase;
+        break;
+    }
+}
+
+inline void StepHorseRacePayout(HorseRaceScreenState * screen, const FestivalFadeOwner & fade)
+{
+    switch (screen->phase)
+    {
+    case HorseRacePayoutFadeIn:
+        if (!IsFestivalFadeScheduled(fade.task))
+        {
+            ClearMessageWindowPortrait(screen->messageWindow);
+            screen->dialoguePhase = HorseRaceDialogueStart;
+            ++screen->phase;
+        }
+        break;
+    case HorseRaceHeatResults:
+        screen->textArguments.heatNumber = screen->heat + 1;
+        UpdateHorseRaceDialogue((HorseRaceDialogueState *) screen);
+        if (screen->dialoguePhase == HorseRaceDialogueComplete)
+        {
+            screen->awardDelay = 8;
+            screen->totalTickets = 0;
+            screen->timer = 60;
+            ++screen->phase;
+        }
+        break;
+    case HorseRaceAwardMedals:
+        if (HardwareContext_GetPressedKeys(screen) & 1)
+        {
+            screen->awardDelay = 0;
+            if (screen->timer == 0)
+            {
+                screen->medalBalance += screen->medalPayout;
+                if (screen->medalBalance > 99999) screen->medalBalance = 99999;
+                screen->medalPayout = 0;
+                AudioPlayer_StartSong(&screen->audioPlayers[2], 0xba);
+            }
+        }
+        if (screen->timer > 0) --screen->timer;
+        else if (screen->medalPayout > 0)
+        {
+            AudioPlayer_StartSong(&screen->audioPlayers[2], 0xba);
+            --screen->medalPayout;
+            ++screen->medalBalance;
+            if (screen->medalBalance > 99999) screen->medalBalance = 99999;
+            screen->totalTickets = (i16) (screen->totalTickets + 1);
+            if (screen->totalTickets % 5 == 0 && screen->awardDelay > 0) --screen->awardDelay;
+            screen->timer = screen->awardDelay;
+        }
+        else
+        {
+            screen->game->progress.packed = (screen->game->progress.packed & 0xfff80003) |
+                ((screen->medalBalance & 0x1ffff) << 2);
+            screen->timer = 30;
+            ++screen->phase;
+        }
+        break;
+    case HorseRacePayoutMessageDelay:
+        screen->timer = (i16) (screen->timer - 1);
+        // This phase advances while the decremented timer is still positive.
+        if (screen->timer > 0)
+        {
+            SetMessageWindowPortrait(screen->messageWindow, 0x75);
+            screen->dialoguePhase = HorseRaceDialogueStart;
+            ++screen->phase;
+        }
+        break;
+    case HorseRacePostRaceDialogue:
+        UpdateHorseRaceDialogue((HorseRaceDialogueState *) screen);
+        if (screen->dialoguePhase == HorseRaceDialogueComplete && (HardwareContext_GetPressedKeys(screen) & 1))
+            ++screen->phase;
+        break;
+    case HorseRacePayoutFadeOut:
+        DisplayFade_StartOut(&fade.task->fade, 0x889, 1, 1);
+        AppendFestivalFade(HardwareContext_GetFrameTasks(screen), fade);
+        ++screen->phase;
+        break;
+    case HorseRaceWaitPayoutFade:
+        if (!IsFestivalFadeScheduled(fade.task))
+        {
+            ++screen->phase;
+            AdvanceHorseRaceHeat(GetHorseRaceLineup(screen->game), 1);
+        }
+        break;
+    }
+}
+
+EC SECTION(".text.horse_race.080588AC") FestivalRunResult RunHorseRaceScreen(FestivalResultsScreen * memory)
+{
+    HorseRaceScreenState * screen = (HorseRaceScreenState *) memory;
+    HardwareContext_ForceBlank(screen);
+    ((FestivalResultsDisplayState *) HardwareContext_GetDisplayRegisters(screen))->blendControl = 0x3f;
+    u32 initialPhase;
+    FestivalFadeOwner fade = CreateFestivalFade(screen, initialPhase);
+    SetMessageWindowPortrait(screen->messageWindow, 0x75);
+    for (u32 entrant = 0; entrant < 4; ++entrant)
+    {
+        const HorseRaceLineup::Racer * source = &screen->game->racers[entrant];
+        HorseRaceScreenEntrant * destination = &screen->racers[entrant];
+        destination->entrantId = source->profile;
+        destination->paceRating = source->speed;
+        destination->sprintRating = source->stamina;
+        destination->odds = source->paceDelay;
+        destination->medalsWagered = 0;
+    }
+    InitHorseRaceEntrants(screen);
+    screen->game->progress.bytes.flags &= ~0x40;
+    screen->game->progress.bytes.flags &= ~0x80;
+    if (screen->startOnCourse) screen->phase = HorseRaceCourseFadeIn;
+    else
+    {
+        LoadHorseRaceBettingScreenGraphics(screen);
+        LoadHorseRaceBettingTableGraphics(screen, 0);
+        LoadHorseRaceHelpTextTiles(screen);
+        DisplayFade_StartIn(&fade.task->fade, 0x889, 1, 1);
+        AppendFestivalFade(HardwareContext_GetFrameTasks(screen), fade);
+    }
+    while (screen->phase != HorseRaceCourseFadeIn)
+    {
+        HardwareContext_CommitFrame(screen);
+        HardwareContext_UpdateKeys(screen);
+        if (!StepHorseRaceBetting(screen, fade)) return FestivalRunResult();
+        UpdateRaceDisplayGlyphs(screen, 0);
+        DrawHorseRaceBettingScreenObjects(screen);
+    }
+    HardwareContext_ForceBlank(screen);
+    HorseRaceSceneResources * resources = &screen->resources;
+    ClearHorseRacePalette(&resources->betting.palette);
+    ClearHorseRacePalette(&resources->bettingGlyphs.palette);
+    ClearHorseRacePalette(&resources->promptPalette);
+    ClearHorseRacePalette(&resources->bettingCursor.palette);
+    RenewFrisbeePalette(&resources->courseEnd.palette);
+    RenewFrisbeePalette(&resources->courseMarker.palette);
+    RenewFrisbeePalette(&resources->startEffect.palette);
+    RenewFrisbeePalette(&resources->startingBanner.palette);
+    RenewFrisbeePalette(&resources->sprintEffectPalette);
+    LoadHorseRaceCourseGraphics(screen);
+    UpdateHorseRaceCourseScroll(screen);
+    LoadHorseRaceObjectGraphics(screen);
+    AudioPlayer_StartSong(&screen->audioPlayers[1], 0x21);
+    DisplayFade_StartIn(&fade.task->fade, 0x889, 1, 1);
+    AppendFestivalFade(HardwareContext_GetFrameTasks(screen), fade);
+    while (screen->phase != HorseRacePayoutFadeIn)
+    {
+        HardwareContext_CommitFrame(screen);
+        HardwareContext_UpdateKeys(screen);
+        if ((HardwareContext_GetPressedKeys(screen) & 8) && (screen->raceFlags & 2))
+        {
+            screen->raceFlags ^= 1;
+            if (screen->raceFlags & 1) AudioPlayer_StartSong(&screen->audioPlayers[2], 0xb8);
+        }
+        if (!(screen->raceFlags & 1)) StepHorseRaceCourse(screen, fade);
+        DrawHorseRaceSceneObjects(screen);
+    }
+    HardwareContext_ForceBlank(screen);
+    for (u32 lane = 0; lane < 4; ++lane)
+        for (u32 palette = 0; palette < 2; ++palette)
+            ClearHorseRacePalette(&resources->horses[lane].palettes[palette]);
+    RenewFrisbeePalette(&resources->betting.palette);
+    RenewFrisbeePalette(&resources->bettingGlyphs.palette);
+    RenewFrisbeePalette(&resources->promptPalette);
+    screen->selectedHorse = -1;
+    LoadHorseRaceBettingScreenGraphics(screen);
+    LoadHorseRaceBettingTableGraphics(screen, 1);
+    const HorseRaceScreenEntrant * winner = &screen->racers[screen->finishOrder[0]];
+    screen->medalPayout = (u32) (u16) winner->medalsWagered * (u16) winner->odds;
+    DisplayFade_StartIn(&fade.task->fade, 0x889, 1, 1);
+    AppendFestivalFade(HardwareContext_GetFrameTasks(screen), fade);
+    while (screen->phase != HorseRaceComplete)
+    {
+        HardwareContext_CommitFrame(screen);
+        HardwareContext_UpdateKeys(screen);
+        StepHorseRacePayout(screen, fade);
+        UpdateRaceDisplayGlyphs(screen, 1);
+        DrawHorseRaceBettingScreenObjects(screen);
+    }
+    return FestivalRunResult();
+}
+
+#else
+
+EC NAKED SECTION(".text.horse_race.0805806C") FestivalResultsScreen * InitializeHorseRaceScreen(void *, void *, u8)
+{
+    asm_unified(
+        "	push {r4, r5, r6, r7, lr}\n"
+        "	mov r7, sl\n"
+        "	mov r6, sb\n"
+        "	mov r5, r8\n"
+        "	push {r5, r6, r7}\n"
+        "	sub sp, #0x28\n"
+        "	mov sl, r0\n"
+        "	adds r6, r1, #0\n"
+        "	lsls r2, r2, #0x18\n"
+        "	lsrs r2, r2, #0x18\n"
+        "	str r2, [sp, #0x18]\n"
+        "	add r1, sp, #0x14\n"
+        "	movs r0, #0x1e\n"
+        "	movs r2, #1\n"
+        "	movs r5, #0\n"
+        "	movs r4, #0\n"
+        "	strh r0, [r1]\n"
+        "	strh r2, [r1, #2]\n"
+        "	mov r0, sl\n"
+        "	bl HardwareContext_InitializeWithKeyRepeat\n"
+        "	ldr r0, .L08058480 @ =vtable_unk_080E7970\n"
+        "	mov r1, sl\n"
+        "	str r0, [r1, #4]\n"
+        "	str r6, [r1, #8]\n"
+        "	str r4, [r1, #0xc]\n"
+        "	movs r0, #4\n"
+        "	bl __builtin_new\n"
+        "	mov r8, r0\n"
+        "	add r0, sp, #0xc\n"
+        "	bl TilePool_Initialize\n"
+        "	add r6, sp, #0x10\n"
+        "	adds r0, r6, #0\n"
+        "	bl ResourcePool_Initialize\n"
+        "	mov r2, sl\n"
+        "	ldr r0, [r2, #0xc]\n"
+        "	str r0, [sp]\n"
+        "	add r0, sp, #0xc\n"
+        "	str r0, [sp, #4]\n"
+        "	str r6, [sp, #8]\n"
+        "	mov r0, r8\n"
+        "	movs r1, #0\n"
+        "	movs r2, #0x1f\n"
+        "	movs r3, #0\n"
+        "	bl CreateMessageWindow\n"
+        "	mov r1, sl\n"
+        "	str r0, [r1, #0x10]\n"
+        "	adds r0, r6, #0\n"
+        "	movs r1, #2\n"
+        "	bl ResourcePool_Destroy\n"
+        "	add r0, sp, #0xc\n"
+        "	movs r1, #2\n"
+        "	bl TilePool_Destroy\n"
+        "	mov r0, sl\n"
+        "	adds r0, #0x14\n"
+        "	movs r1, #1\n"
+        "	bl AudioPlayer_Initialize\n"
+        "	mov r0, sl\n"
+        "	adds r0, #0x18\n"
+        "	movs r1, #0\n"
+        "	bl AudioPlayer_Initialize\n"
+        "	mov r0, sl\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #2\n"
+        "	bl AudioPlayer_Initialize\n"
+        "	movs r2, #0x20\n"
+        "	add r2, sl\n"
+        "	mov r8, r2\n"
+        "	ldr r1, .L08058484 @ =gUnk_0872EE78\n"
+        "	mov r0, r8\n"
+        "	bl func_0805E6CC\n"
+        "	mov r0, sl\n"
+        "	adds r0, #0x50\n"
+        "	ldr r1, .L08058488 @ =gUnk_0873CCB4\n"
+        "	bl func_0805E6CC\n"
+        "	mov r0, sl\n"
+        "	adds r0, #0x80\n"
+        "	str r0, [sp, #0x1c]\n"
+        "	ldr r1, .L0805848C @ =gUnk_0873D234\n"
+        "	bl func_0805E6CC\n"
+        "	mov r1, sl\n"
+        "	adds r1, #0xb0\n"
+        "	str r1, [sp, #0x20]\n"
+        "	ldr r1, .L08058490 @ =gUnk_0873CF90\n"
+        "	ldr r0, [sp, #0x20]\n"
+        "	bl func_0805E6CC\n"
+        "	mov r0, sl\n"
+        "	adds r0, #0xe0\n"
+        "	ldr r1, .L08058494 @ =gUnk_0873DE44\n"
+        "	bl func_0805E6CC\n"
+        "	movs r2, #0x88\n"
+        "	lsls r2, r2, #1\n"
+        "	add r2, sl\n"
+        "	mov sb, r2\n"
+        "	ldr r1, .L08058498 @ =gUnk_0873ED1C\n"
+        "	mov r0, sb\n"
+        "	bl func_0805E6CC\n"
+        "	movs r7, #0xa0\n"
+        "	lsls r7, r7, #1\n"
+        "	add r7, sl\n"
+        "	ldr r1, .L0805849C @ =gUnk_087401A4\n"
+        "	adds r0, r7, #0\n"
+        "	bl func_0805E6CC\n"
+        "	movs r0, #0xb8\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, sl\n"
+        "	str r0, [sp, #0x24]\n"
+        "	ldr r1, .L080584A0 @ =gUnk_08728208\n"
+        "	bl func_0805E6CC\n"
+        "	movs r6, #0xd0\n"
+        "	lsls r6, r6, #1\n"
+        "	add r6, sl\n"
+        "	ldr r1, .L080584A4 @ =gUnk_0858BA28\n"
+        "	adds r0, r6, #0\n"
+        "	bl func_0805E6CC\n"
+        "	movs r0, #0xe8\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, sl\n"
+        "	mov r1, r8\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xf2\n"
+        "	lsls r0, r0, #1\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0x81\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0x82\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	adds r1, r6, #0\n"
+        "	ldr r2, .L080584A8 @ =0x00000762\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0x87\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0x8f\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0x90\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	adds r1, r6, #0\n"
+        "	ldr r2, .L080584AC @ =0x0000073E\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0x95\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0x9d\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0x9e\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	adds r1, r6, #0\n"
+        "	ldr r2, .L080584B0 @ =0x0000074A\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xa3\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0xab\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xac\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	adds r1, r6, #0\n"
+        "	ldr r2, .L080584B4 @ =0x00000756\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xb1\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0xb9\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xba\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	adds r1, r6, #0\n"
+        "	ldr r2, .L080584B8 @ =0x0000076E\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xbf\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0xc7\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xc8\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	ldr r1, [sp, #0x1c]\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xcd\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0xd5\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xd6\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	ldr r1, [sp, #0x20]\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xdb\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0xe3\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xe4\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	mov r1, sb\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xe9\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0xf1\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xf2\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	mov r1, sb\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	movs r0, #0xf7\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	movs r0, #0xff\n"
+        "	lsls r0, r0, #2\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0x80\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	mov r1, sb\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	ldr r0, .L080584BC @ =0x00000414\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	ldr r0, .L080584C0 @ =0x00000434\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0x87\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	mov r1, sb\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	ldr r0, .L080584C4 @ =0x0000044C\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	ldr r0, .L080584C8 @ =0x0000046C\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0x8e\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	adds r1, r7, #0\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	ldr r0, .L080584CC @ =0x00000484\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	movs r1, #0\n"
+        "	strb r1, [r0, #0x10]\n"
+        "	strb r4, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	ldr r0, .L080584D0 @ =0x000004A4\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0x95\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	adds r1, r7, #0\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	ldr r0, .L080584D4 @ =0x000004BC\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	ldr r0, .L080584D8 @ =0x000004DC\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0x9c\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	adds r1, r7, #0\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	ldr r0, .L080584DC @ =0x000004F4\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	ldr r0, .L080584E0 @ =0x00000514\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xa3\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	adds r1, r7, #0\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	b .L080584E4\n"
+        "	.align 2, 0\n"
+        ".L08058480: .4byte vtable_unk_080E7970\n"
+        ".L08058484: .4byte gUnk_0872EE78\n"
+        ".L08058488: .4byte gUnk_0873CCB4\n"
+        ".L0805848C: .4byte gUnk_0873D234\n"
+        ".L08058490: .4byte gUnk_0873CF90\n"
+        ".L08058494: .4byte gUnk_0873DE44\n"
+        ".L08058498: .4byte gUnk_0873ED1C\n"
+        ".L0805849C: .4byte gUnk_087401A4\n"
+        ".L080584A0: .4byte gUnk_08728208\n"
+        ".L080584A4: .4byte gUnk_0858BA28\n"
+        ".L080584A8: .4byte 0x00000762\n"
+        ".L080584AC: .4byte 0x0000073E\n"
+        ".L080584B0: .4byte 0x0000074A\n"
+        ".L080584B4: .4byte 0x00000756\n"
+        ".L080584B8: .4byte 0x0000076E\n"
+        ".L080584BC: .4byte 0x00000414\n"
+        ".L080584C0: .4byte 0x00000434\n"
+        ".L080584C4: .4byte 0x0000044C\n"
+        ".L080584C8: .4byte 0x0000046C\n"
+        ".L080584CC: .4byte 0x00000484\n"
+        ".L080584D0: .4byte 0x000004A4\n"
+        ".L080584D4: .4byte 0x000004BC\n"
+        ".L080584D8: .4byte 0x000004DC\n"
+        ".L080584DC: .4byte 0x000004F4\n"
+        ".L080584E0: .4byte 0x00000514\n"
+        ".L080584E4:\n"
+        "	bl func_0805E824\n"
+        "	ldr r0, .L080587F8 @ =0x0000052C\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	ldr r0, .L080587FC @ =0x0000054C\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xaa\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	ldr r1, [sp, #0x24]\n"
+        "	movs r2, #0\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	ldr r0, .L08058800 @ =0x00000564\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	ldr r0, .L08058804 @ =0x00000584\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r0, #0xb1\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	adds r1, r6, #0\n"
+        "	ldr r2, .L08058808 @ =0x0000091C\n"
+        "	movs r3, #0x80\n"
+        "	lsls r3, r3, #1\n"
+        "	bl func_0805E824\n"
+        "	ldr r0, .L0805880C @ =0x0000059C\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	strh r4, [r0, #2]\n"
+        "	strh r4, [r0, #4]\n"
+        "	strh r4, [r0, #6]\n"
+        "	strh r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	strb r5, [r0, #0x10]\n"
+        "	strb r5, [r0, #0x11]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	strb r5, [r0, #0x18]\n"
+        "	ldr r0, .L08058810 @ =0x000005BC\n"
+        "	add r0, sl\n"
+        "	strb r5, [r0]\n"
+        "	movs r5, #0xb8\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	movs r1, #4\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xb9\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	str r4, [r5, #4]\n"
+        "	movs r5, #0xba\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	movs r1, #4\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xbb\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	str r4, [r5, #4]\n"
+        "	movs r5, #0xbc\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	movs r1, #5\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xbd\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	str r4, [r5, #4]\n"
+        "	movs r5, #0xbe\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	movs r1, #6\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xbf\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	str r4, [r5, #4]\n"
+        "	movs r5, #0xc0\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	movs r1, #4\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xc1\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xc2\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	movs r1, #7\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xc3\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xc4\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xc5\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	movs r1, #4\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xc6\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r5, #0\n"
+        "	movs r1, #4\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r5, #4]\n"
+        "	movs r5, #0xc7\n"
+        "	lsls r5, r5, #3\n"
+        "	add r5, sl\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	str r4, [r5, #4]\n"
+        "	movs r4, #0xc8\n"
+        "	lsls r4, r4, #3\n"
+        "	add r4, sl\n"
+        "	adds r0, r4, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r4, #0\n"
+        "	movs r1, #2\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	movs r4, #0xc9\n"
+        "	lsls r4, r4, #3\n"
+        "	add r4, sl\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	movs r4, #0xca\n"
+        "	lsls r4, r4, #3\n"
+        "	add r4, sl\n"
+        "	adds r0, r4, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r4, #0\n"
+        "	movs r1, #3\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	movs r0, #0xcb\n"
+        "	lsls r0, r0, #3\n"
+        "	add r0, sl\n"
+        "	movs r7, #3\n"
+        ".L080586E0:\n"
+        "	adds r6, r0, #0\n"
+        "	bl TileHeapOwner_Initialize\n"
+        "	adds r0, r6, #0\n"
+        "	movs r1, #5\n"
+        "	bl TileHandle_Allocate\n"
+        "	str r0, [r6, #4]\n"
+        "	adds r4, r6, #0\n"
+        "	adds r4, #8\n"
+        "	movs r5, #1\n"
+        "	movs r1, #0x18\n"
+        "	adds r1, r1, r6\n"
+        "	mov sb, r1\n"
+        "	subs r7, #1\n"
+        "	mov r8, r7\n"
+        ".L08058700:\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandles_Initialize\n"
+        "	movs r2, #0\n"
+        "	str r2, [r4, #4]\n"
+        "	adds r4, #8\n"
+        "	subs r5, #1\n"
+        "	movs r0, #1\n"
+        "	rsbs r0, r0, #0\n"
+        "	cmp r5, r0\n"
+        "	bne .L08058700\n"
+        "	movs r7, #0\n"
+        "	adds r5, r6, #0\n"
+        "	adds r5, #0xc\n"
+        ".L0805871C:\n"
+        "	lsls r4, r7, #3\n"
+        "	adds r4, r4, r6\n"
+        "	adds r4, #8\n"
+        "	ldr r1, [r5]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r5]\n"
+        "	adds r5, #8\n"
+        "	adds r7, #1\n"
+        "	cmp r7, #1\n"
+        "	bls .L0805871C\n"
+        "	mov r0, sb\n"
+        "	mov r7, r8\n"
+        "	movs r1, #1\n"
+        "	rsbs r1, r1, #0\n"
+        "	cmp r7, r1\n"
+        "	bne .L080586E0\n"
+        "	movs r0, #0xa7\n"
+        "	lsls r0, r0, #5\n"
+        "	add r0, sl\n"
+        "	ldr r1, .L08058814 @ =vtable_unk_080E797C\n"
+        "	str r1, [r0]\n"
+        "	movs r4, #0\n"
+        "	str r4, [r0, #4]\n"
+        "	str r4, [r0, #8]\n"
+        "	str r4, [r0, #0xc]\n"
+        "	str r4, [r0, #0x10]\n"
+        "	str r4, [r0, #0x14]\n"
+        "	str r4, [r0, #0x18]\n"
+        "	mov r2, sl\n"
+        "	ldr r0, [r2, #8]\n"
+        "	ldr r1, .L08058818 @ =0x00002C1C\n"
+        "	adds r0, r0, r1\n"
+        "	bl AreHorseRaceHeatsFinished\n"
+        "	lsls r0, r0, #0x18\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058780\n"
+        "	mov r2, sl\n"
+        "	ldr r0, [r2, #8]\n"
+        "	ldr r1, .L08058818 @ =0x00002C1C\n"
+        "	adds r0, r0, r1\n"
+        "	movs r1, #0\n"
+        "	movs r2, #1\n"
+        "	bl InitializeHorseRaceLineup\n"
+        ".L08058780:\n"
+        "	ldr r0, .L0805881C @ =0x00001428\n"
+        "	add r0, sl\n"
+        "	mov r2, sp\n"
+        "	ldrb r2, [r2, #0x18]\n"
+        "	strb r2, [r0]\n"
+        "	mov r0, sl\n"
+        "	ldr r1, [r0, #8]\n"
+        "	ldr r2, .L08058820 @ =0x00001AA8\n"
+        "	adds r0, r1, r2\n"
+        "	ldr r2, [r0]\n"
+        "	ldr r0, .L08058824 @ =0x00001410\n"
+        "	add r0, sl\n"
+        "	str r2, [r0]\n"
+        "	ldr r0, .L08058828 @ =0x00001414\n"
+        "	add r0, sl\n"
+        "	str r2, [r0]\n"
+        "	ldr r2, .L0805882C @ =0x00001418\n"
+        "	add r2, sl\n"
+        "	ldr r3, .L08058830 @ =0x00002C48\n"
+        "	adds r1, r1, r3\n"
+        "	ldr r0, [r1]\n"
+        "	lsls r0, r0, #0xd\n"
+        "	lsrs r0, r0, #0xf\n"
+        "	str r0, [r2]\n"
+        "	ldr r1, .L08058834 @ =0x0001869F\n"
+        "	cmp r0, r1\n"
+        "	ble .L080587B8\n"
+        "	str r1, [r2]\n"
+        ".L080587B8:\n"
+        "	ldr r0, .L08058838 @ =0x00001408\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	ldr r0, .L0805883C @ =0x0000141E\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	movs r0, #0xa1\n"
+        "	lsls r0, r0, #5\n"
+        "	add r0, sl\n"
+        "	strh r4, [r0]\n"
+        "	mov r1, sl\n"
+        "	ldr r0, [r1, #8]\n"
+        "	adds r0, r0, r3\n"
+        "	ldrb r0, [r0]\n"
+        "	lsls r0, r0, #0x1e\n"
+        "	lsrs r0, r0, #0x1e\n"
+        "	ldr r1, .L08058840 @ =0x0000141C\n"
+        "	add r1, sl\n"
+        "	strh r0, [r1]\n"
+        "	cmp r0, #2\n"
+        "	bne .L0805884C\n"
+        "	mov r2, sl\n"
+        "	ldr r0, [r2, #8]\n"
+        "	ldr r1, .L08058844 @ =0x00002C4A\n"
+        "	adds r0, r0, r1\n"
+        "	ldrb r0, [r0]\n"
+        "	lsls r0, r0, #0x1a\n"
+        "	lsrs r0, r0, #0x1f\n"
+        "	ldr r1, .L08058848 @ =0x0000140E\n"
+        "	add r1, sl\n"
+        "	b .L08058852\n"
+        "	.align 2, 0\n"
+        ".L080587F8: .4byte 0x0000052C\n"
+        ".L080587FC: .4byte 0x0000054C\n"
+        ".L08058800: .4byte 0x00000564\n"
+        ".L08058804: .4byte 0x00000584\n"
+        ".L08058808: .4byte 0x0000091C\n"
+        ".L0805880C: .4byte 0x0000059C\n"
+        ".L08058810: .4byte 0x000005BC\n"
+        ".L08058814: .4byte vtable_unk_080E797C\n"
+        ".L08058818: .4byte 0x00002C1C\n"
+        ".L0805881C: .4byte 0x00001428\n"
+        ".L08058820: .4byte 0x00001AA8\n"
+        ".L08058824: .4byte 0x00001410\n"
+        ".L08058828: .4byte 0x00001414\n"
+        ".L0805882C: .4byte 0x00001418\n"
+        ".L08058830: .4byte 0x00002C48\n"
+        ".L08058834: .4byte 0x0001869F\n"
+        ".L08058838: .4byte 0x00001408\n"
+        ".L0805883C: .4byte 0x0000141E\n"
+        ".L08058840: .4byte 0x0000141C\n"
+        ".L08058844: .4byte 0x00002C4A\n"
+        ".L08058848: .4byte 0x0000140E\n"
+        ".L0805884C:\n"
+        "	ldr r1, .L08058894 @ =0x0000140E\n"
+        "	add r1, sl\n"
+        "	movs r0, #0\n"
+        ".L08058852:\n"
+        "	strb r0, [r1]\n"
+        "	ldr r0, .L08058898 @ =0x00001427\n"
+        "	add r0, sl\n"
+        "	movs r1, #0\n"
+        "	strb r1, [r0]\n"
+        "	ldr r0, .L0805889C @ =0x00001426\n"
+        "	add r0, sl\n"
+        "	strb r1, [r0]\n"
+        "	ldr r0, .L080588A0 @ =0x00001424\n"
+        "	add r0, sl\n"
+        "	strh r1, [r0]\n"
+        "	ldr r1, .L080588A4 @ =0x00001429\n"
+        "	add r1, sl\n"
+        "	movs r0, #2\n"
+        "	strb r0, [r1]\n"
+        "	mov r2, sl\n"
+        "	ldr r0, [r2, #8]\n"
+        "	adds r0, #0x14\n"
+        "	bl GetHorse__4Farm\n"
+        "	ldr r1, .L080588A8 @ =0x000014DC\n"
+        "	add r1, sl\n"
+        "	str r0, [r1]\n"
+        "	mov r0, sl\n"
+        "	add sp, #0x28\n"
+        "	pop {r3, r4, r5}\n"
+        "	mov r8, r3\n"
+        "	mov sb, r4\n"
+        "	mov sl, r5\n"
+        "	pop {r4, r5, r6, r7}\n"
+        "	pop {r1}\n"
+        "	bx r1\n"
+        "	.align 2, 0\n"
+        ".L08058894: .4byte 0x0000140E\n"
+        ".L08058898: .4byte 0x00001427\n"
+        ".L0805889C: .4byte 0x00001426\n"
+        ".L080588A0: .4byte 0x00001424\n"
+        ".L080588A4: .4byte 0x00001429\n"
+        ".L080588A8: .4byte 0x000014DC\n"
+    );
+}
+
+EC NAKED SECTION(".text.horse_race.080588AC") FestivalRunResult RunHorseRaceScreen(FestivalResultsScreen *)
+{
+    asm_unified(
+        "	push {r4, r5, r6, r7, lr}\n"
+        "	mov r7, sl\n"
+        "	mov r6, sb\n"
+        "	mov r5, r8\n"
+        "	push {r5, r6, r7}\n"
+        "	sub sp, #0x24\n"
+        "	str r0, [sp, #0x1c]\n"
+        "	adds r6, r1, #0\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_ForceBlank\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetDisplayRegisters\n"
+        "	mov r1, sp\n"
+        "	movs r2, #0x3f\n"
+        "	strh r2, [r1]\n"
+        "	adds r0, #0x50\n"
+        "	strh r2, [r0]\n"
+        "	movs r0, #0x10\n"
+        "	bl __builtin_new\n"
+        "	adds r4, r0, #0\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetDisplayRegisters\n"
+        "	adds r1, r0, #0\n"
+        "	movs r0, #0\n"
+        "	str r0, [r4]\n"
+        "	str r0, [r4, #4]\n"
+        "	ldr r0, .L08058994 @ =gDisplayFadeTaskVtable\n"
+        "	str r0, [r4, #8]\n"
+        "	adds r0, r4, #0\n"
+        "	adds r0, #0xc\n"
+        "	bl DisplayFade_Initialize\n"
+        "	str r4, [sp, #4]\n"
+        "	ldr r0, [r6, #0x10]\n"
+        "	movs r1, #0x75\n"
+        "	bl SetMessageWindowPortrait\n"
+        "	movs r4, #0\n"
+        "	add r0, sp, #8\n"
+        "	mov sl, r0\n"
+        "	movs r5, #0\n"
+        ".L08058906:\n"
+        "	movs r0, #0x2c\n"
+        "	adds r2, r4, #0\n"
+        "	muls r2, r0, r2\n"
+        "	adds r2, r6, r2\n"
+        "	ldr r0, [r6, #8]\n"
+        "	lsls r3, r4, #3\n"
+        "	adds r0, r0, r3\n"
+        "	ldr r1, .L08058998 @ =0x00002C2A\n"
+        "	adds r0, r0, r1\n"
+        "	ldrb r1, [r0]\n"
+        "	ldr r7, .L0805899C @ =0x0000144C\n"
+        "	adds r0, r2, r7\n"
+        "	strh r1, [r0]\n"
+        "	ldr r0, [r6, #8]\n"
+        "	adds r0, r0, r3\n"
+        "	ldr r1, .L080589A0 @ =0x00002C28\n"
+        "	adds r0, r0, r1\n"
+        "	ldrb r1, [r0]\n"
+        "	subs r7, #3\n"
+        "	adds r0, r2, r7\n"
+        "	strb r1, [r0]\n"
+        "	ldr r0, [r6, #8]\n"
+        "	adds r0, r0, r3\n"
+        "	ldr r1, .L080589A4 @ =0x00002C29\n"
+        "	adds r0, r0, r1\n"
+        "	ldrb r1, [r0]\n"
+        "	adds r7, #1\n"
+        "	adds r0, r2, r7\n"
+        "	strb r1, [r0]\n"
+        "	ldr r0, [r6, #8]\n"
+        "	adds r0, r0, r3\n"
+        "	ldr r1, .L080589A8 @ =0x00002C2C\n"
+        "	adds r0, r0, r1\n"
+        "	ldrh r1, [r0]\n"
+        "	ldr r3, .L080589AC @ =0x00001454\n"
+        "	adds r0, r2, r3\n"
+        "	strh r1, [r0]\n"
+        "	adds r7, #0xc\n"
+        "	adds r2, r2, r7\n"
+        "	strh r5, [r2]\n"
+        "	adds r4, #1\n"
+        "	cmp r4, #3\n"
+        "	ble .L08058906\n"
+        "	adds r0, r6, #0\n"
+        "	bl InitHorseRaceEntrants\n"
+        "	ldr r1, [r6, #8]\n"
+        "	ldr r3, .L080589B0 @ =0x00002C4A\n"
+        "	adds r1, r1, r3\n"
+        "	ldrb r2, [r1]\n"
+        "	movs r0, #0x41\n"
+        "	rsbs r0, r0, #0\n"
+        "	ands r0, r2\n"
+        "	strb r0, [r1]\n"
+        "	ldr r1, [r6, #8]\n"
+        "	adds r1, r1, r3\n"
+        "	ldrb r2, [r1]\n"
+        "	movs r0, #0x7f\n"
+        "	ands r0, r2\n"
+        "	strb r0, [r1]\n"
+        "	ldr r1, .L080589B4 @ =0x00001428\n"
+        "	adds r0, r6, r1\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #0\n"
+        "	beq .L080589BC\n"
+        "	ldr r2, .L080589B8 @ =0x00001424\n"
+        "	adds r1, r6, r2\n"
+        "	movs r0, #0xd\n"
+        "	strh r0, [r1]\n"
+        "	b .L080589EE\n"
+        "	.align 2, 0\n"
+        ".L08058994: .4byte gDisplayFadeTaskVtable\n"
+        ".L08058998: .4byte 0x00002C2A\n"
+        ".L0805899C: .4byte 0x0000144C\n"
+        ".L080589A0: .4byte 0x00002C28\n"
+        ".L080589A4: .4byte 0x00002C29\n"
+        ".L080589A8: .4byte 0x00002C2C\n"
+        ".L080589AC: .4byte 0x00001454\n"
+        ".L080589B0: .4byte 0x00002C4A\n"
+        ".L080589B4: .4byte 0x00001428\n"
+        ".L080589B8: .4byte 0x00001424\n"
+        ".L080589BC:\n"
+        "	adds r0, r6, #0\n"
+        "	bl LoadHorseRaceBettingScreenGraphics\n"
+        "	adds r0, r6, #0\n"
+        "	movs r1, #0\n"
+        "	bl LoadHorseRaceBettingTableGraphics\n"
+        "	adds r0, r6, #0\n"
+        "	bl LoadHorseRaceHelpTextTiles\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, .L08058A20 @ =0x00000889\n"
+        "	adds r0, #0xc\n"
+        "	movs r2, #1\n"
+        "	movs r3, #1\n"
+        "	bl DisplayFade_StartIn\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetFrameTasks\n"
+        "	ldr r2, [r0, #8]\n"
+        "	ldr r1, [sp, #4]\n"
+        "	ldr r2, [r2, #0x10]\n"
+        "	bl _call_via_r2\n"
+        ".L080589EE:\n"
+        "	ldr r3, .L08058A24 @ =0x00001424\n"
+        "	adds r0, r6, r3\n"
+        "	movs r4, #0\n"
+        "	ldrsh r0, [r0, r4]\n"
+        "	cmp r0, #0xd\n"
+        "	bne .L080589FC\n"
+        "	b .L08058E4C\n"
+        ".L080589FC:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_CommitFrame\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_UpdateKeys\n"
+        "	ldr r7, .L08058A24 @ =0x00001424\n"
+        "	adds r0, r6, r7\n"
+        "	movs r1, #0\n"
+        "	ldrsh r0, [r0, r1]\n"
+        "	cmp r0, #0xb\n"
+        "	bls .L08058A16\n"
+        "	b .L08058E30\n"
+        ".L08058A16:\n"
+        "	lsls r0, r0, #2\n"
+        "	ldr r1, .L08058A28 @ =.L08058A2C\n"
+        "	adds r0, r0, r1\n"
+        "	ldr r0, [r0]\n"
+        "	mov pc, r0\n"
+        "	.align 2, 0\n"
+        ".L08058A20: .4byte 0x00000889\n"
+        ".L08058A24: .4byte 0x00001424\n"
+        ".L08058A28: .4byte .L08058A2C\n"
+        ".L08058A2C: @ jump table\n"
+        "	.4byte .L08058A5C @ case 0\n"
+        "	.4byte .L08058A80 @ case 1\n"
+        "	.4byte .L08058CCC @ case 2\n"
+        "	.4byte .L08058CCC @ case 3\n"
+        "	.4byte .L08058CCC @ case 4\n"
+        "	.4byte .L08058D54 @ case 5\n"
+        "	.4byte .L08058DD4 @ case 6\n"
+        "	.4byte .L08058D0C @ case 7\n"
+        "	.4byte .L08058D0C @ case 8\n"
+        "	.4byte .L08058D0C @ case 9\n"
+        "	.4byte .L08058D54 @ case 10\n"
+        "	.4byte .L08058D88 @ case 11\n"
+        ".L08058A5C:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, [r0]\n"
+        "	rsbs r0, r1, #0\n"
+        "	orrs r0, r1\n"
+        "	lsrs r1, r0, #0x1f\n"
+        "	cmp r1, #0\n"
+        "	beq .L08058A6C\n"
+        "	b .L08058E30\n"
+        ".L08058A6C:\n"
+        "	ldr r2, .L08058A78 @ =0x0000140A\n"
+        "	adds r0, r6, r2\n"
+        "	strh r1, [r0]\n"
+        "	ldr r3, .L08058A7C @ =0x00001424\n"
+        "	adds r1, r6, r3\n"
+        "	b .L08058D76\n"
+        "	.align 2, 0\n"
+        ".L08058A78: .4byte 0x0000140A\n"
+        ".L08058A7C: .4byte 0x00001424\n"
+        ".L08058A80:\n"
+        "	ldr r4, .L08058AC0 @ =0x00001426\n"
+        "	adds r5, r6, r4\n"
+        "	ldrb r0, [r5]\n"
+        "	cmp r0, #0\n"
+        "	bne .L08058AC8\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetHeldKeys\n"
+        "	movs r1, #4\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058B08\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetDisplayRegisters\n"
+        "	mov r2, sp\n"
+        "	movs r7, #0xc4\n"
+        "	lsls r7, r7, #4\n"
+        "	adds r1, r7, #0\n"
+        "	strh r1, [r2]\n"
+        "	strh r1, [r0]\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetDisplayRegisters\n"
+        "	mov r2, sp\n"
+        "	ldr r3, .L08058AC4 @ =0x00001F49\n"
+        "	adds r1, r3, #0\n"
+        "	strh r1, [r2]\n"
+        "	strh r1, [r0, #0xc]\n"
+        "	movs r0, #1\n"
+        "	strb r0, [r5]\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058AC0: .4byte 0x00001426\n"
+        ".L08058AC4: .4byte 0x00001F49\n"
+        ".L08058AC8:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetHeldKeys\n"
+        "	movs r1, #4\n"
+        "	ands r0, r1\n"
+        "	lsls r0, r0, #0x18\n"
+        "	lsrs r4, r0, #0x18\n"
+        "	cmp r4, #0\n"
+        "	beq .L08058ADC\n"
+        "	b .L08058E30\n"
+        ".L08058ADC:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetDisplayRegisters\n"
+        "	mov r2, sp\n"
+        "	movs r7, #0xf2\n"
+        "	lsls r7, r7, #5\n"
+        "	adds r1, r7, #0\n"
+        "	strh r1, [r2]\n"
+        "	strh r1, [r0]\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetDisplayRegisters\n"
+        "	mov r2, sp\n"
+        "	ldr r3, .L08058B04 @ =0x00001D41\n"
+        "	adds r1, r3, #0\n"
+        "	strh r1, [r2]\n"
+        "	strh r1, [r0, #0xc]\n"
+        "	strb r4, [r5]\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058B04: .4byte 0x00001D41\n"
+        ".L08058B08:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetPressedKeys\n"
+        "	movs r1, #0x40\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058B44\n"
+        "	ldr r4, .L08058B28 @ =0x0000140A\n"
+        "	adds r0, r6, r4\n"
+        "	ldrh r1, [r0]\n"
+        "	movs r7, #0\n"
+        "	ldrsh r0, [r0, r7]\n"
+        "	cmp r0, #0\n"
+        "	ble .L08058B2C\n"
+        "	subs r1, #1\n"
+        "	b .L08058B2E\n"
+        "	.align 2, 0\n"
+        ".L08058B28: .4byte 0x0000140A\n"
+        ".L08058B2C:\n"
+        "	movs r1, #4\n"
+        ".L08058B2E:\n"
+        "	ldr r2, .L08058B40 @ =0x0000140A\n"
+        "	adds r0, r6, r2\n"
+        "	strh r1, [r0]\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #0xcb\n"
+        "	bl AudioPlayer_StartSong\n"
+        "	b .L08058B7A\n"
+        "	.align 2, 0\n"
+        ".L08058B40: .4byte 0x0000140A\n"
+        ".L08058B44:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetPressedKeys\n"
+        "	movs r1, #0x80\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058B7A\n"
+        "	ldr r3, .L08058B64 @ =0x0000140A\n"
+        "	adds r0, r6, r3\n"
+        "	ldrh r1, [r0]\n"
+        "	movs r4, #0\n"
+        "	ldrsh r0, [r0, r4]\n"
+        "	cmp r0, #3\n"
+        "	bgt .L08058B68\n"
+        "	adds r1, #1\n"
+        "	b .L08058B6A\n"
+        "	.align 2, 0\n"
+        ".L08058B64: .4byte 0x0000140A\n"
+        ".L08058B68:\n"
+        "	movs r1, #0\n"
+        ".L08058B6A:\n"
+        "	ldr r7, .L08058B9C @ =0x0000140A\n"
+        "	adds r0, r6, r7\n"
+        "	strh r1, [r0]\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #0xcb\n"
+        "	bl AudioPlayer_StartSong\n"
+        ".L08058B7A:\n"
+        "	ldr r1, .L08058B9C @ =0x0000140A\n"
+        "	adds r0, r6, r1\n"
+        "	movs r2, #0\n"
+        "	ldrsh r0, [r0, r2]\n"
+        "	cmp r0, #4\n"
+        "	beq .L08058BF4\n"
+        "	movs r4, #0\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetRepeatedKeys\n"
+        "	movs r1, #0x10\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058BA0\n"
+        "	movs r4, #1\n"
+        "	b .L08058BE0\n"
+        "	.align 2, 0\n"
+        ".L08058B9C: .4byte 0x0000140A\n"
+        ".L08058BA0:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetRepeatedKeys\n"
+        "	movs r1, #0x20\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058BB4\n"
+        "	movs r4, #1\n"
+        "	rsbs r4, r4, #0\n"
+        "	b .L08058BE0\n"
+        ".L08058BB4:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetRepeatedKeys\n"
+        "	lsrs r0, r0, #8\n"
+        "	movs r1, #1\n"
+        "	ands r1, r0\n"
+        "	cmp r1, #0\n"
+        "	beq .L08058BC8\n"
+        "	movs r4, #0xa\n"
+        "	b .L08058BE0\n"
+        ".L08058BC8:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetRepeatedKeys\n"
+        "	lsrs r0, r0, #8\n"
+        "	movs r1, #2\n"
+        "	ands r1, r0\n"
+        "	cmp r1, #0\n"
+        "	beq .L08058BDC\n"
+        "	movs r4, #0xa\n"
+        "	rsbs r4, r4, #0\n"
+        ".L08058BDC:\n"
+        "	cmp r4, #0\n"
+        "	beq .L08058BF4\n"
+        ".L08058BE0:\n"
+        "	adds r0, r6, #0\n"
+        "	adds r1, r4, #0\n"
+        "	bl AdjustHorseRaceBet\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #0xcb\n"
+        "	bl AudioPlayer_StartSong\n"
+        "	b .L08058E30\n"
+        ".L08058BF4:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetPressedKeys\n"
+        "	movs r1, #2\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058C24\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #0xc6\n"
+        "	bl AudioPlayer_StartSong\n"
+        "	ldr r3, .L08058C1C @ =0x00001429\n"
+        "	adds r1, r6, r3\n"
+        "	movs r0, #0\n"
+        "	strb r0, [r1]\n"
+        "	ldr r4, .L08058C20 @ =0x00001424\n"
+        "	adds r1, r6, r4\n"
+        "	b .L08058CBC\n"
+        "	.align 2, 0\n"
+        ".L08058C1C: .4byte 0x00001429\n"
+        ".L08058C20: .4byte 0x00001424\n"
+        ".L08058C24:\n"
+        "	movs r4, #0\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetPressedKeys\n"
+        "	movs r1, #8\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	bne .L08058C4E\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetPressedKeys\n"
+        "	movs r1, #1\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058C50\n"
+        "	ldr r7, .L08058CA0 @ =0x0000140A\n"
+        "	adds r0, r6, r7\n"
+        "	movs r1, #0\n"
+        "	ldrsh r0, [r0, r1]\n"
+        "	cmp r0, #4\n"
+        "	bne .L08058C50\n"
+        ".L08058C4E:\n"
+        "	movs r4, #1\n"
+        ".L08058C50:\n"
+        "	cmp r4, #0\n"
+        "	bne .L08058C56\n"
+        "	b .L08058E30\n"
+        ".L08058C56:\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #0xc5\n"
+        "	bl AudioPlayer_StartSong\n"
+        "	movs r2, #0xa1\n"
+        "	lsls r2, r2, #5\n"
+        "	adds r1, r6, r2\n"
+        "	movs r0, #0\n"
+        "	strh r0, [r1]\n"
+        "	ldr r3, .L08058CA4 @ =0x00001456\n"
+        "	adds r2, r6, r3\n"
+        "	movs r3, #3\n"
+        ".L08058C70:\n"
+        "	ldrh r0, [r2]\n"
+        "	ldrh r4, [r1]\n"
+        "	adds r0, r0, r4\n"
+        "	strh r0, [r1]\n"
+        "	adds r2, #0x2c\n"
+        "	subs r3, #1\n"
+        "	cmp r3, #0\n"
+        "	bge .L08058C70\n"
+        "	movs r7, #0xa1\n"
+        "	lsls r7, r7, #5\n"
+        "	adds r0, r6, r7\n"
+        "	movs r1, #0\n"
+        "	ldrsh r0, [r0, r1]\n"
+        "	cmp r0, #0\n"
+        "	ble .L08058CB0\n"
+        "	ldr r2, .L08058CA8 @ =0x00001429\n"
+        "	adds r1, r6, r2\n"
+        "	movs r0, #0\n"
+        "	strb r0, [r1]\n"
+        "	ldr r3, .L08058CAC @ =0x00001424\n"
+        "	adds r1, r6, r3\n"
+        "	movs r0, #7\n"
+        "	strh r0, [r1]\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058CA0: .4byte 0x0000140A\n"
+        ".L08058CA4: .4byte 0x00001456\n"
+        ".L08058CA8: .4byte 0x00001429\n"
+        ".L08058CAC: .4byte 0x00001424\n"
+        ".L08058CB0:\n"
+        "	ldr r4, .L08058CC4 @ =0x00001429\n"
+        "	adds r1, r6, r4\n"
+        "	movs r0, #0\n"
+        "	strb r0, [r1]\n"
+        "	ldr r7, .L08058CC8 @ =0x00001424\n"
+        "	adds r1, r6, r7\n"
+        ".L08058CBC:\n"
+        "	movs r0, #2\n"
+        "	strh r0, [r1]\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058CC4: .4byte 0x00001429\n"
+        ".L08058CC8: .4byte 0x00001424\n"
+        ".L08058CCC:\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceDialogue\n"
+        "	ldr r1, .L08058CF4 @ =0x00001429\n"
+        "	adds r0, r6, r1\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #2\n"
+        "	beq .L08058CDE\n"
+        "	b .L08058E30\n"
+        ".L08058CDE:\n"
+        "	ldr r2, .L08058CF8 @ =0x0000142A\n"
+        "	adds r0, r6, r2\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #0\n"
+        "	bne .L08058D00\n"
+        "	ldr r3, .L08058CFC @ =0x00001424\n"
+        "	adds r1, r6, r3\n"
+        "	movs r0, #5\n"
+        "	strh r0, [r1]\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058CF4: .4byte 0x00001429\n"
+        ".L08058CF8: .4byte 0x0000142A\n"
+        ".L08058CFC: .4byte 0x00001424\n"
+        ".L08058D00:\n"
+        "	ldr r4, .L08058D08 @ =0x00001424\n"
+        "	adds r1, r6, r4\n"
+        "	b .L08058D44\n"
+        "	.align 2, 0\n"
+        ".L08058D08: .4byte 0x00001424\n"
+        ".L08058D0C:\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceDialogue\n"
+        "	ldr r7, .L08058D34 @ =0x00001429\n"
+        "	adds r0, r6, r7\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #2\n"
+        "	beq .L08058D1E\n"
+        "	b .L08058E30\n"
+        ".L08058D1E:\n"
+        "	ldr r1, .L08058D38 @ =0x0000142A\n"
+        "	adds r0, r6, r1\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #0\n"
+        "	bne .L08058D40\n"
+        "	ldr r2, .L08058D3C @ =0x00001424\n"
+        "	adds r1, r6, r2\n"
+        "	movs r0, #0xa\n"
+        "	strh r0, [r1]\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058D34: .4byte 0x00001429\n"
+        ".L08058D38: .4byte 0x0000142A\n"
+        ".L08058D3C: .4byte 0x00001424\n"
+        ".L08058D40:\n"
+        "	ldr r3, .L08058D50 @ =0x00001424\n"
+        "	adds r1, r6, r3\n"
+        ".L08058D44:\n"
+        "	movs r0, #1\n"
+        "	strh r0, [r1]\n"
+        "	adds r0, r6, #0\n"
+        "	bl LoadHorseRaceHelpTextTiles\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058D50: .4byte 0x00001424\n"
+        ".L08058D54:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, .L08058D80 @ =0x00000889\n"
+        "	adds r0, #0xc\n"
+        "	movs r2, #1\n"
+        "	movs r3, #1\n"
+        "	bl DisplayFade_StartOut\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetFrameTasks\n"
+        "	ldr r2, [r0, #8]\n"
+        "	ldr r1, [sp, #4]\n"
+        "	ldr r2, [r2, #0x10]\n"
+        "	bl _call_via_r2\n"
+        "	ldr r4, .L08058D84 @ =0x00001424\n"
+        "	adds r1, r6, r4\n"
+        ".L08058D76:\n"
+        "	ldrh r0, [r1]\n"
+        "	adds r0, #1\n"
+        "	strh r0, [r1]\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058D80: .4byte 0x00000889\n"
+        ".L08058D84: .4byte 0x00001424\n"
+        ".L08058D88:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, [r0]\n"
+        "	rsbs r0, r1, #0\n"
+        "	orrs r0, r1\n"
+        "	cmp r0, #0\n"
+        "	blt .L08058E30\n"
+        "	ldr r0, [r6, #8]\n"
+        "	ldr r7, .L08058DC8 @ =0x00001AA8\n"
+        "	adds r0, r0, r7\n"
+        "	movs r1, #0xa1\n"
+        "	lsls r1, r1, #5\n"
+        "	adds r5, r6, r1\n"
+        "	movs r2, #0\n"
+        "	ldrsh r1, [r5, r2]\n"
+        "	movs r4, #0x32\n"
+        "	muls r1, r4, r1\n"
+        "	bl func_0809ACC0\n"
+        "	ldr r3, .L08058DCC @ =0x00001410\n"
+        "	adds r2, r6, r3\n"
+        "	movs r7, #0\n"
+        "	ldrsh r0, [r5, r7]\n"
+        "	adds r1, r0, #0\n"
+        "	muls r1, r4, r1\n"
+        "	ldr r0, [r2]\n"
+        "	subs r0, r0, r1\n"
+        "	str r0, [r2]\n"
+        "	ldr r0, .L08058DD0 @ =0x00001424\n"
+        "	adds r1, r6, r0\n"
+        "	movs r0, #0xd\n"
+        "	strh r0, [r1]\n"
+        "	b .L08058E30\n"
+        "	.align 2, 0\n"
+        ".L08058DC8: .4byte 0x00001AA8\n"
+        ".L08058DCC: .4byte 0x00001410\n"
+        ".L08058DD0: .4byte 0x00001424\n"
+        ".L08058DD4:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, [r0]\n"
+        "	rsbs r0, r1, #0\n"
+        "	orrs r0, r1\n"
+        "	lsrs r3, r0, #0x1f\n"
+        "	cmp r3, #0\n"
+        "	bne .L08058E30\n"
+        "	ldr r0, [r6, #8]\n"
+        "	ldr r1, .L08058E2C @ =0x00002C4A\n"
+        "	adds r0, r0, r1\n"
+        "	ldrb r1, [r0]\n"
+        "	movs r2, #0x40\n"
+        "	orrs r1, r2\n"
+        "	strb r1, [r0]\n"
+        "	str r3, [sp, #8]\n"
+        "	mov r2, sl\n"
+        "	str r2, [sp, #0xc]\n"
+        "	str r3, [sp, #0x10]\n"
+        "	str r3, [r2]\n"
+        "	ldr r4, [sp, #0x1c]\n"
+        "	str r3, [r4]\n"
+        "	ldr r1, [sp, #8]\n"
+        "	cmp r1, #0\n"
+        "	beq .L08058E10\n"
+        "	ldr r0, [r1]\n"
+        "	ldr r2, [r0, #8]\n"
+        "	adds r0, r1, #0\n"
+        "	movs r1, #3\n"
+        "	bl _call_via_r2\n"
+        ".L08058E10:\n"
+        "	ldr r1, [sp, #4]\n"
+        "	cmp r1, #0\n"
+        "	bne .L08058E1A\n"
+        "	bl .L08059764\n"
+        ".L08058E1A:\n"
+        "	ldr r0, [r1, #8]\n"
+        "	ldr r2, [r0, #0xc]\n"
+        "	adds r0, r1, #0\n"
+        "	movs r1, #3\n"
+        "	bl _call_via_r2\n"
+        "	bl .L08059764\n"
+        "	.align 2, 0\n"
+        ".L08058E2C: .4byte 0x00002C4A\n"
+        ".L08058E30:\n"
+        "	adds r0, r6, #0\n"
+        "	movs r1, #0\n"
+        "	bl UpdateRaceDisplayGlyphs\n"
+        "	adds r0, r6, #0\n"
+        "	bl DrawHorseRaceBettingScreenObjects\n"
+        "	ldr r7, .L08058FB4 @ =0x00001424\n"
+        "	adds r0, r6, r7\n"
+        "	movs r1, #0\n"
+        "	ldrsh r0, [r0, r1]\n"
+        "	cmp r0, #0xd\n"
+        "	beq .L08058E4C\n"
+        "	b .L080589FC\n"
+        ".L08058E4C:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_ForceBlank\n"
+        "	movs r2, #0xc1\n"
+        "	lsls r2, r2, #3\n"
+        "	adds r4, r6, r2\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	movs r5, #0\n"
+        "	str r5, [r4, #4]\n"
+        "	movs r3, #0xc3\n"
+        "	lsls r3, r3, #3\n"
+        "	adds r4, r6, r3\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	str r5, [r4, #4]\n"
+        "	movs r7, #0xc4\n"
+        "	lsls r7, r7, #3\n"
+        "	adds r4, r6, r7\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	str r5, [r4, #4]\n"
+        "	movs r0, #0xc9\n"
+        "	lsls r0, r0, #3\n"
+        "	adds r4, r6, r0\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	str r5, [r4, #4]\n"
+        "	movs r1, #0xb9\n"
+        "	lsls r1, r1, #3\n"
+        "	adds r4, r6, r1\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	movs r2, #0xbb\n"
+        "	lsls r2, r2, #3\n"
+        "	adds r4, r6, r2\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	movs r3, #0xbd\n"
+        "	lsls r3, r3, #3\n"
+        "	adds r4, r6, r3\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	subs r7, #0x28\n"
+        "	adds r4, r6, r7\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	movs r0, #0xc7\n"
+        "	lsls r0, r0, #3\n"
+        "	adds r4, r6, r0\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	adds r0, r6, #0\n"
+        "	bl LoadHorseRaceCourseGraphics\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceCourseScroll\n"
+        "	adds r0, r6, #0\n"
+        "	bl LoadHorseRaceObjectGraphics\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x18\n"
+        "	movs r1, #0x21\n"
+        "	bl AudioPlayer_StartSong\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, .L08058FB8 @ =0x00000889\n"
+        "	adds r0, #0xc\n"
+        "	movs r2, #1\n"
+        "	movs r3, #1\n"
+        "	bl DisplayFade_StartIn\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetFrameTasks\n"
+        "	ldr r2, [r0, #8]\n"
+        "	ldr r1, [sp, #4]\n"
+        "	ldr r2, [r2, #0x10]\n"
+        "	bl _call_via_r2\n"
+        "	ldr r1, .L08058FB4 @ =0x00001424\n"
+        "	adds r0, r6, r1\n"
+        "	movs r2, #0\n"
+        "	ldrsh r0, [r0, r2]\n"
+        "	mov r3, sp\n"
+        "	adds r3, #0x14\n"
+        "	str r3, [sp, #0x20]\n"
+        "	cmp r0, #0x1d\n"
+        "	bne .L08058F4E\n"
+        "	b .L08059352\n"
+        ".L08058F4E:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_CommitFrame\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_UpdateKeys\n"
+        "	movs r4, #0\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetPressedKeys\n"
+        "	movs r1, #8\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058F7C\n"
+        "	ldr r4, .L08058FBC @ =0x00001427\n"
+        "	adds r0, r6, r4\n"
+        "	ldrb r1, [r0]\n"
+        "	movs r0, #2\n"
+        "	ands r0, r1\n"
+        "	lsls r0, r0, #0x18\n"
+        "	lsrs r0, r0, #0x18\n"
+        "	rsbs r0, r0, #0\n"
+        "	lsrs r4, r0, #0x1f\n"
+        ".L08058F7C:\n"
+        "	cmp r4, #0\n"
+        "	beq .L08058F9E\n"
+        "	ldr r7, .L08058FBC @ =0x00001427\n"
+        "	adds r2, r6, r7\n"
+        "	ldrb r1, [r2]\n"
+        "	movs r0, #1\n"
+        "	eors r1, r0\n"
+        "	strb r1, [r2]\n"
+        "	movs r0, #1\n"
+        "	ands r1, r0\n"
+        "	cmp r1, #0\n"
+        "	beq .L08058FC0\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #0xb8\n"
+        "	bl AudioPlayer_StartSong\n"
+        ".L08058F9E:\n"
+        "	ldr r1, .L08058FBC @ =0x00001427\n"
+        "	adds r0, r6, r1\n"
+        "	ldrb r1, [r0]\n"
+        "	movs r0, #1\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08058FC0\n"
+        "	adds r0, r6, #0\n"
+        "	bl DrawHorseRaceSceneObjects\n"
+        "	b .L08059344\n"
+        "	.align 2, 0\n"
+        ".L08058FB4: .4byte 0x00001424\n"
+        ".L08058FB8: .4byte 0x00000889\n"
+        ".L08058FBC: .4byte 0x00001427\n"
+        ".L08058FC0:\n"
+        "	ldr r2, .L08058FDC @ =0x00001424\n"
+        "	adds r0, r6, r2\n"
+        "	ldrh r0, [r0]\n"
+        "	subs r0, #0xd\n"
+        "	lsls r0, r0, #0x10\n"
+        "	asrs r0, r0, #0x10\n"
+        "	cmp r0, #0xf\n"
+        "	bls .L08058FD2\n"
+        "	b .L0805933E\n"
+        ".L08058FD2:\n"
+        "	lsls r0, r0, #2\n"
+        "	ldr r1, .L08058FE0 @ =.L08058FE4\n"
+        "	adds r0, r0, r1\n"
+        "	ldr r0, [r0]\n"
+        "	mov pc, r0\n"
+        "	.align 2, 0\n"
+        ".L08058FDC: .4byte 0x00001424\n"
+        ".L08058FE0: .4byte .L08058FE4\n"
+        ".L08058FE4: @ jump table\n"
+        "	.4byte .L08059024 @ case 0\n"
+        "	.4byte .L08059074 @ case 1\n"
+        "	.4byte .L08059074 @ case 2\n"
+        "	.4byte .L08059074 @ case 3\n"
+        "	.4byte .L08059074 @ case 4\n"
+        "	.4byte .L08059074 @ case 5\n"
+        "	.4byte .L08059074 @ case 6\n"
+        "	.4byte .L08059074 @ case 7\n"
+        "	.4byte .L08059074 @ case 8\n"
+        "	.4byte .L080590A0 @ case 9\n"
+        "	.4byte .L08059134 @ case 10\n"
+        "	.4byte .L080591C4 @ case 11\n"
+        "	.4byte .L080591F0 @ case 12\n"
+        "	.4byte .L0805926C @ case 13\n"
+        "	.4byte .L080592FC @ case 14\n"
+        "	.4byte .L08059328 @ case 15\n"
+        ".L08059024:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, [r0]\n"
+        "	rsbs r0, r1, #0\n"
+        "	orrs r0, r1\n"
+        "	lsrs r1, r0, #0x1f\n"
+        "	cmp r1, #0\n"
+        "	beq .L08059034\n"
+        "	b .L0805933E\n"
+        ".L08059034:\n"
+        "	ldr r3, .L08059054 @ =0x00001429\n"
+        "	adds r0, r6, r3\n"
+        "	strb r1, [r0]\n"
+        "	ldr r4, .L08059058 @ =0x0000140E\n"
+        "	adds r0, r6, r4\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #0\n"
+        "	bne .L08059060\n"
+        "	ldr r0, [r6, #0x10]\n"
+        "	bl ClearMessageWindowPortrait\n"
+        "	ldr r7, .L0805905C @ =0x00001424\n"
+        "	adds r1, r6, r7\n"
+        "	movs r0, #0x16\n"
+        "	b .L0805933C\n"
+        "	.align 2, 0\n"
+        ".L08059054: .4byte 0x00001429\n"
+        ".L08059058: .4byte 0x0000140E\n"
+        ".L0805905C: .4byte 0x00001424\n"
+        ".L08059060:\n"
+        "	ldr r0, [r6, #0x10]\n"
+        "	movs r1, #0x75\n"
+        "	bl SetMessageWindowPortrait\n"
+        "	ldr r0, .L08059070 @ =0x00001424\n"
+        "	adds r1, r6, r0\n"
+        "	b .L08059338\n"
+        "	.align 2, 0\n"
+        ".L08059070: .4byte 0x00001424\n"
+        ".L08059074:\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceDialogue\n"
+        "	ldr r2, .L08059098 @ =0x00001429\n"
+        "	adds r1, r6, r2\n"
+        "	ldrb r0, [r1]\n"
+        "	cmp r0, #2\n"
+        "	beq .L08059086\n"
+        "	b .L0805933E\n"
+        ".L08059086:\n"
+        "	movs r0, #0\n"
+        "	strb r0, [r1]\n"
+        "	ldr r0, [r6, #0x10]\n"
+        "	bl ClearMessageWindowPortrait\n"
+        "	ldr r3, .L0805909C @ =0x00001424\n"
+        "	adds r1, r6, r3\n"
+        "	b .L08059338\n"
+        "	.align 2, 0\n"
+        ".L08059098: .4byte 0x00001429\n"
+        ".L0805909C: .4byte 0x00001424\n"
+        ".L080590A0:\n"
+        "	ldr r4, .L08059114 @ =0x000014E4\n"
+        "	adds r1, r6, r4\n"
+        "	ldr r7, .L08059118 @ =0x0000144C\n"
+        "	adds r0, r6, r7\n"
+        "	ldrh r0, [r0]\n"
+        "	str r0, [r1]\n"
+        "	ldr r0, .L0805911C @ =0x000014E8\n"
+        "	adds r1, r6, r0\n"
+        "	ldr r2, .L08059120 @ =0x00001478\n"
+        "	adds r0, r6, r2\n"
+        "	ldrh r0, [r0]\n"
+        "	str r0, [r1]\n"
+        "	ldr r3, .L08059124 @ =0x000014EC\n"
+        "	adds r1, r6, r3\n"
+        "	subs r4, #0x40\n"
+        "	adds r0, r6, r4\n"
+        "	ldrh r0, [r0]\n"
+        "	str r0, [r1]\n"
+        "	adds r7, #0xa4\n"
+        "	adds r1, r6, r7\n"
+        "	adds r2, #0x58\n"
+        "	adds r0, r6, r2\n"
+        "	ldrh r0, [r0]\n"
+        "	str r0, [r1]\n"
+        "	subs r3, #0x10\n"
+        "	adds r0, r6, r3\n"
+        "	ldr r0, [r0]\n"
+        "	bl GetName__C6Animal\n"
+        "	adds r4, #0x54\n"
+        "	adds r1, r6, r4\n"
+        "	str r0, [r1]\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceDialogue\n"
+        "	subs r7, #0xc7\n"
+        "	adds r0, r6, r7\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #2\n"
+        "	beq .L080590F2\n"
+        "	b .L0805933E\n"
+        ".L080590F2:\n"
+        "	ldr r0, .L08059128 @ =0x00001424\n"
+        "	adds r1, r6, r0\n"
+        "	ldrh r0, [r1]\n"
+        "	adds r0, #1\n"
+        "	strh r0, [r1]\n"
+        "	ldr r2, .L0805912C @ =0x00001406\n"
+        "	adds r1, r6, r2\n"
+        "	movs r0, #0x78\n"
+        "	strh r0, [r1]\n"
+        "	ldr r3, .L08059130 @ =0x00001427\n"
+        "	adds r2, r6, r3\n"
+        "	ldrb r1, [r2]\n"
+        "	movs r0, #2\n"
+        "	orrs r0, r1\n"
+        "	strb r0, [r2]\n"
+        "	b .L0805933E\n"
+        "	.align 2, 0\n"
+        ".L08059114: .4byte 0x000014E4\n"
+        ".L08059118: .4byte 0x0000144C\n"
+        ".L0805911C: .4byte 0x000014E8\n"
+        ".L08059120: .4byte 0x00001478\n"
+        ".L08059124: .4byte 0x000014EC\n"
+        ".L08059128: .4byte 0x00001424\n"
+        ".L0805912C: .4byte 0x00001406\n"
+        ".L08059130: .4byte 0x00001427\n"
+        ".L08059134:\n"
+        "	ldr r4, .L080591A4 @ =0x00001406\n"
+        "	adds r1, r6, r4\n"
+        "	ldrh r0, [r1]\n"
+        "	subs r0, #1\n"
+        "	movs r4, #0\n"
+        "	strh r0, [r1]\n"
+        "	lsls r0, r0, #0x10\n"
+        "	cmp r0, #0\n"
+        "	ble .L08059148\n"
+        "	b .L0805933E\n"
+        ".L08059148:\n"
+        "	movs r7, #0x82\n"
+        "	lsls r7, r7, #2\n"
+        "	adds r0, r6, r7\n"
+        "	ldr r1, .L080591A8 @ =0x00000766\n"
+        "	bl func_0805E860\n"
+        "	movs r1, #0x90\n"
+        "	lsls r1, r1, #2\n"
+        "	adds r0, r6, r1\n"
+        "	ldr r1, .L080591AC @ =0x00000742\n"
+        "	bl func_0805E860\n"
+        "	movs r2, #0x9e\n"
+        "	lsls r2, r2, #2\n"
+        "	adds r0, r6, r2\n"
+        "	ldr r1, .L080591B0 @ =0x0000074E\n"
+        "	bl func_0805E860\n"
+        "	movs r3, #0xac\n"
+        "	lsls r3, r3, #2\n"
+        "	adds r0, r6, r3\n"
+        "	ldr r1, .L080591B4 @ =0x0000075A\n"
+        "	bl func_0805E860\n"
+        "	adds r7, #0xe0\n"
+        "	adds r0, r6, r7\n"
+        "	ldr r1, .L080591B8 @ =0x00000772\n"
+        "	bl func_0805E860\n"
+        "	ldr r1, .L080591BC @ =0x000013FC\n"
+        "	adds r0, r6, r1\n"
+        "	strh r4, [r0]\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r2, #3\n"
+        "	ldr r3, .L080591C0 @ =0x00001404\n"
+        "	adds r1, r6, r3\n"
+        ".L08059192:\n"
+        "	strh r2, [r1]\n"
+        "	subs r1, #2\n"
+        "	subs r2, #1\n"
+        "	cmp r2, #0\n"
+        "	bge .L08059192\n"
+        "	movs r1, #0xb9\n"
+        "	bl AudioPlayer_StartSong\n"
+        "	b .L08059334\n"
+        "	.align 2, 0\n"
+        ".L080591A4: .4byte 0x00001406\n"
+        ".L080591A8: .4byte 0x00000766\n"
+        ".L080591AC: .4byte 0x00000742\n"
+        ".L080591B0: .4byte 0x0000074E\n"
+        ".L080591B4: .4byte 0x0000075A\n"
+        ".L080591B8: .4byte 0x00000772\n"
+        ".L080591BC: .4byte 0x000013FC\n"
+        ".L080591C0: .4byte 0x00001404\n"
+        ".L080591C4:\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceProgress\n"
+        "	cmp r0, #3\n"
+        "	ble .L080591E0\n"
+        "	ldr r7, .L080591E8 @ =0x00001406\n"
+        "	adds r1, r6, r7\n"
+        "	movs r0, #0x78\n"
+        "	strh r0, [r1]\n"
+        "	ldr r0, .L080591EC @ =0x00001424\n"
+        "	adds r1, r6, r0\n"
+        "	ldrh r0, [r1]\n"
+        "	adds r0, #1\n"
+        "	strh r0, [r1]\n"
+        ".L080591E0:\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceCourseScroll\n"
+        "	b .L0805933E\n"
+        "	.align 2, 0\n"
+        ".L080591E8: .4byte 0x00001406\n"
+        ".L080591EC: .4byte 0x00001424\n"
+        ".L080591F0:\n"
+        "	ldr r2, .L0805924C @ =0x00001406\n"
+        "	adds r1, r6, r2\n"
+        "	ldrh r0, [r1]\n"
+        "	subs r0, #1\n"
+        "	strh r0, [r1]\n"
+        "	lsls r0, r0, #0x10\n"
+        "	cmp r0, #0\n"
+        "	ble .L08059202\n"
+        "	b .L0805933E\n"
+        ".L08059202:\n"
+        "	ldr r3, .L08059250 @ =0x0000140E\n"
+        "	adds r0, r6, r3\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #1\n"
+        "	bne .L08059230\n"
+        "	ldr r4, .L08059254 @ =0x000013FE\n"
+        "	adds r0, r6, r4\n"
+        "	movs r7, #0\n"
+        "	ldrsh r0, [r0, r7]\n"
+        "	cmp r0, #2\n"
+        "	bne .L08059230\n"
+        "	ldr r2, [r6, #8]\n"
+        "	ldr r0, .L08059258 @ =0x00002C4A\n"
+        "	adds r2, r2, r0\n"
+        "	ldrb r0, [r2]\n"
+        "	movs r1, #0x80\n"
+        "	orrs r0, r1\n"
+        "	strb r0, [r2]\n"
+        "	ldr r1, .L0805925C @ =0x000014DC\n"
+        "	adds r0, r6, r1\n"
+        "	ldr r0, [r0]\n"
+        "	bl SetFestivalWinner__6Animal\n"
+        ".L08059230:\n"
+        "	ldr r3, .L08059260 @ =0x00001427\n"
+        "	adds r2, r6, r3\n"
+        "	ldrb r1, [r2]\n"
+        "	movs r0, #0xfd\n"
+        "	ands r0, r1\n"
+        "	movs r1, #0\n"
+        "	strb r0, [r2]\n"
+        "	ldr r4, .L08059264 @ =0x00001429\n"
+        "	adds r0, r6, r4\n"
+        "	strb r1, [r0]\n"
+        "	ldr r7, .L08059268 @ =0x00001424\n"
+        "	adds r1, r6, r7\n"
+        "	b .L08059338\n"
+        "	.align 2, 0\n"
+        ".L0805924C: .4byte 0x00001406\n"
+        ".L08059250: .4byte 0x0000140E\n"
+        ".L08059254: .4byte 0x000013FE\n"
+        ".L08059258: .4byte 0x00002C4A\n"
+        ".L0805925C: .4byte 0x000014DC\n"
+        ".L08059260: .4byte 0x00001427\n"
+        ".L08059264: .4byte 0x00001429\n"
+        ".L08059268: .4byte 0x00001424\n"
+        ".L0805926C:\n"
+        "	ldr r0, .L080592E0 @ =0x000014E4\n"
+        "	adds r3, r6, r0\n"
+        "	ldr r1, .L080592E4 @ =0x000013FE\n"
+        "	adds r0, r6, r1\n"
+        "	movs r2, #0\n"
+        "	ldrsh r0, [r0, r2]\n"
+        "	movs r2, #0x2c\n"
+        "	muls r0, r2, r0\n"
+        "	adds r0, r6, r0\n"
+        "	adds r1, #0x4e\n"
+        "	adds r0, r0, r1\n"
+        "	ldrh r0, [r0]\n"
+        "	str r0, [r3]\n"
+        "	ldr r4, .L080592E8 @ =0x000014E8\n"
+        "	adds r3, r6, r4\n"
+        "	movs r7, #0xa0\n"
+        "	lsls r7, r7, #5\n"
+        "	adds r0, r6, r7\n"
+        "	movs r4, #0\n"
+        "	ldrsh r0, [r0, r4]\n"
+        "	muls r0, r2, r0\n"
+        "	adds r0, r6, r0\n"
+        "	adds r0, r0, r1\n"
+        "	ldrh r0, [r0]\n"
+        "	str r0, [r3]\n"
+        "	adds r7, #0xec\n"
+        "	adds r3, r6, r7\n"
+        "	ldr r4, .L080592EC @ =0x00001402\n"
+        "	adds r0, r6, r4\n"
+        "	movs r7, #0\n"
+        "	ldrsh r0, [r0, r7]\n"
+        "	muls r0, r2, r0\n"
+        "	adds r0, r6, r0\n"
+        "	adds r0, r0, r1\n"
+        "	ldrh r0, [r0]\n"
+        "	str r0, [r3]\n"
+        "	ldr r0, .L080592F0 @ =0x000014F0\n"
+        "	adds r3, r6, r0\n"
+        "	adds r4, #2\n"
+        "	adds r0, r6, r4\n"
+        "	movs r7, #0\n"
+        "	ldrsh r0, [r0, r7]\n"
+        "	muls r0, r2, r0\n"
+        "	adds r0, r6, r0\n"
+        "	adds r0, r0, r1\n"
+        "	ldrh r0, [r0]\n"
+        "	str r0, [r3]\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceDialogue\n"
+        "	ldr r1, .L080592F4 @ =0x00001429\n"
+        "	adds r0, r6, r1\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #2\n"
+        "	bne .L0805933E\n"
+        "	ldr r2, .L080592F8 @ =0x00001424\n"
+        "	adds r1, r6, r2\n"
+        "	b .L08059338\n"
+        "	.align 2, 0\n"
+        ".L080592E0: .4byte 0x000014E4\n"
+        ".L080592E4: .4byte 0x000013FE\n"
+        ".L080592E8: .4byte 0x000014E8\n"
+        ".L080592EC: .4byte 0x00001402\n"
+        ".L080592F0: .4byte 0x000014F0\n"
+        ".L080592F4: .4byte 0x00001429\n"
+        ".L080592F8: .4byte 0x00001424\n"
+        ".L080592FC:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, .L08059320 @ =0x00000889\n"
+        "	adds r0, #0xc\n"
+        "	movs r2, #1\n"
+        "	movs r3, #1\n"
+        "	bl DisplayFade_StartOut\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetFrameTasks\n"
+        "	ldr r2, [r0, #8]\n"
+        "	ldr r1, [sp, #4]\n"
+        "	ldr r2, [r2, #0x10]\n"
+        "	bl _call_via_r2\n"
+        "	ldr r3, .L08059324 @ =0x00001424\n"
+        "	adds r1, r6, r3\n"
+        "	b .L08059338\n"
+        "	.align 2, 0\n"
+        ".L08059320: .4byte 0x00000889\n"
+        ".L08059324: .4byte 0x00001424\n"
+        ".L08059328:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, [r0]\n"
+        "	rsbs r0, r1, #0\n"
+        "	orrs r0, r1\n"
+        "	cmp r0, #0\n"
+        "	blt .L0805933E\n"
+        ".L08059334:\n"
+        "	ldr r4, .L0805943C @ =0x00001424\n"
+        "	adds r1, r6, r4\n"
+        ".L08059338:\n"
+        "	ldrh r0, [r1]\n"
+        "	adds r0, #1\n"
+        ".L0805933C:\n"
+        "	strh r0, [r1]\n"
+        ".L0805933E:\n"
+        "	adds r0, r6, #0\n"
+        "	bl DrawHorseRaceSceneObjects\n"
+        ".L08059344:\n"
+        "	ldr r7, .L0805943C @ =0x00001424\n"
+        "	adds r0, r6, r7\n"
+        "	movs r1, #0\n"
+        "	ldrsh r0, [r0, r1]\n"
+        "	cmp r0, #0x1d\n"
+        "	beq .L08059352\n"
+        "	b .L08058F4E\n"
+        ".L08059352:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_ForceBlank\n"
+        "	movs r2, #0\n"
+        "	mov sb, r2\n"
+        "	movs r3, #0xcd\n"
+        "	lsls r3, r3, #3\n"
+        "	adds r7, r6, r3\n"
+        "	ldr r0, .L08059440 @ =0x00000664\n"
+        "	adds r4, r6, r0\n"
+        "	movs r1, #0xcc\n"
+        "	lsls r1, r1, #3\n"
+        "	adds r5, r6, r1\n"
+        "	movs r2, #3\n"
+        "	mov r8, r2\n"
+        ".L08059370:\n"
+        "	ldr r1, [r4]\n"
+        "	adds r0, r5, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	mov r3, sb\n"
+        "	str r3, [r4]\n"
+        "	ldr r1, [r4, #8]\n"
+        "	adds r0, r7, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	mov r0, sb\n"
+        "	str r0, [r4, #8]\n"
+        "	adds r7, #0x18\n"
+        "	adds r4, #0x18\n"
+        "	adds r5, #0x18\n"
+        "	movs r1, #1\n"
+        "	rsbs r1, r1, #0\n"
+        "	add r8, r1\n"
+        "	mov r2, r8\n"
+        "	cmp r2, #0\n"
+        "	bge .L08059370\n"
+        "	movs r3, #0xc1\n"
+        "	lsls r3, r3, #3\n"
+        "	adds r4, r6, r3\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	movs r7, #0xc3\n"
+        "	lsls r7, r7, #3\n"
+        "	adds r4, r6, r7\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	movs r0, #0xc4\n"
+        "	lsls r0, r0, #3\n"
+        "	adds r4, r6, r0\n"
+        "	ldr r1, [r4, #4]\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Release\n"
+        "	adds r0, r4, #0\n"
+        "	bl ResourceHandle_Allocate\n"
+        "	str r0, [r4, #4]\n"
+        "	ldr r2, .L08059444 @ =0x0000140A\n"
+        "	adds r1, r6, r2\n"
+        "	ldr r0, .L08059448 @ =0x0000FFFF\n"
+        "	strh r0, [r1]\n"
+        "	adds r0, r6, #0\n"
+        "	bl LoadHorseRaceBettingScreenGraphics\n"
+        "	adds r0, r6, #0\n"
+        "	movs r1, #1\n"
+        "	bl LoadHorseRaceBettingTableGraphics\n"
+        "	ldr r3, .L0805944C @ =0x000013FE\n"
+        "	adds r0, r6, r3\n"
+        "	movs r4, #0\n"
+        "	ldrsh r1, [r0, r4]\n"
+        "	movs r0, #0x2c\n"
+        "	muls r0, r1, r0\n"
+        "	adds r0, r6, r0\n"
+        "	ldr r7, .L08059450 @ =0x00001456\n"
+        "	adds r1, r0, r7\n"
+        "	ldr r2, .L08059454 @ =0x00001454\n"
+        "	adds r0, r0, r2\n"
+        "	ldrh r1, [r1]\n"
+        "	ldrh r0, [r0]\n"
+        "	adds r3, r1, #0\n"
+        "	muls r3, r0, r3\n"
+        "	adds r1, r3, #0\n"
+        "	ldr r4, .L08059458 @ =0x0000141E\n"
+        "	adds r0, r6, r4\n"
+        "	strh r1, [r0]\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, .L0805945C @ =0x00000889\n"
+        "	adds r0, #0xc\n"
+        "	movs r2, #1\n"
+        "	movs r3, #1\n"
+        "	bl DisplayFade_StartIn\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetFrameTasks\n"
+        "	ldr r2, [r0, #8]\n"
+        "	ldr r1, [sp, #4]\n"
+        "	ldr r2, [r2, #0x10]\n"
+        "	bl _call_via_r2\n"
+        "	subs r7, #0x32\n"
+        "	b .L08059722\n"
+        "	.align 2, 0\n"
+        ".L0805943C: .4byte 0x00001424\n"
+        ".L08059440: .4byte 0x00000664\n"
+        ".L08059444: .4byte 0x0000140A\n"
+        ".L08059448: .4byte 0x0000FFFF\n"
+        ".L0805944C: .4byte 0x000013FE\n"
+        ".L08059450: .4byte 0x00001456\n"
+        ".L08059454: .4byte 0x00001454\n"
+        ".L08059458: .4byte 0x0000141E\n"
+        ".L0805945C: .4byte 0x00000889\n"
+        ".L08059460:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_CommitFrame\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_UpdateKeys\n"
+        "	ldr r2, .L08059488 @ =0x00001424\n"
+        "	adds r0, r6, r2\n"
+        "	ldrh r0, [r0]\n"
+        "	subs r0, #0x1d\n"
+        "	lsls r0, r0, #0x10\n"
+        "	asrs r0, r0, #0x10\n"
+        "	cmp r0, #7\n"
+        "	bls .L0805947E\n"
+        "	b .L08059712\n"
+        ".L0805947E:\n"
+        "	lsls r0, r0, #2\n"
+        "	ldr r1, .L0805948C @ =.L08059490\n"
+        "	adds r0, r0, r1\n"
+        "	ldr r0, [r0]\n"
+        "	mov pc, r0\n"
+        "	.align 2, 0\n"
+        ".L08059488: .4byte 0x00001424\n"
+        ".L0805948C: .4byte .L08059490\n"
+        ".L08059490: @ jump table\n"
+        "	.4byte .L080594B0 @ case 0\n"
+        "	.4byte .L080594DC @ case 1\n"
+        "	.4byte .L08059534 @ case 2\n"
+        "	.4byte .L0805965C @ case 3\n"
+        "	.4byte .L08059690 @ case 4\n"
+        "	.4byte .L080596BC @ case 5\n"
+        "	.4byte .L080596F0 @ case 6\n"
+        "	.4byte .L08059712 @ case 7\n"
+        ".L080594B0:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, [r0]\n"
+        "	rsbs r0, r1, #0\n"
+        "	orrs r0, r1\n"
+        "	lsrs r4, r0, #0x1f\n"
+        "	cmp r4, #0\n"
+        "	beq .L080594C0\n"
+        "	b .L08059712\n"
+        ".L080594C0:\n"
+        "	ldr r0, [r6, #0x10]\n"
+        "	bl ClearMessageWindowPortrait\n"
+        "	ldr r3, .L080594D4 @ =0x00001429\n"
+        "	adds r0, r6, r3\n"
+        "	strb r4, [r0]\n"
+        "	ldr r4, .L080594D8 @ =0x00001424\n"
+        "	adds r1, r6, r4\n"
+        "	b .L080596DE\n"
+        "	.align 2, 0\n"
+        ".L080594D4: .4byte 0x00001429\n"
+        ".L080594D8: .4byte 0x00001424\n"
+        ".L080594DC:\n"
+        "	ldr r7, .L08059520 @ =0x000014F4\n"
+        "	adds r1, r6, r7\n"
+        "	ldr r2, .L08059524 @ =0x0000141C\n"
+        "	adds r0, r6, r2\n"
+        "	movs r3, #0\n"
+        "	ldrsh r0, [r0, r3]\n"
+        "	adds r0, #1\n"
+        "	str r0, [r1]\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceDialogue\n"
+        "	ldr r4, .L08059528 @ =0x00001429\n"
+        "	adds r0, r6, r4\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #2\n"
+        "	beq .L080594FE\n"
+        "	b .L08059712\n"
+        ".L080594FE:\n"
+        "	subs r7, #0xd2\n"
+        "	adds r1, r6, r7\n"
+        "	movs r2, #0\n"
+        "	movs r0, #8\n"
+        "	strh r0, [r1]\n"
+        "	movs r1, #0xa1\n"
+        "	lsls r1, r1, #5\n"
+        "	adds r0, r6, r1\n"
+        "	strh r2, [r0]\n"
+        "	ldr r2, .L0805952C @ =0x00001406\n"
+        "	adds r1, r6, r2\n"
+        "	movs r0, #0x3c\n"
+        "	strh r0, [r1]\n"
+        "	ldr r3, .L08059530 @ =0x00001424\n"
+        "	adds r1, r6, r3\n"
+        "	b .L080596DE\n"
+        "	.align 2, 0\n"
+        ".L08059520: .4byte 0x000014F4\n"
+        ".L08059524: .4byte 0x0000141C\n"
+        ".L08059528: .4byte 0x00001429\n"
+        ".L0805952C: .4byte 0x00001406\n"
+        ".L08059530: .4byte 0x00001424\n"
+        ".L08059534:\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetPressedKeys\n"
+        "	movs r1, #1\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L0805957C\n"
+        "	ldr r4, .L08059590 @ =0x00001422\n"
+        "	adds r0, r6, r4\n"
+        "	movs r1, #0\n"
+        "	strh r1, [r0]\n"
+        "	ldr r7, .L08059594 @ =0x00001406\n"
+        "	adds r0, r6, r7\n"
+        "	movs r1, #0\n"
+        "	ldrsh r4, [r0, r1]\n"
+        "	cmp r4, #0\n"
+        "	bne .L0805957C\n"
+        "	ldr r3, .L08059598 @ =0x00001418\n"
+        "	adds r2, r6, r3\n"
+        "	adds r7, #0x18\n"
+        "	adds r3, r6, r7\n"
+        "	movs r0, #0\n"
+        "	ldrsh r1, [r3, r0]\n"
+        "	ldr r0, [r2]\n"
+        "	adds r0, r0, r1\n"
+        "	str r0, [r2]\n"
+        "	ldr r1, .L0805959C @ =0x0001869F\n"
+        "	cmp r0, r1\n"
+        "	ble .L08059570\n"
+        "	str r1, [r2]\n"
+        ".L08059570:\n"
+        "	strh r4, [r3]\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #0xba\n"
+        "	bl AudioPlayer_StartSong\n"
+        ".L0805957C:\n"
+        "	ldr r1, .L08059594 @ =0x00001406\n"
+        "	adds r5, r6, r1\n"
+        "	ldrh r1, [r5]\n"
+        "	movs r2, #0\n"
+        "	ldrsh r0, [r5, r2]\n"
+        "	cmp r0, #0\n"
+        "	ble .L080595A0\n"
+        "	subs r0, r1, #1\n"
+        "	strh r0, [r5]\n"
+        "	b .L08059712\n"
+        "	.align 2, 0\n"
+        ".L08059590: .4byte 0x00001422\n"
+        ".L08059594: .4byte 0x00001406\n"
+        ".L08059598: .4byte 0x00001418\n"
+        ".L0805959C: .4byte 0x0001869F\n"
+        ".L080595A0:\n"
+        "	ldr r3, .L0805960C @ =0x0000141E\n"
+        "	adds r4, r6, r3\n"
+        "	movs r7, #0\n"
+        "	ldrsh r0, [r4, r7]\n"
+        "	cmp r0, #0\n"
+        "	ble .L08059620\n"
+        "	adds r0, r6, #0\n"
+        "	adds r0, #0x1c\n"
+        "	movs r1, #0xba\n"
+        "	bl AudioPlayer_StartSong\n"
+        "	ldrh r0, [r4]\n"
+        "	subs r0, #1\n"
+        "	strh r0, [r4]\n"
+        "	ldr r0, .L08059610 @ =0x00001418\n"
+        "	adds r1, r6, r0\n"
+        "	ldr r0, [r1]\n"
+        "	adds r0, #1\n"
+        "	str r0, [r1]\n"
+        "	ldr r2, .L08059614 @ =0x0001869F\n"
+        "	cmp r0, r2\n"
+        "	ble .L080595CE\n"
+        "	str r2, [r1]\n"
+        ".L080595CE:\n"
+        "	movs r2, #0xa1\n"
+        "	lsls r2, r2, #5\n"
+        "	adds r1, r6, r2\n"
+        "	ldrh r0, [r1]\n"
+        "	adds r0, #1\n"
+        "	strh r0, [r1]\n"
+        "	movs r3, #0\n"
+        "	ldrsh r0, [r1, r3]\n"
+        "	movs r1, #5\n"
+        "	bl __modsi3\n"
+        "	lsls r0, r0, #0x10\n"
+        "	cmp r0, #0\n"
+        "	bne .L080595FC\n"
+        "	ldr r4, .L08059618 @ =0x00001422\n"
+        "	adds r1, r6, r4\n"
+        "	ldrh r2, [r1]\n"
+        "	movs r7, #0\n"
+        "	ldrsh r0, [r1, r7]\n"
+        "	cmp r0, #0\n"
+        "	ble .L080595FC\n"
+        "	subs r0, r2, #1\n"
+        "	strh r0, [r1]\n"
+        ".L080595FC:\n"
+        "	ldr r1, .L08059618 @ =0x00001422\n"
+        "	adds r0, r6, r1\n"
+        "	ldrh r1, [r0]\n"
+        "	ldr r2, .L0805961C @ =0x00001406\n"
+        "	adds r0, r6, r2\n"
+        "	strh r1, [r0]\n"
+        "	b .L08059712\n"
+        "	.align 2, 0\n"
+        ".L0805960C: .4byte 0x0000141E\n"
+        ".L08059610: .4byte 0x00001418\n"
+        ".L08059614: .4byte 0x0001869F\n"
+        ".L08059618: .4byte 0x00001422\n"
+        ".L0805961C: .4byte 0x00001406\n"
+        ".L08059620:\n"
+        "	ldr r3, [r6, #8]\n"
+        "	ldr r4, .L08059648 @ =0x00001418\n"
+        "	adds r0, r6, r4\n"
+        "	ldr r2, [r0]\n"
+        "	ldr r7, .L0805964C @ =0x00002C48\n"
+        "	adds r3, r3, r7\n"
+        "	ldr r0, .L08059650 @ =0x0001FFFF\n"
+        "	ands r2, r0\n"
+        "	lsls r2, r2, #2\n"
+        "	ldr r0, [r3]\n"
+        "	ldr r1, .L08059654 @ =0xFFF80003\n"
+        "	ands r0, r1\n"
+        "	orrs r0, r2\n"
+        "	str r0, [r3]\n"
+        "	movs r0, #0x1e\n"
+        "	strh r0, [r5]\n"
+        "	ldr r0, .L08059658 @ =0x00001424\n"
+        "	adds r1, r6, r0\n"
+        "	b .L080596DE\n"
+        "	.align 2, 0\n"
+        ".L08059648: .4byte 0x00001418\n"
+        ".L0805964C: .4byte 0x00002C48\n"
+        ".L08059650: .4byte 0x0001FFFF\n"
+        ".L08059654: .4byte 0xFFF80003\n"
+        ".L08059658: .4byte 0x00001424\n"
+        ".L0805965C:\n"
+        "	ldr r2, .L08059684 @ =0x00001406\n"
+        "	adds r1, r6, r2\n"
+        "	ldrh r0, [r1]\n"
+        "	subs r0, #1\n"
+        "	movs r4, #0\n"
+        "	strh r0, [r1]\n"
+        "	lsls r0, r0, #0x10\n"
+        "	cmp r0, #0\n"
+        "	ble .L08059712\n"
+        "	ldr r0, [r6, #0x10]\n"
+        "	movs r1, #0x75\n"
+        "	bl SetMessageWindowPortrait\n"
+        "	ldr r3, .L08059688 @ =0x00001429\n"
+        "	adds r0, r6, r3\n"
+        "	strb r4, [r0]\n"
+        "	ldr r4, .L0805968C @ =0x00001424\n"
+        "	adds r1, r6, r4\n"
+        "	b .L080596DE\n"
+        "	.align 2, 0\n"
+        ".L08059684: .4byte 0x00001406\n"
+        ".L08059688: .4byte 0x00001429\n"
+        ".L0805968C: .4byte 0x00001424\n"
+        ".L08059690:\n"
+        "	adds r0, r6, #0\n"
+        "	bl UpdateHorseRaceDialogue\n"
+        "	ldr r7, .L080596B4 @ =0x00001429\n"
+        "	adds r0, r6, r7\n"
+        "	ldrb r0, [r0]\n"
+        "	cmp r0, #2\n"
+        "	bne .L08059712\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetPressedKeys\n"
+        "	movs r1, #1\n"
+        "	ands r0, r1\n"
+        "	cmp r0, #0\n"
+        "	beq .L08059712\n"
+        "	ldr r0, .L080596B8 @ =0x00001424\n"
+        "	adds r1, r6, r0\n"
+        "	b .L080596DE\n"
+        "	.align 2, 0\n"
+        ".L080596B4: .4byte 0x00001429\n"
+        ".L080596B8: .4byte 0x00001424\n"
+        ".L080596BC:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, .L080596E8 @ =0x00000889\n"
+        "	adds r0, #0xc\n"
+        "	movs r2, #1\n"
+        "	movs r3, #1\n"
+        "	bl DisplayFade_StartOut\n"
+        "	adds r0, r6, #0\n"
+        "	bl HardwareContext_GetFrameTasks\n"
+        "	ldr r2, [r0, #8]\n"
+        "	ldr r1, [sp, #4]\n"
+        "	ldr r2, [r2, #0x10]\n"
+        "	bl _call_via_r2\n"
+        "	ldr r2, .L080596EC @ =0x00001424\n"
+        "	adds r1, r6, r2\n"
+        ".L080596DE:\n"
+        "	ldrh r0, [r1]\n"
+        "	adds r0, #1\n"
+        "	strh r0, [r1]\n"
+        "	b .L08059712\n"
+        "	.align 2, 0\n"
+        ".L080596E8: .4byte 0x00000889\n"
+        ".L080596EC: .4byte 0x00001424\n"
+        ".L080596F0:\n"
+        "	ldr r0, [sp, #4]\n"
+        "	ldr r1, [r0]\n"
+        "	rsbs r0, r1, #0\n"
+        "	orrs r0, r1\n"
+        "	cmp r0, #0\n"
+        "	blt .L08059712\n"
+        "	ldr r3, .L08059778 @ =0x00001424\n"
+        "	adds r0, r6, r3\n"
+        "	ldrh r1, [r0]\n"
+        "	adds r1, #1\n"
+        "	strh r1, [r0]\n"
+        "	ldr r0, [r6, #8]\n"
+        "	ldr r4, .L0805977C @ =0x00002C1C\n"
+        "	adds r0, r0, r4\n"
+        "	movs r1, #1\n"
+        "	bl AdvanceHorseRaceHeat\n"
+        ".L08059712:\n"
+        "	adds r0, r6, #0\n"
+        "	movs r1, #1\n"
+        "	bl UpdateRaceDisplayGlyphs\n"
+        "	adds r0, r6, #0\n"
+        "	bl DrawHorseRaceBettingScreenObjects\n"
+        "	ldr r7, .L08059778 @ =0x00001424\n"
+        ".L08059722:\n"
+        "	adds r0, r6, r7\n"
+        "	movs r1, #0\n"
+        "	ldrsh r0, [r0, r1]\n"
+        "	cmp r0, #0x24\n"
+        "	beq .L0805972E\n"
+        "	b .L08059460\n"
+        ".L0805972E:\n"
+        "	movs r0, #0\n"
+        "	str r0, [sp, #8]\n"
+        "	mov r2, sl\n"
+        "	str r2, [sp, #0x14]\n"
+        "	ldr r3, [sp, #0x20]\n"
+        "	str r0, [r3, #4]\n"
+        "	str r0, [r2]\n"
+        "	ldr r4, [sp, #0x1c]\n"
+        "	str r0, [r4]\n"
+        "	ldr r1, [sp, #8]\n"
+        "	cmp r1, #0\n"
+        "	beq .L08059752\n"
+        "	ldr r0, [r1]\n"
+        "	ldr r2, [r0, #8]\n"
+        "	adds r0, r1, #0\n"
+        "	movs r1, #3\n"
+        "	bl _call_via_r2\n"
+        ".L08059752:\n"
+        "	ldr r1, [sp, #4]\n"
+        "	cmp r1, #0\n"
+        "	beq .L08059764\n"
+        "	ldr r0, [r1, #8]\n"
+        "	ldr r2, [r0, #0xc]\n"
+        "	adds r0, r1, #0\n"
+        "	movs r1, #3\n"
+        "	bl _call_via_r2\n"
+        ".L08059764:\n"
+        "	ldr r0, [sp, #0x1c]\n"
+        "	add sp, #0x24\n"
+        "	pop {r3, r4, r5}\n"
+        "	mov r8, r3\n"
+        "	mov sb, r4\n"
+        "	mov sl, r5\n"
+        "	pop {r4, r5, r6, r7}\n"
+        "	pop {r1}\n"
+        "	bx r1\n"
+        "	.align 2, 0\n"
+        ".L08059778: .4byte 0x00001424\n"
+        ".L0805977C: .4byte 0x00002C1C\n"
     );
 }
 
