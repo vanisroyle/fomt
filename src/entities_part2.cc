@@ -9131,10 +9131,11 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             return;
         case 1:
         {
+            bool & hit = self->unk_78;
             if (self->tool_level > 4)
             {
                 GameObject * game = self->game_object;
-                self->unk_78 = FARMER_UPDATE_GAME(game)->water_map(game, self->location_map, self->tool_level);
+                hit = FARMER_UPDATE_GAME(game)->water_map(game, self->location_map, self->tool_level);
             }
             else
             {
@@ -9142,9 +9143,13 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 i32 y = i16(self->y_q16 >> 16);
                 AdjustFarmerToolLocation(self, x, y, 16);
                 GameObject * game = self->game_object;
-                self->unk_78 = FARMER_UPDATE_GAME(game)->water_tile(game, Location(self->location_map, x, y), self->tool_level);
+                hit = FARMER_UPDATE_GAME(game)->water_tile(game, Location(self->location_map, x, y), self->tool_level);
             }
-            GainFarmerToolExperience(self, 2);
+            if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
+            {
+                Farmer::ToolLevel & level = func_0800EB2C(*self->farmer, 2);
+                func_0800EF88(level, hit ? 100 : 50);
+            }
             self->state = 0;
             return;
         }
