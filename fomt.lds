@@ -759,7 +759,8 @@ SECTIONS
         src/npc_side_batch4.o(.text.npc_side.08032BA8);
         src/npc_side_batch4.o(.text.npc_side.08032BAC);
         src/npc_side_batch4.o(.text.npc_side.08032BB0);
-        asm/code_entities_080320DC.o(.text.npc_side.08032BB4);
+        src/npc_side_batch18_targets.o(.text.npc_side.08032BB4);
+        asm/code_entities_080320DC.o(.text.npc_side.080330F4);
         src/npc_side_batch13_workers.o(.text.npc_side.08033584);
         src/npc_side_batch8.o(.text.npc_side.08033784);
         src/npc_side_batch4.o(.text.npc_side.08033800);
@@ -780,7 +781,7 @@ SECTIONS
         src/npc_side_entities.o(.text.npc_side.08034248);
         src/npc_side_batch8.o(.text.npc_side.08034260);
         src/npc_side_batch7.o(.text.npc_side.080342D8);
-        asm/code_entities_080320DC.o(.text.npc_side.0803436C);
+        src/npc_side_batch18_action.o(.text.npc_side.0803436C);
         src/npc_side_batch10.o(.text.npc_side.08034940);
         src/npc_side_batch11.o(.text.npc_side.08034A14);
         src/npc_side_batch5.o(.text.npc_side.08034AA0);
@@ -950,7 +951,7 @@ SECTIONS
         src/npc_side_batch6.o(.text.npc_extra.08038098);
         src/npc_side_batch2.o(.text.npc_extra.080380EC);
         src/npc_side_batch2.o(.text.npc_extra.08038108);
-        asm/code_entities_08034CEC.o(.text.npc_extra.08038110);
+        src/npc_side_batch17_jump.o(.text.npc_extra.08038110);
         src/npc_side_batch2.o(.text.npc_extra.08038300);
         src/npc_side_batch2.o(.text.npc_extra.08038320);
         src/npc_side_batch2.o(.text.npc_extra.08038334);
@@ -1640,6 +1641,7 @@ SECTIONS
         src/g5_inventory_display.o(.text.g5_080C85A0);
         src/g5_inventory_input.o(.text.g5_080C9020);
         asm/code_080C8360.o(.text.g5_after_080C9020);
+        src/g5_inventory_render.o(.text.g5_080C96C4);
         src/g5_encoding.o(.text.g5_080CA6F4);
         asm/code_080C8360.o(.text.g5_after_080CA6F4);
         src/g5_quantity_initialization.o(.text.g5_080CA770);
