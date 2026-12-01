@@ -474,6 +474,47 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D7094") void AllocationTre
 }
 asm(".pushsection .text.linkonce.after_animal_assignment.080D7094,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
+EC SECTION(".text.linkonce.after_animal_assignment.080D7118") void AllocationTreeBranch_MarkRangeFull(LinkonceAllocationNode<4> * self, u32 start, u32 count)
+{
+    register u32 limit asm("r1") = 511;
+    asm("" : "+l"(limit));
+    if (start <= limit)
+    {
+        register u32 length asm("r0") = count;
+        asm("" : "+l"(length));
+        if (!length)
+            return;
+        if (start == 0 && length > limit)
+        {
+            AllocationTreeBranch_MarkFull(self);
+            return;
+        }
+        if (start < 256)
+        {
+            u32 leftCount = LinkonceAllocationMin(count, 256 - start);
+            AllocationTreeEightLeafSubtree_MarkRangeFull(&self->children[0], start, leftCount);
+        }
+        register u32 savedCount asm("r0") = *reinterpret_cast<volatile u32 *>(&count);
+        asm("" : "+l"(savedCount));
+        register u32 end asm("r2") = start + savedCount;
+        asm("" : "+l"(end));
+        register u32 split asm("r0") = 256;
+        asm("" : "+l"(split));
+        if (end > split)
+        {
+            u32 rightStart = 0;
+            if (start >= 256)
+                rightStart = start - 256;
+            u32 rightCount = end - split;
+            rightCount -= rightStart;
+            AllocationTreeEightLeafSubtree_MarkRangeFull(&self->children[1], rightStart, rightCount);
+        }
+        self->full = self->children[0].full && self->children[1].full;
+        self->empty = 0;
+    }
+}
+asm(".pushsection .text.linkonce.after_animal_assignment.080D7118,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
 EC SECTION(".text.linkonce.after_animal_assignment.080D7240") void AllocationTreeFourLeafSubtree_MarkRangeEmpty(LinkonceAllocationNode<2> * self, u32 start, u32 count)
 {
     if (start <= 127 && LinkonceAllocationValue(count) != 0)

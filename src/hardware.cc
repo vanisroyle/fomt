@@ -434,7 +434,7 @@ EC void SECTION(".text.AllocationTree_MarkEmpty") AllocationTree_MarkEmpty(Alloc
 
 EC u32 func_080D7568(AllocationTreeBranch *, u32);
 
-EC void func_080D7118(AllocationTreeBranch *, u32, u32);
+EC void AllocationTreeBranch_MarkRangeFull(AllocationTreeBranch *, u32, u32);
 
 inline u32 const & AllocationTree_MinRangeLength(u32 const & count, u32 const & limit)
 {
@@ -457,7 +457,7 @@ EC void SECTION(".text.AllocationTree_MarkRangeFull") AllocationTree_MarkRangeFu
         if (start <= 511)
         {
             u32 child_count = AllocationTree_MinRangeLength(count, 512 - start);
-            func_080D7118(&self->children[0], start, child_count);
+            AllocationTreeBranch_MarkRangeFull(&self->children[0], start, child_count);
         }
         u32 end = start + count;
         if (end > 512)
@@ -472,7 +472,7 @@ EC void SECTION(".text.AllocationTree_MarkRangeFull") AllocationTree_MarkRangeFu
             }
             right_child_count = end - 512;
             right_child_count -= child_start;
-            func_080D7118(&self->children[1], child_start, right_child_count);
+            AllocationTreeBranch_MarkRangeFull(&self->children[1], child_start, right_child_count);
         }
         self->full = self->children[0].full && self->children[1].full;
         self->empty = 0;
