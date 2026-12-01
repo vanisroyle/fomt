@@ -14,7 +14,8 @@ vtable_unk_080E5A0C:
 
 	.global vtable_unk_080E5A18
 vtable_unk_080E5A18:
-	.incbin "baserom.gba", 0xE5A18, 0x10
+	.incbin "baserom.gba", 0xE5A18, 0xC
+	.4byte IntroScene_Run
 
 	@ ASprite
 	.global vtable_unk_080E5A28
@@ -44,7 +45,8 @@ vtable_unk_080E5A78:
 
 	.global vtable_unk_080E5A88
 vtable_unk_080E5A88:
-	.incbin "baserom.gba", 0xE5A88, 0x10
+	.incbin "baserom.gba", 0xE5A88, 0xC
+	.4byte NewGameSetupScene_Run
 
 	.global vtable_unk_080E5A98
 vtable_unk_080E5A98:

@@ -93,11 +93,15 @@ SECTIONS
         src/scene.o(.text);
         src/scene.o(.text.SceneMain);
         asm/intro_scene.o(.text);
+        src/intro_scene.o(.text.func_08000F5C);
+        asm/intro_scene.o(.text.after_08000F5C);
         src/intro_scene.o(.text.func_080036F8);
         asm/intro_scene.o(.text.after_080036F8);
         src/intro_scene.o(.text.func_0800371C);
         asm/intro_scene.o(.text.after_0800371C);
+        src/intro_scene.o(.text.func_0800374C);
         asm/new_game.o(.text);
+        src/new_game.o(.text.func_08003788);
         src/new_game.o(.text.func_08003B40);
         src/new_game.o(.text.func_08003BB4);
         src/new_game.o(.text.func_08003C28);
@@ -111,6 +115,8 @@ SECTIONS
         asm/new_game.o(.text.after_08003F9C);
         src/new_game.o(.text.func_080040A0);
         asm/new_game.o(.text.after_080040A0);
+        src/new_game.o(.text.func_080041DC);
+        asm/new_game.o(.text.after_080041DC);
         src/new_game.o(.text.func_08004B58);
         asm/new_game.o(.text.after_08004B58);
         src/new_game.o(.text.func_08004B94);
@@ -122,6 +128,8 @@ SECTIONS
         asm/new_game.o(.text.after_08004C48);
         src/new_game.o(.text.func_08004C54);
         asm/new_game.o(.text.after_08004C54);
+        src/new_game.o(.text.func_08004C68);
+        src/new_game.o(.text.func_08004EFC);
         src/new_game.o(.text.func_080050C8);
         asm/new_game.o(.text.after_080050C8);
         src/new_game.o(.text.func_080050F8);
@@ -141,9 +149,14 @@ SECTIONS
         src/new_game.o(.text.func_08005A58);
         src/new_game.o(.text.func_08005B38);
         asm/new_game.o(.text.after_08005B38);
+        src/new_game.o(.text.func_08005B68);
+        asm/new_game.o(.text.after_08005B68);
         src/new_game.o(.text.func_080061A0);
         src/new_game.o(.text.func_08006334);
         asm/new_game.o(.text.after_08006334);
+        src/new_game.o(.text.func_0800637C);
+        asm/new_game.o(.text.after_0800637C);
+        src/new_game.o(.text.func_080064E8);
         src/new_game.o(.text.func_08006858);
         src/new_game.o(.text.func_080068CC);
         asm/new_game.o(.text.after_080068CC);
