@@ -9515,17 +9515,16 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         if (self->held_anim.unk_0D)
         {
-            u32 item;
-            switch (self->held_anim.remaining - 0x35)
+            switch (self->held_anim.remaining)
             {
-            default: item = 0x103; break;
-            case 1: item = 7; break;
-            case 2: item = 0x141; break;
-            case 3: item = 0x10A; break;
-            case 4: item = 0x69; break;
-            case 5: item = 0xFF; break;
+            case 0x35:
+            default: func_0800F510(&self->farmer->unk_54, 0x103); break;
+            case 0x36: func_0800F510(&self->farmer->unk_54, 7); break;
+            case 0x37: func_0800F510(&self->farmer->unk_54, 0x141); break;
+            case 0x38: func_0800F510(&self->farmer->unk_54, 0x10A); break;
+            case 0x39: func_0800F510(&self->farmer->unk_54, 0x69); break;
+            case 0x3A: func_0800F510(&self->farmer->unk_54, 0xFF); break;
             }
-            func_0800F510(&self->farmer->unk_54, item);
             RefreshFarmerHeldItemDisplay(self);
             self->state = 0x21;
             switch (self->facing)
