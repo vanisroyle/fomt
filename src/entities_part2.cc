@@ -8588,6 +8588,8 @@ struct G1MapRegionRewardRaw
 
 typedef u8 (*FarmerTileCallback)(GameObject * game, Location const * location);
 
+typedef void (*FarmerPlaceArticleCallback)(GameObject * game, Location const * location, u8 const * article);
+
 struct FarmerUpdateGameVTable
 {
     STRUCT_PAD(0x00, 0x38);
@@ -8604,7 +8606,7 @@ struct FarmerUpdateGameVTable
     FarmerTileCallback water_area_tile;
     void (*plant_seed)(GameObject * game, Location const & location, u32 crop);
     STRUCT_PAD(0xE0, 0xE4);
-    void (*place_article)(GameObject * game, Location const * location, u8 const * article);
+    FarmerPlaceArticleCallback place_article;
     STRUCT_PAD(0xE8, 0xEC);
     bool (*hoe_map)(GameObject * game, u32 map, u32 level);
     bool (*water_map)(GameObject * game, u32 map, u32 level);
@@ -8872,8 +8874,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 article[0] = ReadHeldArticleId(held);
                 func_0800F390(&self->farmer->unk_54);
                 GameObject * game = self->game_object;
+                FarmerPlaceArticleCallback const * place_article = &FARMER_UPDATE_GAME(game)->place_article;
                 Location location(self->location_map, x, y);
-                FARMER_UPDATE_GAME(game)->place_article(game, &location, article);
+                (*place_article)(game, &location, article);
                 break;
             }
             case HeldItem::KIND_2:
@@ -9757,9 +9760,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         case 2: delta[0] = -delta[0]; break;
         }
         GameObject * game = self->game_object;
-        FarmerTileCallback water_area_tile = FARMER_UPDATE_GAME(game)->water_area_tile;
+        FarmerTileCallback const * water_area_tile = &FARMER_UPDATE_GAME(game)->water_area_tile;
         Location location(self->location_map, delta_storage[0] * 16 + i16(self->x_q16 >> 16), delta_storage[1] * 16 + i16(self->y_q16 >> 16));
-        self->unk_78 = (self->unk_78 != 0) | (water_area_tile(game, &location) != 0);
+        self->unk_78 = (self->unk_78 != 0) | ((*water_area_tile)(game, &location) != 0);
         func_0800ED54(*self->farmer, 1);
         if (++self->tool_effect.swing.columns[1] != self->tool_effect.swing.columns[3])
             return;
