@@ -2993,6 +2993,455 @@ EC void NAKED SECTION(".text.game_state_080159B0") GameScript_DescendMineFloor(G
 
 #endif
 
+// 0x08011650
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+extern u8 gUnk_080F058C[];
+extern u16 gSramErrorFlags;
+
+EC void __4FarmPCc(void * farm, u8 const * name);
+EC void func_0809AB8C(void * seasons);
+EC void __6FarmerPCcRC8GameDate(void * farmer, u8 const * name, void * date);
+EC void __3DogPCc(void * dog, u8 const * name);
+EC void ItemCollection_Initialize(void * collection);
+EC void func_0809EEE8(void * roster);
+EC void InitializeSavedScriptEvents(void * events);
+EC void SaveProgress_ResetPrimaryFlags(void * flags);
+EC void func_0809A8AC(void * arg);
+EC void Selection_Reset(void * selection);
+EC void ResetFishingRecords(void * records);
+EC void InitializeMineFloor(void * mine);
+EC void InitCursedToolProgress(void * progress);
+EC void NpcScheduleNoOp(void * schedule);
+EC void ResetMapPatchVariants(void * variants);
+EC void func_0809BFE8(void * area);
+EC u32 SramProxy_Read(void * storage, void * destination, u32 offset, u32 size);
+EC u32 SaveData_SumBytes(u8 * save, u32 size);
+
+EC u8 * SECTION(".text.game_state_08011650") SaveData_LoadFromStorage(u8 * saveData, void * storage, u32 offset, u32 & errors)
+{
+    u8 * save = saveData;
+    u8 * header = save + 8;
+    *reinterpret_cast<u32 *>(header) = 0;
+    *reinterpret_cast<u32 *>(header + 4) = 0;
+    header[8] = 0;
+    header[9] &= 0x82;
+    header[0xA] &= ~0x20;
+    *reinterpret_cast<u16 *>(header + 0xA) &= 0xF81F;
+    __4FarmPCc(save + 0x14, gUnk_080F058C);
+    func_0809AB8C(save + 0x1AA8);
+    u8 date[8] = {0};
+    __6FarmerPCcRC8GameDate(save + 0x1BD8, gUnk_080F058C, date);
+    __3DogPCc(save + 0x1C70, gUnk_080F058C);
+    ItemCollection_Initialize(save + 0x1CA0);
+    u8 * location = save + 0x1CCC;
+    *reinterpret_cast<u16 *>(location) = (*reinterpret_cast<u16 *>(location) & 0xFC00) | 0x234;
+    location[1] &= 3;
+    *reinterpret_cast<u16 *>(location + 2) &= 0xFC00;
+    location[3] &= 3;
+    *reinterpret_cast<u16 *>(location + 4) &= 0xFC00;
+    func_0809EEE8(save + 0x1CD4);
+    InitializeSavedScriptEvents(save + 0x214C);
+    u32 * shared = reinterpret_cast<u32 *>(save + 0x21CC);
+    shared[0] = 1;
+    shared[1] = 0;
+    save[0x21E0] = 0;
+    save[0x21F0] = 0;
+    save[0x2200] = 0;
+    memset(save + 0x21D4, 0, 8);
+    memset(save + 0x21DC, 0, 4);
+    SaveProgress_ResetPrimaryFlags(save + 0x2210);
+    func_0809A8AC(save + 0x2214);
+    save[0x2C48] |= 3;
+    *reinterpret_cast<u32 *>(save + 0x2C48) &= 0xFFF80003;
+    save[0x2C4A] &= 0x06;
+    for (u32 i = 0; i < 10; ++i)
+    {
+        save[0x2C4C + i * 4] = 0;
+        *reinterpret_cast<u16 *>(save + 0x2C4C + i * 4 + 2) = 0;
+    }
+    Selection_Reset(save + 0x2C74);
+    ResetFishingRecords(save + 0x2C80);
+    InitializeMineFloor(save + 0x2E58);
+    InitCursedToolProgress(save + 0x3480);
+    for (u32 i = 0; i < 3; ++i)
+        save[0x3494 + i * 0x10] &= ~0x10;
+    NpcScheduleNoOp(save + 0x34C8);
+    ResetMapPatchVariants(save + 0x34D8);
+    func_0809BFE8(save + 0x34DC);
+    errors = 0;
+    u32 length = 0;
+    if (SramProxy_Read(storage, &length, offset, 4) && length == 0x34F4)
+    {
+        if (!SramProxy_Read(storage, save, offset + 4, length))
+        {
+            errors |= gSramErrorFlags | 0x20000;
+        }
+        else
+        {
+            u32 stored_sum = 0;
+            if (!SramProxy_Read(storage, &stored_sum, offset + 0x34F8, 4))
+            {
+                errors |= gSramErrorFlags | 0x30000;
+            }
+            else if (SaveData_SumBytes(save, length) != stored_sum)
+            {
+                errors |= gSramErrorFlags | 0x10000;
+            }
+        }
+    }
+    else
+    {
+        errors |= gSramErrorFlags | 0x10000;
+    }
+    return save;
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_08011650") SaveData_LoadFromStorage_naked(u8 * saveData, void * storage, u32 offset, u32 * errors) asm("SaveData_LoadFromStorage");
+EC void NAKED SECTION(".text.game_state_08011650") SaveData_LoadFromStorage_naked(u8 * saveData, void * storage, u32 offset, u32 * errors)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        sub sp, #0x18\n\
+        adds r7, r0, #0\n\
+        str r1, [sp, #0x14]\n\
+        mov sl, r2\n\
+        adds r6, r3, #0\n\
+        adds r1, r7, #0\n\
+        adds r1, #8\n\
+        movs r0, #0\n\
+        mov sb, r0\n\
+        str r0, [r7, #8]\n\
+        str r0, [r1, #4]\n\
+        mov r2, sb\n\
+        strb r2, [r1, #8]\n\
+        ldrb r2, [r1, #9]\n\
+        movs r4, #4\n\
+        rsbs r4, r4, #0\n\
+        adds r0, r4, #0\n\
+        ands r0, r2\n\
+        movs r3, #0x7d\n\
+        rsbs r3, r3, #0\n\
+        mov r8, r3\n\
+        ands r0, r3\n\
+        strb r0, [r1, #9]\n\
+        ldrb r2, [r1, #0xa]\n\
+        movs r0, #0x20\n\
+        rsbs r0, r0, #0\n\
+        ands r0, r2\n\
+        strb r0, [r1, #0xa]\n\
+        ldrh r2, [r1, #0xa]\n\
+        ldr r0, .L08011870 @ =0xFFFFF81F\n\
+        ands r0, r2\n\
+        strh r0, [r1, #0xa]\n\
+        adds r0, r7, #0\n\
+        adds r0, #0x14\n\
+        ldr r5, .L08011874 @ =gUnk_080F058C\n\
+        adds r1, r5, #0\n\
+        bl __4FarmPCc\n\
+        ldr r1, .L08011878 @ =0x00001AA8\n\
+        adds r0, r7, r1\n\
+        bl func_0809AB8C\n\
+        ldr r2, .L0801187C @ =0x00001BD8\n\
+        adds r0, r7, r2\n\
+        mov r1, sp\n\
+        ldrb r1, [r1]\n\
+        ands r4, r1\n\
+        mov r1, sp\n\
+        strb r4, [r1]\n\
+        mov r3, r8\n\
+        ands r4, r3\n\
+        strb r4, [r1]\n\
+        adds r1, r5, #0\n\
+        mov r2, sp\n\
+        bl __6FarmerPCcRC8GameDate\n\
+        ldr r1, .L08011880 @ =0x00001C70\n\
+        adds r0, r7, r1\n\
+        adds r1, r5, #0\n\
+        bl __3DogPCc\n\
+        movs r2, #0xe5\n\
+        lsls r2, r2, #5\n\
+        adds r0, r7, r2\n\
+        bl ItemCollection_Initialize\n\
+        ldr r3, .L08011884 @ =0x00001CCC\n\
+        adds r1, r7, r3\n\
+        movs r4, #0x8d\n\
+        lsls r4, r4, #2\n\
+        ldrh r2, [r1]\n\
+        ldr r3, .L08011888 @ =0xFFFFFC00\n\
+        adds r0, r3, #0\n\
+        ands r0, r2\n\
+        orrs r0, r4\n\
+        strh r0, [r1]\n\
+        movs r5, #0\n\
+        ldrb r4, [r1, #1]\n\
+        movs r2, #3\n\
+        adds r0, r2, #0\n\
+        ands r0, r4\n\
+        strb r0, [r1, #1]\n\
+        ldrh r4, [r1, #2]\n\
+        adds r0, r3, #0\n\
+        ands r0, r4\n\
+        strh r0, [r1, #2]\n\
+        ldrb r0, [r1, #3]\n\
+        ands r2, r0\n\
+        strb r2, [r1, #3]\n\
+        ldrh r0, [r1, #4]\n\
+        ands r3, r0\n\
+        strh r3, [r1, #4]\n\
+        ldr r1, .L0801188C @ =0x00001CD4\n\
+        adds r0, r7, r1\n\
+        bl func_0809EEE8\n\
+        ldr r2, .L08011890 @ =0x0000214C\n\
+        adds r0, r7, r2\n\
+        bl InitializeSavedScriptEvents\n\
+        ldr r3, .L08011894 @ =0x000021CC\n\
+        adds r2, r7, r3\n\
+        movs r0, #1\n\
+        str r0, [r2]\n\
+        mov r0, sb\n\
+        str r0, [r2, #4]\n\
+        ldr r1, .L08011898 @ =0x000021E0\n\
+        adds r0, r7, r1\n\
+        strb r5, [r0]\n\
+        adds r3, #0x24\n\
+        adds r0, r7, r3\n\
+        strb r5, [r0]\n\
+        adds r1, #0x20\n\
+        adds r0, r7, r1\n\
+        strb r5, [r0]\n\
+        mov r3, sb\n\
+        str r3, [sp, #4]\n\
+        subs r1, #0x2c\n\
+        adds r0, r7, r1\n\
+        movs r1, #8\n\
+        add r5, sp, #8\n\
+        add r3, sp, #0xc\n\
+        mov sb, r3\n\
+        movs r3, #0\n\
+        .L08011752:\n\
+        strb r3, [r0]\n\
+        subs r1, #1\n\
+        adds r0, #1\n\
+        cmp r1, #0\n\
+        bgt .L08011752\n\
+        movs r0, #0\n\
+        str r0, [sp, #8]\n\
+        adds r0, r2, #0\n\
+        adds r0, #0x10\n\
+        movs r1, #4\n\
+        ldr r2, .L0801189C @ =0x00002C48\n\
+        adds r4, r7, r2\n\
+        ldr r3, .L080118A0 @ =0x00002C4A\n\
+        adds r3, r3, r7\n\
+        mov r8, r3\n\
+        ldr r2, [r5]\n\
+        .L08011772:\n\
+        strb r2, [r0]\n\
+        subs r1, #1\n\
+        adds r0, #1\n\
+        cmp r1, #0\n\
+        bgt .L08011772\n\
+        ldr r1, .L080118A4 @ =0x00002210\n\
+        adds r0, r7, r1\n\
+        bl SaveProgress_ResetPrimaryFlags\n\
+        ldr r2, .L080118A8 @ =0x00002214\n\
+        adds r0, r7, r2\n\
+        bl func_0809A8AC\n\
+        ldr r3, .L080118AC @ =0x00002C1C\n\
+        adds r2, r7, r3\n\
+        ldrb r0, [r4]\n\
+        movs r1, #3\n\
+        orrs r0, r1\n\
+        strb r0, [r4]\n\
+        ldr r0, [r2, #0x2c]\n\
+        ldr r1, .L080118B0 @ =0xFFF80003\n\
+        ands r0, r1\n\
+        str r0, [r2, #0x2c]\n\
+        mov r0, r8\n\
+        ldrb r1, [r0]\n\
+        movs r0, #9\n\
+        rsbs r0, r0, #0\n\
+        ands r0, r1\n\
+        movs r1, #0x11\n\
+        rsbs r1, r1, #0\n\
+        ands r0, r1\n\
+        subs r1, #0x10\n\
+        ands r0, r1\n\
+        subs r1, #0x20\n\
+        ands r0, r1\n\
+        movs r1, #0x7f\n\
+        ands r0, r1\n\
+        mov r1, r8\n\
+        strb r0, [r1]\n\
+        ldr r2, .L080118B4 @ =0x00002C4C\n\
+        adds r0, r7, r2\n\
+        movs r1, #9\n\
+        movs r2, #0\n\
+        movs r3, #1\n\
+        rsbs r3, r3, #0\n\
+        .L080117CC:\n\
+        strb r2, [r0]\n\
+        strh r2, [r0, #2]\n\
+        adds r0, #4\n\
+        subs r1, #1\n\
+        cmp r1, r3\n\
+        bne .L080117CC\n\
+        ldr r3, .L080118B8 @ =0x00002C74\n\
+        adds r0, r7, r3\n\
+        bl Selection_Reset\n\
+        movs r1, #0xb2\n\
+        lsls r1, r1, #6\n\
+        adds r0, r7, r1\n\
+        bl ResetFishingRecords\n\
+        ldr r2, .L080118BC @ =0x00002E58\n\
+        adds r0, r7, r2\n\
+        bl InitializeMineFloor\n\
+        movs r3, #0xd2\n\
+        lsls r3, r3, #6\n\
+        adds r0, r7, r3\n\
+        bl InitCursedToolProgress\n\
+        ldr r0, .L080118C0 @ =0x00003494\n\
+        adds r2, r7, r0\n\
+        movs r3, #2\n\
+        movs r5, #0x10\n\
+        rsbs r5, r5, #0\n\
+        movs r4, #1\n\
+        rsbs r4, r4, #0\n\
+        .L0801180A:\n\
+        ldrb r1, [r2]\n\
+        adds r0, r5, #0\n\
+        ands r0, r1\n\
+        strb r0, [r2]\n\
+        adds r2, #0x10\n\
+        subs r3, #1\n\
+        cmp r3, r4\n\
+        bne .L0801180A\n\
+        ldr r1, .L080118C4 @ =0x000034C8\n\
+        adds r0, r7, r1\n\
+        bl NpcScheduleNoOp\n\
+        ldr r2, .L080118C8 @ =0x000034D8\n\
+        adds r0, r7, r2\n\
+        bl ResetMapPatchVariants\n\
+        ldr r3, .L080118CC @ =0x000034DC\n\
+        adds r0, r7, r3\n\
+        bl func_0809BFE8\n\
+        movs r5, #0\n\
+        str r5, [r6]\n\
+        str r5, [sp, #0xc]\n\
+        ldr r0, [sp, #0x14]\n\
+        mov r1, sb\n\
+        mov r2, sl\n\
+        movs r3, #4\n\
+        bl SramProxy_Read\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        beq .L0801190E\n\
+        ldr r4, [sp, #0xc]\n\
+        ldr r0, .L080118D0 @ =0x000034F4\n\
+        cmp r4, r0\n\
+        bne .L0801190E\n\
+        mov r2, sl\n\
+        adds r2, #4\n\
+        ldr r0, [sp, #0x14]\n\
+        adds r1, r7, #0\n\
+        adds r3, r4, #0\n\
+        bl SramProxy_Read\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080118D8\n\
+        ldr r2, .L080118D4 @ =gSramErrorFlags\n\
+        ldr r0, [r6]\n\
+        movs r1, #0x80\n\
+        lsls r1, r1, #0xa\n\
+        b .L08011916\n\
+        .align 2, 0\n\
+        .L08011870: .4byte 0xFFFFF81F\n\
+        .L08011874: .4byte gUnk_080F058C\n\
+        .L08011878: .4byte 0x00001AA8\n\
+        .L0801187C: .4byte 0x00001BD8\n\
+        .L08011880: .4byte 0x00001C70\n\
+        .L08011884: .4byte 0x00001CCC\n\
+        .L08011888: .4byte 0xFFFFFC00\n\
+        .L0801188C: .4byte 0x00001CD4\n\
+        .L08011890: .4byte 0x0000214C\n\
+        .L08011894: .4byte 0x000021CC\n\
+        .L08011898: .4byte 0x000021E0\n\
+        .L0801189C: .4byte 0x00002C48\n\
+        .L080118A0: .4byte 0x00002C4A\n\
+        .L080118A4: .4byte 0x00002210\n\
+        .L080118A8: .4byte 0x00002214\n\
+        .L080118AC: .4byte 0x00002C1C\n\
+        .L080118B0: .4byte 0xFFF80003\n\
+        .L080118B4: .4byte 0x00002C4C\n\
+        .L080118B8: .4byte 0x00002C74\n\
+        .L080118BC: .4byte 0x00002E58\n\
+        .L080118C0: .4byte 0x00003494\n\
+        .L080118C4: .4byte 0x000034C8\n\
+        .L080118C8: .4byte 0x000034D8\n\
+        .L080118CC: .4byte 0x000034DC\n\
+        .L080118D0: .4byte 0x000034F4\n\
+        .L080118D4: .4byte gSramErrorFlags\n\
+        .L080118D8:\n\
+        ldr r2, .L080118F8 @ =0x000034F8\n\
+        add r2, sl\n\
+        str r5, [sp, #0x10]\n\
+        add r1, sp, #0x10\n\
+        ldr r0, [sp, #0x14]\n\
+        movs r3, #4\n\
+        bl SramProxy_Read\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08011900\n\
+        ldr r2, .L080118FC @ =gSramErrorFlags\n\
+        ldr r0, [r6]\n\
+        movs r1, #0xc0\n\
+        lsls r1, r1, #0xa\n\
+        b .L08011916\n\
+        .align 2, 0\n\
+        .L080118F8: .4byte 0x000034F8\n\
+        .L080118FC: .4byte gSramErrorFlags\n\
+        .L08011900:\n\
+        adds r0, r7, #0\n\
+        adds r1, r4, #0\n\
+        bl SaveData_SumBytes\n\
+        ldr r1, [sp, #0x10]\n\
+        cmp r0, r1\n\
+        beq .L0801191E\n\
+        .L0801190E:\n\
+        ldr r2, .L08011930 @ =gSramErrorFlags\n\
+        ldr r0, [r6]\n\
+        movs r1, #0x80\n\
+        lsls r1, r1, #9\n\
+        .L08011916:\n\
+        orrs r0, r1\n\
+        ldrh r1, [r2]\n\
+        orrs r0, r1\n\
+        str r0, [r6]\n\
+        .L0801191E:\n\
+        adds r0, r7, #0\n\
+        add sp, #0x18\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r1}\n\
+        bx r1\n\
+        .align 2, 0\n\
+        .L08011930: .4byte gSramErrorFlags");
+}
+
+#endif
+
+
+
 // 0x08010F54
 #if defined(NONMATCHING) && NONMATCHING != 0
 
