@@ -9245,11 +9245,12 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             }
             else if (self->tool_level == 5)
             {
+                i32 delta_storage[2];
+                i32 * delta = delta_storage;
                 for (i32 row = 0; row <= 8; row++)
                 {
                     for (i32 column = 0; column <= 8; column++)
                     {
-                        i32 delta[2];
                         delta[0] = column + 1;
                         delta[1] = row - 4;
                         switch (self->facing)
