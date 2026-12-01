@@ -930,6 +930,1205 @@ struct GameStateFrameTaskDispatch
 EC GameStateFrameTaskDispatch & VBlankDispatcher_GetTasks(void * dispatcher);
 EC void VBlankDispatcher_Wait(void * dispatcher);
 
+// 0x0801531C
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+EC void SECTION(".text.game_state_0801531C") GameScript_ShowLivestockLossReportState1(GameStateScript & script)
+{
+    GameStateRuntime * runtime = script.runtime;
+    if (runtime->temporaryText != nullptr)
+        __builtin_delete(runtime->temporaryText);
+    runtime->temporaryText = nullptr;
+
+    char buffer[0x384];
+    buffer[0] = '\0';
+    char lineBreak[3];
+    memcpy(lineBreak, gUnk_080F0654, sizeof(lineBreak));
+    char tail[2];
+    memcpy(tail, gUnk_080F0658, sizeof(tail));
+    char tail2[2];
+    memcpy(tail2, gUnk_080F065C, sizeof(tail2));
+
+    GameStateAppendBounded(buffer, gUnk_080F0660, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F067C, '\0');
+    GameStateAppendBounded(buffer, Farm_GetName(reinterpret_cast<Farm const *>(runtime->saveData + 0x14)), '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0684, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F068C, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F069C, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F065C, '\0');
+    GameState_AppendLivestockStateNames(reinterpret_cast<GameStateLivestockOwnerView *>(runtime), 1, buffer);
+    GameStateAppendBounded(buffer, gUnk_080F065C, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F06B4, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F06D0, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+
+    char * text = static_cast<char *>(__builtin_new(0x384));
+    strcpy(text, buffer);
+    runtime->temporaryText = text;
+
+    if (runtime->dialogue != nullptr)
+    {
+        void * window = reinterpret_cast<void **>(runtime->dialogue)[1];
+        SetMessageWindowTextOptions(window, text, 0x100);
+        runtime->pendingCommand = 0x10;
+    }
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_0801531C") GameScript_ShowLivestockLossReportState1(GameStateScript & script)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        ldr r4, .L0801568C @ =0xFFFFFC70\n\
+        add sp, r4\n\
+        ldr r0, [r0, #4]\n\
+        mov sl, r0\n\
+        mov r4, sl\n\
+        adds r4, #0xf0\n\
+        movs r7, #0\n\
+        ldr r0, [r4]\n\
+        cmp r7, r0\n\
+        beq .L0801533E\n\
+        bl __builtin_delete\n\
+        .L0801533E:\n\
+        str r7, [r4]\n\
+        mov r0, sp\n\
+        strb r7, [r0]\n\
+        ldr r1, .L08015690 @ =gUnk_080F0654\n\
+        add r0, sp, #0x384\n\
+        movs r2, #3\n\
+        bl memcpy\n\
+        ldr r1, .L08015694 @ =gUnk_080F0658\n\
+        add r0, sp, #0x388\n\
+        movs r2, #2\n\
+        bl memcpy\n\
+        ldr r1, .L08015698 @ =gUnk_080F065C\n\
+        add r0, sp, #0x38c\n\
+        movs r2, #2\n\
+        bl memcpy\n\
+        mov sb, sp\n\
+        ldr r0, .L0801569C @ =gUnk_080F0660\n\
+        mov r8, r0\n\
+        mov r0, sp\n\
+        bl strlen\n\
+        mov r1, sp\n\
+        adds r6, r1, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08015396\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08015388\n\
+        adds r4, r5, #0\n\
+        .L08015388:\n\
+        adds r0, r6, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r0, r6, r4\n\
+        strb r7, [r0]\n\
+        .L08015396:\n\
+        mov r6, sb\n\
+        ldr r0, .L08015690 @ =gUnk_080F0654\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080153CA\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080153BA\n\
+        adds r4, r5, #0\n\
+        .L080153BA:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080153CA:\n\
+        ldr r1, .L080156A4 @ =gUnk_080F067C\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080153FC\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080153EC\n\
+        adds r4, r5, #0\n\
+        .L080153EC:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080153FC:\n\
+        mov r0, sl\n\
+        adds r0, #0x8c\n\
+        ldr r0, [r0]\n\
+        adds r0, #0x14\n\
+        bl GetName__C4Farm\n\
+        mov r8, r0\n\
+        mov r4, r8\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801543A\n\
+        adds r0, r4, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801542A\n\
+        adds r4, r5, #0\n\
+        .L0801542A:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801543A:\n\
+        ldr r0, .L080156A8 @ =gUnk_080F0684\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801546C\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801545C\n\
+        adds r4, r5, #0\n\
+        .L0801545C:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801546C:\n\
+        ldr r1, .L08015690 @ =gUnk_080F0654\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801549E\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801548E\n\
+        adds r4, r5, #0\n\
+        .L0801548E:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801549E:\n\
+        ldr r0, .L080156AC @ =gUnk_080F068C\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080154D0\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080154C0\n\
+        adds r4, r5, #0\n\
+        .L080154C0:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080154D0:\n\
+        ldr r1, .L08015694 @ =gUnk_080F0658\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08015502\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080154F2\n\
+        adds r4, r5, #0\n\
+        .L080154F2:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08015502:\n\
+        ldr r0, .L08015690 @ =gUnk_080F0654\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08015534\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08015524\n\
+        adds r4, r5, #0\n\
+        .L08015524:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08015534:\n\
+        ldr r1, .L080156B0 @ =gUnk_080F069C\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08015566\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08015556\n\
+        adds r4, r5, #0\n\
+        .L08015556:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08015566:\n\
+        ldr r0, .L08015694 @ =gUnk_080F0658\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08015598\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08015588\n\
+        adds r4, r5, #0\n\
+        .L08015588:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08015598:\n\
+        ldr r1, .L08015690 @ =gUnk_080F0654\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080155CA\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080155BA\n\
+        adds r4, r5, #0\n\
+        .L080155BA:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080155CA:\n\
+        ldr r7, .L08015698 @ =gUnk_080F065C\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r6, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080155FA\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080155EA\n\
+        adds r4, r5, #0\n\
+        .L080155EA:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080155FA:\n\
+        mov r0, sl\n\
+        movs r1, #1\n\
+        mov r2, sp\n\
+        bl GameState_AppendLivestockStateNames\n\
+        mov r8, sp\n\
+        ldr r7, .L08015698 @ =gUnk_080F065C\n\
+        mov r0, sp\n\
+        bl strlen\n\
+        mov r1, sp\n\
+        adds r6, r1, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08015638\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08015628\n\
+        adds r4, r5, #0\n\
+        .L08015628:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08015638:\n\
+        mov r6, r8\n\
+        ldr r0, .L080156B4 @ =gUnk_080F06B4\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801566C\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801565C\n\
+        adds r4, r5, #0\n\
+        .L0801565C:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801566C:\n\
+        ldr r1, .L08015690 @ =gUnk_080F0654\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L080156A0 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080156CC\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        b .L080156B8\n\
+        .align 2, 0\n\
+        .L0801568C: .4byte 0xFFFFFC70\n\
+        .L08015690: .4byte gUnk_080F0654\n\
+        .L08015694: .4byte gUnk_080F0658\n\
+        .L08015698: .4byte gUnk_080F065C\n\
+        .L0801569C: .4byte gUnk_080F0660\n\
+        .L080156A0: .4byte 0x00000383\n\
+        .L080156A4: .4byte gUnk_080F067C\n\
+        .L080156A8: .4byte gUnk_080F0684\n\
+        .L080156AC: .4byte gUnk_080F068C\n\
+        .L080156B0: .4byte gUnk_080F069C\n\
+        .L080156B4: .4byte gUnk_080F06B4\n\
+        .L080156B8:\n\
+        bls .L080156BC\n\
+        adds r4, r5, #0\n\
+        .L080156BC:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080156CC:\n\
+        ldr r0, .L08015784 @ =gUnk_080F06D0\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015788 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080156FE\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080156EE\n\
+        adds r4, r5, #0\n\
+        .L080156EE:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080156FE:\n\
+        ldr r7, .L0801578C @ =gUnk_080F0658\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r6, r6, r0\n\
+        ldr r1, .L08015788 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801572E\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801571E\n\
+        adds r4, r5, #0\n\
+        .L0801571E:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801572E:\n\
+        movs r0, #0xe1\n\
+        lsls r0, r0, #2\n\
+        bl __builtin_new\n\
+        adds r4, r0, #0\n\
+        mov r1, sp\n\
+        bl strcpy\n\
+        mov r5, sl\n\
+        adds r5, #0xf0\n\
+        ldr r0, [r5]\n\
+        cmp r4, r0\n\
+        beq .L0801574C\n\
+        bl __builtin_delete\n\
+        .L0801574C:\n\
+        str r4, [r5]\n\
+        mov r0, sl\n\
+        adds r0, #0xac\n\
+        ldr r1, [r0]\n\
+        cmp r1, #0\n\
+        beq .L08015770\n\
+        adds r0, #4\n\
+        ldr r3, [r0]\n\
+        adds r0, r1, #0\n\
+        adds r1, r4, #0\n\
+        movs r2, #0x80\n\
+        lsls r2, r2, #1\n\
+        bl SetMessageWindowTextOptions\n\
+        mov r1, sl\n\
+        adds r1, #0x9c\n\
+        movs r0, #0x10\n\
+        str r0, [r1]\n\
+        .L08015770:\n\
+        movs r3, #0xe4\n\
+        lsls r3, r3, #2\n\
+        add sp, r3\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L08015784: .4byte gUnk_080F06D0\n\
+        .L08015788: .4byte 0x00000383\n\
+        .L0801578C: .4byte gUnk_080F0658");
+}
+
+#endif
+
+// 0x08014D9C
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+extern char const gUnk_080F0660[];
+extern char const gUnk_080F067C[];
+extern char const gUnk_080F0684[];
+extern char const gUnk_080F068C[];
+extern char const gUnk_080F069C[];
+extern char const gUnk_080F06B4[];
+extern char const gUnk_080F06D0[];
+
+EC char const * Farm_GetName(Farm const * farm) asm("GetName__C4Farm");
+EC void SetMessageWindowTextOptions(void * window, char const * text, u32 options);
+
+EC void SECTION(".text.game_state_08014D9C") GameScript_ShowLivestockLossReportState2(GameStateScript & script)
+{
+    GameStateRuntime * runtime = script.runtime;
+    if (runtime->temporaryText != nullptr)
+        __builtin_delete(runtime->temporaryText);
+    runtime->temporaryText = nullptr;
+
+    char buffer[0x384];
+    buffer[0] = '\0';
+    char lineBreak[3];
+    memcpy(lineBreak, gUnk_080F0654, sizeof(lineBreak));
+    char tail[2];
+    memcpy(tail, gUnk_080F0658, sizeof(tail));
+    char tail2[2];
+    memcpy(tail2, gUnk_080F065C, sizeof(tail2));
+
+    GameStateAppendBounded(buffer, gUnk_080F0660, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F067C, '\0');
+    GameStateAppendBounded(buffer, Farm_GetName(reinterpret_cast<Farm const *>(runtime->saveData + 0x14)), '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0684, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F068C, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F069C, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F065C, '\0');
+    GameState_AppendLivestockStateNames(reinterpret_cast<GameStateLivestockOwnerView *>(runtime), 2, buffer);
+    GameStateAppendBounded(buffer, gUnk_080F065C, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F06B4, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0654, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F06D0, '\0');
+    GameStateAppendBounded(buffer, gUnk_080F0658, '\0');
+
+    char * text = static_cast<char *>(__builtin_new(0x384));
+    strcpy(text, buffer);
+    runtime->temporaryText = text;
+
+    if (runtime->dialogue != nullptr)
+    {
+        void * window = reinterpret_cast<void **>(runtime->dialogue)[1];
+        SetMessageWindowTextOptions(window, text, 0x100);
+        runtime->pendingCommand = 0x10;
+    }
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_08014D9C") GameScript_ShowLivestockLossReportState2(GameStateScript & script)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        ldr r4, .L0801510C @ =0xFFFFFC70\n\
+        add sp, r4\n\
+        ldr r0, [r0, #4]\n\
+        mov sl, r0\n\
+        mov r4, sl\n\
+        adds r4, #0xf0\n\
+        movs r7, #0\n\
+        ldr r0, [r4]\n\
+        cmp r7, r0\n\
+        beq .L08014DBE\n\
+        bl __builtin_delete\n\
+        .L08014DBE:\n\
+        str r7, [r4]\n\
+        mov r0, sp\n\
+        strb r7, [r0]\n\
+        ldr r1, .L08015110 @ =gUnk_080F0654\n\
+        add r0, sp, #0x384\n\
+        movs r2, #3\n\
+        bl memcpy\n\
+        ldr r1, .L08015114 @ =gUnk_080F0658\n\
+        add r0, sp, #0x388\n\
+        movs r2, #2\n\
+        bl memcpy\n\
+        ldr r1, .L08015118 @ =gUnk_080F065C\n\
+        add r0, sp, #0x38c\n\
+        movs r2, #2\n\
+        bl memcpy\n\
+        mov sb, sp\n\
+        ldr r0, .L0801511C @ =gUnk_080F0660\n\
+        mov r8, r0\n\
+        mov r0, sp\n\
+        bl strlen\n\
+        mov r1, sp\n\
+        adds r6, r1, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014E16\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014E08\n\
+        adds r4, r5, #0\n\
+        .L08014E08:\n\
+        adds r0, r6, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r0, r6, r4\n\
+        strb r7, [r0]\n\
+        .L08014E16:\n\
+        mov r6, sb\n\
+        ldr r0, .L08015110 @ =gUnk_080F0654\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014E4A\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014E3A\n\
+        adds r4, r5, #0\n\
+        .L08014E3A:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014E4A:\n\
+        ldr r1, .L08015124 @ =gUnk_080F067C\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014E7C\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014E6C\n\
+        adds r4, r5, #0\n\
+        .L08014E6C:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014E7C:\n\
+        mov r0, sl\n\
+        adds r0, #0x8c\n\
+        ldr r0, [r0]\n\
+        adds r0, #0x14\n\
+        bl GetName__C4Farm\n\
+        mov r8, r0\n\
+        mov r4, r8\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014EBA\n\
+        adds r0, r4, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014EAA\n\
+        adds r4, r5, #0\n\
+        .L08014EAA:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014EBA:\n\
+        ldr r0, .L08015128 @ =gUnk_080F0684\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014EEC\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014EDC\n\
+        adds r4, r5, #0\n\
+        .L08014EDC:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014EEC:\n\
+        ldr r1, .L08015110 @ =gUnk_080F0654\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014F1E\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014F0E\n\
+        adds r4, r5, #0\n\
+        .L08014F0E:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014F1E:\n\
+        ldr r0, .L0801512C @ =gUnk_080F068C\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014F50\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014F40\n\
+        adds r4, r5, #0\n\
+        .L08014F40:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014F50:\n\
+        ldr r1, .L08015114 @ =gUnk_080F0658\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014F82\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014F72\n\
+        adds r4, r5, #0\n\
+        .L08014F72:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014F82:\n\
+        ldr r0, .L08015110 @ =gUnk_080F0654\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014FB4\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014FA4\n\
+        adds r4, r5, #0\n\
+        .L08014FA4:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014FB4:\n\
+        ldr r1, .L08015130 @ =gUnk_080F069C\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08014FE6\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08014FD6\n\
+        adds r4, r5, #0\n\
+        .L08014FD6:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08014FE6:\n\
+        ldr r0, .L08015114 @ =gUnk_080F0658\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L08015018\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L08015008\n\
+        adds r4, r5, #0\n\
+        .L08015008:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L08015018:\n\
+        ldr r1, .L08015110 @ =gUnk_080F0654\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801504A\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801503A\n\
+        adds r4, r5, #0\n\
+        .L0801503A:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801504A:\n\
+        ldr r7, .L08015118 @ =gUnk_080F065C\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r6, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801507A\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801506A\n\
+        adds r4, r5, #0\n\
+        .L0801506A:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801507A:\n\
+        mov r0, sl\n\
+        movs r1, #2\n\
+        mov r2, sp\n\
+        bl GameState_AppendLivestockStateNames\n\
+        mov r8, sp\n\
+        ldr r7, .L08015118 @ =gUnk_080F065C\n\
+        mov r0, sp\n\
+        bl strlen\n\
+        mov r1, sp\n\
+        adds r6, r1, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080150B8\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080150A8\n\
+        adds r4, r5, #0\n\
+        .L080150A8:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080150B8:\n\
+        mov r6, r8\n\
+        ldr r0, .L08015134 @ =gUnk_080F06B4\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080150EC\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L080150DC\n\
+        adds r4, r5, #0\n\
+        .L080150DC:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080150EC:\n\
+        ldr r1, .L08015110 @ =gUnk_080F0654\n\
+        mov r8, r1\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015120 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801514C\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        b .L08015138\n\
+        .align 2, 0\n\
+        .L0801510C: .4byte 0xFFFFFC70\n\
+        .L08015110: .4byte gUnk_080F0654\n\
+        .L08015114: .4byte gUnk_080F0658\n\
+        .L08015118: .4byte gUnk_080F065C\n\
+        .L0801511C: .4byte gUnk_080F0660\n\
+        .L08015120: .4byte 0x00000383\n\
+        .L08015124: .4byte gUnk_080F067C\n\
+        .L08015128: .4byte gUnk_080F0684\n\
+        .L0801512C: .4byte gUnk_080F068C\n\
+        .L08015130: .4byte gUnk_080F069C\n\
+        .L08015134: .4byte gUnk_080F06B4\n\
+        .L08015138:\n\
+        bls .L0801513C\n\
+        adds r4, r5, #0\n\
+        .L0801513C:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801514C:\n\
+        ldr r0, .L08015204 @ =gUnk_080F06D0\n\
+        mov r8, r0\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r7, r6, r0\n\
+        ldr r1, .L08015208 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L0801517E\n\
+        mov r0, r8\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801516E\n\
+        adds r4, r5, #0\n\
+        .L0801516E:\n\
+        adds r0, r7, #0\n\
+        mov r1, r8\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r7, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L0801517E:\n\
+        ldr r7, .L0801520C @ =gUnk_080F0658\n\
+        adds r0, r6, #0\n\
+        bl strlen\n\
+        adds r6, r6, r0\n\
+        ldr r1, .L08015208 @ =0x00000383\n\
+        subs r5, r1, r0\n\
+        cmp r5, #0\n\
+        beq .L080151AE\n\
+        adds r0, r7, #0\n\
+        bl strlen\n\
+        adds r4, r0, #0\n\
+        cmp r4, r5\n\
+        bls .L0801519E\n\
+        adds r4, r5, #0\n\
+        .L0801519E:\n\
+        adds r0, r6, #0\n\
+        adds r1, r7, #0\n\
+        adds r2, r4, #0\n\
+        bl memcpy\n\
+        adds r1, r6, r4\n\
+        movs r0, #0\n\
+        strb r0, [r1]\n\
+        .L080151AE:\n\
+        movs r0, #0xe1\n\
+        lsls r0, r0, #2\n\
+        bl __builtin_new\n\
+        adds r4, r0, #0\n\
+        mov r1, sp\n\
+        bl strcpy\n\
+        mov r5, sl\n\
+        adds r5, #0xf0\n\
+        ldr r0, [r5]\n\
+        cmp r4, r0\n\
+        beq .L080151CC\n\
+        bl __builtin_delete\n\
+        .L080151CC:\n\
+        str r4, [r5]\n\
+        mov r0, sl\n\
+        adds r0, #0xac\n\
+        ldr r1, [r0]\n\
+        cmp r1, #0\n\
+        beq .L080151F0\n\
+        adds r0, #4\n\
+        ldr r3, [r0]\n\
+        adds r0, r1, #0\n\
+        adds r1, r4, #0\n\
+        movs r2, #0x80\n\
+        lsls r2, r2, #1\n\
+        bl SetMessageWindowTextOptions\n\
+        mov r1, sl\n\
+        adds r1, #0x9c\n\
+        movs r0, #0x10\n\
+        str r0, [r1]\n\
+        .L080151F0:\n\
+        movs r3, #0xe4\n\
+        lsls r3, r3, #2\n\
+        add sp, r3\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L08015204: .4byte gUnk_080F06D0\n\
+        .L08015208: .4byte 0x00000383\n\
+        .L0801520C: .4byte gUnk_080F0658");
+}
+
+#endif
+
 // 0x08011934
 struct GameStateLivestockSaveView
 {
