@@ -9668,8 +9668,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         break;
     case 25:
     {
+        u32 column;
         GameObject * game = self->game_object;
-        for (u32 column = 0; column <= 4; column++)
+        for (column = 0; column <= 4; column++)
         {
             if (!self->tool_effect.swing.columns[column])
                 continue;
