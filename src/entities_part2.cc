@@ -9583,7 +9583,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             case 1: dx = -side; dy = -forward; break;
             case 2: dx = -forward; break;
             }
-            Location location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            Location cell_location(self->location_map, dx * 16 + i16(self->x_q16 >> 16), dy * 16 + i16(self->y_q16 >> 16));
+            Location location = cell_location;
             FarmerTerrainGrid grid;
             reinterpret_cast<FarmerDiscardGameVTable const *>(FARMER_UPDATE_GAME(game))->get_grid(&grid, game, location.map);
             u32 tile_x = location.x / 8;
