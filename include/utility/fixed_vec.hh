@@ -51,6 +51,13 @@ struct FixedVec
     reference operator[](size_type idx) { return reinterpret_cast<T *>(m_data)[idx]; }
     const_reference operator[](size_type idx) const { return reinterpret_cast<T const *>(m_data)[idx]; }
 
+    void resize(size_type size, T const & value)
+    {
+        if (size > m_size)
+            std::uninitialized_fill_n(begin() + m_size, size - m_size, value);
+        m_size = size;
+    }
+
     T push_back(T value);
     T push_front(T value);
 
