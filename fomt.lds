@@ -1782,9 +1782,9 @@ SECTIONS
         /* *libc.a:strlen.o(.text); */
         asm/code_libc_string.o(.text);
 
-        asm/code_linkonce.o(.text.code_080D3BC0);
+        *(SORT_BY_NAME(.text.linkonce.before_animal_assignment.*));
         *(.gnu.linkonce.t.__as__6AnimalRC6Animal);
-        asm/code_linkonce.o(.text.code_080D68C0);
+        *(SORT_BY_NAME(.text.linkonce.after_animal_assignment.*));
         *(.gnu.linkonce.t.__as__5SheepRC5Sheep);
         *(.gnu.linkonce.t.__as__3CowRC3Cow);
         *(.gnu.linkonce.t.__as__9LivestockRC9Livestock);
@@ -1796,7 +1796,7 @@ SECTIONS
         *(.text.linkonce.npc_destructors);
         *(SORT_BY_NAME(.text.linkonce.after_npc_wrappers.*));
         *(.gnu.linkonce.t.__lower_bound__H4ZPC12JumpTableEntZiZ28ScriptJumpTableSearchCompareZl_X01T0RCX11X21PX31_X01);
-        asm/code_linkonce.o(.text.code_080E0EF0);
+        *(SORT_BY_NAME(.text.linkonce.after_script_search.*));
         *(.text.medal_exchange.080E1844);
         asm/code_linkonce.o(.text.code_080E18A4);
         *(.text.childhood_memory.080E19A4);
