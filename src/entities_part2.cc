@@ -9636,8 +9636,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             case 1: { i32 t = delta[1]; delta[1] = -delta[0]; delta[0] = -t; break; }
             case 2: delta[0] = -delta[0]; break;
             }
-            Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
-            Location location = cell_location;
+            Location location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
             FarmerTerrainGrid grid;
             reinterpret_cast<FarmerDiscardGameVTable const *>(FARMER_UPDATE_GAME(game))->get_grid(&grid, game, location.map);
             u32 tile_x = location.x / 8;
@@ -9700,20 +9699,17 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         if (cell != end)
         {
             u32 offset = cell - pattern;
-            i32 a = offset % 15 - 7;
-            i32 b = offset / 15 - 7;
             i32 delta_storage[2];
             i32 * delta = delta_storage;
-            delta[0] = a;
-            delta[1] = b;
+            delta[0] = offset % 15 - 7;
+            delta[1] = offset / 15 - 7;
             switch (self->facing)
             {
-            case 0: { i32 t = delta[1]; delta[1] = delta[0]; delta[0] = t; break; }
-            case 1: { i32 t = delta[1]; delta[1] = -delta[0]; delta[0] = -t; break; }
+            case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
+            case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
             case 2: delta[0] = -delta[0]; break;
             }
-            Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
-            Location location = cell_location;
+            Location location(self->location_map, delta_storage[0] * 16 + i16(self->x_q16 >> 16), delta_storage[1] * 16 + i16(self->y_q16 >> 16));
             GameObject * game = self->game_object;
             self->unk_78 = (FARMER_UPDATE_GAME(game)->sickle_tile(game, &location) != 0) | (self->unk_78 != 0);
         }
@@ -9761,8 +9757,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         case 2: delta[0] = -delta[0]; break;
         }
         GameObject * game = self->game_object;
-        Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
-        Location location = cell_location;
+        Location location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
         bool hit_before = self->unk_78;
         self->unk_78 = FARMER_UPDATE_GAME(game)->water_area_tile(game, &location) || hit_before;
         func_0800ED54(*self->farmer, 1);
