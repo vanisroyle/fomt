@@ -3422,6 +3422,33 @@ apply_animation:
     graphics->next_step_effect = next;
 }
 
+EC void ShowItemDisplayToolIcon(ItemDisplayEntity * display, u32 tool_id) ENTITY_CODE(0802BCA4);
+EC void ShowItemDisplayToolIcon(ItemDisplayEntity * display, u32 tool_id)
+{
+    ThrownItemMotion * motion = &display->thrown_item;
+    motion->active = true;
+    motion->display_mode = 0;
+    motion->Launch(-0x80000, 0, 0x110000);
+    FarmerIconGraphics * graphics = static_cast<FarmerIconGraphics *>(display->unk_10.Get());
+    if (graphics)
+    {
+        Tool tool(tool_id);
+        u16 icon = tool.GetIconId();
+        GameObject * game = (*reinterpret_cast<AEntity **>(graphics))->game_object;
+        void * sprites = (*reinterpret_cast<FarmerIconGameVTable const **>(game))->get_item_sprites(game);
+        BindSpriteAnimator(&graphics->icon_animator, reinterpret_cast<SpriteAnimationSource const *>(sprites), icon);
+        graphics->icon_state.enabled = 1;
+        graphics->icon_state.frame_state = 0;
+        graphics->icon_state.restart = 1;
+        static_cast<ItemDisplayGraphics *>(graphics)->icon = icon;
+    }
+    display->state = 4;
+    display->transition_timer = 20;
+    display->restart = true;
+    display->SetAnim(static_cast<u16>(GetItemDisplayStateAnimation(display)));
+    display->active = true;
+}
+
 EC void BeginItemDisplayThrow(ItemDisplayEntity * display) ENTITY_CODE(0802BE68);
 EC void BeginItemDisplayThrow(ItemDisplayEntity * display)
 {
