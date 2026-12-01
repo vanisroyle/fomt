@@ -1796,7 +1796,8 @@ vtable_unk_080E8440:
 
 	.global vtable_unk_080E8500
 vtable_unk_080E8500:
-	.incbin "baserom.gba", 0xE8500, 0xC
+	.incbin "baserom.gba", 0xE8500, 0x8
+	.4byte DestroyResourcePack11Scene
 
 	.global vtable_unk_080E850C
 vtable_unk_080E850C:
