@@ -1368,7 +1368,8 @@ vtable_unk_080E7A98:
 
 	.global vtable_unk_080E7AA8
 vtable_unk_080E7AA8:
-	.incbin "baserom.gba", 0xE7AA8, 0xC
+	.incbin "baserom.gba", 0xE7AA8, 0x8
+	.4byte DestroyFarmReportSceneResources
 
 	.global vtable_unk_080E7AB4
 vtable_unk_080E7AB4:

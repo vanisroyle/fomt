@@ -838,6 +838,96 @@ EC SECTION(".text.linkonce.after_childhood_memory.080E1A70") bool DrawFarmReport
 }
 asm(".pushsection .text.linkonce.after_childhood_memory.080E1A70,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
+EC void DestroyFarmReportTask(void *, u32) asm("func_08075DEC");
+
+EC SECTION(".text.linkonce.after_farm_report.080E1E28") void DestroyFarmReportSceneResources(u8 * owner, u32 flags)
+{
+
+    register u8 * scene asm("r5") = owner;
+    register u32 destructionFlags asm("r9") = flags;
+    asm("" : "+l"(scene), "+h"(destructionFlags));
+    register u32 resourceOffset asm("r1") = 0x4120;
+    asm("" : "+l"(resourceOffset));
+    register u8 * resourceStart asm("r0") = scene + resourceOffset;
+    asm("" : "+l"(resourceStart));
+    if (resourceStart)
+    {
+        resourceOffset += 0x50;
+        asm("" : "+l"(resourceOffset));
+        u8 * resource = scene + resourceOffset;
+        if (resourceStart != resource)
+        {
+            u8 * first = scene + 0x4120;
+            asm("" : "+l"(first));
+            do
+            {
+                resource -= 8;
+                ReleaseOwnedResource(reinterpret_cast<TileResource *>(resource));
+            } while (first != resource);
+        }
+    }
+    register u32 tileOffset asm("r1") = 0x40D0;
+    asm("" : "+l"(tileOffset));
+    register u8 * tileStart asm("r0") = scene + tileOffset;
+    asm("" : "+l"(tileStart));
+    u8 * firstDrawCommand = scene + 0x3FA8;
+    register u32 rowOffset asm("r1") = 0x3EA4;
+    asm("" : "+l"(rowOffset));
+    register u8 * firstRow asm("r8") = rowOffset + scene;
+    asm("" : "+l"(firstDrawCommand), "+h"(firstRow));
+    if (tileStart)
+    {
+        u8 * tile = scene + 0x4120;
+        if (tileStart != tile)
+        {
+            u8 * first = scene + 0x40D0;
+            asm("" : "+l"(first));
+            do
+            {
+                tile -= 8;
+                ReleaseTileResource(reinterpret_cast<TileResource *>(tile));
+            } while (first != tile);
+        }
+    }
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x40C8));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x40C0));
+    ReleaseOwnedResource(reinterpret_cast<TileResource *>(scene + 0x40B8));
+    ReleaseTileResource(reinterpret_cast<TileResource *>(scene + 0x40B0));
+    u8 * commandVector = scene + 0x3FA4;
+    u8 * lastCommand = commandVector + 4 + *reinterpret_cast<u32 *>(commandVector) * 12;
+    for (u8 * command = firstDrawCommand; command != lastCommand; command += 12)
+        asm("" : "+l"(command));
+    u8 * rowVector = scene + 0x3EA0;
+    u8 * lastRow = rowVector + 4 + *reinterpret_cast<u32 *>(rowVector) * 16;
+    for (u8 * row = firstRow; row != lastRow; row += 16)
+        asm("" : "+l"(row));
+    DestroyMessageWindow(scene + 0x134, 2);
+    *reinterpret_cast<void const **>(scene + 0x54) = vtable_unk_080E5A28;
+    *reinterpret_cast<void const **>(scene + 0x24) = vtable_unk_080E5A28;
+    register u8 * panelPointer asm("r0") = *reinterpret_cast<u8 **>(scene + 0x1C);
+    asm("" : "+l"(panelPointer));
+    if (panelPointer)
+    {
+        register u8 * panel asm("r4") = panelPointer;
+        DestroyFarmReportTask(panel + 0x28, 2);
+        register u8 ** rows asm("r0") = reinterpret_cast<u8 **>(panel + 0x18);
+        asm("" : "+l"(rows));
+        register u8 * lastRow asm("r2") = rows[1];
+        asm("" : "+l"(lastRow));
+        for (u8 * row = *reinterpret_cast<u8 **>(panel + 0x18); row != lastRow; row += 64)
+            asm("" : "+l"(row));
+        register u8 * data asm("r0") = rows[0];
+        if (data)
+            free(data);
+        __builtin_delete(panel);
+    }
+    void * child = *reinterpret_cast<void **>(scene + 8);
+    if (child)
+        (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    HardwareContext_Destroy(scene, destructionFlags);
+}
+asm(".pushsection .text.linkonce.after_farm_report.080E1E28,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
 EC SECTION(".text.linkonce.after_farm_report.080E1FAC") void DestroyFarmReportWindowResourcePairs(u8 * panel, u32 flags)
 {
     TileResource * resource = reinterpret_cast<TileResource *>(panel + 0x30);
