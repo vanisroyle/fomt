@@ -10007,6 +10007,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         {
             self->state = 0x33;
             AudioPlayer_StartSong(FindEntitySoundChannel(self->game_object), 0x6B);
+            CancelFarmerItemDisplay(self);
         }
         break;
     case 51:
