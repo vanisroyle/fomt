@@ -21,8 +21,8 @@ typedef void (*ResourceDestroy)(void *, u32);
 
 EC void __builtin_delete(void *);
 EC void AssignAnimalBase(void *, void const *) asm("__as__6AnimalRC6Animal");
-EC u8 * CopySavedAnimalRecords(u8 *, u8 const *) asm("func_080D657C");
-EC u8 * CopySavedCropRecords(u8 *, u8 const *) asm("func_080D66A4");
+EC u8 * CopySavedAnimalRecords(u8 *, u8 const *);
+EC u8 * CopySavedCropRecords(u8 *, u8 const *);
 EC void * CopySaveBlock(void *, void const *, u32) asm("memcpy");
 EC void RotateFarmReportIndexLeft(MenuResourceNode *, MenuResourceNode **);
 EC void RotateFarmReportIndexRight(MenuResourceNode *, MenuResourceNode **);
@@ -101,6 +101,385 @@ EC SECTION(".text.linkonce.before_animal_assignment.080D64C8") u8* CopyFarmSaveP
     return save;
 }
 LINKONCE_END(".text.linkonce.before_animal_assignment.080D64C8")
+
+EC SECTION(".text.linkonce.before_animal_assignment.080D657C") u8* CopySavedAnimalRecords(u8 * destination, u8 const * input)
+{
+    register u8 * save asm("r6") = destination;
+    register u8 const * source asm("r4") = input;
+    asm("" : "+l"(save), "+l"(source));
+
+    {
+        register u32 incoming asm("r1") = *reinterpret_cast<u8 const *>(source + 0);
+        asm("" : "+l"(incoming));
+
+        incoming <<= 31;
+        asm("" : "+l"(incoming));
+        incoming >>= 31;
+        asm("" : "+l"(incoming));
+
+        register u32 original asm("r2") = *reinterpret_cast<u8 *>(save + 0);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r0") = ~0x1U;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | incoming;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u8 *>(save + 0) = result;
+    }
+
+    {
+        register u32 incoming asm("r0") = *reinterpret_cast<u16 const *>(source + 0);
+        asm("" : "+l"(incoming));
+
+        register u32 selected asm("r1") = 0x7feU;
+        asm("" : "+l"(selected));
+        selected &= incoming;
+        asm("" : "+l"(selected));
+
+        register u32 original asm("r2") = *reinterpret_cast<u16 *>(save + 0);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r0") = ~0x7feU;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | selected;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u16 *>(save + 0) = result;
+    }
+
+    {
+        register u32 incoming asm("r3") = source[1];
+        asm("" : "+l"(incoming));
+        register u32 selected asm("r1") = 8U;
+        asm("" : "+l"(selected));
+        selected &= incoming;
+        asm("" : "+l"(selected));
+        register u32 original asm("r2") = save[1];
+        asm("" : "+l"(original));
+        register u32 result asm("r0") = (~8U & original) | selected;
+        asm("" : "+l"(result));
+        selected = 16U & incoming;
+        asm("" : "+l"(selected));
+        original = ~16U;
+        asm("" : "+l"(original));
+        save[1] = (result & original) | selected;
+    }
+
+    {
+        register u32 incoming asm("r2") = *reinterpret_cast<u32 const *>(source + 0);
+        asm("" : "+l"(incoming));
+
+        register u32 selected asm("r0") = 0x1fffe000U;
+        asm("" : "+l"(selected));
+        incoming &= selected;
+        asm("" : "+l"(incoming));
+
+        register u32 original asm("r0") = *reinterpret_cast<u32 *>(save + 0);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r1") = ~0x1fffe000U;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | incoming;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u32 *>(save + 0) = result;
+    }
+
+    {
+        register u32 value asm("r2") = source[3];
+        asm("" : "+l"(value));
+        register u32 selected asm("r1") = 0x60;
+        asm("" : "+l"(selected));
+        selected &= value;
+        asm("" : "+l"(selected));
+        register u32 original asm("r3") = save[3];
+        asm("" : "+l"(original));
+        register u32 result asm("r0") = (~0x60U & original) | selected;
+        asm("" : "+l"(result));
+        value >>= 7;
+        asm("" : "+l"(value));
+        value <<= 7;
+        asm("" : "+l"(value));
+        register u32 keep asm("r1") = 0x7f;
+        asm("" : "+l"(keep));
+        result = (result & keep) | value;
+        asm("" : "+l"(result));
+        save[3] = result;
+    }
+
+    {
+        register u32 incoming asm("r1") = *reinterpret_cast<u8 const *>(source + 4);
+        asm("" : "+l"(incoming));
+
+        incoming <<= 28;
+        asm("" : "+l"(incoming));
+        incoming >>= 28;
+        asm("" : "+l"(incoming));
+
+        register u32 original asm("r2") = *reinterpret_cast<u8 *>(save + 4);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r0") = ~0xfU;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | incoming;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u8 *>(save + 4) = result;
+    }
+
+    {
+        register u32 incoming asm("r0") = *reinterpret_cast<u16 const *>(source + 4);
+        asm("" : "+l"(incoming));
+
+        register u32 selected asm("r1") = 0x3ff0U;
+        asm("" : "+l"(selected));
+        selected &= incoming;
+        asm("" : "+l"(selected));
+
+        register u32 original asm("r2") = *reinterpret_cast<u16 *>(save + 4);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r0") = ~0x3ff0U;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | selected;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u16 *>(save + 4) = result;
+    }
+
+    {
+        register u32 incoming asm("r2") = *reinterpret_cast<u32 const *>(source + 4);
+        asm("" : "+l"(incoming));
+
+        register u32 selected asm("r0") = 0xffc000U;
+        asm("" : "+l"(selected));
+        incoming &= selected;
+        asm("" : "+l"(incoming));
+
+        register u32 original asm("r0") = *reinterpret_cast<u32 *>(save + 4);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r1") = ~0xffc000U;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | incoming;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u32 *>(save + 4) = result;
+    }
+
+    {
+        register u8 * output asm("r2") = save + 7;
+        asm("" : "+l"(output));
+        register i32 remaining asm("r3") = 1;
+        register u8 const * input asm("r1") = source + 7;
+        register i32 end asm("r5") = -1;
+        asm("" : "+l"(remaining), "+l"(input), "+l"(end));
+        do
+        {
+            *output = *input;
+            ++output;
+            ++input;
+            --remaining;
+        } while (remaining != end);
+    }
+    strcpy(reinterpret_cast<char *>(save + 0xC), reinterpret_cast<char const *>(source + 0xC));
+    strcpy(reinterpret_cast<char *>(save + 0x1C), reinterpret_cast<char const *>(source + 0x1C));
+    u8 * output = save + 0x2C;
+    asm("" : "+l"(output));
+    i32 remaining = 15;
+    source += 0x2C;
+    register i32 initialEnd asm("r0") = -1;
+    asm("" : "+l"(remaining), "+l"(source), "+l"(initialEnd));
+    register i32 end asm("r8") = initialEnd;
+    asm("" : "+h"(end));
+    do
+    {
+        CopySaveBlock(output, source, 0x3C);
+        output += 0x3C;
+        source += 0x3C;
+        --remaining;
+    } while (remaining != end);
+    return save;
+}
+LINKONCE_END(".text.linkonce.before_animal_assignment.080D657C")
+
+EC SECTION(".text.linkonce.before_animal_assignment.080D66A4") u8* CopySavedCropRecords(u8 * destination, u8 const * input)
+{
+    register u8 * save asm("r4") = destination;
+    register u8 const * source asm("r6") = input;
+    asm("" : "+l"(save), "+l"(source));
+
+    {
+        register u32 incoming asm("r1") = *reinterpret_cast<u8 const *>(source + 0);
+        asm("" : "+l"(incoming));
+
+        incoming <<= 31;
+        asm("" : "+l"(incoming));
+        incoming >>= 31;
+        asm("" : "+l"(incoming));
+
+        register u32 original asm("r2") = *reinterpret_cast<u8 *>(save + 0);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r0") = ~0x1U;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | incoming;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u8 *>(save + 0) = result;
+    }
+
+    {
+        register u32 incoming asm("r0") = *reinterpret_cast<u16 const *>(source + 0);
+        asm("" : "+l"(incoming));
+
+        register u32 selected asm("r1") = 0x7feU;
+        asm("" : "+l"(selected));
+        selected &= incoming;
+        asm("" : "+l"(selected));
+
+        register u32 original asm("r2") = *reinterpret_cast<u16 *>(save + 0);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r0") = ~0x7feU;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | selected;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u16 *>(save + 0) = result;
+    }
+
+    {
+        register u32 incoming asm("r0") = *reinterpret_cast<u8 const *>(source + 1);
+        asm("" : "+l"(incoming));
+
+        register u32 selected asm("r1") = 0x8U;
+        asm("" : "+l"(selected));
+        selected &= incoming;
+        asm("" : "+l"(selected));
+
+        register u32 original asm("r2") = *reinterpret_cast<u8 *>(save + 1);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r0") = ~0x8U;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | selected;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u8 *>(save + 1) = result;
+    }
+
+    {
+        register u32 incoming asm("r2") = *reinterpret_cast<u32 const *>(source + 0);
+        asm("" : "+l"(incoming));
+
+        register u32 selected asm("r0") = 0xff000U;
+        asm("" : "+l"(selected));
+        incoming &= selected;
+        asm("" : "+l"(incoming));
+
+        register u32 original asm("r0") = *reinterpret_cast<u32 *>(save + 0);
+        asm("" : "+l"(original));
+        register u32 preserve asm("r1") = ~0xff000U;
+        asm("" : "+l"(preserve));
+        register u32 result asm("r0") = (preserve & original) | incoming;
+        asm("" : "+l"(result));
+        *reinterpret_cast<u32 *>(save + 0) = result;
+    }
+
+    {
+        register u32 value asm("r2") = source[2];
+        asm("" : "+l"(value));
+        register u32 selected asm("r1") = 0x10;
+        asm("" : "+l"(selected));
+        selected &= value;
+        asm("" : "+l"(selected));
+        register u32 original asm("r3") = save[2];
+        asm("" : "+l"(original));
+        register u32 result asm("r0") = (~0x10U & original) | selected;
+        asm("" : "+l"(result));
+        value >>= 5;
+        asm("" : "+l"(value));
+        value <<= 5;
+        asm("" : "+l"(value));
+        register u32 keep asm("r1") = 0x1f;
+        asm("" : "+l"(keep));
+        result = (result & keep) | value;
+        asm("" : "+l"(result));
+        save[2] = result;
+    }
+
+    {
+        register u32 third asm("r2") = source[3];
+        register u32 fourth asm("r0") = source[4];
+        asm("" : "+l"(third), "+l"(fourth));
+        register u32 lowBits asm("r3") = 3;
+        asm("" : "+l"(lowBits));
+        fourth &= lowBits;
+        asm("" : "+l"(fourth));
+        register u32 selected asm("r1") = third >> 8;
+        asm("" : "+l"(selected), "+l"(third));
+        save[3] = third;
+        selected = (selected | fourth) & lowBits;
+        asm("" : "+l"(selected));
+        register u32 original asm("r2") = save[4];
+        asm("" : "+l"(original));
+        register u32 updated asm("r0") = (~3U & original) | selected;
+        asm("" : "+l"(updated));
+        save[4] = updated;
+    }
+    strcpy(reinterpret_cast<char *>(save + 8), reinterpret_cast<char const *>(source + 8));
+    struct CropSlot { u32 words[12]; };
+    struct CropHistory { u32 words[2]; };
+    register CropSlot * output asm("ip") = reinterpret_cast<CropSlot *>(0x18 + save);
+    asm("" : "+h"(output));
+    i32 remaining = 7;
+    asm("" : "+l"(remaining));
+    register CropSlot const * item asm("r2") = reinterpret_cast<CropSlot const *>(source + 0x18);
+    asm("" : "+l"(item));
+    i32 end = -1;
+    asm("" : "+l"(end));
+    do
+    {
+        register CropSlot * to asm("r1") = output;
+        asm("" : "+l"(to));
+        register CropSlot const * from asm("r0") = item;
+        asm("" : "+l"(from));
+        *to = *from;
+        ++output;
+        asm("" : "+h"(output));
+        ++item;
+        --remaining;
+    } while (remaining != end);
+    register u32 offset asm("r0") = 0x198;
+    asm("" : "+l"(offset));
+    register CropHistory * history asm("r3") = reinterpret_cast<CropHistory *>(save + offset);
+    asm("" : "+l"(history));
+    remaining = 7;
+    asm("" : "+l"(remaining));
+    register CropHistory const * entry asm("r2") = reinterpret_cast<CropHistory const *>(source + offset);
+    asm("" : "+l"(entry));
+    register i32 endLow asm("r5") = -1;
+    asm("" : "+l"(endLow));
+    register i32 historyEnd asm("r9") = endLow;
+    asm("" : "+h"(historyEnd));
+    register i32 step asm("r7");
+    do
+    {
+        register CropHistory * to asm("r1") = history;
+        asm("" : "+l"(to));
+        register CropHistory const * from asm("r0") = entry;
+        asm("" : "+l"(from));
+        // Keep this pair transfer in two Thumb instructions; agbcp spills with these live cursors.
+        asm volatile("ldmia %0!, {r5, r7}\n\tstmia %1!, {r5, r7}"
+                     : "+l"(from), "+l"(to) : : "r5", "r7", "memory");
+        ++history;
+        asm("" : "+l"(history));
+        ++entry;
+        step = -1;
+        asm("" : "+l"(step));
+        remaining += step;
+    } while (remaining != historyEnd);
+    offset = 0x1D8;
+    asm("" : "+l"(offset));
+    register u32 * target asm("r2") = reinterpret_cast<u32 *>(save + offset);
+    asm("" : "+l"(target));
+    register i32 count asm("r3") = 1;
+    register u32 const * tail asm("r1") = reinterpret_cast<u32 const *>(source + offset);
+    asm("" : "+l"(count), "+l"(tail));
+    register i32 tailEnd asm("r5") = step;
+    asm("" : "+l"(tailEnd));
+    do
+    {
+        *target++ = *tail++;
+        --count;
+    } while (count != tailEnd);
+    return save;
+}
+LINKONCE_END(".text.linkonce.before_animal_assignment.080D66A4")
 
 EC SECTION(".text.linkonce.before_animal_assignment.080D67C8") u8* CopyAnimalSaveFields(u8 * animal, u8 const * source)
 {

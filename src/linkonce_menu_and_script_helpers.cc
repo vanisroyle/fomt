@@ -1515,3 +1515,122 @@ EC FindFirstEventHalfwordResult func_080E3DB4(u16 const * first, u16 const * las
 EC FindFirstAlternateEventHalfwordResult func_080E3E28(u16 const * first, u16 const * last, u16 const * value) ALIAS(FindFirstAlternateEventHalfword);
 EC EventSlot * func_080E3E9C(EventSlot * first, EventSlot * last, EventSlot const * value) ALIAS(FindMatchingNpcEventSlot);
 EC TileResource * func_080E52A0(TileResource * resources) ALIAS(InitializeTileResourcePack12);
+
+EC void * CopySubstitutionText(void *, void const *, u32) asm("memcpy");
+EC void FormatMessageInteger(i32, char *, u32);
+EC char const gHorseRaceOpponentNames[][13];
+
+struct RaceSubstitutionSource
+{
+    u32 unused;
+    u32 opponents[4];
+    i32 number;
+    char const * description;
+};
+
+struct RaceSubstitution
+{
+    u8 available;
+    char padding[3];
+    char text[32];
+};
+
+EC SECTION(".text.linkonce.after_script_search.080E14B8") RaceSubstitution* BuildHorseRaceMessageSubstitution(RaceSubstitution * output, RaceSubstitutionSource const * race, u32 code)
+{
+    union Buffers
+    {
+        struct { char number[8]; char truncated[32]; } formatted;
+        char description[32];
+    } buffer;
+    register u32 opponent asm("r1");
+    switch (code)
+    {
+    case 250:
+    {
+        register char * truncated asm("r5");
+        FormatMessageInteger(race->number, buffer.formatted.number, 0);
+        truncated = buffer.formatted.truncated;
+        asm("" : "+l"(truncated));
+
+        register u32 length asm("r4") = strlen(buffer.formatted.number);
+        asm("" : "+l"(length));
+        if (length > 31)
+            length = 31;
+        CopySubstitutionText(truncated, buffer.formatted.number, length);
+        register char * terminator asm("r1") = truncated + length;
+        asm("" : "+l"(terminator));
+        *terminator = 0;
+
+        output->available = 1;
+        strcpy(output->text, truncated);
+        break;
+    }
+    case 252:
+        opponent = race->opponents[0];
+        goto opponentName;
+    case 253:
+        opponent = race->opponents[1];
+        goto opponentName;
+    case 254:
+        opponent = race->opponents[2];
+        goto opponentName;
+    case 255:
+        opponent = race->opponents[3];
+    opponentName:
+        asm("" : "+l"(opponent));
+        if (opponent != 128)
+        {
+            register char * truncated asm("r6") = buffer.formatted.truncated;
+            asm("" : "+l"(truncated));
+            register u32 stride asm("r0") = sizeof(gHorseRaceOpponentNames[0]);
+            asm("" : "+l"(stride));
+            register u32 nameOffset asm("r5") = opponent;
+            asm("" : "+l"(nameOffset));
+            nameOffset *= stride;
+            asm("" : "+l"(nameOffset));
+            register char const * names asm("r0") = &gHorseRaceOpponentNames[0][0];
+            asm("" : "+l"(names));
+            register char const * name asm("r5") = reinterpret_cast<char const *>(nameOffset + reinterpret_cast<u32>(names));
+            asm("" : "+l"(name));
+
+            u32 length = strlen(name);
+            if (length > 31)
+                length = 31;
+            CopySubstitutionText(truncated, name, length);
+            truncated[length] = 0;
+
+            output->available = 1;
+            strcpy(output->text, truncated);
+            break;
+        }
+        goto raceDescription;
+    default:
+    {
+        register char * truncated asm("r1") = buffer.formatted.truncated;
+        asm("" : "+l"(truncated));
+        register u32 unavailable asm("r0") = 0;
+        asm("" : "+l"(unavailable));
+        truncated[0] = unavailable;
+        output->available = unavailable;
+        strcpy(output->text, truncated);
+        break;
+    }
+    case 251:
+    raceDescription:
+    {
+        char const * description = race->description;
+
+        u32 length = strlen(description);
+        if (length > 31)
+            length = 31;
+        CopySubstitutionText(buffer.description, description, length);
+        buffer.description[length] = 0;
+
+        output->available = 1;
+        strcpy(output->text, buffer.description);
+        break;
+    }
+    }
+    return output;
+}
+asm(".pushsection .text.linkonce.after_script_search.080E14B8,\"ax\",%progbits\n.balign 4,0\n.popsection");
