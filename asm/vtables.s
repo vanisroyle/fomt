@@ -35,7 +35,8 @@ vtable_unk_080E5A5C:
 
 	.global vtable_unk_080E5A68
 vtable_unk_080E5A68:
-	.incbin "baserom.gba", 0xE5A68, 0x10
+	.incbin "baserom.gba", 0xE5A68, 0xC
+	.4byte NewGameMenuScene_Run
 
 	.global vtable_unk_080E5A78
 vtable_unk_080E5A78:
@@ -51,7 +52,8 @@ vtable_unk_080E5A98:
 
 	.global vtable_unk_080E5AA4
 vtable_unk_080E5AA4:
-	.incbin "baserom.gba", 0xE5AA4, 0x10
+	.incbin "baserom.gba", 0xE5AA4, 0xC
+	.4byte NewGameChoiceDialogScene_Run
 
 	.global vtable_unk_080E5AB4
 vtable_unk_080E5AB4:
@@ -59,7 +61,8 @@ vtable_unk_080E5AB4:
 
 	.global vtable_unk_080E5AC0
 vtable_unk_080E5AC0:
-	.incbin "baserom.gba", 0xE5AC0, 0x10
+	.incbin "baserom.gba", 0xE5AC0, 0xC
+	.4byte NameEntryScene_Run
 
 	.global vtable_unk_080E5AD0
 vtable_unk_080E5AD0:
