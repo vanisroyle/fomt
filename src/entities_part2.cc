@@ -3975,6 +3975,7 @@ EC void DrawFarmerEffectGraphics(FarmerEffectGraphics * graphics, ItemDisplayRen
     i32 y_q16 = farmer->y_q16;
     i32 y = y_q16 >> 16;
     ItemDisplayFrame frame;
+    ItemDisplayFrame * drawn = &frame;
     ItemDisplayResources resources;
     u32 actor_clip[2];
     u32 icon_clip[2];
@@ -4021,7 +4022,7 @@ EC void DrawFarmerEffectGraphics(FarmerEffectGraphics * graphics, ItemDisplayRen
         if ((-handle | handle) < 0)
         {
             register FarmerEffectQueueCall enqueue asm("r4") = QueueFarmerEffectFrame;
-            queued = enqueue(sprite_resources->sprite_queue, screen_x, screen_y, priorities, sort_y, frame, sprite->sprite_resources,
+            queued = enqueue(sprite_resources->sprite_queue, screen_x, screen_y, priorities, sort_y, *drawn, sprite->sprite_resources,
                 sprite->base_tile, sprite->palettes);
         }
         else
@@ -4030,12 +4031,12 @@ EC void DrawFarmerEffectGraphics(FarmerEffectGraphics * graphics, ItemDisplayRen
         if (queued && sprite->frame_upload_pending)
         {
             G1MapSpriteResource * resource = reinterpret_cast<G1MapSpriteResource *>(sprite);
-            QueueItemDisplayTileUpload(resource, sprite_resources->tile_uploads, reinterpret_cast<G1MapResourceData const *>(&frame.tileBytes));
+            QueueItemDisplayTileUpload(resource, sprite_resources->tile_uploads, reinterpret_cast<G1MapResourceData const *>(&drawn->tileBytes));
             if (sprite->force_palette_upload)
-                LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&frame.paletteBytes), 1);
+                LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&drawn->paletteBytes), 1);
             else if (!sprite->palette_uploaded)
             {
-                LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&frame.paletteBytes), 1);
+                LoadMapSpriteResourcePalettes(resource, reinterpret_cast<G1MapResourceData const *>(&drawn->paletteBytes), 1);
                 sprite->palette_uploaded = 1;
             }
             sprite->frame_upload_pending = 0;
@@ -4044,7 +4045,7 @@ EC void DrawFarmerEffectGraphics(FarmerEffectGraphics * graphics, ItemDisplayRen
 
     for (u32 i = 0; i < 6; i++)
         DrawFarmerStepEffect(reinterpret_cast<FarmerEffectSlot *>(&graphics->step_effects[i]), &resources, render->scroll_x,
-            render->scroll_y, &frame);
+            render->scroll_y, drawn);
 
     DrawSideActorOverlayLayers(graphics, render);
 
