@@ -9013,7 +9013,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             }
             case 0x4B:
             {
-                Location location = self->GetLocation();
+                Location location = static_cast<AEntity *>(self)->GetLocation();
                 FarmerTargetBounds box;
                 ReadFarmerInteractionBox(&box, self, self->facing);
                 FarmerTargetBounds bounds = box;
@@ -9313,10 +9313,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             }
             else
                 tile = 0;
+            FarmerHeldItemAnimationBuffer reset_buffer;
             if (!tile || !(*tile & 2))
             {
-                FarmerHeldItemAnimationBuffer reset_buffer;
- FarmerHeldItemAnimation & reset = reset_buffer.Get();
+                FarmerHeldItemAnimation & reset = reset_buffer.Get();
                 reset.Init();
                 self->held_anim = reset;
                 self->state = 0x20;
@@ -9329,8 +9329,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             G1MapRegionRewardRaw reward = GetMapLocationReward(&location, FARMER_UPDATE_GAME(game)->get_time(game) + 0xA);
             *reinterpret_cast<u32 *>(&self->fishing_bite_wait) = reward.amount;
             self->fishing_region = reward.region;
-            FarmerHeldItemAnimationBuffer reset_buffer;
- FarmerHeldItemAnimation & reset = reset_buffer.Get();
+            FarmerHeldItemAnimation & reset = reset_buffer.Get();
             reset.Init();
             self->held_anim = reset;
             if (self->fishing_region == 0)
