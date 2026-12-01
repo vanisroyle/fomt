@@ -8,7 +8,11 @@ struct MenuResourceKey
     u32 resource;
 };
 
-struct TileResource;
+struct TileResource
+{
+    u32 owner;
+    u32 handle;
+};
 
 struct MenuResourceNode
 {
@@ -40,6 +44,8 @@ EC void RotateFarmReportIndexRight(MenuResourceNode *, MenuResourceNode **);
 EC void DestroyTileResourcePack9(void *, u32);
 EC void DestroyTileResourcePack11(TileResource *, u32);
 EC void DestroyTileResourcePack12(void *, u32);
+EC void ResourceHandle_Release(TileResource *, u32);
+EC void ResourceHandles_Destroy(TileResource *, u32);
 EC void TaskNode_Destroy(void *, u32);
 EC void DestroyMessageWindow(void *, u32);
 EC void HardwareContext_Destroy(void *, u32);
@@ -2007,6 +2013,609 @@ EC SECTION(".text.linkonce.after_farm_report.080E4564") void DestroyResourcePack
 }
 
 asm(".pushsection .text.linkonce.after_farm_report.080E4564,\"ax\",%progbits\n.ltorg\n.popsection");
+
+EC SECTION(".text.linkonce.after_farm_report.080E4940") void DestroyChickenFestivalHardwareScene(u8 * scene, u32 flags)
+{
+    register u8 * context asm("r5") = scene;
+    u32 releaseFlags = flags;
+    asm("" : "+l"(context), "+l"(releaseFlags));
+    register u32 offset asm("r1");
+
+    asm("ldr %0, =0xaec" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 40;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0xaec" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    asm("ldr %0, =0xac8" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0xaa4" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    offset = 0xa8;
+    asm("" : "+l"(offset));
+    offset <<= 4;
+    asm("" : "+l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0xa7c" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0xa34" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 8;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0xa34" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    offset = 0xa3;
+    asm("" : "+l"(offset));
+    offset <<= 4;
+    asm("" : "+l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x9e8" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 8;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x9e8" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    asm("ldr %0, =0x9e4" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    offset = 0x9c;
+    asm("" : "+l"(offset));
+    offset <<= 4;
+    asm("" : "+l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x9bc" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x998" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x994" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    offset = 0x97;
+    asm("" : "+l"(offset));
+    offset <<= 4;
+    asm("" : "+l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x96c" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x924" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 8;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x924" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    asm("ldr %0, =0x91c" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 8;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x91c" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    asm("ldr %0, =0x8f8" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x8f4" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    offset = 0x8d;
+    asm("" : "+l"(offset));
+    offset <<= 4;
+    asm("" : "+l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x8cc" : "=l"(offset));
+    {
+        register void ** slot asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(slot));
+        __builtin_delete(*slot);
+    }
+
+    asm("ldr %0, =0x884" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 8;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x884" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    asm("ldr %0, =0x87c" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 8;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x87c" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    offset = 0xf9;
+    asm("" : "+l"(offset));
+    offset <<= 3;
+    asm("" : "+l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 20;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0") = 0xf9;
+                asm("" : "+l"(startOffset));
+                startOffset <<= 3;
+                asm("" : "+l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    asm("ldr %0, =0x7b4" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 20;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x7b4" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    asm("ldr %0, =0x7ac" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 8;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x7ac" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    asm("ldr %0, =0x7a4" : "=l"(offset));
+    {
+        register void ** start asm("r0") = reinterpret_cast<void **>(context + offset);
+        asm("" : "+l"(start), "+l"(offset));
+        if (start)
+        {
+            offset += 8;
+            asm("" : "+l"(offset));
+            register void ** cursor asm("r4") = reinterpret_cast<void **>(context + offset);
+            asm("" : "+l"(cursor));
+            if (start != cursor)
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x7a4" : "=l"(startOffset));
+                register void ** first asm("r6") = reinterpret_cast<void **>(context + startOffset);
+                asm("" : "+l"(first));
+                do
+                {
+                    __builtin_delete(*--cursor);
+                } while (first != cursor);
+            }
+        }
+    }
+
+    offset = 0xf4;
+    asm("" : "+l"(offset));
+    offset <<= 3;
+    asm("" : "+l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child + 8))[3](child, 3);
+    }
+
+    asm("ldr %0, =0x79c" : "=l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    }
+
+    offset = 0xf3;
+    asm("" : "+l"(offset));
+    offset <<= 3;
+    asm("" : "+l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    }
+
+    asm("ldr %0, =0x794" : "=l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    }
+
+    offset = 0xf2;
+    asm("" : "+l"(offset));
+    offset <<= 3;
+    asm("" : "+l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    }
+
+    asm("ldr %0, =0x78c" : "=l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    }
+
+    offset = 0xf1;
+    asm("" : "+l"(offset));
+    offset <<= 3;
+    asm("" : "+l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    }
+
+    asm("ldr %0, =0x784" : "=l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    }
+
+    offset = 0xf0;
+    asm("" : "+l"(offset));
+    offset <<= 3;
+    asm("" : "+l"(offset));
+    {
+        register u8 ** slot asm("r0") = reinterpret_cast<u8 **>(context + offset);
+        asm("" : "+l"(slot));
+        register u8 * child asm("r1") = *slot;
+        asm("" : "+l"(child));
+        if (child)
+            (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+    }
+
+    register u32 childOffset asm("r0");
+    asm("ldr %0, =0x77C" : "=l"(childOffset));
+    register TileResource * last asm("r4") = reinterpret_cast<TileResource *>(context + childOffset);
+    asm("" : "+l"(last));
+    register u8 * child asm("r1") = *reinterpret_cast<u8 **>(last);
+    asm("" : "+l"(child));
+    if (child)
+        (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+
+    {
+        asm("ldr %0, =0x73c" : "=l"(offset));
+        register TileResource * first asm("r0") = reinterpret_cast<TileResource *>(context + offset);
+        asm("" : "+l"(first));
+        if (first)
+        {
+            if (first != last)
+            {
+                register TileResource * stop asm("r6") = first;
+                asm("" : "+l"(stop));
+                do
+                {
+                    --last;
+                    ResourceHandle_Release(last, last->handle);
+                    ResourceHandles_Destroy(last, 2);
+                } while (stop != last);
+            }
+        }
+    }
+
+    {
+        asm("ldr %0, =0x72c" : "=l"(offset));
+        register TileResource * first asm("r0") = reinterpret_cast<TileResource *>(context + offset);
+        asm("" : "+l"(first));
+        if (first)
+        {
+            offset += 0x10;
+            asm("" : "+l"(offset));
+            last = reinterpret_cast<TileResource *>(context + offset);
+            asm("" : "+l"(last));
+
+            asm volatile("cmp %0, %1\n\tb 1f\n\t.ltorg\n1:\n\tbeq 2f" : : "l"(first), "l"(last) : "cc", "memory");
+            {
+                register u32 startOffset asm("r0");
+                asm("ldr %0, =0x72C" : "=l"(startOffset));
+                register TileResource * stop asm("r6") = reinterpret_cast<TileResource *>(context + startOffset);
+                asm("" : "+l"(stop));
+
+                do
+                {
+                    --last;
+                    ResourceHandle_Release(last, last->handle);
+                    ResourceHandles_Destroy(last, 2);
+                } while (stop != last);
+            }
+            asm volatile("2:" : : : "memory");
+        }
+    }
+
+    {
+        register u32 singleOffset asm("r1");
+        asm("ldr %0, =0x724" : "=l"(singleOffset));
+        last = reinterpret_cast<TileResource *>(context + singleOffset);
+        asm("" : "+l"(last));
+
+        ResourceHandle_Release(last, last->handle);
+        ResourceHandles_Destroy(last, 2);
+    }
+
+    {
+        register u32 singleOffset asm("r0");
+        asm("ldr %0, =0x71c" : "=l"(singleOffset));
+        last = reinterpret_cast<TileResource *>(context + singleOffset);
+        asm("" : "+l"(last));
+
+        ResourceHandle_Release(last, last->handle);
+        ResourceHandles_Destroy(last, 2);
+    }
+
+    register u32 windowOffset asm("r1") = 0xe3;
+    asm("" : "+l"(windowOffset));
+    windowOffset *= 8;
+    asm("" : "+l"(windowOffset));
+
+    register void ** windowSlot asm("r0") = reinterpret_cast<void **>(context + windowOffset);
+    asm("" : "+l"(windowSlot));
+    void * window = *windowSlot;
+    register void * messageWindow asm("r0") = window;
+    register u8 * savedContext asm("r5") = context;
+    register u32 savedFlags asm("r7") = releaseFlags;
+    asm volatile("cmp %0, #0\n\tbeq 1f\n\tmov r1, #3\n\tbl DestroyMessageWindow\n1:\n\tadd r0, %1, #0\n\tadd r1, %2, #0\n\tbl HardwareContext_Destroy"
+        : "+l"(messageWindow) : "l"(savedContext), "l"(savedFlags) : "r1", "r2", "r3", "lr", "cc", "memory");
+}
+
+asm(".pushsection .text.linkonce.after_farm_report.080E4940,\"ax\",%progbits\n.ltorg\n.popsection");
 
 EC SECTION(".text.linkonce.after_farm_report.080E4D50") void DestroyResourcePack9Scene(u8 * scene, u32 flags)
 {

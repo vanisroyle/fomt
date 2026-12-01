@@ -1807,7 +1807,8 @@ vtable_unk_080E850C:
 	.global __vt_20ChickenFestivalScene
 __vt_20ChickenFestivalScene:
 vtable_unk_080E851C:
-	.incbin "baserom.gba", 0xE851C, 0xC
+	.incbin "baserom.gba", 0xE851C, 0x8
+	.4byte DestroyChickenFestivalHardwareScene
 
 	.global vtable_unk_080E8528
 vtable_unk_080E8528:
