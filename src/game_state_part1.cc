@@ -14007,13 +14007,12 @@ struct GameStateMapClockView
 
 struct GameStateTransitionIconSpec
 {
-    u32 kind : 2;
-    u32 : 30;
-    u32 mapId : 10;
-    u32 : 22;
-    u32 : 32;
-    u32 resource : 16;
-    u32 : 16;
+    u8 kind : 2;
+    STRUCT_PAD(1, 2);
+    u16 mapId : 10;
+    STRUCT_PAD(4, 8);
+    u16 resource;
+    STRUCT_PAD(0xA, 0xC);
 };
 
 extern u8 const vtable_unk_080E6038[];
