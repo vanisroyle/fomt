@@ -1897,7 +1897,342 @@ EC void SECTION(".text.game_state_08016834") GameScript_ClearFarmAnimalActor(Gam
 }
 
 // 0x080168D4
-EC void GameScript_RelocateSelectedAnimalActor(GameStateScript & script, u32 kind);
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+EC void SECTION(".text.game_state_080168D4") GameScript_RelocateSelectedAnimalActor(GameStateScript & script, u32 selection)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    GameStateActorEntity * actor;
+
+    switch (selection)
+    {
+    case 0:
+        if (runtime.scene->GetActor(0x2C) != nullptr)
+            return;
+        runtime.scene->CreateActor(0x2C);
+        actor = runtime.scene->GetActor(0x2C);
+        if (actor != nullptr && !actor->vfunc_28())
+            actor->vfunc_20();
+        if (actor == nullptr)
+            return;
+        actor->SetLocation(2, 0x2F0, 0x84);
+        break;
+    case 1:
+    case 2:
+    {
+        Barn * barn = reinterpret_cast<Barn *>(runtime.saveData + 0x5F0);
+        i32 index = barn->method_0800D058();
+        if (index == -1)
+            return;
+        barn->method_0800D858();
+        u32 actorKind = index + 0x36;
+        runtime.scene->CreateActor(actorKind);
+        actor = runtime.scene->GetActor(actorKind);
+        if (actor != nullptr && !actor->vfunc_28())
+            actor->vfunc_20();
+        if (actor == nullptr)
+            return;
+        Vec2 position = barn->method_0800D074(index);
+        actor->SetLocation(0x25, position.x, position.y);
+        break;
+    }
+    case 3:
+    {
+        Coop * coop = reinterpret_cast<Coop *>(runtime.saveData + 0x410);
+        i32 index = coop->GetUnkEnt();
+        if (index == -1)
+            return;
+        coop->method_0800CBC0();
+        u32 actorKind = index + 0x2E;
+        runtime.scene->CreateActor(actorKind);
+        actor = runtime.scene->GetActor(actorKind);
+        if (actor != nullptr && !actor->vfunc_28())
+            actor->vfunc_20();
+        if (actor == nullptr)
+            return;
+        Vec2 position = coop->method_0800C6F0(index);
+        actor->SetLocation(0x11, position.x, position.y);
+        break;
+    }
+    case 4:
+        if (runtime.scene->GetActor(0x2B) != nullptr)
+            return;
+        runtime.scene->CreateActor(0x2B);
+        actor = runtime.scene->GetActor(0x2B);
+        if (actor != nullptr && !actor->vfunc_28())
+            actor->vfunc_20();
+        if (actor == nullptr)
+            return;
+        actor->SetLocation(2, 0x17E, 0x52);
+        break;
+    }
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_080168D4") GameScript_RelocateSelectedAnimalActor(GameStateScript & script, u32 selection)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, r8\n\
+        push {r7}\n\
+        sub sp, #8\n\
+        ldr r6, [r0, #4]\n\
+        cmp r1, #4\n\
+        bls .L080168E4\n\
+        b .L08016AF0\n\
+        .L080168E4:\n\
+        lsls r0, r1, #2\n\
+        ldr r1, .L080168F0 @ =.L080168F4\n\
+        adds r0, r0, r1\n\
+        ldr r0, [r0]\n\
+        mov pc, r0\n\
+        .align 2, 0\n\
+        .L080168F0: .4byte .L080168F4\n\
+        .L080168F4: @ jump table\n\
+        .4byte .L08016908 @ case 0\n\
+        .4byte .L0801696C @ case 1\n\
+        .4byte .L0801696C @ case 2\n\
+        .4byte .L08016A02 @ case 3\n\
+        .4byte .L08016A92 @ case 4\n\
+        .L08016908:\n\
+        adds r4, r6, #0\n\
+        adds r4, #0xa8\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        movs r1, #0x2c\n\
+        bl _call_via_r2\n\
+        cmp r0, #0\n\
+        beq .L0801691E\n\
+        b .L08016AF0\n\
+        .L0801691E:\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x38]\n\
+        movs r1, #0x2c\n\
+        bl _call_via_r2\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        movs r1, #0x2c\n\
+        bl _call_via_r2\n\
+        adds r4, r0, #0\n\
+        cmp r4, #0\n\
+        beq .L08016956\n\
+        ldr r0, [r4, #0x14]\n\
+        ldr r1, [r0, #0x28]\n\
+        adds r0, r4, #0\n\
+        bl _call_via_r1\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08016956\n\
+        ldr r0, [r4, #0x14]\n\
+        ldr r1, [r0, #0x20]\n\
+        adds r0, r4, #0\n\
+        bl _call_via_r1\n\
+        .L08016956:\n\
+        cmp r4, #0\n\
+        bne .L0801695C\n\
+        b .L08016AF0\n\
+        .L0801695C:\n\
+        adds r0, r4, #0\n\
+        movs r1, #2\n\
+        movs r2, #0xbc\n\
+        lsls r2, r2, #2\n\
+        movs r3, #0x84\n\
+        bl SetLocation__7AEntityUiii\n\
+        b .L08016AF0\n\
+        .L0801696C:\n\
+        adds r4, r6, #0\n\
+        adds r4, #0x8c\n\
+        ldr r0, [r4]\n\
+        movs r1, #0xbe\n\
+        lsls r1, r1, #3\n\
+        adds r0, r0, r1\n\
+        bl method_0800D058__C4Barn\n\
+        adds r7, r0, #0\n\
+        movs r0, #1\n\
+        rsbs r0, r0, #0\n\
+        mov r8, r4\n\
+        cmp r7, r0\n\
+        bne .L0801698A\n\
+        b .L08016AF0\n\
+        .L0801698A:\n\
+        ldr r0, [r4]\n\
+        movs r1, #0xbe\n\
+        lsls r1, r1, #3\n\
+        adds r0, r0, r1\n\
+        bl method_0800D858__4Barn\n\
+        adds r5, r7, #0\n\
+        adds r5, #0x36\n\
+        adds r4, #0x1c\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x38]\n\
+        adds r1, r5, #0\n\
+        bl _call_via_r2\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        adds r1, r5, #0\n\
+        bl _call_via_r2\n\
+        adds r5, r0, #0\n\
+        cmp r5, #0\n\
+        beq .L080169D4\n\
+        ldr r0, [r5, #0x14]\n\
+        ldr r1, [r0, #0x28]\n\
+        adds r0, r5, #0\n\
+        bl _call_via_r1\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080169D4\n\
+        ldr r0, [r5, #0x14]\n\
+        ldr r1, [r0, #0x20]\n\
+        adds r0, r5, #0\n\
+        bl _call_via_r1\n\
+        .L080169D4:\n\
+        mov r0, r8\n\
+        ldr r1, [r0]\n\
+        movs r0, #0xbe\n\
+        lsls r0, r0, #3\n\
+        adds r1, r1, r0\n\
+        mov r4, sp\n\
+        mov r0, sp\n\
+        adds r2, r7, #0\n\
+        bl method_0800D074__C4BarnUi\n\
+        cmp r5, #0\n\
+        bne .L080169EE\n\
+        b .L08016AF0\n\
+        .L080169EE:\n\
+        mov r0, sp\n\
+        movs r1, #0\n\
+        ldrsh r2, [r0, r1]\n\
+        movs r0, #2\n\
+        ldrsh r3, [r4, r0]\n\
+        adds r0, r5, #0\n\
+        movs r1, #0x25\n\
+        bl SetLocation__7AEntityUiii\n\
+        b .L08016AF0\n\
+        .L08016A02:\n\
+        adds r4, r6, #0\n\
+        adds r4, #0x8c\n\
+        ldr r0, [r4]\n\
+        movs r1, #0x82\n\
+        lsls r1, r1, #3\n\
+        adds r0, r0, r1\n\
+        bl GetUnkEnt__C4Coop\n\
+        adds r7, r0, #0\n\
+        movs r0, #1\n\
+        rsbs r0, r0, #0\n\
+        mov r8, r4\n\
+        cmp r7, r0\n\
+        beq .L08016AF0\n\
+        ldr r0, [r4]\n\
+        movs r1, #0x82\n\
+        lsls r1, r1, #3\n\
+        adds r0, r0, r1\n\
+        bl method_0800CBC0__4Coop\n\
+        adds r5, r7, #0\n\
+        adds r5, #0x2e\n\
+        adds r4, #0x1c\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x38]\n\
+        adds r1, r5, #0\n\
+        bl _call_via_r2\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        adds r1, r5, #0\n\
+        bl _call_via_r2\n\
+        adds r4, r0, #0\n\
+        cmp r4, #0\n\
+        beq .L08016A68\n\
+        ldr r0, [r4, #0x14]\n\
+        ldr r1, [r0, #0x28]\n\
+        adds r0, r4, #0\n\
+        bl _call_via_r1\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08016A68\n\
+        ldr r0, [r4, #0x14]\n\
+        ldr r1, [r0, #0x20]\n\
+        adds r0, r4, #0\n\
+        bl _call_via_r1\n\
+        .L08016A68:\n\
+        mov r0, r8\n\
+        ldr r1, [r0]\n\
+        movs r0, #0x82\n\
+        lsls r0, r0, #3\n\
+        adds r1, r1, r0\n\
+        add r5, sp, #4\n\
+        adds r0, r5, #0\n\
+        adds r2, r7, #0\n\
+        bl method_0800C6F0__C4CoopUi\n\
+        cmp r4, #0\n\
+        beq .L08016AF0\n\
+        movs r1, #0\n\
+        ldrsh r2, [r5, r1]\n\
+        movs r0, #2\n\
+        ldrsh r3, [r5, r0]\n\
+        adds r0, r4, #0\n\
+        movs r1, #0x11\n\
+        bl SetLocation__7AEntityUiii\n\
+        b .L08016AF0\n\
+        .L08016A92:\n\
+        adds r4, r6, #0\n\
+        adds r4, #0xa8\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        movs r1, #0x2b\n\
+        bl _call_via_r2\n\
+        cmp r0, #0\n\
+        bne .L08016AF0\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x38]\n\
+        movs r1, #0x2b\n\
+        bl _call_via_r2\n\
+        ldr r0, [r4]\n\
+        ldr r1, [r0]\n\
+        ldr r2, [r1, #0x40]\n\
+        movs r1, #0x2b\n\
+        bl _call_via_r2\n\
+        adds r4, r0, #0\n\
+        cmp r4, #0\n\
+        beq .L08016ADE\n\
+        ldr r0, [r4, #0x14]\n\
+        ldr r1, [r0, #0x28]\n\
+        adds r0, r4, #0\n\
+        bl _call_via_r1\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L08016ADE\n\
+        ldr r0, [r4, #0x14]\n\
+        ldr r1, [r0, #0x20]\n\
+        adds r0, r4, #0\n\
+        bl _call_via_r1\n\
+        .L08016ADE:\n\
+        cmp r4, #0\n\
+        beq .L08016AF0\n\
+        adds r0, r4, #0\n\
+        movs r1, #2\n\
+        movs r2, #0xbf\n\
+        lsls r2, r2, #1\n\
+        movs r3, #0x52\n\
+        bl SetLocation__7AEntityUiii\n\
+        .L08016AF0:\n\
+        add sp, #8\n\
+        pop {r3}\n\
+        mov r8, r3\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0");
+}
+
+#endif
 
 struct ClockDisplay;
 struct SavedCalendarDate;
@@ -2171,6 +2506,195 @@ EC void SECTION(".text.game_state_080124C4") GameScript_ResetAudio()
 {
     Audio_StopAllPlayers();
 }
+
+// 0x080124D0
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+struct GameStateDialogueTilePool
+{
+    void * state;
+};
+
+struct GameStateDialogueResourcePool
+{
+    void * state;
+};
+
+EC void TilePool_Initialize(GameStateDialogueTilePool * pool);
+EC void TilePool_Destroy(GameStateDialogueTilePool * pool, u32 mode);
+EC void ResourcePool_Initialize(GameStateDialogueResourcePool * pool);
+EC void ResourcePool_Destroy(GameStateDialogueResourcePool * pool, u32 mode);
+EC void * CreateMessageWindow(void * storage, u32 a, u32 b, u32 c, u32 flag,
+                              GameStateDialogueTilePool * tiles, GameStateDialogueResourcePool * resources);
+EC i32 GetMessageWindowPhase(void * window);
+EC void OpenMessageWindow(void * window);
+
+EC void SECTION(".text.game_state_080124D0") GameScript_EnsureDialogueWindowOpen(GameStateScript & script)
+{
+    GameStateRuntime & runtime = *script.runtime;
+    runtime.textPanel = nullptr;
+    runtime.secondaryTextPanel = nullptr;
+
+    GameStateDialogueOwner & dialogue = runtime.dialogue;
+    if (dialogue.Get() == nullptr)
+    {
+        void * storage = __builtin_new(4);
+        GameStateDialogueTilePool tilePool;
+        GameStateDialogueResourcePool resourcePool;
+        u32 flag = runtime.fadeState ? 0 : 1;
+        TilePool_Initialize(&tilePool);
+        ResourcePool_Initialize(&resourcePool);
+        dialogue = CreateMessageWindow(storage, 0, 0x1F, 0, flag, &tilePool, &resourcePool);
+        ResourcePool_Destroy(&resourcePool, 2);
+        TilePool_Destroy(&tilePool, 2);
+    }
+
+    if (GetMessageWindowPhase(dialogue.Get()) != 3)
+    {
+        OpenMessageWindow(dialogue.Get());
+        runtime.pendingCommand = 0xE;
+    }
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_080124D0") GameScript_EnsureDialogueWindowOpen(GameStateScript & script)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        sub sp, #0x14\n\
+        ldr r7, [r0, #4]\n\
+        adds r4, r7, #0\n\
+        adds r4, #0xb4\n\
+        movs r5, #0\n\
+        ldr r1, [r4]\n\
+        cmp r5, r1\n\
+        beq .L080124F2\n\
+        cmp r1, #0\n\
+        beq .L080124F2\n\
+        ldr r0, [r1, #4]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L080124F2:\n\
+        str r5, [r4]\n\
+        adds r4, r7, #0\n\
+        adds r4, #0xb8\n\
+        movs r5, #0\n\
+        ldr r1, [r4]\n\
+        cmp r5, r1\n\
+        beq .L08012510\n\
+        cmp r1, #0\n\
+        beq .L08012510\n\
+        ldr r0, [r1, #4]\n\
+        ldr r2, [r0, #8]\n\
+        adds r0, r1, #0\n\
+        movs r1, #3\n\
+        bl _call_via_r2\n\
+        .L08012510:\n\
+        str r5, [r4]\n\
+        adds r0, r7, #0\n\
+        adds r0, #0xac\n\
+        ldr r5, [r0]\n\
+        adds r6, r0, #0\n\
+        cmp r5, #0\n\
+        bne .L080125CA\n\
+        adds r0, #0x3c\n\
+        ldrb r0, [r0]\n\
+        cmp r0, #0\n\
+        bne .L0801257A\n\
+        movs r0, #4\n\
+        bl __builtin_new\n\
+        adds r4, r0, #0\n\
+        add r0, sp, #0xc\n\
+        bl TilePool_Initialize\n\
+        add r0, sp, #0x10\n\
+        bl ResourcePool_Initialize\n\
+        add r1, sp, #0x10\n\
+        movs r0, #1\n\
+        str r0, [sp]\n\
+        add r0, sp, #0xc\n\
+        str r0, [sp, #4]\n\
+        str r1, [sp, #8]\n\
+        adds r0, r4, #0\n\
+        movs r1, #0\n\
+        movs r2, #0x1f\n\
+        movs r3, #0\n\
+        bl CreateMessageWindow\n\
+        adds r5, r6, #0\n\
+        adds r4, r0, #0\n\
+        ldr r0, [r6]\n\
+        cmp r4, r0\n\
+        beq .L08012566\n\
+        cmp r0, #0\n\
+        beq .L08012566\n\
+        movs r1, #3\n\
+        bl DestroyMessageWindow\n\
+        .L08012566:\n\
+        str r4, [r5]\n\
+        add r0, sp, #0x10\n\
+        movs r1, #2\n\
+        bl ResourcePool_Destroy\n\
+        add r0, sp, #0xc\n\
+        movs r1, #2\n\
+        bl TilePool_Destroy\n\
+        b .L080125CA\n\
+        .L0801257A:\n\
+        movs r0, #4\n\
+        bl __builtin_new\n\
+        adds r4, r0, #0\n\
+        add r0, sp, #0xc\n\
+        bl TilePool_Initialize\n\
+        add r0, sp, #0x10\n\
+        bl ResourcePool_Initialize\n\
+        add r0, sp, #0x10\n\
+        str r5, [sp]\n\
+        add r1, sp, #0xc\n\
+        str r1, [sp, #4]\n\
+        str r0, [sp, #8]\n\
+        adds r0, r4, #0\n\
+        movs r1, #0\n\
+        movs r2, #0x1f\n\
+        movs r3, #0\n\
+        bl CreateMessageWindow\n\
+        adds r5, r6, #0\n\
+        adds r4, r0, #0\n\
+        ldr r0, [r6]\n\
+        cmp r4, r0\n\
+        beq .L080125B8\n\
+        cmp r0, #0\n\
+        beq .L080125B8\n\
+        movs r1, #3\n\
+        bl DestroyMessageWindow\n\
+        .L080125B8:\n\
+        str r4, [r5]\n\
+        add r0, sp, #0x10\n\
+        movs r1, #2\n\
+        bl ResourcePool_Destroy\n\
+        add r0, sp, #0xc\n\
+        movs r1, #2\n\
+        bl TilePool_Destroy\n\
+        .L080125CA:\n\
+        ldr r0, [r6]\n\
+        bl GetMessageWindowPhase\n\
+        cmp r0, #3\n\
+        beq .L080125E2\n\
+        ldr r0, [r6]\n\
+        bl OpenMessageWindow\n\
+        adds r1, r7, #0\n\
+        adds r1, #0x9c\n\
+        movs r0, #0xe\n\
+        str r0, [r1]\n\
+        .L080125E2:\n\
+        add sp, #0x14\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0");
+}
+
+#endif
 
 // 0x0801274C
 EC void SECTION(".text.game_state_0801274C") GameScript_ClearDialogueSpeakerName(GameStateScript & script)
@@ -3242,6 +3766,368 @@ EC void SECTION(".text.game_state_08017180") GameStateMap_BlitIndexedTerrainPatc
         row = nextRow;
     } while (row < h);
 }
+
+// 0x080171F8
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+EC GameStateMapTilePatch const gUnk_0810692C;
+EC GameStateMapTilePatch const gUnk_08106944;
+EC GameStateMapTilePatch const gUnk_0810695C;
+EC GameStateMapTilePatch const gUnk_08106974;
+EC GameStateMapTilePatch const gUnk_0810698C;
+EC GameStateMapTilePatch const gUnk_081069A4;
+EC GameStateMapTilePatch const gUnk_081069BC;
+EC GameStateMapTilePatch const gUnk_081069D4;
+EC GameStateMapTilePatch const gUnk_081069EC;
+EC GameStateMapTilePatch const gUnk_08106A04;
+EC GameStateMapTilePatch const gUnk_08106A1C;
+EC GameStateMapTilePatch const gUnk_08106A34;
+EC GameStateMapTilePatch const gUnk_08106A4C;
+EC GameStateMapTilePatch const gUnk_08106A64;
+
+EC void SECTION(".text.game_state_080171F8") GameStateMap_BuildFarmTerrain(
+    u32 * tiles, Farm * farm, u8 useAlternateMap)
+{
+    u32 flagCopy = useAlternateMap;
+    MapData const * map = GetMapData(useAlternateMap != 0);
+    u32 width = map->width;
+    u32 count = width * map->height;
+    u32 const * indexTable = reinterpret_cast<u32 const *>(map->terrain_info);
+    u8 const * data = reinterpret_cast<u8 const *>(map->terrain_map);
+    for (u32 i = 0; i < count; i++)
+        tiles[i] = indexTable[data[i]];
+
+    for (u32 row = 0; row <= 0x18; row++)
+    {
+        u32 top = row * 2 + 0x16;
+        u32 base = 0x22;
+        FieldPlot * plot = &farm->field.plots[row * Farm::FIELD_WIDTH];
+        for (u32 x = 0; x <= 0x2A; x++)
+        {
+            u32 pos = base + top * width;
+            u32 watered = plot->method_0800A07C() & 1;
+            u8 * a = reinterpret_cast<u8 *>(tiles + pos);
+            u8 * b = reinterpret_cast<u8 *>(tiles + pos + width);
+            b[4] = (b[4] & ~1) | watered;
+            b[0] = (b[0] & ~1) | watered;
+            a[4] = (a[4] & ~1) | watered;
+            a[0] = (a[0] & ~1) | watered;
+            base += 2;
+            plot++;
+        }
+    }
+
+    switch (farm->farm_house.GetUpgradeLevel())
+    {
+    case 0:
+        GameStateMap_BlitIndexedTerrainPatch(
+            tiles, width, flagCopy != 0 ? &gUnk_08106944 : &gUnk_0810692C, 0x1A, 3);
+        break;
+    case 1:
+        GameStateMap_BlitIndexedTerrainPatch(
+            tiles, width, flagCopy != 0 ? &gUnk_08106974 : &gUnk_0810695C, 0x12, 3);
+        break;
+    case 2:
+        GameStateMap_BlitIndexedTerrainPatch(
+            tiles, width, flagCopy != 0 ? &gUnk_081069A4 : &gUnk_0810698C, 0x0A, 3);
+        break;
+    }
+
+    switch (farm->barn.GetUpgradeLevel())
+    {
+    case 0:
+        GameStateMap_BlitIndexedTerrainPatch(
+            tiles, width, flagCopy != 0 ? &gUnk_081069D4 : &gUnk_081069BC, 0x3A, 2);
+        break;
+    case 1:
+        GameStateMap_BlitIndexedTerrainPatch(
+            tiles, width, flagCopy != 0 ? &gUnk_08106A04 : &gUnk_081069EC, 0x3A, 2);
+        break;
+    }
+
+    switch (farm->coop.GetUpgradeLevel())
+    {
+    case 0:
+        GameStateMap_BlitIndexedTerrainPatch(
+            tiles, width, flagCopy != 0 ? &gUnk_08106A34 : &gUnk_08106A1C, 0x0E, 0x34);
+        break;
+    case 1:
+        GameStateMap_BlitIndexedTerrainPatch(
+            tiles, width, flagCopy != 0 ? &gUnk_08106A64 : &gUnk_08106A4C, 0x0E, 0x34);
+        break;
+    }
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_080171F8") GameStateMap_BuildFarmTerrain(
+    u32 * tiles, Farm * farm, u8 useAlternateMap)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        sub sp, #0x18\n\
+        str r0, [sp, #4]\n\
+        str r1, [sp, #8]\n\
+        lsls r2, r2, #0x18\n\
+        lsrs r2, r2, #0x18\n\
+        str r2, [sp, #0xc]\n\
+        rsbs r0, r2, #0\n\
+        orrs r0, r2\n\
+        lsrs r0, r0, #0x1f\n\
+        bl GetMapData\n\
+        adds r3, r0, #0\n\
+        ldrh r0, [r3, #0x20]\n\
+        mov sb, r0\n\
+        ldrh r0, [r3, #0x22]\n\
+        movs r2, #0\n\
+        mov r4, sb\n\
+        muls r4, r0, r4\n\
+        cmp r2, r4\n\
+        bhs .L08017242\n\
+        ldr r5, [sp, #4]\n\
+        .L0801722C:\n\
+        ldr r0, [r3, #0x1c]\n\
+        adds r0, r0, r2\n\
+        ldrb r0, [r0]\n\
+        ldr r1, [r3, #0x18]\n\
+        lsls r0, r0, #2\n\
+        adds r0, r0, r1\n\
+        ldr r0, [r0]\n\
+        stm r5!, {r0}\n\
+        adds r2, #1\n\
+        cmp r2, r4\n\
+        blo .L0801722C\n\
+        .L08017242:\n\
+        movs r1, #0\n\
+        ldr r0, .L080172D8 @ =0x000009C8\n\
+        ldr r2, [sp, #8]\n\
+        adds r0, r2, r0\n\
+        str r0, [sp, #0x10]\n\
+        movs r2, #2\n\
+        rsbs r2, r2, #0\n\
+        mov r8, r2\n\
+        .L08017252:\n\
+        lsls r0, r1, #1\n\
+        adds r0, #0x16\n\
+        mov sl, r0\n\
+        movs r7, #0\n\
+        adds r0, r1, #1\n\
+        str r0, [sp, #0x14]\n\
+        movs r6, #0x22\n\
+        movs r0, #0xac\n\
+        muls r0, r1, r0\n\
+        ldr r1, [sp, #0x10]\n\
+        adds r5, r0, r1\n\
+        .L08017268:\n\
+        mov r2, sb\n\
+        mov r4, sl\n\
+        muls r4, r2, r4\n\
+        adds r4, r6, r4\n\
+        adds r0, r5, #0\n\
+        bl method_0800A07C__C9FieldPlot\n\
+        lsls r3, r4, #2\n\
+        ldr r1, [sp, #4]\n\
+        adds r3, r3, r1\n\
+        add r4, sb\n\
+        lsls r4, r4, #2\n\
+        adds r4, r4, r1\n\
+        movs r2, #1\n\
+        ands r2, r0\n\
+        ldrb r1, [r4, #4]\n\
+        mov r0, r8\n\
+        ands r0, r1\n\
+        orrs r0, r2\n\
+        strb r0, [r4, #4]\n\
+        ldrb r1, [r4]\n\
+        mov r0, r8\n\
+        ands r0, r1\n\
+        orrs r0, r2\n\
+        strb r0, [r4]\n\
+        ldrb r1, [r3, #4]\n\
+        mov r0, r8\n\
+        ands r0, r1\n\
+        orrs r0, r2\n\
+        strb r0, [r3, #4]\n\
+        ldrb r1, [r3]\n\
+        mov r0, r8\n\
+        ands r0, r1\n\
+        orrs r0, r2\n\
+        strb r0, [r3]\n\
+        adds r6, #2\n\
+        adds r5, #4\n\
+        adds r7, #1\n\
+        cmp r7, #0x2a\n\
+        bls .L08017268\n\
+        ldr r1, [sp, #0x14]\n\
+        cmp r1, #0x18\n\
+        bls .L08017252\n\
+        ldr r2, [sp, #8]\n\
+        movs r1, #0xf0\n\
+        lsls r1, r1, #1\n\
+        adds r0, r2, r1\n\
+        bl GetUpgradeLevel__C9FarmHouse\n\
+        cmp r0, #1\n\
+        beq .L08017300\n\
+        cmp r0, #1\n\
+        blo .L080172DC\n\
+        cmp r0, #2\n\
+        beq .L08017324\n\
+        b .L0801733A\n\
+        .align 2, 0\n\
+        .L080172D8: .4byte 0x000009C8\n\
+        .L080172DC:\n\
+        ldr r2, .L080172F8 @ =gUnk_0810692C\n\
+        ldr r0, [sp, #0xc]\n\
+        cmp r0, #0\n\
+        beq .L080172E6\n\
+        ldr r2, .L080172FC @ =gUnk_08106944\n\
+        .L080172E6:\n\
+        movs r0, #3\n\
+        str r0, [sp]\n\
+        ldr r0, [sp, #4]\n\
+        mov r1, sb\n\
+        movs r3, #0x1a\n\
+        bl GameStateMap_BlitIndexedTerrainPatch\n\
+        b .L0801733A\n\
+        .align 2, 0\n\
+        .L080172F8: .4byte gUnk_0810692C\n\
+        .L080172FC: .4byte gUnk_08106944\n\
+        .L08017300:\n\
+        ldr r2, .L0801731C @ =gUnk_0810695C\n\
+        ldr r1, [sp, #0xc]\n\
+        cmp r1, #0\n\
+        beq .L0801730A\n\
+        ldr r2, .L08017320 @ =gUnk_08106974\n\
+        .L0801730A:\n\
+        movs r0, #3\n\
+        str r0, [sp]\n\
+        ldr r0, [sp, #4]\n\
+        mov r1, sb\n\
+        movs r3, #0x12\n\
+        bl GameStateMap_BlitIndexedTerrainPatch\n\
+        b .L0801733A\n\
+        .align 2, 0\n\
+        .L0801731C: .4byte gUnk_0810695C\n\
+        .L08017320: .4byte gUnk_08106974\n\
+        .L08017324:\n\
+        ldr r2, .L08017350 @ =gUnk_0810698C\n\
+        ldr r1, [sp, #0xc]\n\
+        cmp r1, #0\n\
+        beq .L0801732E\n\
+        ldr r2, .L08017354 @ =gUnk_081069A4\n\
+        .L0801732E:\n\
+        str r0, [sp]\n\
+        ldr r0, [sp, #4]\n\
+        mov r1, sb\n\
+        movs r3, #0xa\n\
+        bl GameStateMap_BlitIndexedTerrainPatch\n\
+        .L0801733A:\n\
+        ldr r2, [sp, #8]\n\
+        ldr r1, .L08017358 @ =0x000005DC\n\
+        adds r0, r2, r1\n\
+        bl GetUpgradeLevel__C4Barn\n\
+        cmp r0, #0\n\
+        beq .L0801735C\n\
+        cmp r0, #1\n\
+        beq .L08017380\n\
+        b .L08017398\n\
+        .align 2, 0\n\
+        .L08017350: .4byte gUnk_0810698C\n\
+        .L08017354: .4byte gUnk_081069A4\n\
+        .L08017358: .4byte 0x000005DC\n\
+        .L0801735C:\n\
+        ldr r2, .L08017378 @ =gUnk_081069BC\n\
+        ldr r0, [sp, #0xc]\n\
+        cmp r0, #0\n\
+        beq .L08017366\n\
+        ldr r2, .L0801737C @ =gUnk_081069D4\n\
+        .L08017366:\n\
+        movs r0, #2\n\
+        str r0, [sp]\n\
+        ldr r0, [sp, #4]\n\
+        mov r1, sb\n\
+        movs r3, #0x3a\n\
+        bl GameStateMap_BlitIndexedTerrainPatch\n\
+        b .L08017398\n\
+        .align 2, 0\n\
+        .L08017378: .4byte gUnk_081069BC\n\
+        .L0801737C: .4byte gUnk_081069D4\n\
+        .L08017380:\n\
+        ldr r2, .L080173B0 @ =gUnk_081069EC\n\
+        ldr r1, [sp, #0xc]\n\
+        cmp r1, #0\n\
+        beq .L0801738A\n\
+        ldr r2, .L080173B4 @ =gUnk_08106A04\n\
+        .L0801738A:\n\
+        movs r0, #2\n\
+        str r0, [sp]\n\
+        ldr r0, [sp, #4]\n\
+        mov r1, sb\n\
+        movs r3, #0x3a\n\
+        bl GameStateMap_BlitIndexedTerrainPatch\n\
+        .L08017398:\n\
+        ldr r2, [sp, #8]\n\
+        movs r1, #0xff\n\
+        lsls r1, r1, #2\n\
+        adds r0, r2, r1\n\
+        bl GetUpgradeLevel__C4Coop\n\
+        cmp r0, #0\n\
+        beq .L080173B8\n\
+        cmp r0, #1\n\
+        beq .L080173DC\n\
+        b .L080173F4\n\
+        .align 2, 0\n\
+        .L080173B0: .4byte gUnk_081069EC\n\
+        .L080173B4: .4byte gUnk_08106A04\n\
+        .L080173B8:\n\
+        ldr r2, .L080173D4 @ =gUnk_08106A1C\n\
+        ldr r0, [sp, #0xc]\n\
+        cmp r0, #0\n\
+        beq .L080173C2\n\
+        ldr r2, .L080173D8 @ =gUnk_08106A34\n\
+        .L080173C2:\n\
+        movs r0, #0x34\n\
+        str r0, [sp]\n\
+        ldr r0, [sp, #4]\n\
+        mov r1, sb\n\
+        movs r3, #0xe\n\
+        bl GameStateMap_BlitIndexedTerrainPatch\n\
+        b .L080173F4\n\
+        .align 2, 0\n\
+        .L080173D4: .4byte gUnk_08106A1C\n\
+        .L080173D8: .4byte gUnk_08106A34\n\
+        .L080173DC:\n\
+        ldr r2, .L08017404 @ =gUnk_08106A4C\n\
+        ldr r1, [sp, #0xc]\n\
+        cmp r1, #0\n\
+        beq .L080173E6\n\
+        ldr r2, .L08017408 @ =gUnk_08106A64\n\
+        .L080173E6:\n\
+        movs r0, #0x34\n\
+        str r0, [sp]\n\
+        ldr r0, [sp, #4]\n\
+        mov r1, sb\n\
+        movs r3, #0xe\n\
+        bl GameStateMap_BlitIndexedTerrainPatch\n\
+        .L080173F4:\n\
+        add sp, #0x18\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L08017404: .4byte gUnk_08106A4C\n\
+        .L08017408: .4byte gUnk_08106A64");
+}
+
+#endif
 
 // 0x0801297C
 EC void SECTION(".text.game_state_0801297C") GameScript_StartDisplayFade(
