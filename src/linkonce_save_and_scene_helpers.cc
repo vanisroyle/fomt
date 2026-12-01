@@ -32,7 +32,7 @@ EC void AssignAnimalBase(void *, void const *) asm("__as__6AnimalRC6Animal");
 EC u8 * CopySavedAnimalRecords(u8 *, u8 const *);
 EC u8 * CopySavedCropRecords(u8 *, u8 const *);
 EC void * CopySaveBlock(void *, void const *, u32) asm("memcpy");
-EC u8 * CopySavedRucksack(u8 *, u8 const *) asm("func_080D6A80");
+EC u8 * CopySavedRucksack(u8 *, u8 const *);
 EC void RotateFarmReportIndexLeft(MenuResourceNode *, MenuResourceNode **);
 EC void RotateFarmReportIndexRight(MenuResourceNode *, MenuResourceNode **);
 EC void DestroyTileResourcePack9(void *, u32);
@@ -1330,6 +1330,63 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D68C0") u8* CopySavedFarme
     return save;
 }
 LINKONCE_END(".text.linkonce.after_animal_assignment.080D68C0")
+
+EC SECTION(".text.linkonce.after_animal_assignment.080D6A80") u8 * CopySavedRucksack(u8 * destination, u8 const * source)
+{
+    register u8 * output asm("r7") = destination;
+    register u8 const * input asm("r4") = source;
+    asm("" : "+l"(output), "+l"(input));
+    register u32 zero asm("r0") = 0;
+    register u32 * itemSlot asm("r2") = reinterpret_cast<u32 *>(output);
+    asm("stmia %0!, {%1}" : "+l"(itemSlot) : "l"(zero) : "memory");
+    register u32 const * itemStart asm("r0") = reinterpret_cast<u32 const *>(input);
+    register u32 itemCount asm("r5");
+    asm("ldmia %0!, {%1}" : "+l"(itemStart), "=l"(itemCount) : : "memory");
+    register u32 const * itemEnd asm("r1") = reinterpret_cast<u32 const *>(itemCount * 4 + reinterpret_cast<u32>(itemStart));
+    asm("" : "+l"(itemEnd));
+    register u32 const * item asm("r3") = itemStart;
+    asm("" : "+l"(item));
+    for (; item != itemEnd; ++item, ++itemSlot)
+    {
+        if (itemSlot)
+            *itemSlot = *item;
+    }
+    *reinterpret_cast<u32 *>(output) = itemCount;
+    register u32 countOffset asm("r0") = 0x24;
+    asm("" : "+l"(countOffset));
+    register u32 * cropCountSlot asm("r9") = reinterpret_cast<u32 *>(countOffset + output);
+    asm("" : "+h"(cropCountSlot));
+    *reinterpret_cast<u32 *>(output + 0x24) = 0;
+    register u32 count asm("r1") = *reinterpret_cast<u32 const *>(input + 0x24);
+    asm("" : "+l"(count));
+    register u32 cropCount asm("r8") = count;
+    asm("" : "+h"(cropCount));
+    register u16 const * cropStart asm("r1") = reinterpret_cast<u16 const *>(input + 0x28);
+    asm("" : "+l"(cropStart));
+    register u32 length asm("r2") = cropCount;
+    asm("" : "+l"(length));
+    register u32 cropBytes asm("r0") = length * 2;
+    asm("" : "+l"(cropBytes));
+    register u16 const * cropEnd asm("r6") = reinterpret_cast<u16 const *>(cropBytes + reinterpret_cast<u32>(cropStart));
+    asm("" : "+l"(cropEnd));
+    register u16 const * crop asm("r4") = cropStart;
+    register u16 * cropSlot asm("r5") = reinterpret_cast<u16 *>(output + 0x28);
+    asm("" : "+l"(crop), "+l"(cropSlot));
+    for (; crop != cropEnd; ++crop, ++cropSlot)
+    {
+        if (cropSlot)
+            CopySaveBlock(cropSlot, crop, sizeof(*crop));
+    }
+    register u32 finalCount asm("r0") = cropCount;
+    asm("" : "+l"(finalCount));
+    register u32 * finalSlot asm("r1") = cropCountSlot;
+    asm("" : "+l"(finalSlot));
+    *finalSlot = finalCount;
+    register unsigned long long saved asm("r6");
+    asm volatile("" : "=l"(saved));
+    return output;
+}
+LINKONCE_END(".text.linkonce.after_animal_assignment.080D6A80")
 
 EC SECTION(".text.linkonce.after_animal_assignment.080D6B40") u8* CopySavedActorSlotCollections(u8 * destination, u8 const * input)
 {
