@@ -92,9 +92,13 @@ SECTIONS
         src/sram_error.o(.text);
         src/scene.o(.text);
         src/scene.o(.text.SceneMain);
-        asm/intro_scene.o(.text);
+        src/intro_scene.o(.text.func_08000914);
+        src/intro_scene.o(.text.func_08000D64);
+        asm/intro_scene.o(.text.after_08000D64);
+        src/intro_scene.o(.text.func_08000E1C);
         src/intro_scene.o(.text.func_08000F5C);
         asm/intro_scene.o(.text.after_08000F5C);
+        src/intro_scene.o(.text.func_080035C0);
         src/intro_scene.o(.text.func_080036F8);
         asm/intro_scene.o(.text.after_080036F8);
         src/intro_scene.o(.text.func_0800371C);
