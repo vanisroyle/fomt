@@ -1556,6 +1556,8 @@ EC SmartPtr<AUnk_0800080C> RunGameStateFrames(GameStateRuntime & runtime)
             break;
         case Runtime::ChooseLinkMode:
         {
+            if (!fadeFinished)
+                break;
             int selection = GetMessageWindowPhase(frame.message) == Choosing
                 ? (keys.pressed_keys & Cancel ? 4 : 0) : GetMessageWindowSelection(frame.message);
             if (selection == 4)
