@@ -112,6 +112,12 @@ endif
 
 .PHONY: compare
 
+ifneq ($(NONMATCHING),0)
+.PHONY: $(BUILD_NAME).gba
+$(BUILD_NAME).gba:
+	$(error nonmatching mode builds $(BUILD_NAME)-nonmatching.gba; run 'make NONMATCHING=1' or 'make NONMATCHING=1 $(BUILD_NAME)-nonmatching.gba')
+endif
+
 # The generator checks all editable inputs and only replaces changed outputs.
 $(ASSETS_DIR)/scripts.s: FORCE
 	@$(PYTHON) tools/assets/fomt_assets.py build --overflow-from $(SCRIPTS_OVERFLOW_FROM)
