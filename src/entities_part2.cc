@@ -8561,7 +8561,7 @@ struct FarmerUpdateVTable
     STRUCT_PAD(0x00, 0x28);
     bool (*vfunc_28)(FarmerEntity * farmer);
     STRUCT_PAD(0x2C, 0x5C);
-    void (*give_item)(FarmerEntity * farmer, RucksackItem const * item, u32 mode);
+    void (*give_item)(FarmerEntity * farmer, RucksackItem const & item, u32 mode);
     STRUCT_PAD(0x60, 0x64);
     bool (*change_stamina_and_fatigue)(FarmerEntity * farmer, i32 stamina, i32 fatigue);
     STRUCT_PAD(0x68, 0x6C);
@@ -9401,8 +9401,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             AEntity * target = GetFarmerToolTarget(self);
             if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[4](target))
             {
+                u32 result = FARMER_UPDATE_ACTOR(target)->use_tool[4](target);
                 u32 food = 0x1C;
-                switch (FARMER_UPDATE_ACTOR(target)->use_tool[4](target))
+                switch (result)
                 {
                 case 0: food = 0x1C; break;
                 case 1: food = 0x1D; break;
@@ -9411,8 +9412,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 case 4: food = 0x20; break;
                 case 5: food = 0x21; break;
                 }
-                RucksackItem item = RucksackItem(Food(food));
-                FARMER_UPDATE_VTABLE(self)->give_item(self, &item, 0);
+                FARMER_UPDATE_VTABLE(self)->give_item(self, RucksackItem(Food(food)), 0);
             }
             if (!func_0800F190(reinterpret_cast<HeldItem *>(reinterpret_cast<u8 *>(self->game_state) + 0x1C2C)))
                 return;
@@ -9424,8 +9424,9 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             AEntity * target = GetFarmerToolTarget(self);
             if (target && FARMER_UPDATE_ACTOR(target)->can_use_tool[5](target))
             {
+                u32 result = FARMER_UPDATE_ACTOR(target)->use_tool[5](target);
                 u32 article = 5;
-                switch (FARMER_UPDATE_ACTOR(target)->use_tool[5](target))
+                switch (result)
                 {
                 case 0: article = 5; break;
                 case 1: article = 6; break;
@@ -9434,8 +9435,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 case 4: article = 9; break;
                 case 5: article = 10; break;
                 }
-                RucksackItem item = RucksackItem(Article(article));
-                FARMER_UPDATE_VTABLE(self)->give_item(self, &item, 0);
+                FARMER_UPDATE_VTABLE(self)->give_item(self, RucksackItem(Article(article)), 0);
             }
             if (!func_0800F190(reinterpret_cast<HeldItem *>(reinterpret_cast<u8 *>(self->game_state) + 0x1C2C)))
                 return;
