@@ -404,7 +404,7 @@ vtable_unk_080E5E74:
 vtable_unk_080E5E84:
 	.incbin "baserom.gba", 0xE5E84, 0x8
 	.4byte DestroyNestedGameStateScene
-	.incbin "baserom.gba", 0xE5E90, 0x4
+	.4byte CreateScriptTransitionResult
 
 	.global vtable_unk_080E5E94
 vtable_unk_080E5E94:

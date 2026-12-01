@@ -10952,57 +10952,6 @@ func_080DC2B4: @ 0x080DC2B4
 .L080DC358: .4byte 0x000003FF
 .L080DC35C: .4byte 0xFFFFFC00
 
-	.section .text.linkonce.before_npc_wrappers.080DC3A0, "ax", %progbits
-
-	thumb_func_start func_080DC3A0
-func_080DC3A0: @ 0x080DC3A0
-	push {r4, r5, r6, r7, lr}
-	mov r7, r8
-	push {r7}
-	sub sp, #0x18
-	mov r8, r0
-	adds r5, r1, #0
-	add r6, sp, #0xc
-	movs r7, #0
-	str r7, [sp, #0xc]
-	ldr r2, [r5, #8]
-	mov r0, sp
-	adds r1, r6, #0
-	bl func_08093A58
-	adds r0, r6, #0
-	mov r1, sp
-	bl func_08093AD4
-	ldr r1, [sp, #0xc]
-	cmp r1, #0
-	beq .L080DC3D6
-	ldr r0, [r1]
-	ldr r2, [r0, #8]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L080DC3D6:
-	ldr r4, [r5, #4]
-	mov r0, sp
-	bl func_08093AC8
-	str r0, [r4, #0xc]
-	ldr r0, [r5, #4]
-	str r7, [r5, #4]
-	str r6, [sp, #0x10]
-	str r0, [sp, #0x14]
-	str r7, [sp, #0xc]
-	mov r1, r8
-	str r0, [r1]
-	mov r0, sp
-	movs r1, #2
-	bl func_08093A88
-	mov r0, r8
-	add sp, #0x18
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-
 	.section .text.linkonce.after_npc_wrappers.080DCB7C, "ax", %progbits
 
 

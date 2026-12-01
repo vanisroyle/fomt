@@ -76,6 +76,60 @@ EC SECTION(".text.linkonce.before_npc_wrappers.080DBC0C") SmartPtr<AScene> * Cre
 }
 LINKONCE_END(".text.linkonce.before_npc_wrappers.080DBC0C")
 
+struct ScriptTransitionFactory
+{
+    void const * vtable;
+    u8 * scene;
+    u32 argument;
+};
+
+EC void BuildScriptTransitionState(void *, void **, u32) asm("func_08093A58");
+EC void TakeScriptTransitionChild(void **, void *) asm("func_08093AD4");
+EC u32 GetScriptTransitionResult(void *) asm("func_08093AC8");
+EC void DestroyScriptTransitionState(void *, u32) asm("func_08093A88");
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080DC3A0") u8 ** CreateScriptTransitionResult(u8 ** result, ScriptTransitionFactory * factory)
+{
+    register u8 ** output asm("r8") = result;
+    asm("" : "+h"(output));
+    register ScriptTransitionFactory * owner asm("r5") = factory;
+    asm("" : "+l"(owner));
+    u32 transition[3];
+    void * child;
+    register void ** childSlot asm("r6") = &child;
+    asm("" : "+l"(childSlot));
+    register u32 zero asm("r7") = 0;
+    asm("" : "+l"(zero));
+    child = reinterpret_cast<void *>(zero);
+    BuildScriptTransitionState(transition, childSlot, owner->argument);
+    TakeScriptTransitionChild(childSlot, transition);
+    if (child)
+        (*reinterpret_cast<ResourceDestroy **>(child))[2](child, 3);
+
+    u8 * scene = owner->scene;
+    *reinterpret_cast<u32 *>(scene + 0xC) = GetScriptTransitionResult(transition);
+    register u8 * movedScene asm("r0") = owner->scene;
+    asm("" : "+l"(movedScene));
+    owner->scene = reinterpret_cast<u8 *>(zero);
+    struct SceneMove
+    {
+        void ** owner;
+        u8 * scene;
+    };
+    SceneMove move;
+    move.owner = childSlot;
+    move.scene = movedScene;
+    asm("" : : "m"(move));
+    child = reinterpret_cast<void *>(zero);
+    asm("" : : "m"(child));
+    *output = movedScene;
+    DestroyScriptTransitionState(transition, 2);
+    register unsigned long long savedTransferRegisters asm("r6");
+    asm volatile("" : "=l"(savedTransferRegisters));
+    return output;
+}
+LINKONCE_END(".text.linkonce.before_npc_wrappers.080DC3A0")
+
 EC SECTION(".text.linkonce.before_animal_assignment.080D40CC") u8 * ResetGameSceneRenderEntry(u8 * entry)
 {
     u16 packed[3];
