@@ -2993,6 +2993,756 @@ EC void NAKED SECTION(".text.game_state_080159B0") GameScript_DescendMineFloor(G
 
 #endif
 
+// 0x08010F54
+#if defined(NONMATCHING) && NONMATCHING != 0
+
+struct SaveDataDayWeatherEntry
+{
+    u32 season : 2;
+    u32 unused : 1;
+    u32 day : 5;
+};
+
+extern SaveDataDayWeatherEntry gUnk_080F0566[];
+
+EC void DayUpdate__4FarmiRC8GameDate(void * farm, u32 previousWeather, void * date);
+EC u32 GetRosterProposalCandidate(void * roster);
+EC void * GetNpcScheduleContext(void * roster);
+EC u32 GetRivalEventCount__C12Bachelorette(void * bachelorette);
+EC u32 GetDaysSinceRivalEvent__C12Bachelorette(void * bachelorette);
+EC void method_0800AB08__9FieldPlot6Season(void * plot, u32 season);
+EC void func_0800EE60(void * farmer);
+EC void DayUpdate__3Dog(void * dog);
+EC void Selection_TickDelay(void * selection);
+EC void func_080A0B18(void * roster, u32 * weather, void * events, void * farmer);
+EC void ResetAllNpcDailySchedules(void * roster, void * save);
+EC u32 IsConstructionComplete(void * construction);
+EC u32 GetConstructionJob(void * construction);
+EC void ClearNpcTimedEvent(void * construction);
+EC void UpdateNpcConstructionLocation(void * construction);
+EC u32 IsNpcMilestoneEventReady(void * milestone);
+EC u32 GetNpcMilestoneEventId(void * milestone);
+EC u32 GetUpgradeLevel__C9FarmHouse(void * farmhouse);
+EC void UpgradeHouseLevel__9FarmHouse(void * farmhouse);
+EC void AddBathroom__9FarmHouse(void * farmhouse);
+EC void Upgrade__4Coop(void * coop);
+EC void Upgrade__4Barn(void * barn);
+EC void SaveProgress_SetFlagB(void * save);
+EC void SetWindowStyle__9FarmHouseUi(void * farmhouse, u32 style);
+EC void SetMailboxStyle__9FarmHouseUi(void * farmhouse, u32 style);
+EC void SetDoghouseStyle__9FarmHouseUi(void * farmhouse, u32 style);
+EC u32 method_0800C5C4__C4Coop(void * coop);
+EC void method_0800C888__4Coop(void * coop);
+EC u32 method_0800CF00__C4Barn(void * barn);
+EC void method_0800D3A0__4Barn(void * barn);
+EC u32 method_0800CF08__C4Barn(void * barn);
+EC void method_0800D3B8__4Barn(void * barn);
+EC void func_0809AE6C(void * seasons);
+EC void func_0809ADA8(void * seasons);
+EC void InitializeMapAvailability(void * availability);
+EC void func_0809C0D4(void * area);
+
+EC void SECTION(".text.game_state_08010F54") SaveData_RunDayUpdate(u8 * save)
+{
+    save[0] &= ~0x11;
+    reinterpret_cast<u32 *>(save)[2] = reinterpret_cast<u32 *>(save)[3];
+    u8 & date = save[0x11];
+    u32 season = date & 3;
+    u32 day = (date >> 3) & 0x1F;
+    u32 nextSeason = season;
+    u32 nextDay = day + 1;
+    if (day + 1 == 0x1F)
+    {
+        nextSeason = (season + 1) & 3;
+        nextDay = 1;
+    }
+    bool forcedStorm = false;
+    for (u32 i = 0; i <= 0x18; ++i)
+    {
+        if (gUnk_080F0566[i].season == nextSeason && gUnk_080F0566[i].day == nextDay)
+            forcedStorm = true;
+    }
+    void * roster = save + 0x1CD4;
+    if (GetRosterProposalCandidate(roster) == 0)
+    {
+        u8 * context = reinterpret_cast<u8 *>(GetNpcScheduleContext(roster));
+        u32 thisWeek = ((save[0x10] >> 3) * 7) + (save[0x10] & 7);
+        u32 otherWeek = ((context[0] >> 3) * 7) + (context[0] & 7);
+        if (thisWeek == otherWeek && (context[1] & 3) == nextSeason &&
+            ((context[1] >> 3) & 0x1F) + 1 == nextDay)
+            forcedStorm = true;
+    }
+    static u32 const bachelorette_offsets[5] = {0x1D6C, 0x1E28, 0x1EB8, 0x1EE4, 0x1F38};
+    for (u32 i = 0; i < 5; ++i)
+    {
+        void * bachelorette = save + bachelorette_offsets[i];
+        if (GetRivalEventCount__C12Bachelorette(bachelorette) == 4 &&
+            GetDaysSinceRivalEvent__C12Bachelorette(bachelorette) == 5)
+            forcedStorm = true;
+    }
+    if (forcedStorm)
+    {
+        reinterpret_cast<u32 *>(save)[3] = 0;
+    }
+    else
+    {
+        u32 roll = (rand() >> 2) & 0xFF;
+        u32 weather = 0;
+        switch (season)
+        {
+            case 0: weather = roll > 0xB3; break;
+            case 1: if (roll > 0xE5) weather = roll - 0xE6 <= 0xC ? 1 : 3; break;
+            case 2: weather = roll > 0xCD; break;
+            case 3: if (roll > 0x7F) weather = roll - 0x80 <= 0x65 ? 2 : 4; break;
+        }
+        reinterpret_cast<u32 *>(save)[3] = weather;
+    }
+    DayUpdate__4FarmiRC8GameDate(save + 0x14, reinterpret_cast<u32 *>(save)[2], save + 0x11);
+    if (day == 0)
+    {
+        for (u8 * plot = save + 0x9DC; plot < save + 0x1AA8; plot += 4)
+            method_0800AB08__9FieldPlot6Season(plot, nextSeason);
+    }
+    void * farmer = save + 0x1BD8;
+    func_0800EE60(farmer);
+    DayUpdate__3Dog(save + 0x1C70);
+    Selection_TickDelay(save + 0x2C74);
+    func_080A0B18(roster, reinterpret_cast<u32 *>(save) + 2, save + 0x214C, farmer);
+    ResetAllNpcDailySchedules(roster, save);
+    void * construction = save + 0x1F64;
+    if (IsConstructionComplete(construction))
+    {
+        void * farmhouse = save + 0x1F4;
+        switch (GetConstructionJob(construction))
+        {
+            case 0: break;
+            case 1:
+                if (GetUpgradeLevel__C9FarmHouse(farmhouse) <= 1)
+                    UpgradeHouseLevel__9FarmHouse(farmhouse);
+                else
+                    AddBathroom__9FarmHouse(farmhouse);
+                break;
+            case 2: Upgrade__4Coop(save + 0x410); break;
+            case 3: Upgrade__4Barn(save + 0x5F0); break;
+            case 4: SaveProgress_SetFlagB(save); break;
+            case 5: SetWindowStyle__9FarmHouseUi(farmhouse, 0); break;
+            case 6: SetWindowStyle__9FarmHouseUi(farmhouse, 1); break;
+            case 7: SetWindowStyle__9FarmHouseUi(farmhouse, 2); break;
+            case 8: SetMailboxStyle__9FarmHouseUi(farmhouse, 0); break;
+            case 9: SetMailboxStyle__9FarmHouseUi(farmhouse, 1); break;
+            case 10: SetMailboxStyle__9FarmHouseUi(farmhouse, 2); break;
+            case 11: SetDoghouseStyle__9FarmHouseUi(farmhouse, 0); break;
+            case 12: SetDoghouseStyle__9FarmHouseUi(farmhouse, 1); break;
+            case 13: SetDoghouseStyle__9FarmHouseUi(farmhouse, 2); break;
+        }
+        ClearNpcTimedEvent(construction);
+    }
+    else
+    {
+        UpdateNpcConstructionLocation(construction);
+    }
+    void * milestone = save + 0x1DAC;
+    if (IsNpcMilestoneEventReady(milestone))
+    {
+        void * coop = save + 0x410;
+        void * barn = save + 0x5F0;
+        switch (GetNpcMilestoneEventId(milestone))
+        {
+            case 0x23: if (!method_0800C5C4__C4Coop(coop)) method_0800C888__4Coop(coop); break;
+            case 0x24: if (!method_0800CF00__C4Barn(barn)) method_0800D3A0__4Barn(barn); break;
+            case 0x25: if (!method_0800CF08__C4Barn(barn)) method_0800D3B8__4Barn(barn); break;
+        }
+    }
+    if (day == 0)
+        func_0809AE6C(save + 0x1AA8);
+    else
+        func_0809ADA8(save + 0x1AA8);
+    InitializeMapAvailability(save + 0x34C8);
+    func_0809C0D4(save + 0x34DC);
+    save[3] &= 0x7F;
+    save[4] &= ~2;
+}
+
+#else
+
+EC void NAKED SECTION(".text.game_state_08010F54") SaveData_RunDayUpdate(u8 * save)
+{
+    asm_unified("\
+        push {r4, r5, r6, r7, lr}\n\
+        mov r7, sl\n\
+        mov r6, sb\n\
+        mov r5, r8\n\
+        push {r5, r6, r7}\n\
+        sub sp, #0x1c\n\
+        adds r6, r0, #0\n\
+        ldrb r1, [r6]\n\
+        movs r0, #0x11\n\
+        rsbs r0, r0, #0\n\
+        ands r0, r1\n\
+        strb r0, [r6]\n\
+        ldr r0, [r6, #0xc]\n\
+        str r0, [r6, #8]\n\
+        ldrb r0, [r6, #0x11]\n\
+        lsls r1, r0, #0x1e\n\
+        movs r3, #3\n\
+        lsrs r1, r1, #0x1e\n\
+        movs r4, #4\n\
+        rsbs r4, r4, #0\n\
+        adds r2, r4, #0\n\
+        mov r5, sb\n\
+        ands r2, r5\n\
+        orrs r2, r1\n\
+        mov sb, r2\n\
+        lsls r0, r0, #0x19\n\
+        lsrs r0, r0, #0x1b\n\
+        adds r0, #1\n\
+        adds r5, r0, #1\n\
+        cmp r0, #0x1e\n\
+        bne .L08010FA2\n\
+        lsls r0, r2, #0x1e\n\
+        lsrs r0, r0, #0x1e\n\
+        adds r0, #1\n\
+        ands r0, r3\n\
+        ands r2, r4\n\
+        orrs r2, r0\n\
+        mov sb, r2\n\
+        movs r5, #1\n\
+        .L08010FA2:\n\
+        movs r0, #0\n\
+        mov r8, r0\n\
+        movs r2, #0\n\
+        movs r1, #0x14\n\
+        adds r1, r1, r6\n\
+        mov sl, r1\n\
+        adds r0, r6, #0\n\
+        adds r0, #0x11\n\
+        str r0, [sp, #0x18]\n\
+        adds r1, r6, #0\n\
+        adds r1, #8\n\
+        str r1, [sp, #0x14]\n\
+        mov r1, sb\n\
+        lsls r0, r1, #0x1e\n\
+        lsrs r3, r0, #0x1e\n\
+        ldr r4, .L080110EC @ =gUnk_080F0566\n\
+        .L08010FC2:\n\
+        adds r0, r2, r4\n\
+        ldrb r1, [r0]\n\
+        lsls r0, r1, #0x1e\n\
+        lsrs r0, r0, #0x1e\n\
+        cmp r3, r0\n\
+        bne .L08010FDA\n\
+        lsls r0, r1, #0x19\n\
+        lsrs r0, r0, #0x1b\n\
+        cmp r5, r0\n\
+        bne .L08010FDA\n\
+        movs r0, #1\n\
+        mov r8, r0\n\
+        .L08010FDA:\n\
+        adds r2, #1\n\
+        cmp r2, #0x18\n\
+        ble .L08010FC2\n\
+        ldr r1, .L080110F0 @ =0x00001CD4\n\
+        adds r4, r6, r1\n\
+        adds r0, r4, #0\n\
+        bl GetRosterProposalCandidate\n\
+        cmp r0, #0\n\
+        bne .L08011056\n\
+        adds r0, r4, #0\n\
+        bl GetNpcScheduleContext\n\
+        adds r4, r0, #0\n\
+        mov ip, r4\n\
+        movs r3, #0xc8\n\
+        str r3, [sp, #4]\n\
+        ldrb r0, [r6, #0x10]\n\
+        lsrs r2, r0, #3\n\
+        lsls r1, r2, #3\n\
+        subs r1, r1, r2\n\
+        lsls r0, r0, #0x1d\n\
+        lsrs r0, r0, #0x1d\n\
+        adds r1, r1, r0\n\
+        str r1, [sp, #8]\n\
+        add r0, sp, #8\n\
+        add r2, sp, #4\n\
+        cmp r3, r1\n\
+        bls .L08011016\n\
+        adds r2, r0, #0\n\
+        .L08011016:\n\
+        ldr r7, [r2]\n\
+        str r3, [sp, #0xc]\n\
+        ldrb r0, [r4]\n\
+        lsrs r2, r0, #3\n\
+        lsls r1, r2, #3\n\
+        subs r1, r1, r2\n\
+        lsls r0, r0, #0x1d\n\
+        lsrs r0, r0, #0x1d\n\
+        adds r1, r1, r0\n\
+        str r1, [sp, #0x10]\n\
+        add r2, sp, #0x10\n\
+        add r0, sp, #0xc\n\
+        cmp r3, r1\n\
+        bls .L08011034\n\
+        adds r0, r2, #0\n\
+        .L08011034:\n\
+        ldr r0, [r0]\n\
+        cmp r7, r0\n\
+        bne .L08011056\n\
+        mov r0, sb\n\
+        lsls r1, r0, #0x1e\n\
+        mov r0, ip\n\
+        ldrb r2, [r0, #1]\n\
+        lsls r0, r2, #0x1e\n\
+        cmp r1, r0\n\
+        bne .L08011056\n\
+        lsls r0, r2, #0x19\n\
+        lsrs r0, r0, #0x1b\n\
+        adds r0, #1\n\
+        cmp r5, r0\n\
+        bne .L08011056\n\
+        movs r1, #1\n\
+        mov r8, r1\n\
+        .L08011056:\n\
+        ldr r5, .L080110F4 @ =0x00001D6C\n\
+        adds r4, r6, r5\n\
+        adds r0, r4, #0\n\
+        bl GetRivalEventCount__C12Bachelorette\n\
+        cmp r0, #4\n\
+        bne .L08011072\n\
+        adds r0, r4, #0\n\
+        bl GetDaysSinceRivalEvent__C12Bachelorette\n\
+        cmp r0, #5\n\
+        bne .L08011072\n\
+        movs r0, #1\n\
+        mov r8, r0\n\
+        .L08011072:\n\
+        ldr r1, .L080110F8 @ =0x00001E28\n\
+        adds r4, r6, r1\n\
+        adds r0, r4, #0\n\
+        bl GetRivalEventCount__C12Bachelorette\n\
+        cmp r0, #4\n\
+        bne .L0801108E\n\
+        adds r0, r4, #0\n\
+        bl GetDaysSinceRivalEvent__C12Bachelorette\n\
+        cmp r0, #5\n\
+        bne .L0801108E\n\
+        movs r5, #1\n\
+        mov r8, r5\n\
+        .L0801108E:\n\
+        ldr r0, .L080110FC @ =0x00001EB8\n\
+        adds r4, r6, r0\n\
+        adds r0, r4, #0\n\
+        bl GetRivalEventCount__C12Bachelorette\n\
+        cmp r0, #4\n\
+        bne .L080110AA\n\
+        adds r0, r4, #0\n\
+        bl GetDaysSinceRivalEvent__C12Bachelorette\n\
+        cmp r0, #5\n\
+        bne .L080110AA\n\
+        movs r1, #1\n\
+        mov r8, r1\n\
+        .L080110AA:\n\
+        ldr r5, .L08011100 @ =0x00001EE4\n\
+        adds r4, r6, r5\n\
+        adds r0, r4, #0\n\
+        bl GetRivalEventCount__C12Bachelorette\n\
+        cmp r0, #4\n\
+        bne .L080110C6\n\
+        adds r0, r4, #0\n\
+        bl GetDaysSinceRivalEvent__C12Bachelorette\n\
+        cmp r0, #5\n\
+        bne .L080110C6\n\
+        movs r0, #1\n\
+        mov r8, r0\n\
+        .L080110C6:\n\
+        ldr r1, .L08011104 @ =0x00001F38\n\
+        adds r4, r6, r1\n\
+        adds r0, r4, #0\n\
+        bl GetRivalEventCount__C12Bachelorette\n\
+        cmp r0, #4\n\
+        bne .L080110E2\n\
+        adds r0, r4, #0\n\
+        bl GetDaysSinceRivalEvent__C12Bachelorette\n\
+        cmp r0, #5\n\
+        bne .L080110E2\n\
+        movs r5, #1\n\
+        mov r8, r5\n\
+        .L080110E2:\n\
+        mov r0, r8\n\
+        cmp r0, #1\n\
+        bne .L08011108\n\
+        movs r0, #0\n\
+        b .L0801116A\n\
+        .align 2, 0\n\
+        .L080110EC: .4byte gUnk_080F0566\n\
+        .L080110F0: .4byte 0x00001CD4\n\
+        .L080110F4: .4byte 0x00001D6C\n\
+        .L080110F8: .4byte 0x00001E28\n\
+        .L080110FC: .4byte 0x00001EB8\n\
+        .L08011100: .4byte 0x00001EE4\n\
+        .L08011104: .4byte 0x00001F38\n\
+        .L08011108:\n\
+        bl rand\n\
+        asrs r2, r0, #2\n\
+        movs r0, #0xff\n\
+        ands r2, r0\n\
+        mov r1, sb\n\
+        lsls r0, r1, #0x1e\n\
+        lsrs r0, r0, #0x1e\n\
+        cmp r0, #1\n\
+        beq .L08011138\n\
+        cmp r0, #1\n\
+        bgt .L08011126\n\
+        cmp r0, #0\n\
+        beq .L08011130\n\
+        b .L0801116C\n\
+        .L08011126:\n\
+        cmp r0, #2\n\
+        beq .L0801114A\n\
+        cmp r0, #3\n\
+        beq .L08011156\n\
+        b .L0801116C\n\
+        .L08011130:\n\
+        cmp r2, #0xb3\n\
+        bls .L0801116A\n\
+        movs r0, #1\n\
+        b .L0801116A\n\
+        .L08011138:\n\
+        cmp r2, #0xe5\n\
+        bhi .L08011140\n\
+        movs r0, #0\n\
+        b .L0801116A\n\
+        .L08011140:\n\
+        subs r2, #0xe6\n\
+        cmp r2, #0xc\n\
+        bls .L0801116A\n\
+        movs r0, #3\n\
+        b .L0801116A\n\
+        .L0801114A:\n\
+        cmp r2, #0xcd\n\
+        bhi .L08011152\n\
+        movs r0, #0\n\
+        b .L0801116A\n\
+        .L08011152:\n\
+        movs r0, #1\n\
+        b .L0801116A\n\
+        .L08011156:\n\
+        cmp r2, #0x7f\n\
+        bhi .L0801115E\n\
+        movs r0, #0\n\
+        b .L0801116A\n\
+        .L0801115E:\n\
+        subs r2, #0x80\n\
+        cmp r2, #0x65\n\
+        bhi .L08011168\n\
+        movs r0, #2\n\
+        b .L0801116A\n\
+        .L08011168:\n\
+        movs r0, #4\n\
+        .L0801116A:\n\
+        str r0, [r6, #0xc]\n\
+        .L0801116C:\n\
+        ldr r1, [r6, #8]\n\
+        mov r0, sl\n\
+        ldr r2, [sp, #0x18]\n\
+        bl DayUpdate__4FarmiRC8GameDate\n\
+        ldrb r1, [r6, #0x11]\n\
+        lsls r0, r1, #0x19\n\
+        lsrs r0, r0, #0x1b\n\
+        cmp r0, #0\n\
+        bne .L080111A0\n\
+        lsls r0, r1, #0x1e\n\
+        lsrs r7, r0, #0x1e\n\
+        ldr r5, .L08011200 @ =0x000009DC\n\
+        adds r4, r6, r5\n\
+        ldr r1, .L08011204 @ =0x00001AA8\n\
+        adds r0, r6, r1\n\
+        cmp r4, r0\n\
+        bhs .L080111A0\n\
+        adds r5, r0, #0\n\
+        .L08011192:\n\
+        adds r0, r4, #0\n\
+        adds r1, r7, #0\n\
+        bl method_0800AB08__9FieldPlot6Season\n\
+        adds r4, #4\n\
+        cmp r4, r5\n\
+        blo .L08011192\n\
+        .L080111A0:\n\
+        ldr r0, .L08011208 @ =0x00001BD8\n\
+        adds r5, r6, r0\n\
+        adds r0, r5, #0\n\
+        bl func_0800EE60\n\
+        ldr r1, .L0801120C @ =0x00001C70\n\
+        adds r0, r6, r1\n\
+        bl DayUpdate__3Dog\n\
+        ldr r1, .L08011210 @ =0x00002C74\n\
+        adds r0, r6, r1\n\
+        bl Selection_TickDelay\n\
+        ldr r0, .L08011214 @ =0x00001CD4\n\
+        adds r4, r6, r0\n\
+        ldr r1, .L08011218 @ =0x0000214C\n\
+        adds r2, r6, r1\n\
+        mov r0, sl\n\
+        str r0, [sp]\n\
+        adds r0, r4, #0\n\
+        ldr r1, [sp, #0x14]\n\
+        adds r3, r5, #0\n\
+        bl func_080A0B18\n\
+        adds r0, r4, #0\n\
+        adds r1, r6, #0\n\
+        bl ResetAllNpcDailySchedules\n\
+        ldr r1, .L0801121C @ =0x00001F64\n\
+        adds r4, r6, r1\n\
+        adds r0, r4, #0\n\
+        bl IsConstructionComplete\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080111EA\n\
+        b .L08011328\n\
+        .L080111EA:\n\
+        adds r0, r4, #0\n\
+        bl GetConstructionJob\n\
+        cmp r0, #0xd\n\
+        bls .L080111F6\n\
+        b .L08011318\n\
+        .L080111F6:\n\
+        lsls r0, r0, #2\n\
+        ldr r1, .L08011220 @ =.L08011224\n\
+        adds r0, r0, r1\n\
+        ldr r0, [r0]\n\
+        mov pc, r0\n\
+        .align 2, 0\n\
+        .L08011200: .4byte 0x000009DC\n\
+        .L08011204: .4byte 0x00001AA8\n\
+        .L08011208: .4byte 0x00001BD8\n\
+        .L0801120C: .4byte 0x00001C70\n\
+        .L08011210: .4byte 0x00002C74\n\
+        .L08011214: .4byte 0x00001CD4\n\
+        .L08011218: .4byte 0x0000214C\n\
+        .L0801121C: .4byte 0x00001F64\n\
+        .L08011220: .4byte .L08011224\n\
+        .L08011224: @ jump table\n\
+        .4byte .L08011318 @ case 0\n\
+        .4byte .L0801125C @ case 1\n\
+        .4byte .L0801127C @ case 2\n\
+        .4byte .L08011288 @ case 3\n\
+        .4byte .L08011294 @ case 4\n\
+        .4byte .L0801129C @ case 5\n\
+        .4byte .L080112AA @ case 6\n\
+        .4byte .L080112B8 @ case 7\n\
+        .4byte .L080112C6 @ case 8\n\
+        .4byte .L080112D4 @ case 9\n\
+        .4byte .L080112E2 @ case 10\n\
+        .4byte .L080112F0 @ case 11\n\
+        .4byte .L080112FE @ case 12\n\
+        .4byte .L0801130C @ case 13\n\
+        .L0801125C:\n\
+        movs r5, #0xfa\n\
+        lsls r5, r5, #1\n\
+        adds r4, r6, r5\n\
+        adds r0, r4, #0\n\
+        bl GetUpgradeLevel__C9FarmHouse\n\
+        cmp r0, #1\n\
+        bhi .L08011274\n\
+        adds r0, r4, #0\n\
+        bl UpgradeHouseLevel__9FarmHouse\n\
+        b .L08011318\n\
+        .L08011274:\n\
+        adds r0, r4, #0\n\
+        bl AddBathroom__9FarmHouse\n\
+        b .L08011318\n\
+        .L0801127C:\n\
+        movs r1, #0x82\n\
+        lsls r1, r1, #3\n\
+        adds r0, r6, r1\n\
+        bl Upgrade__4Coop\n\
+        b .L08011318\n\
+        .L08011288:\n\
+        movs r5, #0xbe\n\
+        lsls r5, r5, #3\n\
+        adds r0, r6, r5\n\
+        bl Upgrade__4Barn\n\
+        b .L08011318\n\
+        .L08011294:\n\
+        adds r0, r6, #0\n\
+        bl SaveProgress_SetFlagB\n\
+        b .L08011318\n\
+        .L0801129C:\n\
+        movs r1, #0xfa\n\
+        lsls r1, r1, #1\n\
+        adds r0, r6, r1\n\
+        movs r1, #0\n\
+        bl SetWindowStyle__9FarmHouseUi\n\
+        b .L08011318\n\
+        .L080112AA:\n\
+        movs r5, #0xfa\n\
+        lsls r5, r5, #1\n\
+        adds r0, r6, r5\n\
+        movs r1, #1\n\
+        bl SetWindowStyle__9FarmHouseUi\n\
+        b .L08011318\n\
+        .L080112B8:\n\
+        movs r1, #0xfa\n\
+        lsls r1, r1, #1\n\
+        adds r0, r6, r1\n\
+        movs r1, #2\n\
+        bl SetWindowStyle__9FarmHouseUi\n\
+        b .L08011318\n\
+        .L080112C6:\n\
+        movs r5, #0xfa\n\
+        lsls r5, r5, #1\n\
+        adds r0, r6, r5\n\
+        movs r1, #0\n\
+        bl SetMailboxStyle__9FarmHouseUi\n\
+        b .L08011318\n\
+        .L080112D4:\n\
+        movs r1, #0xfa\n\
+        lsls r1, r1, #1\n\
+        adds r0, r6, r1\n\
+        movs r1, #1\n\
+        bl SetMailboxStyle__9FarmHouseUi\n\
+        b .L08011318\n\
+        .L080112E2:\n\
+        movs r5, #0xfa\n\
+        lsls r5, r5, #1\n\
+        adds r0, r6, r5\n\
+        movs r1, #2\n\
+        bl SetMailboxStyle__9FarmHouseUi\n\
+        b .L08011318\n\
+        .L080112F0:\n\
+        movs r1, #0xfa\n\
+        lsls r1, r1, #1\n\
+        adds r0, r6, r1\n\
+        movs r1, #0\n\
+        bl SetDoghouseStyle__9FarmHouseUi\n\
+        b .L08011318\n\
+        .L080112FE:\n\
+        movs r5, #0xfa\n\
+        lsls r5, r5, #1\n\
+        adds r0, r6, r5\n\
+        movs r1, #1\n\
+        bl SetDoghouseStyle__9FarmHouseUi\n\
+        b .L08011318\n\
+        .L0801130C:\n\
+        movs r1, #0xfa\n\
+        lsls r1, r1, #1\n\
+        adds r0, r6, r1\n\
+        movs r1, #2\n\
+        bl SetDoghouseStyle__9FarmHouseUi\n\
+        .L08011318:\n\
+        ldr r5, .L08011324 @ =0x00001F64\n\
+        adds r0, r6, r5\n\
+        bl ClearNpcTimedEvent\n\
+        b .L0801132E\n\
+        .align 2, 0\n\
+        .L08011324: .4byte 0x00001F64\n\
+        .L08011328:\n\
+        adds r0, r4, #0\n\
+        bl UpdateNpcConstructionLocation\n\
+        .L0801132E:\n\
+        ldr r0, .L08011354 @ =0x00001DAC\n\
+        adds r4, r6, r0\n\
+        adds r0, r4, #0\n\
+        bl IsNpcMilestoneEventReady\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        beq .L080113AA\n\
+        adds r0, r4, #0\n\
+        bl GetNpcMilestoneEventId\n\
+        cmp r0, #0x24\n\
+        beq .L08011378\n\
+        cmp r0, #0x24\n\
+        bgt .L08011358\n\
+        cmp r0, #0x23\n\
+        beq .L0801135E\n\
+        b .L080113AA\n\
+        .align 2, 0\n\
+        .L08011354: .4byte 0x00001DAC\n\
+        .L08011358:\n\
+        cmp r0, #0x25\n\
+        beq .L08011392\n\
+        b .L080113AA\n\
+        .L0801135E:\n\
+        movs r1, #0x82\n\
+        lsls r1, r1, #3\n\
+        adds r4, r6, r1\n\
+        adds r0, r4, #0\n\
+        bl method_0800C5C4__C4Coop\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080113AA\n\
+        adds r0, r4, #0\n\
+        bl method_0800C888__4Coop\n\
+        b .L080113AA\n\
+        .L08011378:\n\
+        movs r5, #0xbe\n\
+        lsls r5, r5, #3\n\
+        adds r4, r6, r5\n\
+        adds r0, r4, #0\n\
+        bl method_0800CF00__C4Barn\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080113AA\n\
+        adds r0, r4, #0\n\
+        bl method_0800D3A0__4Barn\n\
+        b .L080113AA\n\
+        .L08011392:\n\
+        movs r0, #0xbe\n\
+        lsls r0, r0, #3\n\
+        adds r4, r6, r0\n\
+        adds r0, r4, #0\n\
+        bl method_0800CF08__C4Barn\n\
+        lsls r0, r0, #0x18\n\
+        cmp r0, #0\n\
+        bne .L080113AA\n\
+        adds r0, r4, #0\n\
+        bl method_0800D3B8__4Barn\n\
+        .L080113AA:\n\
+        ldrb r0, [r6, #0x11]\n\
+        lsls r0, r0, #0x19\n\
+        lsrs r0, r0, #0x1b\n\
+        cmp r0, #0\n\
+        bne .L080113C4\n\
+        ldr r1, .L080113C0 @ =0x00001AA8\n\
+        adds r0, r6, r1\n\
+        bl func_0809AE6C\n\
+        b .L080113CC\n\
+        .align 2, 0\n\
+        .L080113C0: .4byte 0x00001AA8\n\
+        .L080113C4:\n\
+        ldr r5, .L08011400 @ =0x00001AA8\n\
+        adds r0, r6, r5\n\
+        bl func_0809ADA8\n\
+        .L080113CC:\n\
+        ldr r1, .L08011404 @ =0x000034C8\n\
+        adds r0, r6, r1\n\
+        bl InitializeMapAvailability\n\
+        ldr r5, .L08011408 @ =0x000034DC\n\
+        adds r0, r6, r5\n\
+        bl func_0809C0D4\n\
+        ldrb r1, [r6, #3]\n\
+        movs r0, #0x7f\n\
+        ands r0, r1\n\
+        strb r0, [r6, #3]\n\
+        ldrb r1, [r6, #4]\n\
+        movs r0, #2\n\
+        rsbs r0, r0, #0\n\
+        ands r0, r1\n\
+        strb r0, [r6, #4]\n\
+        add sp, #0x1c\n\
+        pop {r3, r4, r5}\n\
+        mov r8, r3\n\
+        mov sb, r4\n\
+        mov sl, r5\n\
+        pop {r4, r5, r6, r7}\n\
+        pop {r0}\n\
+        bx r0\n\
+        .align 2, 0\n\
+        .L08011400: .4byte 0x00001AA8\n\
+        .L08011404: .4byte 0x000034C8\n\
+        .L08011408: .4byte 0x000034DC");
+}
+
+#endif
+
 // 0x08017C30
 struct GameStateClockWord
 {
