@@ -933,13 +933,23 @@ EC void VBlankDispatcher_Wait(void * dispatcher);
 // 0x080159B0
 struct GameStateMineCellList
 {
+    // MineFloorPosition: ALIGN(4) {u8 x; u8 y} - one reserved tile per entry.
     u32 cells[12];
 };
 
 #if defined(NONMATCHING) && NONMATCHING != 0
 
-EC u32 GenerateMineFloor(void * mineField, u32 * cells, u32 count, u32 mineType, u32 floor, u16 * out);
-EC u32 GetMineFloorKind(void * mineField);
+struct MineFloor;
+struct ALIGN(4) GameStateMineFloorPosition
+{
+    u8 x;
+    u8 y;
+};
+
+EC GameStateMineFloorPosition * GenerateMineFloor(GameStateMineFloorPosition * entry,
+    MineFloor & floor, u32 mineType, u32 floorDepth,
+    GameStateMineFloorPosition const * reservedWorldTiles, u32 count);
+EC u32 GetMineFloorKind(MineFloor & floor);
 EC void func_080D7F08(GameStateRuntime * runtime);
 EC void func_080D7F9C(GameStateRuntime * runtime, u32 a1, u32 mapId, u32 x, u32 y, u32 a5);
 
@@ -954,91 +964,49 @@ struct GameStateMineSpawnRecord
     u32 reserved3 : 22;
 };
 
-static void GameStateMineCollectDescendCells(GameStateRuntime * runtime, u32 kind, u32 targetMap,
-    u32 tierBase, GameStateMineCellList & cells, u32 & count)
+// Appends the occupied tile cells of the first entity of `kind` whose map id
+// is `relStart + floorKey` (the floor being generated or descended into).
+// `relStart` is the first map id of the mine tier: 0x34 for the Spring Mine
+// (0x34-0x133) and 0x134 for the Lake Mine (0x134-0x233).
+static void GameStateMineCollectCells(GameStateRuntime * runtime, u32 kind, u32 relStart,
+    u32 floorKey, GameStateMineCellList & cells, u32 & count)
 {
     void * entity = reinterpret_cast<void *>(
         GameStateUpdateVtable(runtime->scene)[0x40 / 4](runtime->scene, kind, 0));
     if (entity == nullptr)
         return;
-    u16 mapId = reinterpret_cast<u16 *>(entity)[2];
-    if (mapId <= tierBase || mapId > tierBase + 0xFF)
+    u16 mapId = *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(entity) + 4);
+    if (mapId < relStart || mapId > relStart + 0xFF)
         return;
-    if (mapId - (tierBase + 1) + 1 != targetMap + 1)
-        return;
-    i16 rect[4];
-    GameStateEntityMethodTable(entity)[3](rect, reinterpret_cast<u32>(entity), 0);
-    u8 packed[4][2];
-    packed[0][0] = (rect[0] < 0 ? rect[0] + 7 : rect[0]) >> 3;
-    packed[0][1] = (rect[1] < 0 ? rect[1] + 7 : rect[1]) >> 3;
-    packed[1][0] = (rect[2] < 0 ? rect[2] + 7 : rect[2]) >> 3;
-    packed[1][1] = (rect[1] < 0 ? rect[1] + 7 : rect[1]) >> 3;
-    packed[2][0] = (rect[0] < 0 ? rect[0] + 7 : rect[0]) >> 3;
-    packed[2][1] = (rect[3] < 0 ? rect[3] + 7 : rect[3]) >> 3;
-    packed[3][0] = (rect[2] < 0 ? rect[2] + 7 : rect[2]) >> 3;
-    packed[3][1] = (rect[3] < 0 ? rect[3] + 7 : rect[3]) >> 3;
-    for (u32 i = 0; i < 4; ++i)
-    {
-        if (count <= 0xB)
-        {
-            cells.cells[count] = *reinterpret_cast<u32 *>(packed[i]);
-            ++count;
-        }
-    }
-}
-
-static void GameStateMineCollectCells(GameStateRuntime * runtime, u32 kind, u32 mineType, u32 floor,
-    GameStateMineCellList & cells, u32 & count)
-{
-    void * entity = reinterpret_cast<void *>(
-        GameStateUpdateVtable(runtime->scene)[0x40 / 4](runtime->scene, kind, 0));
-    if (entity == nullptr)
-        return;
-    u16 mapId = reinterpret_cast<u16 *>(entity)[2];
-    bool valid = false;
-    if (mineType == 0)
-    {
-        if (mapId > 0x33 && mapId <= 0x133 && floor == mapId - 0x34)
-            valid = true;
-    }
-    else if (mineType == 1)
-    {
-        if (mapId > 0x133 && mapId <= 0x233 && floor == mapId - 0x134)
-            valid = true;
-    }
-    if (!valid)
+    if (mapId - relStart != floorKey)
         return;
     i16 rect[4];
     GameStateEntityMethodTable(entity)[3](rect, reinterpret_cast<u32>(entity), 0);
-    u8 packed[4][2];
-    packed[0][0] = (rect[0] < 0 ? rect[0] + 7 : rect[0]) >> 3;
-    packed[0][1] = (rect[1] < 0 ? rect[1] + 7 : rect[1]) >> 3;
-    packed[1][0] = (rect[2] < 0 ? rect[2] + 7 : rect[2]) >> 3;
-    packed[1][1] = (rect[1] < 0 ? rect[1] + 7 : rect[1]) >> 3;
-    packed[2][0] = (rect[0] < 0 ? rect[0] + 7 : rect[0]) >> 3;
-    packed[2][1] = (rect[3] < 0 ? rect[3] + 7 : rect[3]) >> 3;
-    packed[3][0] = (rect[2] < 0 ? rect[2] + 7 : rect[2]) >> 3;
-    packed[3][1] = (rect[3] < 0 ? rect[3] + 7 : rect[3]) >> 3;
-    for (u32 i = 0; i < 4; ++i)
-    {
-        if (count <= 0xB)
-        {
-            cells.cells[count] = *reinterpret_cast<u32 *>(packed[i]);
-            ++count;
-        }
-    }
+    GameStateMineFloorPosition tile;
+    tile.x = static_cast<u8>((rect[0] < 0 ? rect[0] + 7 : rect[0]) >> 3);
+    tile.y = static_cast<u8>((rect[1] < 0 ? rect[1] + 7 : rect[1]) >> 3);
+    if (count <= 0xB)
+        cells.cells[count] = *reinterpret_cast<u32 *>(&tile);
+    count++;
+    tile.x = static_cast<u8>((rect[2] < 0 ? rect[2] + 7 : rect[2]) >> 3);
+    tile.y = static_cast<u8>((rect[3] < 0 ? rect[3] + 7 : rect[3]) >> 3);
+    if (count <= 0xB)
+        cells.cells[count] = *reinterpret_cast<u32 *>(&tile);
+    count++;
 }
 
 EC void SECTION(".text.game_state_080159B0") GameScript_GenerateMineFloor(GameStateScript & script, u32 mineType, u32 floor)
 {
     GameStateRuntime * runtime = script.runtime;
+    u32 relStart = mineType == 0 ? 0x34 : 0x134;
     GameStateMineCellList cells;
     u32 count = 0;
-    GameStateMineCollectCells(runtime, 0x4A, mineType, floor, cells, count);
-    GameStateMineCollectCells(runtime, 0x2B, mineType, floor, cells, count);
-    GameStateMineCollectCells(runtime, 0x4B, mineType, floor, cells, count);
-    u16 result;
-    GenerateMineFloor(runtime->saveData + 0x2E58, count != 0 ? cells.cells : nullptr, count, mineType, floor, &result);
+    GameStateMineCollectCells(runtime, 0x4A, relStart, floor, cells, count);
+    GameStateMineCollectCells(runtime, 0x2B, relStart, floor, cells, count);
+    GameStateMineCollectCells(runtime, 0x4B, relStart, floor, cells, count);
+    GameStateMineFloorPosition entry;
+    GenerateMineFloor(&entry, *reinterpret_cast<MineFloor *>(runtime->saveData + 0x2E58),
+        mineType, floor, count != 0 ? reinterpret_cast<GameStateMineFloorPosition *>(cells.cells) : nullptr, count);
 }
 
 #else
@@ -1679,44 +1647,44 @@ EC void NAKED SECTION(".text.game_state_080159B0") GameScript_GenerateMineFloor(
 EC void SECTION(".text.game_state_080159B0") GameScript_DescendMineFloor(GameStateScript & script, void * target)
 {
     GameStateRuntime * runtime = script.runtime;
-    u32 currentMap = GameStateUpdateVtable(runtime->scene)[0x14 / 4](runtime->scene, 0, 0);
-    u8 cell[2] = {0, 0};
-    u16 result = 0;
+    GameStateObject * scene = runtime->scene;
+    u32 currentMap = GameStateUpdateVtable(scene)[0x14 / 4](scene, 0, 0);
+    u32 cell = 0;
     if (currentMap - 0x34 <= 0xFF)
     {
         GameStateMineCellList cells;
         u32 count = 0;
-        GameStateMineCollectDescendCells(runtime, 0x4A, currentMap + 1, 0x33, cells, count);
-        GameStateMineCollectDescendCells(runtime, 0x2B, currentMap + 1, 0x33, cells, count);
-        GameStateMineCollectDescendCells(runtime, 0x4B, currentMap + 1, 0x33, cells, count);
-        GenerateMineFloor(runtime->saveData + 0x2E58, count != 0 ? cells.cells : nullptr, count,
-            0, currentMap - 0x33, &result);
+        GameStateMineCollectCells(runtime, 0x4A, 0x34, currentMap - 0x33, cells, count);
+        GameStateMineCollectCells(runtime, 0x2B, 0x34, currentMap - 0x33, cells, count);
+        GameStateMineCollectCells(runtime, 0x4B, 0x34, currentMap - 0x33, cells, count);
+        GenerateMineFloor(reinterpret_cast<GameStateMineFloorPosition *>(&cell),
+            *reinterpret_cast<MineFloor *>(runtime->saveData + 0x2E58), 0, currentMap - 0x33,
+            count != 0 ? reinterpret_cast<GameStateMineFloorPosition *>(cells.cells) : nullptr, count);
     }
     if (currentMap - 0x134 <= 0xFF)
     {
         GameStateMineCellList cells;
         u32 count = 0;
-        GameStateMineCollectDescendCells(runtime, 0x4A, currentMap + 1, 0x133, cells, count);
-        GameStateMineCollectDescendCells(runtime, 0x2B, currentMap + 1, 0x133, cells, count);
-        GameStateMineCollectDescendCells(runtime, 0x4B, currentMap + 1, 0x133, cells, count);
-        GenerateMineFloor(runtime->saveData + 0x2E58, count != 0 ? cells.cells : nullptr, count,
-            1, currentMap - 0x133, &result);
-        *reinterpret_cast<u16 *>(cell) = result;
+        GameStateMineCollectCells(runtime, 0x4A, 0x134, currentMap - 0x133, cells, count);
+        GameStateMineCollectCells(runtime, 0x2B, 0x134, currentMap - 0x133, cells, count);
+        GameStateMineCollectCells(runtime, 0x4B, 0x134, currentMap - 0x133, cells, count);
+        GenerateMineFloor(reinterpret_cast<GameStateMineFloorPosition *>(&cell),
+            *reinterpret_cast<MineFloor *>(runtime->saveData + 0x2E58), 1, currentMap - 0x133,
+            count != 0 ? reinterpret_cast<GameStateMineFloorPosition *>(cells.cells) : nullptr, count);
     }
-    if (GetMineFloorKind(runtime->saveData + 0x2E58) > 4)
+    if (GetMineFloorKind(*reinterpret_cast<MineFloor *>(runtime->saveData + 0x2E58)) > 4)
         return;
-    u32 x = cell[0] * 0x10 + 0x10 + 8;
-    u32 y = cell[1] * 0x10 + 0x38 + 8;
-    void ** methods = *reinterpret_cast<void ***>(target);
+    u32 x = (cell & 0xFF) * 0x10 + 0x10 + 8;
+    u32 y = ((cell >> 8) & 0xFF) * 0x10 + 0x38 + 8;
     GameStateMineSpawnRecord record;
     record.next_map = (currentMap + 1) & 0x3FF;
     record.x = x;
     record.y = y;
     record.z = 0;
-    reinterpret_cast<void (**)(GameStateMineSpawnRecord *, u32)>(reinterpret_cast<u8 *>(methods) + 0xB4)[0](&record, 1);
+    void ** methods = *reinterpret_cast<void ***>(scene);
+    reinterpret_cast<void (*)(GameStateMineSpawnRecord *, u32)>(methods[0xB4 / 4])(&record, 1);
     func_080D7F08(runtime);
-    u32 map = GameStateUpdateVtable(*reinterpret_cast<void ***>(target))[0x14 / 4](
-        *reinterpret_cast<void ***>(target), 0, 0);
+    u32 map = GameStateUpdateVtable(scene)[0x14 / 4](scene, 0, 0);
     func_080D7F9C(runtime, 0, map, x, y, 0);
 }
 
@@ -3479,7 +3447,7 @@ static bool GameStateFieldPlacePatch(u32 * plots, u32 crops[4], u32 cell_count)
     return false;
 }
 
-EC void SECTION(".text.game_state_08010358") SaveData_InitializeNewGame(
+EC u8 * SECTION(".text.game_state_08010358") SaveData_InitializeNewGame(
     u8 * save, u32 unused, u8 const * name, u32 start_day, u8 const * dog_name)
 {
     save[0] &= ~0x1F;
@@ -3554,6 +3522,7 @@ EC void SECTION(".text.game_state_08010358") SaveData_InitializeNewGame(
         for (u32 placed = 0; placed <= 9; ++placed)
             GameStateFieldPlacePatch(plots, crops, patch_cells[patch]);
     }
+    return save;
 }
 
 #else
@@ -5874,8 +5843,14 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
         }
     }
     void * weatherTarget = reinterpret_cast<void *>(GameStateUpdateVtable(scene)[0x40 / 4](scene, 0, 0));
-    GameStateMapUpdateView * view = scene->mapView;
-    GameStateUpdateVtable(view->inner)[3](view, 0, 0);
+    // The scene's runtime holds a view object at +0x90; its vtable slot 3 is
+    // dispatched on the runtime itself, and its data pointer at +4 is the map
+    // view carrying the current map id and MapData handle.
+    GameStateObject * runtime = *reinterpret_cast<GameStateObject **>(reinterpret_cast<u8 *>(scene) + 4);
+    void * viewObject = *reinterpret_cast<void **>(reinterpret_cast<u8 *>(runtime) + 0x90);
+    GameStateUpdateVtable(viewObject)[3](runtime, 0, 0);
+    GameStateMapUpdateView * view = *reinterpret_cast<GameStateMapUpdateView **>(
+        reinterpret_cast<u8 *>(viewObject) + 4);
     bool interior = reinterpret_cast<MapData const *>(GetMapData(view->map))->is_interior;
     u32 mapId = view->id;
     GameStateUpdateFrame frame;
@@ -7020,7 +6995,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Draw(GameStateMap
 
     // Sprite output slots (three 0x204-byte OAM entries) plus the draw
     // context handed to each object method.
-    u8 spriteSlots[3 * 0x204];
+    u8 spriteSlots[0xC14]; // matches the real frame: slots live from sp+0x14 to sp+0xC28
     memset(spriteSlots, 0, sizeof(spriteSlots));
     struct
     {
@@ -7033,12 +7008,14 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Draw(GameStateMap
         frameParam->dmaQueue, frameParam->viewportBase, spriteSlots, 0, 0
     };
 
-    if (scene->primaryObject != nullptr)
+    // The frame dispatches method 0x1C on the DmaTransferQueue carried by the
+    // frame parameters, with the shared draw context as its argument.
+    if (frameParam->dmaQueue != nullptr)
     {
         void * methodTable = *static_cast<void **>(
-            reinterpret_cast<u8 *>(scene->primaryObject) + 0x14);
+            reinterpret_cast<u8 *>(frameParam->dmaQueue) + 0x14);
         reinterpret_cast<void (*)(void *, void *)>(
-            static_cast<void **>(methodTable)[0x1C / 4])(scene->primaryObject, &drawContext);
+            static_cast<void **>(methodTable)[0x1C / 4])(frameParam->dmaQueue, &drawContext);
     }
     if (scene->mapOverlay != nullptr)
         DrawMapOverlayParticles(*scene->mapOverlay,
@@ -10854,8 +10831,7 @@ EC void SECTION(".text.game_state_0801531C") GameScript_ShowLivestockLossReportS
 
     if (runtime->dialogue != nullptr)
     {
-        void * window = reinterpret_cast<void **>(runtime->dialogue)[1];
-        SetMessageWindowTextOptions(window, text, 0x100);
+        SetMessageWindowTextOptions(runtime->dialogue.Get(), text, 0x100, runtime->textVariables);
         runtime->pendingCommand = 0x10;
     }
 }
@@ -11415,7 +11391,7 @@ extern char const gUnk_080F06B4[];
 extern char const gUnk_080F06D0[];
 
 EC char const * Farm_GetName(Farm const * farm) asm("GetName__C4Farm");
-EC void SetMessageWindowTextOptions(void * window, char const * text, u32 options);
+EC void SetMessageWindowTextOptions(void * handle, char const * text, u16 speed, void const * substitutions);
 
 EC void SECTION(".text.game_state_08014D9C") GameScript_ShowLivestockLossReportState2(GameStateScript & script)
 {
@@ -11459,8 +11435,7 @@ EC void SECTION(".text.game_state_08014D9C") GameScript_ShowLivestockLossReportS
 
     if (runtime->dialogue != nullptr)
     {
-        void * window = reinterpret_cast<void **>(runtime->dialogue)[1];
-        SetMessageWindowTextOptions(window, text, 0x100);
+        SetMessageWindowTextOptions(runtime->dialogue.Get(), text, 0x100, runtime->textVariables);
         runtime->pendingCommand = 0x10;
     }
 }
