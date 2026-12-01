@@ -229,3 +229,112 @@ EC SECTION(".text.linkonce.after_npc_wrappers.080E0D70") void DestroyClockDispla
         __builtin_delete(data);
 }
 asm(".pushsection .text.linkonce.after_npc_wrappers.080E0D70,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+struct PauseMenuGraphics;
+
+EC SECTION(".text.linkonce.after_npc_wrappers.080E0C38") void DestroyPauseMenuGraphics(PauseMenuGraphics * graphics, int flags)
+{
+    register u8 * state asm("r6") = reinterpret_cast<u8 *>(graphics);
+    asm("" : "+l"(state));
+    u32 savedFlags = flags;
+    asm("" : "+m"(savedFlags));
+    register u8 * tileStorage asm("r8") = state + 0x70;
+    asm("" : "+h"(tileStorage));
+    register u32 taskOffset asm("r1") = 0xe3;
+    asm("" : "+l"(taskOffset));
+    taskOffset *= 4;
+    asm("" : "+l"(taskOffset));
+    u8 * firstTask = state + taskOffset;
+    if (firstTask)
+    {
+        taskOffset += 0x90;
+        asm("" : "+l"(taskOffset));
+        register u8 * task asm("r4") = state + taskOffset;
+        if (firstTask != task)
+        {
+            register u32 offset asm("r0") = 0xe3;
+            asm("" : "+l"(offset));
+            offset *= 4;
+            asm("" : "+l"(offset));
+            register u8 * begin asm("r5") = state + offset;
+            asm("" : "+l"(begin));
+            do
+            {
+                task -= 0x18;
+                (*reinterpret_cast<void (***)(u8 *, u32)>(task + 8))[3](task, 0);
+            } while (begin != task);
+        }
+    }
+    register u32 heapOffset asm("r5") = 0xc1;
+    asm("" : "+l"(heapOffset));
+    heapOffset *= 4;
+    asm("" : "+l"(heapOffset));
+    register u8 * firstHeap asm("r5") = tileStorage + heapOffset;
+    asm("" : "+l"(firstHeap));
+    u8 * firstOwner = state + 0x54;
+    register u32 uploadOffset asm("r1") = 0x38;
+    asm("" : "+l"(uploadOffset));
+    register u8 * uploadAddress asm("r1") = reinterpret_cast<u8 *>(uploadOffset);
+    asm("" : "+l"(uploadAddress));
+    uploadAddress += reinterpret_cast<u32>(state);
+    asm("" : "+l"(uploadAddress));
+    register u8 * uploadTask asm("sl") = uploadAddress;
+    asm("" : "+h"(uploadTask));
+    register u8 * paletteOwner asm("sb") = state + 0x30;
+    asm("" : "+h"(paletteOwner));
+    if (firstHeap)
+    {
+        register u32 offset asm("r4") = 0xc7;
+        asm("" : "+l"(offset));
+        offset *= 4;
+        asm("" : "+l"(offset));
+        register u8 * heap asm("r4") = tileStorage + offset;
+        if (firstHeap != heap)
+        {
+            do
+            {
+                heap -= 8;
+                TileHandle_Release(reinterpret_cast<TileResource *>(heap), *reinterpret_cast<u32 *>(heap + 4));
+                TileHeapOwner_Destroy(reinterpret_cast<TileResource *>(heap), 2);
+            } while (firstHeap != heap);
+        }
+    }
+    if (firstOwner)
+    {
+        register u8 * slot asm("r5") = state + 0x70;
+        while (firstOwner != slot)
+        {
+            slot -= 4;
+            register u8 * owner asm("r4") = *reinterpret_cast<u8 **>(slot);
+            if (!owner)
+                continue;
+            TaskNode_Destroy(owner + 8, 2);
+            TileHandle_Release(reinterpret_cast<TileResource *>(owner), *reinterpret_cast<u32 *>(owner + 4));
+            TileHeapOwner_Destroy(reinterpret_cast<TileResource *>(owner), 2);
+            __builtin_delete(owner);
+        }
+    }
+    register u8 * mainOwner asm("r4") = *reinterpret_cast<u8 **>(state + 0x50);
+    if (mainOwner)
+    {
+        TaskNode_Destroy(mainOwner + 8, 2);
+        TileHandle_Release(reinterpret_cast<TileResource *>(mainOwner), *reinterpret_cast<u32 *>(mainOwner + 4));
+        TileHeapOwner_Destroy(reinterpret_cast<TileResource *>(mainOwner), 2);
+        __builtin_delete(mainOwner);
+    }
+    TaskNode_Destroy(uploadTask, 2);
+    register u8 * palette asm("r0") = paletteOwner;
+    asm("" : "+l"(palette));
+    ResourceHandle_Release(reinterpret_cast<TileResource *>(palette), *reinterpret_cast<u32 *>(palette + 4));
+    ResourceHandles_Destroy(reinterpret_cast<TileResource *>(paletteOwner), 2);
+    *reinterpret_cast<u8 const **>(state) = vtable_unk_080E5A28;
+    register u32 deleteFlag asm("r0") = 1;
+    asm("" : "+l"(deleteFlag));
+    register u32 flagBits asm("r1") = savedFlags;
+    asm("" : "+l"(flagBits));
+    deleteFlag &= flagBits;
+    asm("" : "+l"(deleteFlag));
+    if (deleteFlag)
+        __builtin_delete(state);
+}
+asm(".pushsection .text.linkonce.after_npc_wrappers.080E0C38,\"ax\",%progbits\n.balign 4,0\n.popsection");

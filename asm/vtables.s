@@ -39,7 +39,7 @@ vtable_unk_080E5A3C:
 vtable_unk_080E5A4C:
 	.incbin "baserom.gba", 0xE5A4C, 0x8
 	.4byte DestroyGameStateSceneTransition
-	.incbin "baserom.gba", 0xE5A58, 0x4
+	.4byte CreateGameSceneFromExistingSave
 
 	.global vtable_unk_080E5A5C
 vtable_unk_080E5A5C:
@@ -55,7 +55,7 @@ vtable_unk_080E5A68:
 vtable_unk_080E5A78:
 	.incbin "baserom.gba", 0xE5A78, 0x8
 	.4byte DestroyNewGameStartTransition
-	.incbin "baserom.gba", 0xE5A84, 0x4
+	.4byte CreateGameSceneForNewSave
 
 	.global vtable_unk_080E5A88
 vtable_unk_080E5A88:
@@ -304,7 +304,7 @@ vtable_unk_080E5D64:
 vtable_unk_080E5D74:
 	.incbin "baserom.gba", 0xE5D74, 0x8
 	.4byte DestroyGameStateNestedSceneFactory
-	.incbin "baserom.gba", 0xE5D80, 0x4
+	.4byte CreateGameStateNestedScene
 
 	.global vtable_unk_080E5D84
 vtable_unk_080E5D84:
@@ -1241,7 +1241,8 @@ vtable_unk_080E7934:
 
 	.global vtable_unk_080E7944
 vtable_unk_080E7944:
-	.incbin "baserom.gba", 0xE7944, 0xC
+	.incbin "baserom.gba", 0xE7944, 0x8
+	.4byte DestroyFrisbeeDialogue
 
 	.global vtable_unk_080E7950
 vtable_unk_080E7950:
@@ -1255,7 +1256,8 @@ vtable_unk_080E7960:
 
 	.global vtable_unk_080E7970
 vtable_unk_080E7970:
-	.incbin "baserom.gba", 0xE7970, 0xC
+	.incbin "baserom.gba", 0xE7970, 0x8
+	.4byte DestroyHorseRaceDialogue
 
 	.global vtable_unk_080E797C
 vtable_unk_080E797C:
@@ -1724,7 +1726,7 @@ vtable_unk_080E825C:
 vtable_unk_080E8268:
 	.incbin "baserom.gba", 0xE8268, 0x8
 	.4byte DestroyNpcCalendarTextSubstitutions
-	.incbin "baserom.gba", 0xE8274, 0x4
+	.4byte BuildNpcCalendarTextSubstitution
 
 	.global vtable_unk_080E8278
 vtable_unk_080E8278:
