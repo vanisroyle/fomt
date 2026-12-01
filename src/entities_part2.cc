@@ -8596,12 +8596,12 @@ struct FarmerUpdateGameVTable
     STRUCT_PAD(0x44, 0xC0);
     u32 (*swing_tile)(GameObject * game, Location const * location);
     u8 (*hoe_tile)(GameObject * game, Location const * location, u32 level);
-    u8 (*use_tool_c8)(GameObject * game, Location const * location, u32 * action);
+    bool (*use_tool_c8)(GameObject * game, Location const & location, u32 * action);
     u8 (*use_tool_cc)(GameObject * game, Location const * location, u32 * action);
     bool (*water_tile)(GameObject * game, Location const & location, u32 level);
     u8 (*sickle_tile)(GameObject * game, Location const * location);
     u8 (*water_area_tile)(GameObject * game, Location const * location);
-    void (*plant_seed)(GameObject * game, Location const * location, u32 crop);
+    void (*plant_seed)(GameObject * game, Location const & location, u32 crop);
     STRUCT_PAD(0xE0, 0xE4);
     void (*place_article)(GameObject * game, Location const * location, u8 const * article);
     STRUCT_PAD(0xE8, 0xEC);
@@ -9169,9 +9169,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 i32 y = i16(self->y_q16 >> 16);
                 AdjustFarmerToolLocation(self, x, y, 16);
                 GameObject * game = self->game_object;
-                Location location(self->location_map, x, y);
                 u32 action;
-                self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_c8(game, &location, &action);
+                self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_c8(game, Location(self->location_map, x, y), &action);
                 GainFarmerToolExperience(self, 0);
                 FarmerEntity_PerformAction(self, action);
                 return;
@@ -9181,20 +9180,20 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             self->tool_effect.swing.special = 0;
             FARMER_UPDATE_GAME(self->game_object)->vfunc_F4(self->game_object);
             self->tool_effect.swing.last_row = farmer_swing_offsets[self->tool_level];
-            switch (self->tool_level)
+            if (self->tool_level <= 4)
             {
-            default:
                 self->tool_effect.swing.columns[0] = 0; self->tool_effect.swing.columns[1] = 0; self->tool_effect.swing.columns[2] = 1;
                 self->tool_effect.swing.columns[3] = 0; self->tool_effect.swing.columns[4] = 0;
-                break;
-            case 5:
+            }
+            else if (self->tool_level <= 5)
+            {
                 self->tool_effect.swing.columns[0] = 0; self->tool_effect.swing.columns[1] = 1; self->tool_effect.swing.columns[2] = 1;
                 self->tool_effect.swing.columns[3] = 1; self->tool_effect.swing.columns[4] = 0;
-                break;
-            case 6:
+            }
+            else if (self->tool_level <= 6)
+            {
                 self->tool_effect.swing.columns[0] = 1; self->tool_effect.swing.columns[1] = 1; self->tool_effect.swing.columns[2] = 1;
                 self->tool_effect.swing.columns[3] = 1; self->tool_effect.swing.columns[4] = 1;
-                break;
             }
             self->state = 0x19;
             return;
@@ -9348,8 +9347,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                         Tool seed = func_0800E550(*owner, owner->unk_5C.GetTool());
                         u32 crop = SeedTool_GetCropId(seed.GetId());
                         GameObject * game = self->game_object;
-                        Location location(self->location_map, column * 16 + i16(self->x_q16 >> 16) - 16, row * 16 + i16(self->y_q16 >> 16) - 16);
-                        FARMER_UPDATE_GAME(game)->plant_seed(game, &location, crop);
+                        FARMER_UPDATE_GAME(game)->plant_seed(game, Location(self->location_map, column * 16 + i16(self->x_q16 >> 16) - 16, row * 16 + i16(self->y_q16 >> 16) - 16), crop);
                     }
                 }
             }
@@ -9363,8 +9361,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     for (i32 column = 0; column <= 2; column++)
                     {
                         GameObject * game = self->game_object;
-                        Location location(self->location_map, column * 16 + i16(self->x_q16 >> 16) - 16, row * 16 + i16(self->y_q16 >> 16) - 16);
-                        FARMER_UPDATE_GAME(game)->plant_seed(game, &location, crop);
+                        FARMER_UPDATE_GAME(game)->plant_seed(game, Location(self->location_map, column * 16 + i16(self->x_q16 >> 16) - 16, row * 16 + i16(self->y_q16 >> 16) - 16), crop);
                     }
                 }
             }
