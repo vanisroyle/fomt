@@ -204,7 +204,7 @@ EC void func_08032384(AActorEntity * self, u32 state, u32 argument);
 EC ScheduleInfo const gChildScheduleInfo;
 EC ScheduleEntry const * func_080D7ECC(ScheduleEntry const *, ScheduleEntry const *, i32 const *, u32, u32);
 EC void ReadSpriteWorkerTaskLocation(SpriteWorkerLocationStorage *, AEntity const *) asm("GetLocation__C7AEntity");
-EC void FindSpriteWorkerTask(SpriteWorkerTaskStorage *, void *, GameObject *, SpriteWorkerLocationStorage const *, HarvestSprite::Task, SpriteWorkTarget *) asm("func_080330F4");
+EC void FindSpriteWorkerTask(SpriteWorkerTaskStorage *, void *, GameObject *, SpriteWorkerLocationStorage const *, HarvestSprite::Task, SpriteWorkTarget *) asm("FindSpriteWorkerWorkTarget");
 EC void SetNpcEventSlot(SpriteWorkTarget *, u8, SpriteWorkerTaskStorage const *);
 EC u32 RollEntityMovementRandom(u32 maximum);
 EC u8 const gUnk_080F16C2[];
