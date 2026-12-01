@@ -3829,7 +3829,7 @@ EC void SECTION(".text.game_state_080171F8") GameStateMap_BuildFarmTerrain(
         break;
     case 2:
         GameStateMap_BlitIndexedTerrainPatch(
-            tiles, width, flagCopy != 0 ? &gUnk_081069A4 : &gUnk_0810698C, 0x0A, 3);
+            tiles, width, flagCopy != 0 ? &gUnk_081069A4 : &gUnk_0810698C, 0x0A, 2);
         break;
     }
 
