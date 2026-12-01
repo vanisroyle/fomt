@@ -1686,6 +1686,7 @@ SECTIONS
         asm/code_080C8360.o(.text.g5_after_080CE3DC);
         src/g5_commands.o(.text.g5_080CE480);
         asm/code_080C8360.o(.text.g5_after_080CE480);
+        src/g5_paged_sprites.o(.text.g5_080CE790);
         src/g5_panels.o(.text.g5_080CEB5C);
         src/g5_panels.o(.text.g5_080CEB80);
         asm/code_080C8360.o(.text.g5_after_080CEB80);
@@ -1695,6 +1696,7 @@ SECTIONS
         asm/code_080C8360.o(.text.g5_after_080CECD0);
         src/g5_helpers.o(.text.g5_080CF050);
         asm/code_080C8360.o(.text.g5_080CF05C);
+        src/g5_held_item_text.o(.text.g5_080CF67C);
         src/g5_item_text.o(.text.g5_080CFA38);
         src/g5_panels.o(.text.g5_080CFB28);
         asm/code_080C8360.o(.text.g5_after_080CFB28);
