@@ -217,6 +217,7 @@ $(BUILD_DIR)/src/npc_side_batch13_effects.o: CXXFLAGS += -mlong-calls
 $(BUILD_DIR)/src/npc_side_batch14_draw.o: CXXFLAGS += -mlong-calls
 $(BUILD_DIR)/src/npc_side_batch15_draw.o: CXXFLAGS += -mlong-calls
 $(BUILD_DIR)/src/npc_side_batch15_transition_draw.o: CXXFLAGS += -mlong-calls
+$(BUILD_DIR)/src/npc_side_batch16_draw.o: CXXFLAGS += -mlong-calls
 
 clean:
 	@echo "RM $(ROM) $(ELF) $(MAP) $(BUILD_DIR)"

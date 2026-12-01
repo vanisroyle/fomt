@@ -237,7 +237,7 @@ struct SideEntityEffects
 EC i16 const gUnk_080F16D2[];
 EC void CreateSideTransitionSprite(SideEntityEffects * self);
 EC void ClearSideTransitionSprite(SideEntityEffects * self);
-EC void func_08038EE0(SideEntityEffects * self);
+EC void InitializeNpcInteractionEffects(SideEntityEffects * self);
 
 EC void LaunchSideSprite(LaunchedSideSprite * self, u8 variant) NPC_EXTRA_CODE(080380EC);
 EC void LaunchSideSprite(LaunchedSideSprite * self, u8 variant)
@@ -313,7 +313,7 @@ EC void CreateSideEntityParticleSprites(AEntity * self) NPC_EXTRA_CODE(080387FC)
 EC void CreateSideEntityParticleSprites(AEntity * self)
 {
     if (self->unk_10.Get() != nullptr)
-        func_08038EE0(reinterpret_cast<SideEntityEffects *>(self->unk_10.Get()));
+        InitializeNpcInteractionEffects(reinterpret_cast<SideEntityEffects *>(self->unk_10.Get()));
 }
 
 EC void ActivateMovingNpc(MovingNpcEntity * self) NPC_EXTRA_CODE(08037434);

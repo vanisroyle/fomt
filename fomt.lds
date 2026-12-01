@@ -958,7 +958,7 @@ SECTIONS
         src/npc_side_batch2.o(.text.npc_extra.080384FC);
         src/npc_side_batch6.o(.text.npc_extra.0803853C);
         src/npc_side_batch2.o(.text.npc_extra.08038580);
-        asm/code_entities_08034CEC.o(.text.npc_extra.080385B0);
+        src/npc_side_batch16_draw.o(.text.npc_extra.080385B0);
         src/npc_side_batch5.o(.text.npc_extra.08038740);
         src/npc_side_batch4.o(.text.npc_extra.080387A0);
         src/npc_side_batch2.o(.text.npc_extra.080387B8);
@@ -975,7 +975,7 @@ SECTIONS
         src/npc_side_batch2.o(.text.npc_extra.08038E90);
         src/npc_side_batch2.o(.text.npc_extra.08038EA0);
         src/npc_side_batch5.o(.text.npc_extra.08038EB8);
-        asm/code_entities_08034CEC.o(.text.npc_extra.08038EE0);
+        src/npc_side_batch16_effects.o(.text.npc_extra.08038EE0);
         src/npc_side_batch7.o(.text.npc_extra.080390D0);
         src/npc_side_batch4.o(.text.npc_extra.080390DC);
         src/npc_side_batch4.o(.text.npc_extra.08039100);
