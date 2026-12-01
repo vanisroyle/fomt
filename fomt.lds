@@ -122,6 +122,7 @@ SECTIONS
         asm/new_game.o(.text.after_08004C48);
         src/new_game.o(.text.func_08004C54);
         asm/new_game.o(.text.after_08004C54);
+        src/new_game.o(.text.func_08004EFC);
         src/new_game.o(.text.func_080050C8);
         asm/new_game.o(.text.after_080050C8);
         src/new_game.o(.text.func_080050F8);
@@ -141,6 +142,8 @@ SECTIONS
         src/new_game.o(.text.func_08005A58);
         src/new_game.o(.text.func_08005B38);
         asm/new_game.o(.text.after_08005B38);
+        src/new_game.o(.text.func_08005B68);
+        asm/new_game.o(.text.after_08005B68);
         src/new_game.o(.text.func_080061A0);
         src/new_game.o(.text.func_08006334);
         asm/new_game.o(.text.after_08006334);

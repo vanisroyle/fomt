@@ -14,7 +14,7 @@ EC void * __builtin_new(size_t size);
 EC NewGameRenderTask * NameEntryScene_CreateTask(void * storage, void * promptText, u32 initialNameAddress);
 EC void Scene_DestroyBase(void * self, int destructorFlags);
 EC NewGameRenderTask * NewGameMenu_CreateTask(void * storage, void * gameData, void * transitionOwner) __asm__("func_080041DC");
-EC NewGameRenderTask * NewGameChoiceDialog_CreateTask(void * storage, void * farmerName, void * packedBirthday, u32 farmNameAddress, u32 dogNameAddress) __asm__("func_08004EFC");
+EC NewGameRenderTask * NewGameChoiceDialog_CreateTask(void * storage, char const * farmerName, u32 birthday, char const * farmName, char const * dogName);
 EC void DestroyMessageWindow(void * self, int destructorFlags);
 EC void HardwareContext_Destroy(void * self, int destructorFlags);
 EC void * HardwareContext_GetState(void * self);
@@ -429,7 +429,8 @@ EC NewGameSceneTaskOwner * NewGameChoiceDialogScene_Initialize(NewGameSceneTaskO
 EC NewGameSceneTaskOwner * NewGameChoiceDialogScene_Initialize(NewGameSceneTaskOwner * self, void * farmerName, void * packedBirthday, u32 farmNameAddress, u32 dogNameAddress)
 {
     self->vtable = gNewGameChoiceDialogSceneVtable;
-    self->task = NewGameChoiceDialog_CreateTask(__builtin_new(0x1A78), farmerName, packedBirthday, farmNameAddress, dogNameAddress);
+    self->task = NewGameChoiceDialog_CreateTask(__builtin_new(0x1A78), reinterpret_cast<char const *>(farmerName),
+        reinterpret_cast<u32>(packedBirthday), reinterpret_cast<char const *>(farmNameAddress), reinterpret_cast<char const *>(dogNameAddress));
     return self;
 }
 
@@ -573,7 +574,7 @@ EC char * NameEntrySceneTask_GetEnteredName(NameEntrySceneTask * self)
 
 EC void RunNewGameMenuTask(AUnk_0800080C ** result, NewGameRenderTask * task) asm("func_08004570");
 EC AUnk_0800080C ** RunNewGameChoiceDialogTask(AUnk_0800080C ** result, NewGameChoiceDialogTask * task);
-EC void RunNameEntryTask(AUnk_0800080C ** result, NameEntrySceneTask * task) asm("func_08005B68");
+EC AUnk_0800080C ** NameEntryScene_RunTask(AUnk_0800080C ** result, NameEntrySceneTask * task);
 
 // These entry points use the compiler's hidden return slot for the next scene.
 #define DEFINE_NEW_GAME_SCENE_RUN(name, section, Scene, runTask) \
@@ -608,7 +609,7 @@ EC SECTION(section) AUnk_0800080C ** name(AUnk_0800080C ** result, Scene * scene
 
 DEFINE_NEW_GAME_SCENE_RUN(NewGameMenuScene_Run, ".text.func_08004C0C", NewGameSceneTaskOwner, RunNewGameMenuTask)
 DEFINE_NEW_GAME_SCENE_RUN(NewGameChoiceDialogScene_Run, ".text.func_08005A00", NewGameChoiceDialogScene, RunNewGameChoiceDialogTask)
-DEFINE_NEW_GAME_SCENE_RUN(NameEntryScene_Run, ".text.func_080070D4", NameEntryScene, RunNameEntryTask)
+DEFINE_NEW_GAME_SCENE_RUN(NameEntryScene_Run, ".text.func_080070D4", NameEntryScene, NameEntryScene_RunTask)
 
 #undef DEFINE_NEW_GAME_SCENE_RUN
 
@@ -1750,6 +1751,327 @@ EC SECTION(".text.func_08003C80") void NewGameMenu_DrawOptionLabels()
 #undef PIN_LABEL_REGISTER
 #undef KEEP_LABEL_HIGH_REGISTER
 #undef KEEP_LABEL_REGISTER
+
+struct NameEntryTileHandle
+{
+    void * heap;
+    u32 handle;
+};
+EC void TileHeapOwner_Initialize(NameEntryTileHandle *);
+EC void TileHeapOwner_Destroy(NameEntryTileHandle *, u32);
+EC void TileHandle_Release(NameEntryTileHandle *, u32);
+EC u32 TileHandle_Allocate(NameEntryTileHandle *, u32);
+EC u32 TileHandle_GetTileIndex(NameEntryTileHandle *, u32);
+EC void NameEntryScene_BuildKeyboardDisplay(NameEntrySceneTask *) asm("func_08005CDC");
+EC void NameEntryScene_DrawEnteredName(NameEntrySceneTask *) asm("func_0800637C");
+EC void NameEntryScene_DrawKeyboardLabels(NameEntrySceneTask *) asm("func_080064E8");
+EC void StartNameEntryFadeIn(MenuFade *, int, u32, u32) asm("DisplayFade_StartIn");
+EC void StartNameEntryFadeOut(MenuFade *, int, u32, u32) asm("DisplayFade_StartOut");
+
+#define KEEP_NAME_RUN_REGISTER(v) asm("" : "+l"(v))
+#define PIN_NAME_RUN_REGISTER(type, v, reg, value) register type v asm(reg) = value; KEEP_NAME_RUN_REGISTER(v)
+#define READ_NAME_ENTRY_FADE(linkReg, stateReg) \
+    PIN_NAME_RUN_REGISTER(u32, link, linkReg, reinterpret_cast<u32>(work.task.previousLink)); \
+    PIN_NAME_RUN_REGISTER(u32, state, stateReg, -link); \
+    state |= link; \
+    KEEP_NAME_RUN_REGISTER(state)
+#define APPEND_NAME_ENTRY_FADE(task) \
+    do \
+    { \
+        PIN_NAME_RUN_REGISTER(MenuFrameTasks *, frameTasks, "r0", static_cast<MenuFrameTasks *>(HardwareContext_GetFrameTasks(self))); \
+        PIN_NAME_RUN_REGISTER(MenuFrameTaskVtable *, vtable, "r1", frameTasks->vtable); \
+        PIN_NAME_RUN_REGISTER(AppendNameEntryFade, callback, "r2", vtable->append); \
+        callback(frameTasks, task); \
+    } while (0)
+typedef void (*AppendNameEntryFade)(MenuFrameTasks *, MenuFadeTask *);
+// Address the fade state directly in the stack-allocated task.
+#define NAME_ENTRY_FADE_ADDRESS() \
+    register MenuFade * fade asm("r0"); \
+    asm(".ifnes \"%1\", \"[sp, #0x18]\"\n\t.error \"Name entry fade slot moved\"\n\t.endif\n\tadd %0, sp, #24" : "=l"(fade) : "m"(work.task.fade))
+
+EC SECTION(".text.func_08005B68") AUnk_0800080C ** NameEntryScene_RunTask(AUnk_0800080C ** result, NameEntrySceneTask * self)
+{
+    struct
+    {
+        NameEntryTileHandle tiles;
+        u16 blendControl;
+        MenuFadeTask task;
+        AUnk_0800080C * next;
+        AUnk_0800080C ** nextAddress;
+        AUnk_0800080C * released;
+    } work;
+    AUnk_0800080C ** output = result;
+    asm("" : "+l"(output));
+    NewGameScene_BlankDisplay(self);
+    TileHeapOwner_Initialize(&work.tiles);
+    PIN_NAME_RUN_REGISTER(u32, zero, "r5", 0);
+    work.tiles.handle = zero;
+    asm("" : : "m"(work.tiles.handle));
+    TileHandle_Release(&work.tiles, 0);
+    PIN_NAME_RUN_REGISTER(u32, handle, "r1", TileHandle_Allocate(&work.tiles, 3));
+    work.tiles.handle = handle;
+    PIN_NAME_RUN_REGISTER(u32, tileIndex, "r4", TileHandle_GetTileIndex(&work.tiles, handle));
+    NameEntryScene_BuildKeyboardDisplay(self);
+    NameEntryScene_InitializeCursorSprites(self, tileIndex);
+    NameEntryScene_Reset(self);
+    NameEntryScene_DrawEnteredName(self);
+    PIN_NAME_RUN_REGISTER(MenuDisplayRegisters *, display, "r0", static_cast<MenuDisplayRegisters *>(HardwareContext_GetDisplayRegisters(self)));
+    PIN_NAME_RUN_REGISTER(volatile u16 *, blend, "r1", &work.blendControl);
+    PIN_NAME_RUN_REGISTER(u32, blendMask, "r2", 0x3f);
+    *blend = blendMask;
+    display->blendControl = blendMask;
+    PIN_NAME_RUN_REGISTER(MenuDisplayRegisters *, registers, "r1", static_cast<MenuDisplayRegisters *>(HardwareContext_GetDisplayRegisters(self)));
+    PIN_NAME_RUN_REGISTER(MenuFadeTask *, task, "r4", &work.task);
+    work.task.previousLink = reinterpret_cast<void *>(zero);
+    task->next = reinterpret_cast<void *>(zero);
+    work.task.vtable = &gDisplayFadeTaskVtable;
+    {
+        NAME_ENTRY_FADE_ADDRESS();
+        DisplayFade_Initialize(fade, registers);
+    }
+    {
+        PIN_NAME_RUN_REGISTER(int, speed, "r1", 0x889);
+        NAME_ENTRY_FADE_ADDRESS();
+        StartNameEntryFadeIn(fade, speed, 1, 1);
+    }
+    APPEND_NAME_ENTRY_FADE(task);
+    READ_NAME_ENTRY_FADE("r0", "r1");
+    register MenuFadeTask * activeFade asm("r8") = task;
+    asm("" : "+h"(activeFade));
+    PIN_NAME_RUN_REGISTER(AUnk_0800080C **, nextAddress, "r5", &work.next);
+    PIN_NAME_RUN_REGISTER(AUnk_0800080C ***, owner, "r4", &work.nextAddress);
+    if (static_cast<i32>(state) >= 0)
+        goto checkFinished;
+    do
+    {
+        HardwareContext_CommitFrame(self);
+        READ_NAME_ENTRY_FADE("r0", "r1");
+        if (static_cast<i32>(state) >= 0)
+            break;
+    } while (true);
+    goto checkFinished;
+    do
+    {
+        HardwareContext_UpdateKeys(self);
+        NameEntryScene_HandleInput(self);
+        NameEntryScene_UpdateCursor(self);
+        NameEntryScene_DrawEnteredName(self);
+        NameEntryScene_DrawKeyboardLabels(self);
+        NameEntryScene_SubmitSprites(self);
+        NameEntryScene_UpdateConfirmationDialog(self);
+        HardwareContext_CommitFrame(self);
+checkFinished:;
+    } while (self->finished == 0);
+    {
+        PIN_NAME_RUN_REGISTER(int, speed, "r1", 0x889);
+        NAME_ENTRY_FADE_ADDRESS();
+        StartNameEntryFadeOut(fade, speed, 1, 1);
+    }
+    APPEND_NAME_ENTRY_FADE(activeFade);
+    for (;;)
+    {
+        READ_NAME_ENTRY_FADE("r1", "r0");
+        if (static_cast<i32>(state) >= 0)
+            break;
+        HardwareContext_CommitFrame(self);
+    }
+    PIN_NAME_RUN_REGISTER(AUnk_0800080C *, noScene, "r0", nullptr);
+    work.next = noScene;
+    work.nextAddress = nextAddress;
+    *reinterpret_cast<AUnk_0800080C **>(owner + 1) = noScene;
+    *nextAddress = noScene;
+    *output = noScene;
+    asm("" : "+m"(work.next));
+    if (work.next != nullptr)
+        delete work.next;
+    DisplayFadeTask_Destroy(activeFade, 2);
+    TileHandle_Release(&work.tiles, work.tiles.handle);
+    TileHeapOwner_Destroy(&work.tiles, 2);
+    return output;
+}
+
+#undef NAME_ENTRY_FADE_ADDRESS
+#undef APPEND_NAME_ENTRY_FADE
+#undef READ_NAME_ENTRY_FADE
+#undef PIN_NAME_RUN_REGISTER
+#undef KEEP_NAME_RUN_REGISTER
+
+struct MusicPlayer;
+EC MusicPlayer * Audio_GetSongPlayer(u16);
+EC void FormatMessageInteger(i32, char *, u32);
+EC char const * GetBirthdaySeasonName(u32) asm("func_0800E2E4");
+
+#define KEEP_CHOICE_SETUP_REGISTER(v) asm("" : "+l"(v))
+#define KEEP_CHOICE_SETUP_HIGH_REGISTER(v) asm("" : "+h"(v))
+#define PIN_CHOICE_SETUP_REGISTER(T, v, reg, expr) register T v asm(reg) = expr; KEEP_CHOICE_SETUP_REGISTER(v)
+#define CHOICE_SETUP_FIELD(T, v, r, ro, off) \
+    PIN_CHOICE_SETUP_REGISTER(u32, v##Offset, ro, off); \
+    PIN_CHOICE_SETUP_REGISTER(T, v, r, reinterpret_cast<T>(task + v##Offset))
+// Address the local pools directly at their stack offsets.
+#define CHOICE_SETUP_STACK_ADDRESS(T, v, reg, field) \
+    register T v asm(reg); \
+    asm volatile("add %0, sp, %2" : "=l"(v) : "m"(work.field), "i"(offsetof(ChoiceDialogSetupWork, field)))
+
+EC SECTION(".text.func_08004EFC") NewGameRenderTask * NewGameChoiceDialog_CreateTask(void * storage, char const * farmerName, u32 birthday, char const * farmName, char const * volatile dogName)
+{
+    struct ChoiceDialogSetupWork
+    {
+        u32 dialogParameter;
+        NameEntryTilePool * tileArgument;
+        NameEntryResourcePool * resourceArgument;
+        NameEntryTilePool tiles;
+        NameEntryResourcePool resources;
+        char birthdayDay[16];
+        char const * farm;
+    } work;
+    u8 * task = static_cast<u8 *>(storage);
+    PIN_CHOICE_SETUP_REGISTER(char const *, farmer, "r6", farmerName);
+    register u32 packedBirthday asm("r8") = birthday;
+    KEEP_CHOICE_SETUP_HIGH_REGISTER(packedBirthday);
+    work.farm = farmName;
+    asm("" : "+m"(work.farm));
+    HardwareContext_Initialize(storage);
+    reinterpret_cast<void **>(task)[1] = gNewGameChoiceDialogTaskVtable;
+    {
+        // Delay before allocating the dialog resources.
+        PIN_CHOICE_SETUP_REGISTER(int, index, "r0", 3);
+        PIN_CHOICE_SETUP_REGISTER(NameEntryResourcePool *, palettes, "r5", &work.resources);
+        PIN_CHOICE_SETUP_REGISTER(char *, dayAddress, "r1", work.birthdayDay);
+        register char * dayText asm("r9") = dayAddress;
+        KEEP_CHOICE_SETUP_HIGH_REGISTER(dayText);
+        PIN_CHOICE_SETUP_REGISTER(int, stop, "r1", -1);
+        do
+        {
+            --index;
+            KEEP_CHOICE_SETUP_REGISTER(index);
+        } while (index != stop);
+        PIN_CHOICE_SETUP_REGISTER(int, repeat, "r0", 3);
+        PIN_CHOICE_SETUP_REGISTER(int, end, "r1", -1);
+        do
+        {
+            --repeat;
+            KEEP_CHOICE_SETUP_REGISTER(repeat);
+        } while (repeat != end);
+        CHOICE_SETUP_FIELD(u32 *, phase, "r1", "r2", 0x1A28);
+        *phase = 2;
+        PIN_CHOICE_SETUP_REGISTER(void *, windowStorage, "r4", __builtin_new(4));
+        CHOICE_SETUP_STACK_ADDRESS(NameEntryTilePool *, tileInit, "r0", tiles);
+        TilePool_Initialize(tileInit);
+        ResourcePool_Initialize(palettes);
+        work.dialogParameter = 0;
+        CHOICE_SETUP_STACK_ADDRESS(NameEntryTilePool *, tileArgument, "r0", tiles);
+        work.tileArgument = tileArgument;
+        work.resourceArgument = palettes;
+        asm("" : : "m"(work.dialogParameter), "m"(work.tileArgument), "m"(work.resourceArgument));
+        void * window = CreateNameEntryMessageWindow(windowStorage, 0, 28, 4);
+        CHOICE_SETUP_FIELD(void **, dialog, "r1", "r2", 0x1A2C);
+        *dialog = window;
+        ResourcePool_Destroy(palettes, 2);
+        CHOICE_SETUP_STACK_ADDRESS(NameEntryTilePool *, tileRelease, "r0", tiles);
+        TilePool_Destroy(tileRelease, 2);
+        CHOICE_SETUP_FIELD(MusicPlayer **, player, "r4", "r0", 0x1A30);
+        *player = Audio_GetSongPlayer(0xC8);
+        CHOICE_SETUP_FIELD(char *, names, "r0", "r1", 0x1A34);
+        PIN_CHOICE_SETUP_REGISTER(int, count, "r1", 3);
+        PIN_CHOICE_SETUP_REGISTER(u32, clear, "r3", 0);
+        PIN_CHOICE_SETUP_REGISTER(int, sentinel, "r2", -1);
+        do
+        {
+            *names = clear;
+            names += 16;
+            --count;
+            asm("" : "+l"(names), "+l"(count));
+        } while (count != sentinel);
+        CHOICE_SETUP_FIELD(u8 *, accepted, "r0", "r2", 0x1A76);
+        PIN_CHOICE_SETUP_REGISTER(u32, initialZero, "r1", 0);
+        register u32 zero asm("r10") = initialZero;
+        KEEP_CHOICE_SETUP_HIGH_REGISTER(zero);
+        PIN_CHOICE_SETUP_REGISTER(u32, acceptedZero, "r2", zero);
+        *accepted = acceptedZero;
+
+        CHOICE_SETUP_FIELD(char *, farmerText, "r5", "r0", 0x1A34);
+        PIN_CHOICE_SETUP_REGISTER(u32, farmerLength, "r4", strlen(farmer));
+        if (farmerLength > 15)
+            farmerLength = 15;
+        memcpy(farmerText, farmer, farmerLength);
+        PIN_CHOICE_SETUP_REGISTER(char *, farmerEnd, "r0", farmerText + farmerLength);
+        PIN_CHOICE_SETUP_REGISTER(u32, farmerTerminator, "r1", zero);
+        *farmerEnd = farmerTerminator;
+        PIN_CHOICE_SETUP_REGISTER(u32, dayBits, "r2", packedBirthday);
+        PIN_CHOICE_SETUP_REGISTER(u32, day, "r0", ((dayBits << 25) >> 27) + 1);
+        FormatMessageInteger(day, dayText, 2);
+        PIN_CHOICE_SETUP_REGISTER(u32, seasonBits, "r1", packedBirthday);
+        char const * seasonName = GetBirthdaySeasonName((seasonBits << 30) >> 30);
+        register char const * seasonText asm("r9") = seasonName;
+        KEEP_CHOICE_SETUP_HIGH_REGISTER(seasonText);
+        CHOICE_SETUP_FIELD(char *, birthdayText, "r6", "r2", 0x1A44);
+        PIN_CHOICE_SETUP_REGISTER(char const *, seasonSource, "r4", seasonText);
+        PIN_CHOICE_SETUP_REGISTER(u32, birthdayLength, "r0", strlen(birthdayText));
+        PIN_CHOICE_SETUP_REGISTER(char *, birthdayEnd, "r1", birthdayText + birthdayLength);
+        register char * seasonOutput asm("r8") = birthdayEnd;
+        KEEP_CHOICE_SETUP_HIGH_REGISTER(seasonOutput);
+        PIN_CHOICE_SETUP_REGISTER(u32, maximum, "r1", 15);
+        PIN_CHOICE_SETUP_REGISTER(u32, space, "r5", maximum - birthdayLength);
+        if (space != 0)
+        {
+            PIN_CHOICE_SETUP_REGISTER(u32, seasonLength, "r4", strlen(seasonSource));
+            if (seasonLength > space)
+                seasonLength = space;
+            memcpy(seasonOutput, seasonText, seasonLength);
+            PIN_CHOICE_SETUP_REGISTER(char *, seasonEndBase, "r2", seasonOutput);
+            PIN_CHOICE_SETUP_REGISTER(char *, seasonEnd, "r0", seasonEndBase + seasonLength);
+            PIN_CHOICE_SETUP_REGISTER(u32, seasonTerminator, "r1", zero);
+            *seasonEnd = seasonTerminator;
+        }
+        u32 seasonLength = strlen(birthdayText);
+        birthdayText += seasonLength;
+        KEEP_CHOICE_SETUP_REGISTER(birthdayText);
+        PIN_CHOICE_SETUP_REGISTER(u32, dayMaximum, "r1", 15);
+        PIN_CHOICE_SETUP_REGISTER(u32, daySpace, "r5", dayMaximum - seasonLength);
+        if (daySpace != 0)
+        {
+            // Reload the formatted day from its fixed stack slot.
+            register char * daySource asm("r0");
+            asm volatile("add %0, sp, %1" : "=l"(daySource) : "i"(offsetof(ChoiceDialogSetupWork, birthdayDay)));
+            PIN_CHOICE_SETUP_REGISTER(u32, dayLength, "r4", strlen(daySource));
+            if (dayLength > daySpace)
+                dayLength = daySpace;
+            PIN_CHOICE_SETUP_REGISTER(char *, birthdayDestination, "r0", birthdayText);
+            // Pass the local day buffer as the copy source.
+            register char * dayArgument asm("r1");
+            asm volatile("add %0, sp, %1" : "=l"(dayArgument) : "i"(offsetof(ChoiceDialogSetupWork, birthdayDay)), "l"(birthdayDestination));
+            memcpy(birthdayDestination, dayArgument, dayLength);
+            PIN_CHOICE_SETUP_REGISTER(char *, dayEnd, "r1", birthdayText + dayLength);
+            *dayEnd = 0;
+        }
+        CHOICE_SETUP_FIELD(char *, farmText, "r5", "r2", 0x1A54);
+        PIN_CHOICE_SETUP_REGISTER(u32, farmLength, "r4", strlen(work.farm));
+        if (farmLength > 15)
+            farmLength = 15;
+        PIN_CHOICE_SETUP_REGISTER(char *, farmDestination, "r0", farmText);
+        PIN_CHOICE_SETUP_REGISTER(char const *, farmSource, "r1", work.farm);
+        memcpy(farmDestination, farmSource, farmLength);
+        PIN_CHOICE_SETUP_REGISTER(char *, farmEnd, "r0", farmText + farmLength);
+        PIN_CHOICE_SETUP_REGISTER(u32, nameTerminator, "r6", 0);
+        *farmEnd = nameTerminator;
+        CHOICE_SETUP_FIELD(char *, dogText, "r5", "r0", 0x1A64);
+        PIN_CHOICE_SETUP_REGISTER(u32, dogLength, "r4", strlen(dogName));
+        if (dogLength > 15)
+            dogLength = 15;
+        PIN_CHOICE_SETUP_REGISTER(char *, dogDestination, "r0", dogText);
+        PIN_CHOICE_SETUP_REGISTER(char const *, dogSource, "r1", dogName);
+        memcpy(dogDestination, dogSource, dogLength);
+        PIN_CHOICE_SETUP_REGISTER(char *, dogEnd, "r0", dogText + dogLength);
+        *dogEnd = nameTerminator;
+    }
+    return reinterpret_cast<NewGameRenderTask *>(task);
+}
+
+#undef CHOICE_SETUP_STACK_ADDRESS
+#undef CHOICE_SETUP_FIELD
+#undef PIN_CHOICE_SETUP_REGISTER
+#undef KEEP_CHOICE_SETUP_HIGH_REGISTER
+#undef KEEP_CHOICE_SETUP_REGISTER
 
 EC void func_08006ED8(NameEntrySceneTask * self) ALIAS(NameEntryScene_UpdateConfirmationDialog);
 EC void func_08005800(NewGameChoiceDialogTask * self) ALIAS(NewGameChoiceDialog_Update);
