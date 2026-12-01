@@ -9799,7 +9799,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 if (horse)
                     HorseEntity_TalkIfNearby(horse, &location);
             }
-            for (u32 slot = 1; slot <= 0x23; slot++)
+            for (i32 slot = 1; slot <= 0x23; slot++)
             {
                 AEntity * npc = FARMER_UPDATE_GAME(game)->get_entity(game, slot);
                 if (npc)
