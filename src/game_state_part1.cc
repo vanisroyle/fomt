@@ -516,37 +516,9 @@ struct GameStateNestedSceneFactory
     GameStateNestedSceneFactory(GameStateSceneFactoryOwner factory)
         : vtable(vtable_unk_080E5D74), factory(factory.Move()) {}
 
-    GameStateSceneFactory * MoveNextFactory()
-    {
-        GameStateSceneFactory * next = factory;
-        factory = nullptr;
-        return next;
-    }
-
     void const * vtable;
     GameStateSceneFactory * factory;
 };
-
-EC void * __builtin_new(u32);
-EC AScene * InitializeGameStateNestedScene(void *, GameStateSceneFactory **) asm("func_08077C40");
-
-inline void * operator new(size_t, SmartPtr<AScene> * address) { return address; }
-
-EC SECTION(".text.linkonce.before_npc_wrappers.080DBC0C") SmartPtr<AScene> * CreateGameStateNestedScene(
-    SmartPtr<AScene> * result, GameStateNestedSceneFactory * factory)
-{
-    GameStateSceneFactory * nextFactory = factory->MoveNextFactory();
-    SmartPtr<AScene> scene(InitializeGameStateNestedScene(__builtin_new(12), &nextFactory));
-    SmartPtr<AScene>::MoveReference move = scene;
-    register AScene ** source asm("r1") = &move.source;
-    register AScene * nextScene asm("r0") = move.value;
-    asm volatile("" : "+l"(source), "+l"(nextScene));
-    *source = nullptr;
-    new (result) SmartPtr<AScene>(nextScene);
-    asm volatile("" : : : "memory");
-    return result;
-}
-asm(".pushsection .text.linkonce.before_npc_wrappers.080DBC0C,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 struct GameStateSavedSceneFactoryOwner
 {

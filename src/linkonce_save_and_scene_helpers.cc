@@ -43,6 +43,39 @@ EC void HardwareContext_Destroy(void *, u32);
 
 #define LINKONCE_END(section) asm(".pushsection " section ",\"ax\",%progbits\n.balign 4,0\n.popsection");
 
+struct NestedGameStateFactory
+{
+    AUnk_0800080C * MoveNextFactory()
+    {
+        AUnk_0800080C * next = factory;
+        factory = nullptr;
+        return next;
+    }
+
+    void const * vtable;
+    AUnk_0800080C * factory;
+};
+
+EC AScene * InitializeGameStateNestedScene(void *, AUnk_0800080C **) asm("func_08077C40");
+
+inline void * operator new(size_t, SmartPtr<AScene> * address) { return address; }
+
+EC SECTION(".text.linkonce.before_npc_wrappers.080DBC0C") SmartPtr<AScene> * CreateGameStateNestedScene(
+    SmartPtr<AScene> * result, NestedGameStateFactory * factory)
+{
+    AUnk_0800080C * nextFactory = factory->MoveNextFactory();
+    SmartPtr<AScene> scene(InitializeGameStateNestedScene(__builtin_new(12), &nextFactory));
+    SmartPtr<AScene>::MoveReference move = scene;
+    register AScene ** source asm("r1") = &move.source;
+    register AScene * nextScene asm("r0") = move.value;
+    asm volatile("" : "+l"(source), "+l"(nextScene));
+    *source = nullptr;
+    new (result) SmartPtr<AScene>(nextScene);
+    asm volatile("" : : : "memory");
+    return result;
+}
+LINKONCE_END(".text.linkonce.before_npc_wrappers.080DBC0C")
+
 EC SECTION(".text.linkonce.before_animal_assignment.080D40CC") u8 * ResetGameSceneRenderEntry(u8 * entry)
 {
     u16 packed[3];
