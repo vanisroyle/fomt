@@ -97,6 +97,7 @@ SECTIONS
         asm/intro_scene.o(.text.after_08000D64);
         src/intro_scene.o(.text.func_08000E1C);
         src/intro_scene.o(.text.func_08000F5C);
+        src/intro_scene.o(.text.func_08000FF8);
         asm/intro_scene.o(.text.after_08000F5C);
         src/intro_scene.o(.text.func_080035C0);
         src/intro_scene.o(.text.func_080036F8);

@@ -102,7 +102,7 @@ EC SECTION(".text.func_08000F5C") void IntroScene_LoadTitleBackground(IntroScene
 #undef PIN_INTRO_REGISTER
 
 EC void IntroScene_ShowTitle(IntroSceneTask *);
-EC int RunIntroAnimation(IntroSceneTask *) asm("func_08000FF8");
+EC int IntroScene_RunAnimation(IntroSceneTask *);
 extern char const gTitleToMenuVtable[] asm("vtable_unk_080E59FC");
 extern char const gTitleToNewGameVtable[] asm("vtable_unk_080E59EC");
 
@@ -139,7 +139,7 @@ EC SECTION(".text.func_08000D64") AUnk_0800080C ** IntroScene_RunTask(AUnk_08000
         asm("" : "+l"(nextPhase));
         goto storePhase;
     animation:
-        if (RunIntroAnimation(intro) == 1) break;
+        if (IntroScene_RunAnimation(intro) == 1) break;
         nextPhase = 0;
         asm("" : "+l"(nextPhase));
     storePhase:
@@ -323,6 +323,940 @@ EC SECTION(".text.func_08000E1C") void IntroScene_ShowTitle(IntroSceneTask * tas
 
 #undef PIN_TITLE_REGISTER
 #undef LOAD_TITLE_FADE
+
+EC void LoadIntroAnimationGraphics(void *) asm("func_080019D8");
+EC void DrawIntroAnimationFrame(void *) asm("func_080024E0");
+EC void SetIntroActorClip(void *, u32) asm("SetSpriteAnimatorClip");
+EC void AudioPlayer_StartSongIfStoppedOrChanged(void *, u32);
+EC void SramProxy_Initialize(void *);
+EC u32 SaveHeader_GetUsedSlots(void *);
+EC int rand();
+
+#define PIN_INTRO_ANIMATION_REGISTER(T, n, r, v) register T n asm(r) = v; asm("" : "+l"(n))
+#define PIN_INTRO_ANIMATION_FIELD(T, n, offReg, ptrReg, off) \
+    PIN_INTRO_ANIMATION_REGISTER(u32, n##Offset, offReg, off); \
+    PIN_INTRO_ANIMATION_REGISTER(T *, n, ptrReg, reinterpret_cast<T *>(intro + n##Offset))
+
+// Poll the second button only when the first was not pressed.
+#define POLL_INTRO_BUTTON_PAIR(result, task, first, second) \
+    register i32 result asm("r4"); \
+    asm volatile( \
+        "mov %0, #0\n\tadd r0, %1, #0\n\tbl HardwareContext_GetPressedKeys\n\t" \
+        "mov r1, %2\n\tand r0, r1\n\tcmp r0, #0\n\tbne 1f\n\t" \
+        "add r0, %1, #0\n\tbl HardwareContext_GetPressedKeys\n\t" \
+        "mov r1, %3\n\tand r0, r1\n\tcmp r0, #0\n\tbeq 2f\n" \
+        "1: mov %0, #1\n2:" \
+        : "=&l"(result) : "l"(task), "I"(first), "I"(second) : "r0", "r1", "r2", "r3", "lr", "memory", "cc")
+
+struct IntroAnimationState
+{
+    u8 padding0[27316];
+    u8 leadActorFlags;
+    u8 leadActorPadding[3];
+    i32 leadActorX;
+    u8 padding6abc[24];
+    u8 secondActorFlags;
+    u8 secondActorPadding[3];
+    i32 secondActorX;
+    u8 padding6adc[60];
+    i32 leftActorX;
+    u8 padding6b1c[28];
+    i32 rightActorX;
+    u8 padding6b3c[28];
+    i32 firstEntranceX;
+    i32 firstEntranceY;
+    u8 padding6b60[24];
+    i32 secondEntranceX;
+    i32 secondEntranceY;
+    u8 padding6b80[60];
+    i32 menuBackdropY;
+    u8 padding6bc0[56];
+    i32 startOptionX;
+    u8 padding6bfc[28];
+    i32 continueOptionX;
+    u8 padding6c1c[60];
+    i32 indicatorXPosition;
+    u8 padding6c5c[8];
+    i16 affineScaleX;
+    i16 affineShearX;
+    i16 affineShearY;
+    i16 affineScaleY;
+    signed char entrancePhase;
+    signed char menuMode;
+    signed char menuSelection;
+    u8 padding6c6f[189];
+    i32 phaseTimer;
+    i16 backgroundOffset;
+    i16 animationPhase;
+};
+
+
+EC SECTION(".text.func_08000FF8") int IntroScene_RunAnimation(IntroSceneTask * task)
+{
+    struct {
+        u16 volatile backgroundValue;
+        IntroFadeTask * volatile fade;
+        u32 saveProxy[2];
+        int volatile skipDisabled;
+        int volatile resetLeadClip;
+        int volatile confirmed;
+        int volatile finished;
+    } work;
+    u8 * heldTask;
+    register void * input asm("r0") = task;
+    register u32 low4 asm("r4"), low5 asm("r5"), low6 asm("r6");
+    asm("" : "=l"(low4), "=l"(low5), "=l"(low6));
+    // Keep the task pointer across the hardware blanking call.
+    asm volatile("add %0, %1, #0\n\tbl HardwareContext_ForceBlank"
+        : "=&l"(heldTask), "+l"(input) : "l"(low4), "l"(low5), "l"(low6)
+        : "r1", "r2", "r3", "lr", "cc", "memory");
+    register u8 * intro asm("r7") = heldTask;
+    asm("" : "+l"(intro));
+    IntroAnimationState * state = reinterpret_cast<IntroAnimationState *>(intro);
+    i16 * nextPhase, * fadePhase;
+    i16 phaseIndex;
+    register i32 secondaryCue asm("r6");
+    register i32 rightActorCue asm("r8");
+    register i32 leftActorCue asm("r10");
+    register u32 entranceDelay asm("r9");
+    signed char * entrancePhaseAddress;
+    signed char entranceIndex;
+    int nextEntrancePhase;
+    u32 entranceHoldFrames;
+    IntroFrameTasks * openingFrameTasks, * closingFrameTasks;
+    IntroFadeTask * openingFade;
+    void ** fadeState;
+
+    i16 * backgroundAddress;
+
+    LoadIntroAnimationGraphics(intro);
+    {
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, display, "r0", static_cast<u8 *>(HardwareContext_GetDisplayRegisters(intro)));
+        PIN_INTRO_ANIMATION_REGISTER(u16 volatile *, blend, "r1", &work.backgroundValue);
+        PIN_INTRO_ANIMATION_REGISTER(u32, layers, "r2", 0x3f);
+        *blend = layers;
+        display += 0x50; asm("" : "+l"(display));
+        *reinterpret_cast<u16 *>(display) = layers;
+    }
+    openingFade = static_cast<IntroFadeTask *>(__builtin_new(sizeof(IntroFadeTask)));
+    void * fadeRegisters = HardwareContext_GetDisplayRegisters(intro);
+    secondaryCue = 0;
+    asm("" : "+l"(secondaryCue));
+    openingFade->previousLink = secondaryCue;
+    openingFade->next = secondaryCue;
+    openingFade->vtable = &gIntroFadeVtable;
+    fadeState = &openingFade->state;
+    DisplayFade_Initialize(fadeState, fadeRegisters);
+    work.fade = openingFade;
+    StartIntroFadeIn(fadeState, 0x889, 1, 0);
+    openingFrameTasks = HardwareContext_GetFrameTasks(intro);
+    openingFrameTasks->vtable->append(openingFrameTasks, work.fade);
+    AudioPlayer_StartSong(intro + 8, 0x23);
+    {
+        PIN_INTRO_ANIMATION_REGISTER(u32, scaleXOffset, "r1", 0x6c64);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, scaleX, "r0", intro + scaleXOffset);
+        PIN_INTRO_ANIMATION_REGISTER(u32, cleared, "r2", 0);
+        PIN_INTRO_ANIMATION_REGISTER(u32, scale, "r1", 0x80);
+        scale <<= 3; asm("" : "+l"(scale));
+        *reinterpret_cast<i16 *>(scaleX) = scale;
+        PIN_INTRO_ANIMATION_REGISTER(u32, shearXOffset, "r3", 0x6c66);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, shearX, "r0", intro + shearXOffset);
+        *reinterpret_cast<i16 *>(shearX) = secondaryCue;
+        PIN_INTRO_ANIMATION_REGISTER(u32, shearYOffset, "r4", 0x6c68);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, shearY, "r0", intro + shearYOffset);
+        *reinterpret_cast<i16 *>(shearY) = secondaryCue;
+        shearXOffset += 4; asm("" : "+l"(shearXOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, scaleY, "r0", intro + shearXOffset);
+        *reinterpret_cast<i16 *>(scaleY) = scale;
+        shearYOffset += 0xca; asm("" : "+l"(shearYOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, phase, "r1", intro + shearYOffset);
+        PIN_INTRO_ANIMATION_REGISTER(u32, initialPhase, "r0", 3);
+        *reinterpret_cast<i16 *>(phase) = initialPhase;
+        PIN_INTRO_ANIMATION_REGISTER(u32, backgroundOffsetField, "r0", 0x6d30);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, background, "r1", intro + backgroundOffsetField);
+        PIN_INTRO_ANIMATION_REGISTER(u32, initialBackground, "r0", 0xe0);
+        *reinterpret_cast<i16 *>(background) = initialBackground;
+        PIN_INTRO_ANIMATION_REGISTER(u32, menuModeOffset, "r1", 0x6c6d);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, mode, "r0", intro + menuModeOffset);
+        *mode = cleared;
+        shearXOffset += 2; asm("" : "+l"(shearXOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, entrance, "r0", intro + shearXOffset);
+        *entrance = cleared;
+        PIN_INTRO_ANIMATION_REGISTER(u32, clearCues, "r4", 0);
+        entranceDelay = clearCues;
+        leftActorCue = clearCues;
+        rightActorCue = clearCues;
+        asm("" : "+h"(entranceDelay), "+h"(leftActorCue), "+h"(rightActorCue));
+        PIN_INTRO_ANIMATION_REGISTER(u32, disableSkip, "r0", 0);
+        work.skipDisabled = disableSkip;
+        PIN_INTRO_ANIMATION_REGISTER(u32, resetLead, "r1", 0);
+        work.resetLeadClip = resetLead;
+        PIN_INTRO_ANIMATION_REGISTER(u32, selectionConfirmed, "r2", 0);
+        work.confirmed = selectionConfirmed;
+        PIN_INTRO_ANIMATION_REGISTER(u32, animationFinished, "r3", 0);
+        work.finished = animationFinished;
+    }
+frameLoop:
+    rand();
+    HardwareContext_CommitFrame(intro);
+    HardwareContext_UpdateKeys(intro);
+    {
+        PIN_INTRO_ANIMATION_REGISTER(int, skipDisabled, "r4", work.skipDisabled);
+        if (skipDisabled != 0) goto dispatchAnimation;
+        register int skipPressed asm("r4");
+        // Poll A, B, then START; stop as soon as one is pressed.
+        asm volatile(
+            "mov %0, #0\n\t"
+            "add r0, %1, #0\n\tbl HardwareContext_GetPressedKeys\n\t"
+            "mov r1, #1\n\tand r0, r1\n\tcmp r0, #0\n\tbne 1f\n\t"
+            "add r0, %1, #0\n\tbl HardwareContext_GetPressedKeys\n\t"
+            "mov r1, #2\n\tand r0, r1\n\tcmp r0, #0\n\tbne 1f\n\t"
+            "add r0, %1, #0\n\tbl HardwareContext_GetPressedKeys\n\t"
+            "mov r1, #8\n\tand r0, r1\n\tcmp r0, #0\n\tbeq 2f\n"
+            "1: mov %0, #1\n2:"
+            : "=&l"(skipPressed) : "l"(intro) : "r0", "r1", "r2", "r3", "lr", "memory", "cc");
+        if (skipPressed != 0) {
+            state->animationPhase = 0xBU;
+        }
+    }
+dispatchAnimation:
+    phaseIndex = state->animationPhase - 3;
+    switch ((u32) phaseIndex) {
+    case 0: {
+        i32 fadeInLinks = work.fade->previousLink;
+        if ((i32) ((0 - fadeInLinks) | fadeInLinks) < 0) {
+
+        } else {
+            PIN_INTRO_ANIMATION_FIELD(i16, phase, "r2", "r1", 0x6d32);
+            PIN_INTRO_ANIMATION_REGISTER(u32, next, "r0", 4);
+            *phase = next;
+        }
+        break;
+    }
+    case 1: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, scrollOffset, "r4", 0x6d30);
+        PIN_INTRO_ANIMATION_REGISTER(volatile i16 *, scroll, "r3", reinterpret_cast<volatile i16 *>(intro + scrollOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u32, nextScroll, "r0", *reinterpret_cast<volatile u16 *>(scroll) - 1);
+        PIN_INTRO_ANIMATION_REGISTER(u32, zero, "r1", 0);
+        *scroll = nextScroll;
+        if (static_cast<i16>(nextScroll) < 0) *scroll = zero;
+        PIN_INTRO_ANIMATION_REGISTER(u32, actorXOffset, "r0", 0x6ab8);
+        PIN_INTRO_ANIMATION_REGISTER(volatile i32 *, actorX, "r2", reinterpret_cast<volatile i32 *>(intro + actorXOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i32, x, "r1", *actorX);
+        PIN_INTRO_ANIMATION_REGISTER(i32, velocity, "r4", -0xb000);
+        x += velocity; asm("" : "+l"(x));
+        *actorX = x;
+        PIN_INTRO_ANIMATION_REGISTER(i32, clampThreshold, "r0", 0x6fffff);
+        if (x <= clampThreshold) {
+            ++clampThreshold; asm("" : "+l"(clampThreshold));
+            *actorX = clampThreshold;
+        }
+        PIN_INTRO_ANIMATION_REGISTER(u32, scrollIndex, "r1", 0);
+        register i32 scrollValue asm("r0");
+        // Load the signed scroll distance with a zero halfword index.
+        asm("ldrsh %0, [%1, %2]" : "=l"(scrollValue) : "l"(scroll), "l"(scrollIndex), "m"(*scroll));
+        i32 currentScroll = scrollValue; asm("" : "+l"(currentScroll));
+        if (currentScroll == 0) {
+            PIN_INTRO_ANIMATION_REGISTER(i32, currentX, "r1", *actorX);
+            PIN_INTRO_ANIMATION_REGISTER(i32, stopX, "r0", 0xe0);
+            stopX <<= 15; asm("" : "+l"(stopX));
+            if (currentX == stopX) {
+                PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r2", 0x6aa0);
+                PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+                PIN_INTRO_ANIMATION_REGISTER(u32, clip, "r1", 0xca);
+                clip <<= 1; asm("" : "+l"(clip));
+                SetIntroActorClip(actor, clip);
+                PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r3", 0x6d2c);
+                PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r1", reinterpret_cast<i32 *>(intro + timerOffset));
+                PIN_INTRO_ANIMATION_REGISTER(i32, holdFrames, "r0", 90);
+                *timer = holdFrames;
+                PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r4", 0x6d32);
+                PIN_INTRO_ANIMATION_REGISTER(i16 *, phase, "r1", reinterpret_cast<i16 *>(intro + phaseOffset));
+                PIN_INTRO_ANIMATION_REGISTER(i16, nextState, "r0", 5);
+                *phase = nextState;
+            }
+        }
+        break;
+    }
+    case 2: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r0", 0x6d2c);
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r1", reinterpret_cast<i32 *>(intro + timerOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i32, remaining, "r0", *timer - 1);
+        *timer = remaining;
+        if (remaining != 30) {
+            if (remaining == 60) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r1", 0x6aa0);
+            PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+            PIN_INTRO_ANIMATION_REGISTER(u32, clip, "r1", 0xc9);
+            clip <<= 1; asm("" : "+l"(clip));
+            SetIntroActorClip(actor, clip);
+            }
+        } else {
+            PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r2", 0x6aa0);
+            PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+            SetIntroActorClip(actor, 0x195);
+        }
+        {
+            PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r3", 0x6d2c);
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r0", reinterpret_cast<i32 *>(intro + timerOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i32, remaining, "r0", *timer);
+            if (remaining <= 0) {
+                PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r4", 0x6aa0);
+                PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+                SetIntroActorClip(actor, 0x1fd);
+                AudioPlayer_StartSong(intro + 0xc, 0x67);
+                PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r0", 0x6d32);
+                PIN_INTRO_ANIMATION_REGISTER(i16 *, phase, "r1", reinterpret_cast<i16 *>(intro + phaseOffset));
+                PIN_INTRO_ANIMATION_REGISTER(i16, nextPhase, "r0", 6);
+                *phase = nextPhase;
+            }
+        }
+        break;
+    }
+    case 3: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, flagsOffset, "r1", 0x6ab4);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, flags, "r0", intro + flagsOffset);
+        if (static_cast<i32>(static_cast<u32>(*flags) << 29) < 0) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r2", 0x6aa0);
+            PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+            SetIntroActorClip(actor, 0x195);
+            PIN_INTRO_ANIMATION_REGISTER(u32, cue, "r3", 1);
+            leftActorCue = cue;
+            rightActorCue = cue;
+            asm("" : "+h"(leftActorCue), "+h"(rightActorCue));
+            PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r4", 0x6d32);
+            PIN_INTRO_ANIMATION_REGISTER(i16 *, phase, "r1", reinterpret_cast<i16 *>(intro + phaseOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i16, nextState, "r0", 7);
+            *phase = nextState;
+        }
+        break;
+    }
+    case 4: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, positionOffset, "r0", 0x6ad8);
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, position, "r4", reinterpret_cast<i32 *>(intro + positionOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i32, x, "r0", *position);
+        PIN_INTRO_ANIMATION_REGISTER(i32, speed, "r1", -0x14000);
+        x += speed; asm("" : "+l"(x));
+        *position = x;
+        PIN_INTRO_ANIMATION_REGISTER(u32, stop, "r5", 0x80);
+        stop <<= 16; asm("" : "+l"(stop));
+        if (x <= static_cast<i32>(stop)) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r2", 0x6d2c);
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r1", reinterpret_cast<i32 *>(intro + timerOffset));
+            PIN_INTRO_ANIMATION_REGISTER(u32, holdFrames, "r0", 60);
+            *timer = holdFrames;
+            PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r3", 0x6aa0);
+            PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+            PIN_INTRO_ANIMATION_REGISTER(u32, clip, "r1", 0xe1);
+            clip <<= 1; asm("" : "+l"(clip));
+            SetIntroActorClip(actor, clip);
+            secondaryCue = 1; asm("" : "+l"(secondaryCue));
+            *position = stop;
+            PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r4", 0x6d32);
+            PIN_INTRO_ANIMATION_REGISTER(i16 *, phase, "r1", reinterpret_cast<i16 *>(intro + phaseOffset));
+            PIN_INTRO_ANIMATION_REGISTER(u32, next, "r0", 8);
+            *phase = next;
+        }
+        break;
+    }
+    case 5: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r0", 0x6d2c);
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r1", reinterpret_cast<i32 *>(intro + timerOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i32, remaining, "r0", *timer - 1);
+        *timer = remaining;
+        if (remaining <= 0) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r2", 0x6d32);
+            PIN_INTRO_ANIMATION_REGISTER(i16 *, phase, "r1", reinterpret_cast<i16 *>(intro + phaseOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i16, nextState, "r0", 9);
+            *phase = nextState;
+        }
+        break;
+    }
+    case 6: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, backdropOffset, "r3", 0x6bbc);
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, backdrop, "r1", reinterpret_cast<i32 *>(intro + backdropOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i32, y, "r0", *backdrop);
+        PIN_INTRO_ANIMATION_REGISTER(i32, velocity, "r4", 0xc0);
+        velocity <<= 9; asm("" : "+l"(velocity));
+        y += velocity; asm("" : "+l"(y));
+        *backdrop = y;
+        if (y >= 0) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, cleared, "r0", 0);
+            *backdrop = cleared;
+            PIN_INTRO_ANIMATION_REGISTER(u32, entranceOffset, "r0", 0x6c6c);
+            PIN_INTRO_ANIMATION_REGISTER(i8 *, entrance, "r1", reinterpret_cast<i8 *>(intro + entranceOffset));
+            PIN_INTRO_ANIMATION_REGISTER(u32, nextEntrance, "r0", 1);
+            *entrance = nextEntrance;
+            PIN_INTRO_ANIMATION_REGISTER(u32, reset, "r1", 1);
+            work.resetLeadClip = reset;
+            secondaryCue = 3; asm("" : "+l"(secondaryCue));
+            PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r2", 0x6d32);
+            PIN_INTRO_ANIMATION_REGISTER(i16 *, phase, "r1", reinterpret_cast<i16 *>(intro + phaseOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i16, nextState, "r0", 10);
+            *phase = nextState;
+        }
+        break;
+    }
+    case 7: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, scaleXOffset, "r3", 0x6c64);
+        PIN_INTRO_ANIMATION_REGISTER(i16 *, scaleX, "r2", reinterpret_cast<i16 *>(intro + scaleXOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u32, nextScaleX, "r0", static_cast<u16>(*scaleX) - 16);
+        *scaleX = nextScaleX;
+        PIN_INTRO_ANIMATION_REGISTER(u32, scaleYOffset, "r4", 0x6c6a);
+        PIN_INTRO_ANIMATION_REGISTER(i16 *, scaleY, "r1", reinterpret_cast<i16 *>(intro + scaleYOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u32, nextScaleY, "r0", static_cast<u16>(*scaleY) - 16);
+        *scaleY = nextScaleY;
+        PIN_INTRO_ANIMATION_REGISTER(u32, zero, "r0", 0);
+        register i32 current asm("r1");
+        // Load the signed X scale without folding the earlier halfword write.
+        asm("ldrsh %0, [%1, %2]" : "=l"(current) : "l"(scaleX), "l"(zero), "m"(*scaleX));
+        i32 currentScale = current; asm("" : "+l"(currentScale));
+        PIN_INTRO_ANIMATION_REGISTER(i32, unscaled, "r0", 0x80);
+        unscaled <<= 1; asm("" : "+l"(unscaled));
+        if (currentScale == unscaled) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, disableSkip, "r1", 1);
+            work.skipDisabled = disableSkip;
+            PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r2", 0x6d32);
+            nextPhase = reinterpret_cast<i16 *>(intro + phaseOffset);
+            goto startMenuSetup;
+        }
+        break;
+    }
+    case 8: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, scrollOffset, "r3", 0x6d30);
+        PIN_INTRO_ANIMATION_REGISTER(i16 *, scroll, "r1", reinterpret_cast<i16 *>(intro + scrollOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u32, clearScroll, "r0", 0);
+        *scroll = clearScroll;
+        PIN_INTRO_ANIMATION_REGISTER(u32, leadXOffset, "r4", 0x6ab8);
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, leadX, "r1", reinterpret_cast<i32 *>(intro + leadXOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i32, leadStop, "r0", 0xe0);
+        leadStop <<= 15; asm("" : "+l"(leadStop));
+        *leadX = leadStop;
+        PIN_INTRO_ANIMATION_REGISTER(u32, leadOffset, "r1", 0x6aa0);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, lead, "r0", intro + leadOffset);
+        PIN_INTRO_ANIMATION_REGISTER(u32, leadClip, "r1", 0xc9);
+        leadClip <<= 1; asm("" : "+l"(leadClip));
+        SetIntroActorClip(lead, leadClip);
+        PIN_INTRO_ANIMATION_REGISTER(u32, followerOffset, "r2", 0x6ac0);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, follower, "r0", intro + followerOffset);
+        PIN_INTRO_ANIMATION_REGISTER(u32, followerClip, "r1", 0xce);
+        followerClip <<= 2; asm("" : "+l"(followerClip));
+        SetIntroActorClip(follower, followerClip);
+        PIN_INTRO_ANIMATION_REGISTER(u32, followerXOffset, "r3", 0x6ad8);
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, followerX, "r1", reinterpret_cast<i32 *>(intro + followerXOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i32, followerStop, "r0", 0x80);
+        followerStop <<= 16; asm("" : "+l"(followerStop));
+        *followerX = followerStop;
+        PIN_INTRO_ANIMATION_REGISTER(u32, clearReset, "r4", 0);
+        work.resetLeadClip = clearReset;
+        secondaryCue = 0; asm("" : "+l"(secondaryCue));
+        PIN_INTRO_ANIMATION_REGISTER(i32, actorCue, "r0", 2);
+        leftActorCue = actorCue;
+        rightActorCue = actorCue;
+        asm("" : "+h"(leftActorCue), "+h"(rightActorCue));
+        PIN_INTRO_ANIMATION_REGISTER(u32, entranceOffset, "r2", 0x6c6c);
+        PIN_INTRO_ANIMATION_REGISTER(i8 *, entrance, "r1", reinterpret_cast<i8 *>(intro + entranceOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u32, entranceState, "r0", 9);
+        *entrance = entranceState;
+        followerXOffset += 0xe4; asm("" : "+l"(followerXOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, backdrop, "r0", reinterpret_cast<i32 *>(intro + followerXOffset));
+        *backdrop = secondaryCue;
+        PIN_INTRO_ANIMATION_REGISTER(u32, scaleXOffset, "r4", 0x6c64);
+        PIN_INTRO_ANIMATION_REGISTER(i16 *, scaleX, "r0", reinterpret_cast<i16 *>(intro + scaleXOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i16, scale, "r1", 0x80);
+        scale <<= 1; asm("" : "+l"(scale));
+        *scaleX = scale;
+        entranceOffset -= 2; asm("" : "+l"(entranceOffset));
+        PIN_INTRO_ANIMATION_REGISTER(i16 *, scaleY, "r0", reinterpret_cast<i16 *>(intro + entranceOffset));
+        *scaleY = scale;
+        PIN_INTRO_ANIMATION_REGISTER(u32, disableSkip, "r3", 1);
+        work.skipDisabled = disableSkip;
+        scaleXOffset += 0xce; asm("" : "+l"(scaleXOffset));
+        nextPhase = reinterpret_cast<i16 *>(intro + scaleXOffset);
+    }
+startMenuSetup:
+        *nextPhase = 0xC;
+        break;
+    case 9: {
+        PIN_INTRO_ANIMATION_REGISTER(u32 *, proxy, "r4", work.saveProxy);
+        SramProxy_Initialize(proxy);
+        PIN_INTRO_ANIMATION_REGISTER(u32, usedSlots, "r2", SaveHeader_GetUsedSlots(proxy));
+        i32 * indicatorPosition;
+        i32 initialIndicatorX;
+        if (usedSlots == 0) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, modeOffset, "r0", 0x6c6d);
+            PIN_INTRO_ANIMATION_REGISTER(i8 *, mode, "r1", reinterpret_cast<i8 *>(intro + modeOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i8, singleOption, "r0", 1);
+            *mode = singleOption;
+            PIN_INTRO_ANIMATION_REGISTER(u32, selectionOffset, "r1", 0x6c6e);
+            PIN_INTRO_ANIMATION_REGISTER(i8 *, selection, "r0", reinterpret_cast<i8 *>(intro + selectionOffset));
+            *selection = usedSlots;
+            PIN_INTRO_ANIMATION_REGISTER(u32, optionOffset, "r2", 0x6bf8);
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, option, "r0", reinterpret_cast<i32 *>(intro + optionOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i32, initialX, "r4", 0xa0);
+            initialX <<= 15; asm("" : "+l"(initialX));
+            *option = initialX;
+            PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r3", 0x6be0);
+            PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+            PIN_INTRO_ANIMATION_REGISTER(u32, startSelected, "r1", 2);
+            SetIntroActorClip(actor, startSelected);
+            PIN_INTRO_ANIMATION_REGISTER(u32, indicatorOffset, "r1", 0x6c58);
+            indicatorPosition = reinterpret_cast<i32 *>(intro + indicatorOffset);
+            initialIndicatorX = initialX;
+        } else {
+            PIN_INTRO_ANIMATION_REGISTER(u32, modeOffset, "r2", 0x6c6d);
+            PIN_INTRO_ANIMATION_REGISTER(i8 *, mode, "r1", reinterpret_cast<i8 *>(intro + modeOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i8, twoOptions, "r0", 2);
+            *mode = twoOptions;
+            PIN_INTRO_ANIMATION_REGISTER(u32, selectionOffset, "r3", 0x6c6e);
+            PIN_INTRO_ANIMATION_REGISTER(i8 *, selection, "r1", reinterpret_cast<i8 *>(intro + selectionOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i8, selectContinue, "r0", 1);
+            *selection = selectContinue;
+            PIN_INTRO_ANIMATION_REGISTER(u32, startOffset, "r4", 0x6bf8);
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, start, "r1", reinterpret_cast<i32 *>(intro + startOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i32, startX, "r0", 0xc0);
+            startX <<= 13; asm("" : "+l"(startX));
+            *start = startX;
+            PIN_INTRO_ANIMATION_REGISTER(u32, optionOffset, "r1", 0x6c18);
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, option, "r0", reinterpret_cast<i32 *>(intro + optionOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i32, initialX, "r4", 0x88);
+            initialX <<= 16; asm("" : "+l"(initialX));
+            *option = initialX;
+            modeOffset -= 0x6d; asm("" : "+l"(modeOffset));
+            PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + modeOffset);
+            PIN_INTRO_ANIMATION_REGISTER(u32, continueSelected, "r1", 5);
+            SetIntroActorClip(actor, continueSelected);
+            PIN_INTRO_ANIMATION_REGISTER(u32, indicatorOffset, "r3", 0x6c58);
+            indicatorPosition = reinterpret_cast<i32 *>(intro + indicatorOffset);
+            initialIndicatorX = initialX;
+        }
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, indicator, "r0", indicatorPosition);
+        PIN_INTRO_ANIMATION_REGISTER(i32, initialX, "r4", initialIndicatorX);
+        *indicator = initialX;
+        PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r4", 0x6d2c);
+        PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r1", reinterpret_cast<i32 *>(intro + timerOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u32, demoDelay, "r0", 0x924);
+        *timer = demoDelay;
+        PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r0", 0x6d32);
+        PIN_INTRO_ANIMATION_REGISTER(i16 *, phase, "r1", reinterpret_cast<i16 *>(intro + phaseOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u32, nextState, "r0", 13);
+        *phase = nextState;
+        break;
+    }
+    case 10: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, modeOffset, "r1", 0x6c6d);
+        PIN_INTRO_ANIMATION_REGISTER(i8 *, mode, "r0", reinterpret_cast<i8 *>(intro + modeOffset));
+        if (*mode == 2) {
+            // Poll left, then right if left was not pressed.
+            POLL_INTRO_BUTTON_PAIR(directionPressed, intro, 0x20, 0x10);
+            if (directionPressed != 0) {
+                PIN_INTRO_ANIMATION_REGISTER(u32, selectionOffset, "r3", 0x6c6e);
+                PIN_INTRO_ANIMATION_REGISTER(u8 *, selection, "r2", intro + selectionOffset);
+                PIN_INTRO_ANIMATION_REGISTER(u32, selected, "r1", *selection);
+                PIN_INTRO_ANIMATION_REGISTER(u32, toggle, "r0", 1);
+                selected ^= toggle;
+                asm("" : "+l"(selected));
+                *selection = selected;
+                u32 currentSelection = selected;
+                asm("" : "+l"(currentSelection));
+                i32 * indicatorX;
+                i32 indicatorXValue;
+                if (currentSelection == 0) {
+                    PIN_INTRO_ANIMATION_REGISTER(u32, startOffset, "r4", 0x6be0);
+                    PIN_INTRO_ANIMATION_REGISTER(u8 *, start, "r0", intro + startOffset);
+                    SetIntroActorClip(start, 2);
+                    PIN_INTRO_ANIMATION_REGISTER(u32, continueOffset, "r1", 0xd8);
+                    continueOffset <<= 7; asm("" : "+l"(continueOffset));
+                    PIN_INTRO_ANIMATION_REGISTER(u8 *, next, "r0", intro + continueOffset);
+                    SetIntroActorClip(next, 4);
+                    PIN_INTRO_ANIMATION_REGISTER(u32, indicatorOffset, "r2", 0x6c58);
+                    PIN_INTRO_ANIMATION_REGISTER(i32 *, indicator, "r1", reinterpret_cast<i32 *>(intro + indicatorOffset));
+                    PIN_INTRO_ANIMATION_REGISTER(i32, x, "r0", 0xc0);
+                    x <<= 13; asm("" : "+l"(x));
+                    indicatorX = indicator;
+                    indicatorXValue = x;
+                } else {
+                    PIN_INTRO_ANIMATION_REGISTER(u32, startOffset, "r3", 0x6be0);
+                    PIN_INTRO_ANIMATION_REGISTER(u8 *, start, "r0", intro + startOffset);
+                    SetIntroActorClip(start, 1);
+                    PIN_INTRO_ANIMATION_REGISTER(u32, continueOffset, "r4", 0xd8);
+                    continueOffset <<= 7; asm("" : "+l"(continueOffset));
+                    PIN_INTRO_ANIMATION_REGISTER(u8 *, next, "r0", intro + continueOffset);
+                    SetIntroActorClip(next, 5);
+                    PIN_INTRO_ANIMATION_REGISTER(u32, indicatorOffset, "r0", 0x6c58);
+                    PIN_INTRO_ANIMATION_REGISTER(i32 *, indicator, "r1", reinterpret_cast<i32 *>(intro + indicatorOffset));
+                    PIN_INTRO_ANIMATION_REGISTER(i32, x, "r0", 0x88);
+                    x <<= 16; asm("" : "+l"(x));
+                    indicatorX = indicator;
+                    indicatorXValue = x;
+                }
+                PIN_INTRO_ANIMATION_REGISTER(i32 *, indicator, "r1", indicatorX);
+                PIN_INTRO_ANIMATION_REGISTER(i32, indicatorPosition, "r0", indicatorXValue);
+                *indicator = indicatorPosition;
+                PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r1", 0x6d2c);
+                PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r0", reinterpret_cast<i32 *>(intro + timerOffset));
+                PIN_INTRO_ANIMATION_REGISTER(i32, demoDelay, "r1", 0xe1);
+                demoDelay <<= 3; asm("" : "+l"(demoDelay));
+                *timer = demoDelay;
+                AudioPlayer_StartSong(intro + 0xC, 0xCB);
+            }
+        }
+        // Poll A, then START if A was not pressed.
+        POLL_INTRO_BUTTON_PAIR(confirmPressed, intro, 1, 8);
+        if (confirmPressed != 0) {
+            {
+                PIN_INTRO_ANIMATION_REGISTER(u32, selectionOffset, "r2", 0x6c6e);
+                PIN_INTRO_ANIMATION_REGISTER(i8 *, selection, "r0", reinterpret_cast<i8 *>(intro + selectionOffset));
+                if (*selection == 0) {
+                    PIN_INTRO_ANIMATION_REGISTER(u32, startOffset, "r3", 0x6be0);
+                    PIN_INTRO_ANIMATION_REGISTER(u8 *, start, "r0", intro + startOffset);
+                    SetIntroActorClip(start, 3);
+                } else {
+                    PIN_INTRO_ANIMATION_REGISTER(u32, continueOffset, "r4", 0xd8);
+                    continueOffset <<= 7; asm("" : "+l"(continueOffset));
+                    PIN_INTRO_ANIMATION_REGISTER(u8 *, next, "r0", intro + continueOffset);
+                    SetIntroActorClip(next, 6);
+                }
+            }
+            PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r0", 0x6d2c);
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r1", reinterpret_cast<i32 *>(intro + timerOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i32, holdFrames, "r0", 60);
+            *timer = holdFrames;
+            AudioPlayer_StartSong(intro + 0xC, 0xC5);
+            PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r2", 0x6d32);
+            PIN_INTRO_ANIMATION_REGISTER(i16 *, phase, "r1", reinterpret_cast<i16 *>(intro + phaseOffset));
+            PIN_INTRO_ANIMATION_REGISTER(u32, nextState, "r0", 14);
+            *phase = nextState;
+        } else {
+            PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r3", 0x6d2c);
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r1", reinterpret_cast<i32 *>(intro + timerOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i32, remaining, "r0", *timer - 1);
+            *timer = remaining;
+            if (remaining <= 0) {
+                PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r4", 0x6d32);
+                fadePhase = reinterpret_cast<i16 *>(intro + phaseOffset);
+                goto beginClosingFade;
+            }
+        }
+        break;
+    }
+    case 11: {
+        {
+            PIN_INTRO_ANIMATION_REGISTER(u32, timerOffset, "r0", 0x6d2c);
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, timer, "r1", reinterpret_cast<i32 *>(intro + timerOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i32, remaining, "r0", *timer - 1);
+            *timer = remaining;
+            if (remaining > 0) {
+                break;
+            }
+            PIN_INTRO_ANIMATION_REGISTER(u32, confirmed, "r1", 1);
+            work.confirmed = confirmed;
+            PIN_INTRO_ANIMATION_REGISTER(u32, nextPhaseOffset, "r2", 0x6d32);
+            fadePhase = reinterpret_cast<i16 *>(intro + nextPhaseOffset);
+        }
+beginClosingFade:
+        *fadePhase = 0xF;
+        break;
+    }
+    case 12: {
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, fadeTask, "r0", reinterpret_cast<u8 *>(work.fade));
+        PIN_INTRO_ANIMATION_REGISTER(u32, fadeControl, "r1", 0x889);
+        fadeTask += 12; asm("" : "+l"(fadeTask));
+        StartIntroFadeOut(reinterpret_cast<void **>(fadeTask), fadeControl, 1, 0);
+        closingFrameTasks = HardwareContext_GetFrameTasks(intro);
+        closingFrameTasks->vtable->append(closingFrameTasks, work.fade);
+        PIN_INTRO_ANIMATION_FIELD(i16, phase, "r3", "r1", 0x6d32);
+        PIN_INTRO_ANIMATION_REGISTER(u32, faded, "r0", 16);
+        *phase = faded;
+        break;
+    }
+    case 13: {
+        i32 fadeOutLinks = work.fade->previousLink;
+        if ((i32) ((0 - fadeOutLinks) | fadeOutLinks) >= 0) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, finished, "r4", 1);
+            work.finished = finished;
+        }
+        break;
+    }
+    }
+    if (work.resetLeadClip != 0) {
+        PIN_INTRO_ANIMATION_REGISTER(u32, flagsOffset, "r1", 0x6ab4);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, flags, "r0", intro + flagsOffset);
+        if (static_cast<i32>(static_cast<u32>(*flags) << 29) < 0) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r2", 0x6aa0);
+            PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+            PIN_INTRO_ANIMATION_REGISTER(u32, clip, "r1", 0xc9);
+            clip <<= 1; asm("" : "+l"(clip));
+            SetIntroActorClip(actor, clip);
+            PIN_INTRO_ANIMATION_REGISTER(u32, clear, "r3", 0);
+            work.resetLeadClip = clear;
+        }
+    }
+    {
+    PIN_INTRO_ANIMATION_REGISTER(i32, secondaryState, "r0", secondaryCue);
+    switch (secondaryState) {
+    case 1: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r4", 0x6ac0);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+        PIN_INTRO_ANIMATION_REGISTER(u32, clip, "r1", 0xdc);
+        clip <<= 2; asm("" : "+l"(clip));
+        SetIntroActorClip(actor, clip);
+        AudioPlayer_StartSong(intro + 0xC, 0xA9);
+        secondaryCue = 2;
+        break;
+    }
+    case 2: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, flagsOffset, "r1", 0x6ad4);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, flags, "r0", intro + flagsOffset);
+        if (static_cast<i32>(static_cast<u32>(*flags) << 29) < 0) {
+            AudioPlayer_StartSongIfStoppedOrChanged(intro + 0xC, 0xA9);
+        }
+        break;
+    }
+    case 3: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, flagsOffset, "r2", 0x6ad4);
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, flags, "r0", intro + flagsOffset);
+        if (static_cast<i32>(static_cast<u32>(*flags) << 29) < 0) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r3", 0x6ac0);
+            PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+            PIN_INTRO_ANIMATION_REGISTER(u32, clip, "r1", 0xce);
+            clip <<= 2; asm("" : "+l"(clip));
+            SetIntroActorClip(actor, clip);
+            secondaryCue = 0;
+        }
+        break;
+    }
+    }
+    }
+    {
+    PIN_INTRO_ANIMATION_REGISTER(i32, leftState, "r0", leftActorCue);
+    switch (leftState) {
+    case 1: {
+        PIN_INTRO_ANIMATION_FIELD(i32, position, "r4", "r2", 0x6b18);
+        i32 leftX = *position;
+        if (leftX > 0xBC0000) {
+            *position = (i32) (leftX + 0xFFFFA000);
+            break;
+        }
+    }
+    case 2: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, actorOffset, "r4", 0xd6);
+        actorOffset <<= 7; asm("" : "+l"(actorOffset));
+        PIN_INTRO_ANIMATION_REGISTER(u8 *, actor, "r0", intro + actorOffset);
+        SetIntroActorClip(actor, 0x2b6);
+        PIN_INTRO_ANIMATION_FIELD(i32, position, "r0", "r1", 0x6b18);
+        PIN_INTRO_ANIMATION_REGISTER(i32, arrived, "r0", 0xbc);
+        arrived <<= 16; asm("" : "+l"(arrived));
+        *position = arrived;
+        PIN_INTRO_ANIMATION_REGISTER(u32, clear, "r1", 0);
+        leftActorCue = clear; asm("" : "+h"(leftActorCue));
+        break;
+    }
+    }
+    }
+    {
+    PIN_INTRO_ANIMATION_REGISTER(i32, rightState, "r0", rightActorCue);
+    switch (rightState) {
+    case 1: {
+        PIN_INTRO_ANIMATION_FIELD(i32, position, "r3", "r2", 0x6b38);
+        i32 rightX = *position;
+        if (rightX <= 0x3FFFFF) {
+            PIN_INTRO_ANIMATION_REGISTER(i32, velocity, "r4", 0x80);
+            velocity <<= 8; asm("" : "+l"(velocity));
+            PIN_INTRO_ANIMATION_REGISTER(i32, nextX, "r0", rightX + velocity);
+            *position = nextX;
+            break;
+        }
+    }
+    case 2: {
+            SetIntroActorClip(intro + 0x6B20, 0x928);
+            PIN_INTRO_ANIMATION_FIELD(i32, position, "r2", "r1", 0x6b38);
+            PIN_INTRO_ANIMATION_REGISTER(i32, arrived, "r0", 0x80);
+            arrived <<= 15; asm("" : "+l"(arrived));
+            *position = arrived;
+            PIN_INTRO_ANIMATION_REGISTER(u32, clear, "r3", 0);
+            rightActorCue = clear; asm("" : "+h"(rightActorCue));
+        break;
+    }
+    }
+    }
+    PIN_INTRO_ANIMATION_FIELD(i8, entrance, "r4", "r0", 0x6c6c);
+    entranceIndex = *entrance - 1;
+    switch ((u32) entranceIndex) {
+    case 0: {
+        PIN_INTRO_ANIMATION_FIELD(i32, firstY, "r0", "r2", 0x6b5c);
+        PIN_INTRO_ANIMATION_REGISTER(i32, y, "r1", *firstY);
+        PIN_INTRO_ANIMATION_REGISTER(i32, velocity, "r3", 0x80);
+        velocity <<= 9; asm("" : "+l"(velocity));
+        y += velocity; asm("" : "+l"(y));
+        *firstY = y;
+        PIN_INTRO_ANIMATION_FIELD(i32, secondY, "r4", "r0", 0x6b7c);
+        *secondY = y;
+        PIN_INTRO_ANIMATION_FIELD(i32, firstX, "r0", "r1", 0x6b58);
+        PIN_INTRO_ANIMATION_REGISTER(i32, x, "r0", *firstX);
+        PIN_INTRO_ANIMATION_REGISTER(i32, leftward, "r4", -0x10000);
+        x += leftward; asm("" : "+l"(x));
+        *firstX = x;
+        state->secondEntranceX += velocity;
+        if (*firstY > 0x5FFFFF) {
+            PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r2", 0x6c6c);
+            entrancePhaseAddress = reinterpret_cast<i8 *>(intro + phaseOffset);
+            PIN_INTRO_ANIMATION_REGISTER(int, next, "r0", 2);
+            nextEntrancePhase = next;
+            goto writeEntrancePhase;
+        }
+        break;
+    }
+    case 1:
+        {
+            PIN_INTRO_ANIMATION_FIELD(i32, firstY, "r4", "r3", 0x6b5c);
+            PIN_INTRO_ANIMATION_REGISTER(i32, y, "r1", *firstY);
+            PIN_INTRO_ANIMATION_REGISTER(i32, velocity, "r2", 0x80);
+            velocity <<= 9; asm("" : "+l"(velocity));
+            y += velocity; asm("" : "+l"(y));
+            *firstY = y;
+            firstYOffset += 0x20; asm("" : "+l"(firstYOffset));
+            PIN_INTRO_ANIMATION_REGISTER(i32 *, secondY, "r0", reinterpret_cast<i32 *>(intro + firstYOffset));
+            *secondY = y;
+            PIN_INTRO_ANIMATION_FIELD(i32, firstX, "r0", "r1", 0x6b58);
+            PIN_INTRO_ANIMATION_REGISTER(i32, advancedX, "r0", *firstX);
+            advancedX += velocity; asm("" : "+l"(advancedX));
+            *firstX = advancedX;
+            PIN_INTRO_ANIMATION_FIELD(i32, secondX, "r2", "r1", 0x6b78);
+            PIN_INTRO_ANIMATION_REGISTER(i32, x, "r0", *secondX);
+            PIN_INTRO_ANIMATION_REGISTER(i32, leftward, "r4", -0x10000);
+            x += leftward; asm("" : "+l"(x));
+            *secondX = x;
+            PIN_INTRO_ANIMATION_REGISTER(i32, yAfterMove, "r1", *firstY);
+            PIN_INTRO_ANIMATION_REGISTER(i32, lastMovingY, "r0", 0x93ffff);
+            // Keep rendering the entrance movement until the actors reach their final height.
+            asm volatile("cmp %0, %1\n\tble .Lintro_render_frame" : : "l"(yAfterMove), "l"(lastMovingY) : "cc");
+            PIN_INTRO_ANIMATION_FIELD(i8, phase, "r0", "r1", 0x6c6c);
+            PIN_INTRO_ANIMATION_REGISTER(i8, next, "r0", 3);
+            *phase = next;
+        }
+    case 2:
+    case 8:
+        {
+            {
+                PIN_INTRO_ANIMATION_FIELD(i32, firstX, "r2", "r1", 0x6b58);
+                PIN_INTRO_ANIMATION_REGISTER(i32, x, "r0", 0xe0);
+                x <<= 13; asm("" : "+l"(x));
+                *firstX = x;
+            }
+            {
+                PIN_INTRO_ANIMATION_FIELD(i32, secondX, "r3", "r1", 0x6b78);
+                PIN_INTRO_ANIMATION_REGISTER(i32, x, "r0", 0xd4);
+                x <<= 16; asm("" : "+l"(x));
+                *secondX = x;
+            }
+            {
+                PIN_INTRO_ANIMATION_FIELD(i32, secondY, "r4", "r2", 0x6b7c);
+                PIN_INTRO_ANIMATION_FIELD(i32, firstY, "r0", "r1", 0x6b5c);
+                PIN_INTRO_ANIMATION_REGISTER(i32, y, "r0", 0x94);
+                y <<= 16; asm("" : "+l"(y));
+                *firstY = y;
+                *secondY = y;
+            }
+            PIN_INTRO_ANIMATION_FIELD(i8, phase, "r1", "r0", 0x6c6c);
+            if (*phase == 3) {
+                PIN_INTRO_ANIMATION_REGISTER(u32, hold, "r2", 30);
+                entranceHoldFrames = hold;
+            } else {
+                PIN_INTRO_ANIMATION_FIELD(u8, first, "r3", "r0", 0x6b40);
+                PIN_INTRO_ANIMATION_REGISTER(u32, clip, "r4", 0x71c);
+                SetIntroActorClip(first, clip);
+                PIN_INTRO_ANIMATION_FIELD(u8, second, "r1", "r0", 0x6b60);
+                SetIntroActorClip(second, clip);
+                PIN_INTRO_ANIMATION_REGISTER(u32, immediate, "r2", 0);
+                entranceHoldFrames = immediate;
+            }
+            entranceDelay = entranceHoldFrames;
+            asm("" : "+h"(entranceDelay));
+            PIN_INTRO_ANIMATION_FIELD(i8, nextPhase, "r3", "r1", 0x6c6c);
+            PIN_INTRO_ANIMATION_REGISTER(i8, waiting, "r0", 4);
+            *nextPhase = waiting;
+        }
+    case 3: {
+        PIN_INTRO_ANIMATION_REGISTER(u32, delay, "r4", entranceDelay);
+        PIN_INTRO_ANIMATION_REGISTER(u32, scaled, "r0", delay << 24);
+        PIN_INTRO_ANIMATION_REGISTER(u32, unit, "r1", 0xff);
+        unit <<= 24; asm("" : "+l"(unit));
+        scaled += unit; asm("" : "+l"(scaled));
+        PIN_INTRO_ANIMATION_REGISTER(u32, frames, "r2", scaled >> 24);
+        entranceDelay = frames; asm("" : "+h"(entranceDelay));
+        if (static_cast<i32>(scaled) < 0) {
+            PIN_INTRO_ANIMATION_FIELD(u8, first, "r3", "r0", 0x6b40);
+            PIN_INTRO_ANIMATION_REGISTER(u32, clip, "r4", 0x71c);
+            SetIntroActorClip(first, clip);
+            PIN_INTRO_ANIMATION_FIELD(u8, second, "r1", "r0", 0x6b60);
+            SetIntroActorClip(second, clip);
+            PIN_INTRO_ANIMATION_REGISTER(u32, phaseOffset, "r2", 0x6c6c);
+            entrancePhaseAddress = reinterpret_cast<i8 *>(intro + phaseOffset);
+            PIN_INTRO_ANIMATION_REGISTER(int, next, "r0", 5);
+            nextEntrancePhase = next;
+            goto writeEntrancePhase;
+        }
+        break;
+    }
+    }
+    goto renderFrame;
+writeEntrancePhase:
+    {
+        PIN_INTRO_ANIMATION_REGISTER(i8 *, phase, "r1", entrancePhaseAddress);
+        PIN_INTRO_ANIMATION_REGISTER(int, next, "r0", nextEntrancePhase);
+        *phase = next;
+    }
+renderFrame:
+    asm volatile(".Lintro_render_frame:");
+    {
+        PIN_INTRO_ANIMATION_REGISTER(u16 *, display, "r0", static_cast<u16 *>(HardwareContext_GetDisplayRegisters(intro)));
+        PIN_INTRO_ANIMATION_REGISTER(u16 volatile *, shadow, "r2", &work.backgroundValue);
+        PIN_INTRO_ANIMATION_REGISTER(u32, backgroundField, "r3", 0x6d30);
+        PIN_INTRO_ANIMATION_REGISTER(i16 *, offset, "r4", reinterpret_cast<i16 *>(intro + backgroundField));
+        PIN_INTRO_ANIMATION_REGISTER(u16, y, "r1", *offset);
+        *shadow = y;
+        display[8] = y;
+        backgroundAddress = offset;
+    }
+    {
+        PIN_INTRO_ANIMATION_REGISTER(u16 *, display, "r0", static_cast<u16 *>(HardwareContext_GetDisplayRegisters(intro)));
+        PIN_INTRO_ANIMATION_REGISTER(u16 volatile *, shadow, "r2", &work.backgroundValue);
+        PIN_INTRO_ANIMATION_REGISTER(u16, y, "r1", *backgroundAddress);
+        *shadow = y;
+        display[10] = y;
+    }
+    {
+        PIN_INTRO_ANIMATION_REGISTER(u16 *, display, "r0", static_cast<u16 *>(HardwareContext_GetDisplayRegisters(intro)));
+        PIN_INTRO_ANIMATION_REGISTER(u16 volatile *, shadow, "r2", &work.backgroundValue);
+        PIN_INTRO_ANIMATION_REGISTER(u16, y, "r1", *backgroundAddress);
+        *shadow = y;
+        display[12] = y;
+    }
+    {
+        PIN_INTRO_ANIMATION_REGISTER(u16 *, display, "r0", static_cast<u16 *>(HardwareContext_GetDisplayRegisters(intro)));
+        PIN_INTRO_ANIMATION_REGISTER(u16 volatile *, shadow, "r2", &work.backgroundValue);
+        PIN_INTRO_ANIMATION_REGISTER(u16, y, "r1", *backgroundAddress);
+        *shadow = y;
+        display[14] = y;
+    }
+    DrawIntroAnimationFrame(intro);
+    {
+        PIN_INTRO_ANIMATION_REGISTER(int, finished, "r4", work.finished);
+        if (!finished) goto frameLoop;
+        PIN_INTRO_ANIMATION_REGISTER(IntroFadeTask *, fade, "r1", work.fade);
+        // Destroy an allocated fade task through its deleting destructor.
+        asm volatile(
+            "cmp %0, #0\n\tbeq 1f\n\tldr r0, [%0, #8]\n\tldr r2, [r0, #12]\n\t"
+            "add r0, %0, #0\n\tmov r1, #3\n\tbl _call_via_r2\n1:"
+            : "+l"(fade) : : "r0", "r2", "r3", "lr", "memory", "cc");
+    }
+    return work.confirmed;
+}
+
+#undef POLL_INTRO_BUTTON_PAIR
+#undef PIN_INTRO_ANIMATION_FIELD
+#undef PIN_INTRO_ANIMATION_REGISTER
 
 struct IntroSpriteFrame {
     SpriteAttributes const * objects;
