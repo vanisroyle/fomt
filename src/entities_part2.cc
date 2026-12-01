@@ -9993,9 +9993,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 break;
             }
         }
-        if (self->thrown_item.active != true)
+        ThrownItemMotion * active_motion = &self->thrown_item;
+        if (!active_motion->IsActive())
             return;
-        i32 height = self->thrown_item.z_speed;
+        i32 height = active_motion->z_speed;
         i32 new_height = height;
         switch (frames)
         {
@@ -10009,7 +10010,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         }
         if (new_height == height)
             return;
-        self->thrown_item.z_speed = new_height;
+        active_motion->z_speed = new_height;
         return;
     }
     case 46:
