@@ -9148,9 +9148,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                         &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
                     FarmerEventRequest request;
                     FarmerEventRequest * args = &request;
+                    u32 no_argument = 0;
                     args->id = 0x3DE;
-                    args->argument = 0;
-                    (*dispatch)(game, args, 0);
+                    args->argument = no_argument;
+                    (*dispatch)(game, args, no_argument);
                 }
                 break;
             case 45:
@@ -9162,9 +9163,10 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                         &(*reinterpret_cast<FarmerEventGameVTable const **>(game))->dispatch_event;
                     FarmerEventRequest request;
                     FarmerEventRequest * args = &request;
+                    u32 no_argument = 0;
                     args->id = 0x3DE;
-                    args->argument = 0;
-                    (*dispatch)(game, args, 0);
+                    args->argument = no_argument;
+                    (*dispatch)(game, args, no_argument);
                 }
                 break;
             }
