@@ -9604,8 +9604,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             delta[1] = side;
             switch (self->facing)
             {
-            case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
-            case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
+            case 0: { i32 t = delta[1]; delta[1] = delta[0]; delta[0] = t; break; }
+            case 1: { i32 t = delta[1]; delta[1] = -delta[0]; delta[0] = -t; break; }
             case 2: delta[0] = -delta[0]; break;
             }
             Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
@@ -9680,8 +9680,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             delta[1] = b;
             switch (self->facing)
             {
-            case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
-            case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
+            case 0: { i32 t = delta[1]; delta[1] = delta[0]; delta[0] = t; break; }
+            case 1: { i32 t = delta[1]; delta[1] = -delta[0]; delta[0] = -t; break; }
             case 2: delta[0] = -delta[0]; break;
             }
             Location cell_location(self->location_map, delta[0] * 16 + i16(self->x_q16 >> 16), delta[1] * 16 + i16(self->y_q16 >> 16));
@@ -9729,8 +9729,8 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         delta[1] = b;
         switch (self->facing)
         {
-        case 0: { i32 t = delta[0]; delta[0] = delta[1]; delta[1] = t; break; }
-        case 1: { i32 t = delta[0]; delta[0] = -delta[1]; delta[1] = -t; break; }
+        case 0: { i32 t = delta[1]; delta[1] = delta[0]; delta[0] = t; break; }
+        case 1: { i32 t = delta[1]; delta[1] = -delta[0]; delta[0] = -t; break; }
         case 2: delta[0] = -delta[0]; break;
         }
         GameObject * game = self->game_object;
