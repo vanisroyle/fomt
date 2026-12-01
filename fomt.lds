@@ -547,7 +547,7 @@ SECTIONS
         src/game_state_part1.o(.text.game_state_08012860);
         asm/game_state.o(.text.game_state_080128D0);
         src/game_state_part1.o(.text.game_state_080128D0);
-        asm/game_state.o(.text.game_state_0801297C);
+        src/game_state_part1.o(.text.game_state_0801297C);
         src/game_state_part1.o(.text.game_state_08012AA4);
         src/game_state_part1.o(.text.game_state_08012ACC);
         asm/game_state.o(.text.game_state_08012ADC);
@@ -697,7 +697,7 @@ SECTIONS
         asm/game_state.o(.text.game_state_08016F60);
         src/game_state_part1.o(.text.game_state_08016F60);
         src/game_state_part1.o(.text.game_state_08016FA4);
-        asm/game_state.o(.text.game_state_08017180);
+        src/game_state_part1.o(.text.game_state_08017180);
         asm/game_state.o(.text.game_state_080171F8);
         src/game_state_part1.o(.text.game_state_0801740C);
         src/game_state_part1.o(.text.game_state_0801746C);
@@ -1349,7 +1349,7 @@ SECTIONS
         src/g1_map_reload.o(.text.g1_080A5DB8);
         asm/g1_npc.o(.text.g1_after_b3_080A5DB8);
         src/g1_npc.o(.text.g1_080A5EA0);
-        asm/g1_npc.o(.text.g1_after_080A5EA0);
+        src/game_state_part2.o(.text.g1_080A5EB8);
         src/g1_map_tiles.o(.text.g1_080A5F78);
         asm/g1_npc.o(.text.g1_after_b11_080A5F78);
         src/g1_npc.o(.text.g1_080A601C);
@@ -1692,6 +1692,7 @@ SECTIONS
         src/g5_navigation.o(.text.g5_080CDD7C);
         src/g5_navigation.o(.text.g5_080CDDAC);
         asm/code_080C8360.o(.text.g5_after_080CDDAC);
+        src/g5_selection_sprite.o(.text.g5_080CDDD4);
         src/g5_positions.o(.text.g5_080CE120);
         src/g5_helpers.o(.text.g5_080CE184);
         asm/code_080C8360.o(.text.g5_080CE19C);
@@ -1713,6 +1714,7 @@ SECTIONS
         src/g5_objects.o(.text.g5_080CEC84);
         src/g5_panels.o(.text.g5_080CECD0);
         asm/code_080C8360.o(.text.g5_after_080CECD0);
+        src/g5_cursor_sprite.o(.text.g5_080CECE8);
         src/g5_helpers.o(.text.g5_080CF050);
         asm/code_080C8360.o(.text.g5_080CF05C);
         src/g5_held_item_text.o(.text.g5_080CF67C);
