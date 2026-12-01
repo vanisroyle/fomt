@@ -9125,7 +9125,6 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 break;
             }
         }
-        u32 * tool_action;
         u32 experience_tool;
         Farmer * experience_farmer;
         switch (self->tool_state)
@@ -9196,13 +9195,14 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                 AdjustFarmerToolLocation(self, x, y, 16);
                 GameObject * game = self->game_object;
                 u32 action[1];
-                tool_action = action;
                 self->unk_78 = FARMER_UPDATE_GAME(game)->use_tool_c8(game, Location(self->location_map, x, y), action);
-                if (reinterpret_cast<u8 *>(self->game_state)[0x34C4])
-                    goto perform_action;
-                experience_farmer = self->farmer;
-                experience_tool = 0;
-                goto gain_experience;
+                if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
+                {
+                    Farmer::ToolLevel & level = func_0800EB2C(*self->farmer, 0);
+                    func_0800EF88(level, self->unk_78 ? 100 : 50);
+                }
+                FarmerEntity_PerformAction(self, action[0]);
+                return;
             }
             self->tool_effect.swing.row = indoors;
             self->tool_effect.swing.bonus = indoors;
@@ -9231,6 +9231,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
         {
             if (indoors)
             {
+                u32 action[1];
                 {
                     i32 x = i16(self->x_q16 >> 16);
                     i32 y = i16(self->y_q16 >> 16);
@@ -9238,20 +9239,16 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
                     GameObject * game = self->game_object;
                     bool (*use_tool)(GameObject *, Location const *, u32 *) = FARMER_UPDATE_GAME(game)->use_tool_cc;
                     Location location(self->location_map, x, y);
-                    u32 action[1];
-                    tool_action = action;
                     self->unk_78 = use_tool(game, &location, action);
                 }
                 if (!reinterpret_cast<u8 *>(self->game_state)[0x34C4])
                 {
                     experience_farmer = self->farmer;
                     experience_tool = 3;
-                gain_experience:
                     Farmer::ToolLevel & level = func_0800EB2C(*experience_farmer, experience_tool);
                     func_0800EF88(level, self->unk_78 ? 100 : 50);
                 }
-            perform_action:
-                FarmerEntity_PerformAction(self, *tool_action);
+                FarmerEntity_PerformAction(self, action[0]);
                 return;
             }
             if (self->tool_level == 6)
