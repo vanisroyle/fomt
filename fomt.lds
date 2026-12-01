@@ -794,7 +794,7 @@ SECTIONS
 
         src/npc_entity.o(.text);
 
-        asm/code_entities_08034CEC.o(.text.npc_extra.08035380);
+        src/npc_side_batch20_schedule.o(.text.npc_extra.08035380);
         src/npc_side_batch2.o(.text.npc_extra.08035908);
         src/npc_side_batch2.o(.text.npc_extra.08035940);
         src/npc_side_batch8.o(.text.npc_extra.08035978);
