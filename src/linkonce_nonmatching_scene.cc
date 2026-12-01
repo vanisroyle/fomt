@@ -1364,7 +1364,7 @@ static inline void StartRuntimeFrameLoop(GameFrameRuntime & frame, OamBuffer * s
             else if (variant == 37)
             {
                 u8 flags = frame.saveData[0x2C4A];
-                u8 result = flags & 0x40 ? 0xFF :
+                i32 result = flags & 0x40 ? -1 :
                     (frame.saveData[0x2C48] & 3) != 3 ? 0 : flags & 0x80 ? 1 : 2;
                 gActiveGameScene->Script().Push(result);
             }
