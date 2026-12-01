@@ -3450,10 +3450,6 @@ EC void ShowItemDisplayToolIcon(ItemDisplayEntity * display, u32 tool_id)
     display->active = true;
 }
 
-#if defined(NONMATCHING) && NONMATCHING != 0
-
-// NONMATCHING: agbcc keeps 0 in r8 and the icon in r9, and cross-jumps the two BindSpriteAnimator calls;
-// the matching build uses asm/code_entities.s (.text.entities_part2.0802BD50).
 EC void ShowItemDisplayIcon(ItemDisplayEntity * display, u16 icon, u8 use_actor_sprites) ENTITY_CODE(0802BD50);
 EC void ShowItemDisplayIcon(ItemDisplayEntity * display, u16 icon, u8 use_actor_sprites)
 {
@@ -3470,16 +3466,19 @@ EC void ShowItemDisplayIcon(ItemDisplayEntity * display, u16 icon, u8 use_actor_
             GameObject * game = (*reinterpret_cast<AEntity **>(graphics))->game_object;
             void * sprites = (*reinterpret_cast<FarmerIconGameVTable const **>(game))->get_item_sprites(game);
             BindSpriteAnimator(&graphics->icon_animator, reinterpret_cast<SpriteAnimationSource const *>(sprites), icon);
+            graphics->icon_state.enabled = 1;
+            graphics->icon_state.frame_state = 0;
+            graphics->icon_state.restart = 1;
         }
         else
         {
             GameObject * game = (*reinterpret_cast<AEntity **>(graphics))->game_object;
             void * sprites = (*reinterpret_cast<FarmerIconGameVTable const **>(game))->get_actor_sprites(game);
             BindSpriteAnimator(&graphics->icon_animator, reinterpret_cast<SpriteAnimationSource const *>(sprites), icon);
+            graphics->icon_state.enabled = 1;
+            graphics->icon_state.frame_state = 0;
+            graphics->icon_state.restart = 1;
         }
-        graphics->icon_state.enabled = 1;
-        graphics->icon_state.frame_state = 0;
-        graphics->icon_state.restart = 1;
     }
     display->state = 3;
     switch (display->facing)
@@ -3493,8 +3492,6 @@ EC void ShowItemDisplayIcon(ItemDisplayEntity * display, u16 icon, u8 use_actor_
     display->SetAnim(static_cast<u16>(GetItemDisplayStateAnimation(display)));
     display->active = true;
 }
-
-#endif // NONMATCHING
 
 EC void BeginItemDisplayThrow(ItemDisplayEntity * display) ENTITY_CODE(0802BE68);
 EC void BeginItemDisplayThrow(ItemDisplayEntity * display)
