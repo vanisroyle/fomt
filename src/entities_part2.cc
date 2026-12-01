@@ -267,6 +267,7 @@ EC bool AEntity_IsOnOutdoorMap(AEntity const *);
 EC u32 func_0800F344(HeldItem const *);
 EC int func_0800F360(HeldItem const *);
 EC void CopyHeldFood(Food *, HeldItem const *) asm("func_0800F20C");
+EC Food GetHeldFood(HeldItem const *) asm("func_0800F20C");
 EC u32 FarmerHeldItemIsEmptyRaw(HeldItem const *) asm("func_0800F190");
 EC u32 ReadHeldArticleId(HeldItem const *) asm("func_0800F258");
 EC u32 ReadDogGrowthStage(Dog const *) asm("GetGrowthStage__C3Dog");
@@ -8959,9 +8960,7 @@ EC void func_0802F0EC(FarmerEntity * self, FarmerInputState const * input, bool 
             {
             case HeldItem::KIND_FOOD:
             {
-                u32 food;
-                CopyHeldFood(reinterpret_cast<Food *>(&food), &self->farmer->unk_54);
-                self->last_discarded_item_id = reinterpret_cast<Food *>(&food)->GetId();
+                self->last_discarded_item_id = GetHeldFood(&self->farmer->unk_54).GetId();
                 break;
             }
             case HeldItem::KIND_ARTICLE:
