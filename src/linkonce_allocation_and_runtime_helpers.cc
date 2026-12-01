@@ -177,9 +177,10 @@ EC u8 const vtable_unk_080E82A8[];
 EC void DmaCommand_ExecuteRange(DmaCommand const *, DmaCommand const *);
 EC void DestroySavedItemCollections(u8 *, u32);
 EC void DestroySavedActorCollections(u8 *, u32);
+EC u32 AllocationBitset_AllocateBlock(LinkonceAllocationNode<0> *, u32);
+EC void AllocationTreeLeafPair_MarkFull(LinkonceAllocationNode<1> *);
 EC void AllocationTreeLeafPair_MarkEmpty(LinkonceAllocationNode<1> *);
 EC void AllocationTreeLeafPair_FreeBlock(LinkonceAllocationNode<1> *, u32, u32);
-EC u32 AllocationTreeLeafPair_AllocateBlock(LinkonceAllocationNode<1> *, u32) asm("func_080D73E4");
 EC void AllocationTreeLeafPair_MarkRangeFull(LinkonceAllocationNode<1> *, u32, u32) asm("func_080D6F7C");
 EC void AllocationTreeLeafPair_MarkRangeEmpty(LinkonceAllocationNode<1> *, u32, u32) asm("func_080D71AC");
 EC void AllocationTreeFourLeafSubtree_MarkFull(LinkonceAllocationNode<2> *);
@@ -465,6 +466,59 @@ EC SECTION(".text.linkonce.after_animal_assignment.080D72C4") void AllocationTre
     }
 }
 asm(".pushsection .text.linkonce.after_animal_assignment.080D72C4,\"ax\",%progbits\n.balign 4,0\n.popsection");
+
+inline u32 IsAllocationLeafFull(LinkonceAllocationNode<0> const * node)
+{
+    register u32 isFull asm("r1") = 0;
+    asm("" : "+l"(isFull));
+    register u32 bits asm("r0") = node->bits;
+    asm("" : "+l"(bits));
+    if (bits + 1 == 0)
+        isFull = 1;
+    return isFull;
+}
+
+EC SECTION(".text.linkonce.after_animal_assignment.080D73E4") u32 AllocationTreeLeafPair_AllocateBlock(LinkonceAllocationNode<1> * self, u32 order)
+{
+    do
+    {
+        u32 full;
+        do
+        {
+            if (order <= 5)
+            {
+                i32 childIndex = 0;
+                LinkonceAllocationNode<0> * child = &self->children[0];
+                do
+                {
+                    full = IsAllocationLeafFull(child);
+                    if (full == 0)
+                    {
+                        u32 index = AllocationBitset_AllocateBlock(child, order);
+                        if (LinkonceAllocationIndexValid(index, 31))
+                        {
+                            self->empty = full;
+                            self->full = IsAllocationLeafFull(&self->children[0]) && IsAllocationLeafFull(&self->children[1]);
+                            return (childIndex << 5) | index;
+                        }
+                    }
+                    ++child;
+                    ++childIndex;
+                }
+                while (childIndex <= 1);
+            }
+            else if (order == 6 && self->empty)
+            {
+                AllocationTreeLeafPair_MarkFull(self);
+                return 0;
+            }
+        }
+        while (0);
+        return 64;
+    }
+    while (0);
+}
+asm(".pushsection .text.linkonce.after_animal_assignment.080D73E4,\"ax\",%progbits\n.balign 4,0\n.popsection");
 
 EC SECTION(".text.linkonce.after_animal_assignment.080D7480") u32 AllocationTreeFourLeafSubtree_AllocateBlock(LinkonceAllocationNode<2> * self, u32 order)
 {
