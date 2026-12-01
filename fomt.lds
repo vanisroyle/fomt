@@ -97,6 +97,7 @@ SECTIONS
         asm/intro_scene.o(.text.after_08000D64);
         src/intro_scene.o(.text.func_08000E1C);
         src/intro_scene.o(.text.func_08000F5C);
+        src/intro_scene.o(.text.func_08000FF8);
         asm/intro_scene.o(.text.after_08000F5C);
         src/intro_scene.o(.text.func_080035C0);
         src/intro_scene.o(.text.func_080036F8);
@@ -485,6 +486,7 @@ SECTIONS
         src/game_state_part1.o(.text.game_state_080115A8);
         src/game_state_part1.o(.text.game_state_080115B0);
         asm/game_state.o(.text.game_state_08011650);
+        src/game_state_part1.o(.text.game_state_08011934);
         src/game_state_part1.o(.text.game_state_08011CD8);
         src/game_state_part1.o(.text.game_state_08011DC4);
         src/game_state_part1.o(.text.game_state_08011ED8);
@@ -958,7 +960,7 @@ SECTIONS
         src/npc_side_batch2.o(.text.npc_extra.080384FC);
         src/npc_side_batch6.o(.text.npc_extra.0803853C);
         src/npc_side_batch2.o(.text.npc_extra.08038580);
-        asm/code_entities_08034CEC.o(.text.npc_extra.080385B0);
+        src/npc_side_batch16_draw.o(.text.npc_extra.080385B0);
         src/npc_side_batch5.o(.text.npc_extra.08038740);
         src/npc_side_batch4.o(.text.npc_extra.080387A0);
         src/npc_side_batch2.o(.text.npc_extra.080387B8);
@@ -975,7 +977,7 @@ SECTIONS
         src/npc_side_batch2.o(.text.npc_extra.08038E90);
         src/npc_side_batch2.o(.text.npc_extra.08038EA0);
         src/npc_side_batch5.o(.text.npc_extra.08038EB8);
-        asm/code_entities_08034CEC.o(.text.npc_extra.08038EE0);
+        src/npc_side_batch16_effects.o(.text.npc_extra.08038EE0);
         src/npc_side_batch7.o(.text.npc_extra.080390D0);
         src/npc_side_batch4.o(.text.npc_extra.080390DC);
         src/npc_side_batch4.o(.text.npc_extra.08039100);
