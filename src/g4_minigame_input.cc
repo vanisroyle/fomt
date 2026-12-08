@@ -27,18 +27,19 @@ EC SECTION(".text.g4_080C7D78") void ToggleSpriteWateringPause(u8 * state) // 0x
 
     AudioPlayer_StartSong(state + 0x81c, 0xb8);
     u32 * paused = reinterpret_cast<u32 *>(state + 0x8a4);
-    if (*paused == 0)
+    switch (*paused)
     {
+    case 0:
         *paused = 1;
         (*reinterpret_cast<WateringSprite **>(state + 0x5f0))->playbackRate = 0;
         (*reinterpret_cast<WateringSprite **>(state + 0x5a0))->playbackRate = 0;
         (*reinterpret_cast<WateringSprite **>(state + 0x728))->playbackRate = 0;
-    }
-    else if (*paused == 1)
-    {
+        break;
+    case 1:
         *paused = 0;
         (*reinterpret_cast<WateringSprite **>(state + 0x5f0))->playbackRate = 0x100;
         (*reinterpret_cast<WateringSprite **>(state + 0x5a0))->playbackRate = 0x100;
         (*reinterpret_cast<WateringSprite **>(state + 0x728))->playbackRate = 0x100;
+        break;
     }
 }
