@@ -455,6 +455,7 @@ SECTIONS
         asm/game_scene.o(.text.tail);
         src/game_state_part1.o(.text.game_state_08010348);
         asm/game_state.o(.text.game_state_08010358);
+        src/game_state_part1.o(.text.game_state_08010358);
         src/game_state_part1.o(.text.game_state_08010E48);
         src/game_state_part1.o(.text.game_state_08010E68);
         src/game_state_part1.o(.text.game_state_08010F04);
@@ -464,6 +465,7 @@ SECTIONS
         src/game_state_part1.o(.text.game_state_08010F14);
         src/game_state_part1.o(.text.game_state_08010F1C);
         asm/game_state.o(.text.game_state_08010F54);
+        src/game_state_part1.o(.text.game_state_08010F54);
         src/game_state_part1.o(.text.game_state_0801140C);
         src/game_state_part1.o(.text.game_state_08011458);
         asm/game_state.o(.text.game_state_08011464);
@@ -486,6 +488,7 @@ SECTIONS
         src/game_state_part1.o(.text.game_state_080115A8);
         src/game_state_part1.o(.text.game_state_080115B0);
         asm/game_state.o(.text.game_state_08011650);
+        src/game_state_part1.o(.text.game_state_08011650);
         src/game_state_part1.o(.text.game_state_08011934);
         src/game_state_part1.o(.text.game_state_08011CD8);
         src/game_state_part1.o(.text.game_state_08011DC4);
@@ -628,6 +631,7 @@ SECTIONS
         asm/game_state.o(.text.game_state_080146CC);
         src/game_state_part1.o(.text.game_state_080146CC);
         asm/game_state.o(.text.game_state_080146FC);
+        src/game_state_part1.o(.text.game_state_080146FC);
         src/game_state_part1.o(.text.game_state_08014AF8);
         src/game_state_part1.o(.text.game_state_08014BD8);
         src/game_state_part1.o(.text.game_state_08014C0C);
@@ -637,8 +641,10 @@ SECTIONS
         asm/game_state.o(.text.game_state_08014D7C);
         src/game_state_part1.o(.text.game_state_08014D7C);
         asm/game_state.o(.text.game_state_08014D9C);
+        src/game_state_part1.o(.text.game_state_08014D9C);
         src/game_state_part1.o(.text.game_state_08015210);
         asm/game_state.o(.text.game_state_0801531C);
+        src/game_state_part1.o(.text.game_state_0801531C);
         src/game_state_part1.o(.text.game_state_08015790);
         src/game_state_part1.o(.text.game_state_0801589C);
         src/game_state_part1.o(.text.game_state_080158CC);
@@ -650,6 +656,7 @@ SECTIONS
         src/game_state_part1.o(.text.game_state_08015970);
         asm/game_state.o(.text.game_state_08015990);
         src/game_state_part1.o(.text.game_state_08015990);
+        src/game_state_part1.o(.text.game_state_080159B0);
         asm/game_state.o(.text.game_state_080159B0);
         src/game_state_part1.o(.text.game_state_08016758);
         src/game_state_part1.o(.text.game_state_08016784);
@@ -711,6 +718,7 @@ SECTIONS
         src/game_state_part1.o(.text.game_state_080175B4);
         src/game_state_part1.o(.text.game_state_080179CC);
         src/game_state_part1.o(.text.game_state_08017C00);
+        src/game_state_part1.o(.text.game_state_08017C30);
         asm/game_state.o(.text.game_state_08017C30);
         *(SORT_BY_NAME(.text.game_state_c2.*));
         src/entity.o(.text);
