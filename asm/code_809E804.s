@@ -34183,7 +34183,7 @@ func_080BCCE0: @ 0x080BCCE0
 	b .L080BCDC6
 .L080BCDB0:
 	adds r0, r7, #0
-	bl func_080BF2EC
+	bl RunSpriteHarvestingTransition
 	b .L080BCDC6
 .L080BCDB8:
 	adds r0, r7, #0
@@ -38849,52 +38849,7 @@ func_080BF0EC: @ 0x080BF0EC
 	pop {r0}
 	bx r0
 
-	thumb_func_start func_080BF2EC
-func_080BF2EC: @ 0x080BF2EC
-	push {r4, r5, r6, r7, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	movs r6, #0
-	bl HardwareContext_GetDisplayRegisters
-	mov r2, sp
-	movs r3, #0xb2
-	lsls r3, r3, #5
-	adds r1, r3, #0
-	strh r1, [r2]
-	strh r1, [r0]
-	adds r0, r4, #0
-	bl func_080BDF40
-	movs r1, #0xb0
-	lsls r1, r1, #3
-	adds r0, r4, r1
-	movs r1, #0xbb
-	bl AudioPlayer_StartSong
-	movs r3, #0xb4
-	lsls r3, r3, #3
-	adds r0, r4, r3
-	ldr r0, [r0]
-	cmp r0, #2
-	bne .L080BF340
-	adds r5, r4, r3
-	movs r7, #3
-.L080BF326:
-	adds r0, r4, #0
-	bl HardwareContext_CommitFrame
-	adds r0, r4, #0
-	bl func_080BDF40
-	adds r6, #1
-	cmp r6, #0x78
-	ble .L080BF33A
-	str r7, [r5]
-.L080BF33A:
-	ldr r0, [r5]
-	cmp r0, #2
-	beq .L080BF326
-.L080BF340:
-	add sp, #4
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
+	.section .text.g4_after_080BF2EC, "ax", %progbits
 
 	thumb_func_start func_080BF348
 func_080BF348: @ 0x080BF348
