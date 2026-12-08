@@ -41,8 +41,8 @@ struct G1SpriteHarvestGame;
 EC G1SpriteHarvestGame * func_080C0D1C(G1SpriteHarvestGame *, G1SpriteHarvestParameters const *);
 EC void func_080C0D44(G1SpriteHarvestGame *, u32);
 EC G1SceneOwner func_080C0D90(G1SpriteHarvestGame *);
-EC bool func_080C0D74(G1SpriteHarvestGame *);
-EC u32 func_080C0D80(G1SpriteHarvestGame *);
+EC bool DidSpriteHarvestingSucceed(G1SpriteHarvestGame *);
+EC u32 GetSpriteHarvestingScore(G1SpriteHarvestGame *);
 EC u32 SaveProgress_RaiseWordCounter(void *, u32);
 
 struct G1SpriteHarvestGame
@@ -67,8 +67,8 @@ struct G1SpriteWateringGame;
 EC G1SpriteWateringGame * func_080C7EA8(G1SpriteWateringGame *, G1SpriteWateringParameters const *);
 EC void func_080C7ED0(G1SpriteWateringGame *, u32);
 EC G1SceneOwner func_080C7F1C(G1SpriteWateringGame *);
-EC bool func_080C7F00(G1SpriteWateringGame *);
-EC u32 func_080C7F0C(G1SpriteWateringGame *);
+EC bool DidSpriteWateringSucceed(G1SpriteWateringGame *);
+EC u32 GetSpriteWateringScore(G1SpriteWateringGame *);
 EC u32 SaveProgress_RaiseByteCounter(void *, u32);
 
 struct G1SpriteWateringGame
@@ -129,10 +129,10 @@ EC SECTION(".text.g1_080A39FC") G1SceneOwner RunSpriteHarvestMinigameScene(G1Spr
 
     G1SpriteHarvestGame game(parameters);
     func_080C0D90(&game);
-    bool succeeded = func_080C0D74(&game);
+    bool succeeded = DidSpriteHarvestingSucceed(&game);
     sprite->SetPlayedMinigame(HarvestSprite::TASK_HARVEST, succeeded);
     static_cast<G1SpriteMinigameResult *>(self->next_scene)->succeeded = succeeded;
-    SaveProgress_RaiseWordCounter(self->game_state, func_080C0D80(&game));
+    SaveProgress_RaiseWordCounter(self->game_state, GetSpriteHarvestingScore(&game));
     AUnk_0800080C * next = self->next_scene;
     self->next_scene = nullptr;
     return G1SceneOwner::Adopt(next);
@@ -158,10 +158,10 @@ EC SECTION(".text.g1_080A3AF8") G1SceneOwner RunSpriteWateringMinigameScene(G1Sp
 
     G1SpriteWateringGame game(parameters);
     func_080C7F1C(&game);
-    bool succeeded = func_080C7F00(&game);
+    bool succeeded = DidSpriteWateringSucceed(&game);
     sprite->SetPlayedMinigame(HarvestSprite::TASK_WATER, succeeded);
     static_cast<G1SpriteMinigameResult *>(self->next_scene)->succeeded = succeeded;
-    SaveProgress_RaiseByteCounter(self->game_state, func_080C7F0C(&game));
+    SaveProgress_RaiseByteCounter(self->game_state, GetSpriteWateringScore(&game));
     AUnk_0800080C * next = self->next_scene;
     self->next_scene = nullptr;
     return G1SceneOwner::Adopt(next);

@@ -84,7 +84,7 @@ EC SECTION(".text.g3_080BC8F0") u32 DidWrappedChickenFestivalPlayerWin(u8 ** wra
     return DidChickenFestivalPlayerWin(wrapper[1]);
 }
 
-EC SECTION(".text.g3_080BCCD4") u32 DidSpriteHarvestingSucceed(u8 * state) // 0x080BCCD4
+EC SECTION(".text.g3_080BCCD4") u32 GetSpriteHarvestingResult(u8 const * state) // 0x080BCCD4
 {
     return state[0x610];
 }
