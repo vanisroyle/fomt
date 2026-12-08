@@ -196,3 +196,88 @@ EC SECTION(".text.g4_080C3C18") void InitializeSpriteWateringState(u8 * state) /
     state[0x97d] = zero;
     state[0x97f] = zero;
 }
+
+EC void DisplayFade_StartIn(void *, u32, u32, u32);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void AudioPlayer_StartSong(void *, u32);
+EC void func_080C2D54(void *);
+
+struct WateringFadeTask;
+struct WateringFadeTaskVtable
+{
+    u32 header[2];
+    bool (*run)(WateringFadeTask *);
+    void (*destroy)(WateringFadeTask *, u32);
+    void (*append)(void *, WateringFadeTask *);
+};
+struct WateringFadeTask
+{
+    void * previous;
+    void * next;
+    WateringFadeTaskVtable * vtable;
+    void * fade;
+};
+
+static inline void AppendWateringFade(void * tasks, WateringFadeTask * fade)
+{
+    WateringFadeTask * node = static_cast<WateringFadeTask *>(tasks);
+    register WateringFadeTaskVtable * table asm("r2") = node->vtable;
+    asm("" : "+l"(table));
+    register WateringFadeTask * appended asm("r1") = fade;
+    asm("" : "+l"(appended));
+    register void (* append)(void *, WateringFadeTask *) asm("r2") = table->append;
+    asm("" : "+l"(append));
+    append(tasks, appended);
+}
+
+EC SECTION(".text.g4_080C5648") void RunSpriteWateringRoundIntro(u8 * state) // 0x080C5648
+{
+    u32 frames = 0;
+    {
+        register u32 zero asm("r2") = 0;
+        u8 * pair = state + 0x904;
+        for (i32 i = 0x18; i >= 0; --i)
+        {
+            pair[0] = zero;
+            pair[1] = zero;
+            pair += 4;
+        }
+    }
+    u8 * xPosition = state + 0x8b4;
+    register u32 resetZero asm("r2") = 0;
+    *xPosition = 0x78;
+    state[0x8b5] = 0x51;
+    state[0x8b7] = 2;
+    state[0x8b6] = 2;
+    register u32 flagsOffset asm("r1") = 0x8b9;
+    asm("" : "+l"(flagsOffset));
+    state[flagsOffset] = resetZero;
+    state[0x8b8] = resetZero;
+    WateringFadeTask ** fadeOwner = reinterpret_cast<WateringFadeTask **>(state + 0x544);
+    register WateringFadeTask * fade asm("r0") = *fadeOwner;
+    asm("" : "+l"(fade));
+    flagsOffset -= 0x30;
+    asm("" : "+l"(flagsOffset));
+    DisplayFade_StartIn(reinterpret_cast<u8 *>(fade) + 0xc, flagsOffset, 1, 1);
+    AppendWateringFade(HardwareContext_GetFrameTasks(state), *fadeOwner);
+    func_080C2D54(state);
+    AudioPlayer_StartSong(state + 0x818, 0xbb);
+    register u32 phaseOffset asm("r3") = 0x89c;
+    asm("" : "+l"(phaseOffset));
+    register u32 * phaseCheck asm("r0") = reinterpret_cast<u32 *>(state + phaseOffset);
+    asm("" : "+l"(phaseCheck));
+    if (*phaseCheck == 3)
+    {
+        register u32 * phase asm("r4") = reinterpret_cast<u32 *>(state + phaseOffset);
+        asm("" : "+l"(phase));
+        do
+        {
+            HardwareContext_CommitFrame(state);
+            if (frames == 0x78)
+                *phase = 4;
+            frames++;
+            func_080C2D54(state);
+        } while (*phase == 3);
+    }
+}

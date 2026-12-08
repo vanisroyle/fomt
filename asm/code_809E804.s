@@ -42558,7 +42558,7 @@ func_080C12C4: @ 0x080C12C4
 	b .L080C13C2
 .L080C13A4:
 	adds r0, r7, #0
-	bl func_080C5648
+	bl RunSpriteWateringRoundIntro
 	b .L080C13C2
 .L080C13AC:
 	adds r0, r7, #0
@@ -50462,97 +50462,7 @@ func_080C5378: @ 0x080C5378
 .L080C5640: .4byte 0x00000544
 .L080C5644: .4byte 0x0000089C
 
-	thumb_func_start func_080C5648
-func_080C5648: @ 0x080C5648
-	push {r4, r5, r6, r7, lr}
-	adds r5, r0, #0
-	movs r7, #0
-	movs r2, #0
-	ldr r1, .L080C56F0 @ =0x00000904
-	adds r0, r5, r1
-	movs r1, #0x18
-.L080C5656:
-	strb r2, [r0]
-	strb r2, [r0, #1]
-	adds r0, #4
-	subs r1, #1
-	cmp r1, #0
-	bge .L080C5656
-	ldr r3, .L080C56F4 @ =0x000008B4
-	adds r1, r5, r3
-	movs r2, #0
-	movs r0, #0x78
-	strb r0, [r1]
-	ldr r0, .L080C56F8 @ =0x000008B5
-	adds r1, r5, r0
-	movs r0, #0x51
-	strb r0, [r1]
-	ldr r1, .L080C56FC @ =0x000008B7
-	adds r0, r5, r1
-	movs r1, #2
-	strb r1, [r0]
-	adds r3, #2
-	adds r0, r5, r3
-	strb r1, [r0]
-	ldr r1, .L080C5700 @ =0x000008B9
-	adds r0, r5, r1
-	strb r2, [r0]
-	adds r3, #2
-	adds r0, r5, r3
-	strb r2, [r0]
-	ldr r0, .L080C5704 @ =0x00000544
-	adds r4, r5, r0
-	ldr r0, [r4]
-	subs r1, #0x30
-	adds r0, #0xc
-	movs r2, #1
-	movs r3, #1
-	bl DisplayFade_StartIn
-	adds r0, r5, #0
-	bl HardwareContext_GetFrameTasks
-	ldr r2, [r0, #8]
-	ldr r1, [r4]
-	ldr r2, [r2, #0x10]
-	bl _call_via_r2
-	adds r0, r5, #0
-	bl func_080C2D54
-	ldr r1, .L080C5708 @ =0x00000818
-	adds r0, r5, r1
-	movs r1, #0xbb
-	bl AudioPlayer_StartSong
-	ldr r3, .L080C570C @ =0x0000089C
-	adds r0, r5, r3
-	ldr r0, [r0]
-	cmp r0, #3
-	bne .L080C56E8
-	adds r4, r5, r3
-	movs r6, #4
-.L080C56CE:
-	adds r0, r5, #0
-	bl HardwareContext_CommitFrame
-	cmp r7, #0x78
-	bne .L080C56DA
-	str r6, [r4]
-.L080C56DA:
-	adds r7, #1
-	adds r0, r5, #0
-	bl func_080C2D54
-	ldr r0, [r4]
-	cmp r0, #3
-	beq .L080C56CE
-.L080C56E8:
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080C56F0: .4byte 0x00000904
-.L080C56F4: .4byte 0x000008B4
-.L080C56F8: .4byte 0x000008B5
-.L080C56FC: .4byte 0x000008B7
-.L080C5700: .4byte 0x000008B9
-.L080C5704: .4byte 0x00000544
-.L080C5708: .4byte 0x00000818
-.L080C570C: .4byte 0x0000089C
+	.section .text.g4_after_080C5648, "ax", %progbits
 
 	thumb_func_start func_080C5710
 func_080C5710: @ 0x080C5710
