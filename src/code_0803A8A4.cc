@@ -5311,7 +5311,7 @@ ROM_TEXT(0803EDCC) unsigned SelectNpcSchedule_080F8678(NpcScheduleContext const 
 struct AudioPlayer;
 
 EC void func_0803BE50(DialogWindow &, int);
-EC void DestroyPauseMenuGraphics(PauseMenuGraphics *, int) asm("func_080E0C38");
+EC void DestroyPauseMenuGraphics(PauseMenuGraphics *, int);
 EC char const gPauseMenuWindowVtable[];
 EC char const gClockHudVTable[];
 
@@ -5338,7 +5338,7 @@ ROM_TEXT(0803D4D8) int UpdateClockHud(ClockHud & self, OamBuffer * oam,
 
 EC DialogWindow & func_0803BDFC(DialogWindow &, int, int, int, int, int, int, int, int);
 
-EC PauseMenuGraphics * InitializePauseMenuGraphics(void *) asm("func_080E0A94");
+EC PauseMenuGraphics * InitializePauseMenuGraphics(void *);
 
 ROM_TEXT(0803BF78) PauseMenuWindow & InitializePauseMenuWindow(PauseMenuWindow & self, int background,
     int screenBlock, int paletteBank, int layerMode, int selectedTab)
