@@ -115,3 +115,46 @@ EC SECTION(".text.g4_080C160C") void LoadSpriteWateringBackground(void * scene) 
     *temporary = bits;
     display->bg2Control = bits;
 }
+
+EC const u32 gUnk_08108004[7];
+EC const u8 gUnk_08107FE0[][4];
+
+EC SECTION(".text.g4_080C3B18") void ConfigureSpriteWateringRound(u8 * state) // 0x080C3B18
+{
+    register u8 * stateCopy asm("r2") = state;
+    struct WateringTable
+    {
+        u32 values[7];
+    };
+    WateringTable table = *reinterpret_cast<WateringTable const *>(gUnk_08108004);
+    *reinterpret_cast<u32 *>(stateCopy + 0x984) = table.values[*reinterpret_cast<u32 *>(stateCopy + 0x980)];
+    u32 variant = stateCopy[0x988];
+    if (variant <= 2)
+        *reinterpret_cast<u32 *>(stateCopy + 0x8b0) = 0;
+    else if (static_cast<u8>(variant - 3) <= 2)
+        *reinterpret_cast<u32 *>(stateCopy + 0x8b0) = 1;
+    else if (static_cast<u8>(variant - 6) <= 2)
+        *reinterpret_cast<u32 *>(stateCopy + 0x8b0) = 2;
+    else if (static_cast<u8>(variant - 9) <= 1)
+        *reinterpret_cast<u32 *>(stateCopy + 0x8b0) = 3;
+    else if (static_cast<u8>(variant - 0xb) <= 2)
+        *reinterpret_cast<u32 *>(stateCopy + 0x8b0) = 4;
+    else if (static_cast<u8>(variant - 0xe) <= 2)
+        *reinterpret_cast<u32 *>(stateCopy + 0x8b0) = 5;
+    else if (static_cast<u8>(variant - 0x11) <= 2)
+        *reinterpret_cast<u32 *>(stateCopy + 0x8b0) = 6;
+    else
+        *reinterpret_cast<u32 *>(stateCopy + 0x8b0) = 7;
+    register const u8 * timingBase asm("r1") = reinterpret_cast<const u8 *>(gUnk_08107FE0);
+    asm("" : "+l"(timingBase));
+    const u8 * timing = reinterpret_cast<const u8 *>((*reinterpret_cast<u32 *>(stateCopy + 0x8b0) * 4) + reinterpret_cast<u32>(timingBase));
+    register u32 timingByte asm("r1") = timing[1];
+    asm("" : "+l"(timingByte));
+    register u32 duration asm("r0") = timingByte * 3;
+    asm("" : "+l"(duration));
+    register u32 durationOffset asm("r3") = 0x97c;
+    asm("" : "+l"(durationOffset));
+    register u8 * durationTarget asm("r1") = stateCopy + durationOffset;
+    asm("" : "+l"(durationTarget));
+    *durationTarget = duration;
+}

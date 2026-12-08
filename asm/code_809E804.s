@@ -42496,7 +42496,7 @@ func_080C12C4: @ 0x080C12C4
 	ldr r2, [r2, #0x10]
 	bl _call_via_r2
 	adds r0, r7, #0
-	bl func_080C3B18
+	bl ConfigureSpriteWateringRound
 	adds r0, r7, #0
 	bl func_080C3C18
 	adds r0, r7, #0
@@ -47455,140 +47455,7 @@ func_080C38E4: @ 0x080C38E4
 .L080C3B10: .4byte 0x0000089C
 .L080C3B14: .4byte 0x00000818
 
-	thumb_func_start func_080C3B18
-func_080C3B18: @ 0x080C3B18
-	push {r4, r5, lr}
-	sub sp, #0x1c
-	adds r2, r0, #0
-	mov r1, sp
-	ldr r0, .L080C3B58 @ =gUnk_08108004
-	ldm r0!, {r3, r4, r5}
-	stm r1!, {r3, r4, r5}
-	ldm r0!, {r3, r4, r5}
-	stm r1!, {r3, r4, r5}
-	ldr r0, [r0]
-	str r0, [r1]
-	ldr r0, .L080C3B5C @ =0x00000984
-	adds r1, r2, r0
-	movs r3, #0x98
-	lsls r3, r3, #4
-	adds r0, r2, r3
-	ldr r0, [r0]
-	lsls r0, r0, #2
-	add r0, sp
-	ldr r0, [r0]
-	str r0, [r1]
-	ldr r4, .L080C3B60 @ =0x00000988
-	adds r0, r2, r4
-	ldrb r1, [r0]
-	cmp r1, #2
-	bhi .L080C3B64
-	movs r5, #0x8b
-	lsls r5, r5, #4
-	adds r1, r2, r5
-	movs r0, #0
-	b .L080C3BEC
-	.align 2, 0
-.L080C3B58: .4byte gUnk_08108004
-.L080C3B5C: .4byte 0x00000984
-.L080C3B60: .4byte 0x00000988
-.L080C3B64:
-	subs r0, r1, #3
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #2
-	bhi .L080C3B78
-	movs r0, #0x8b
-	lsls r0, r0, #4
-	adds r1, r2, r0
-	movs r0, #1
-	b .L080C3BEC
-.L080C3B78:
-	subs r0, r1, #6
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #2
-	bhi .L080C3B8C
-	movs r3, #0x8b
-	lsls r3, r3, #4
-	adds r1, r2, r3
-	movs r0, #2
-	b .L080C3BEC
-.L080C3B8C:
-	adds r0, r1, #0
-	subs r0, #9
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #1
-	bhi .L080C3BA2
-	movs r4, #0x8b
-	lsls r4, r4, #4
-	adds r1, r2, r4
-	movs r0, #3
-	b .L080C3BEC
-.L080C3BA2:
-	adds r0, r1, #0
-	subs r0, #0xb
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #2
-	bhi .L080C3BB8
-	movs r5, #0x8b
-	lsls r5, r5, #4
-	adds r1, r2, r5
-	movs r0, #4
-	b .L080C3BEC
-.L080C3BB8:
-	adds r0, r1, #0
-	subs r0, #0xe
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #2
-	bhi .L080C3BCE
-	movs r0, #0x8b
-	lsls r0, r0, #4
-	adds r1, r2, r0
-	movs r0, #5
-	b .L080C3BEC
-.L080C3BCE:
-	adds r0, r1, #0
-	subs r0, #0x11
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #2
-	bhi .L080C3BE4
-	movs r3, #0x8b
-	lsls r3, r3, #4
-	adds r1, r2, r3
-	movs r0, #6
-	b .L080C3BEC
-.L080C3BE4:
-	movs r4, #0x8b
-	lsls r4, r4, #4
-	adds r1, r2, r4
-	movs r0, #7
-.L080C3BEC:
-	str r0, [r1]
-	ldr r1, .L080C3C10 @ =gUnk_08107FE0
-	movs r5, #0x8b
-	lsls r5, r5, #4
-	adds r0, r2, r5
-	ldr r0, [r0]
-	lsls r0, r0, #2
-	adds r0, r0, r1
-	ldrb r1, [r0, #1]
-	lsls r0, r1, #1
-	adds r0, r0, r1
-	ldr r3, .L080C3C14 @ =0x0000097C
-	adds r1, r2, r3
-	strb r0, [r1]
-	add sp, #0x1c
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080C3C10: .4byte gUnk_08107FE0
-.L080C3C14: .4byte 0x0000097C
+	.section .text.g4_after_080C3B18, "ax", %progbits
 
 	thumb_func_start func_080C3C18
 func_080C3C18: @ 0x080C3C18
