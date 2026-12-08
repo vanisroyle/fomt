@@ -42841,7 +42841,7 @@ func_080C12C4: @ 0x080C12C4
 	adds r0, r7, #0
 	bl func_080C3C18
 	adds r0, r7, #0
-	bl func_080C160C
+	bl LoadSpriteWateringBackground
 	adds r0, r7, #0
 	bl func_080C16D4
 	movs r1, #0x81
@@ -43027,219 +43027,7 @@ func_080C12C4: @ 0x080C12C4
 .L080C14B4: .4byte 0x0000051C
 .L080C14B8: .4byte 0x00000814
 
-	.section .text.g4_after_080C14BC, "ax", %progbits
-
-	thumb_func_start func_080C14C8
-func_080C14C8: @ 0x080C14C8
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	ldr r0, .L080C15DC @ =0x0000083C
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #3
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C15E0 @ =0x00000844
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #6
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C15E4 @ =0x0000084C
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #3
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C15E8 @ =0x00000854
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #2
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C15EC @ =0x0000085C
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #2
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C15F0 @ =0x00000864
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #5
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C15F4 @ =0x0000086C
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #2
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C15F8 @ =0x0000087C
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #3
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C15FC @ =0x00000884
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #2
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C1600 @ =0x00000874
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #6
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C1604 @ =0x0000088C
-	adds r4, r5, r0
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #5
-	bl TileHandle_Allocate
-	str r0, [r4, #4]
-	ldr r0, .L080C1608 @ =0x00000894
-	adds r5, r5, r0
-	ldr r1, [r5, #4]
-	adds r0, r5, #0
-	bl TileHandle_Release
-	adds r0, r5, #0
-	movs r1, #3
-	bl TileHandle_Allocate
-	str r0, [r5, #4]
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080C15DC: .4byte 0x0000083C
-.L080C15E0: .4byte 0x00000844
-.L080C15E4: .4byte 0x0000084C
-.L080C15E8: .4byte 0x00000854
-.L080C15EC: .4byte 0x0000085C
-.L080C15F0: .4byte 0x00000864
-.L080C15F4: .4byte 0x0000086C
-.L080C15F8: .4byte 0x0000087C
-.L080C15FC: .4byte 0x00000884
-.L080C1600: .4byte 0x00000874
-.L080C1604: .4byte 0x0000088C
-.L080C1608: .4byte 0x00000894
-
-	thumb_func_start func_080C160C
-func_080C160C: @ 0x080C160C
-	push {r4, r5, r6, lr}
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6}
-	sub sp, #4
-	mov sb, r0
-	ldr r1, .L080C16AC @ =0x06007FE0
-	movs r0, #0
-	movs r2, #0x20
-	bl Dma3_Fill
-	movs r5, #1
-	rsbs r5, r5, #0
-	ldr r0, .L080C16B0 @ =0x0600F000
-	mov r8, r0
-	movs r6, #0x80
-	lsls r6, r6, #4
-	adds r0, r5, #0
-	mov r1, r8
-	adds r2, r6, #0
-	bl Dma3_Fill
-	ldr r4, .L080C16B4 @ =0x0600F800
-	adds r0, r5, #0
-	adds r1, r4, #0
-	adds r2, r6, #0
-	bl Dma3_Fill
-	ldr r0, .L080C16B8 @ =gUnk_0873F3C8
-	adds r1, r4, #0
-	bl Unpack
-	ldr r0, .L080C16BC @ =gUnk_0873F5D4
-	mov r1, r8
-	bl Unpack
-	ldr r0, .L080C16C0 @ =gUnk_0873F6AC
-	movs r1, #0xc0
-	lsls r1, r1, #0x13
-	bl Unpack
-	ldr r0, .L080C16C4 @ =gUnk_087400E4
-	ldr r1, .L080C16C8 @ =0x05000020
-	movs r2, #0x80
-	lsls r2, r2, #2
-	bl Dma3_Copy
-	mov r0, sb
-	bl HardwareContext_GetDisplayRegisters
-	mov r2, sp
-	movs r3, #0xb2
-	lsls r3, r3, #5
-	adds r1, r3, #0
-	strh r1, [r2]
-	strh r1, [r0]
-	mov r0, sb
-	bl HardwareContext_GetDisplayRegisters
-	mov r2, sp
-	ldr r3, .L080C16CC @ =0x00001E41
-	adds r1, r3, #0
-	strh r1, [r2]
-	strh r1, [r0, #0xa]
-	mov r0, sb
-	bl HardwareContext_GetDisplayRegisters
-	mov r2, sp
-	ldr r3, .L080C16D0 @ =0x00001F42
-	adds r1, r3, #0
-	strh r1, [r2]
-	strh r1, [r0, #0xc]
-	add sp, #4
-	pop {r3, r4}
-	mov r8, r3
-	mov sb, r4
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080C16AC: .4byte 0x06007FE0
-.L080C16B0: .4byte 0x0600F000
-.L080C16B4: .4byte 0x0600F800
-.L080C16B8: .4byte gUnk_0873F3C8
-.L080C16BC: .4byte gUnk_0873F5D4
-.L080C16C0: .4byte gUnk_0873F6AC
-.L080C16C4: .4byte gUnk_087400E4
-.L080C16C8: .4byte 0x05000020
-.L080C16CC: .4byte 0x00001E41
-.L080C16D0: .4byte 0x00001F42
+	.section .text.g4_after_080C160C, "ax", %progbits
 
 	thumb_func_start func_080C16D4
 func_080C16D4: @ 0x080C16D4
@@ -43256,7 +43044,7 @@ func_080C16D4: @ 0x080C16D4
 	movs r2, #0x20
 	bl Dma3_Copy
 	mov r0, sb
-	bl func_080C14C8
+	bl AllocateSpriteWateringResources
 	ldr r1, .L080C17F4 @ =0x0500024A
 	ldr r0, .L080C17F8 @ =0x05000362
 	ldrh r0, [r0]
@@ -51759,7 +51547,7 @@ func_080C5710: @ 0x080C5710
 	adds r0, r6, #0
 	bl func_080C7BF0
 	adds r0, r6, #0
-	bl func_080C7DF8
+	bl UpdateSpriteWateringDirectionInput
 	adds r0, r6, #0
 	bl func_080C76D4
 	adds r0, r6, #0
@@ -56320,100 +56108,6 @@ func_080C7BF0: @ 0x080C7BF0
 .L080C7D6C: .4byte 0x00000978
 .L080C7D70: .4byte 0x000008BC
 .L080C7D74: .4byte 0x000008C4
-
-	.section .text.g4_after_080C7D78, "ax", %progbits
-
-	thumb_func_start func_080C7DF8
-func_080C7DF8: @ 0x080C7DF8
-	push {r4, lr}
-	adds r4, r0, #0
-	bl HardwareContext_GetHeldKeys
-	adds r2, r0, #0
-	ldr r0, .L080C7E28 @ =0x000008BC
-	adds r3, r4, r0
-	ldr r1, [r3]
-	cmp r1, #7
-	bgt .L080C7E9A
-	movs r0, #0x20
-	ands r0, r2
-	cmp r0, #0
-	beq .L080C7E2C
-	cmp r1, #6
-	beq .L080C7E2C
-	cmp r1, #7
-	beq .L080C7E2C
-	cmp r1, #4
-	beq .L080C7E2C
-	movs r0, #4
-	str r0, [r3]
-	b .L080C7E92
-	.align 2, 0
-.L080C7E28: .4byte 0x000008BC
-.L080C7E2C:
-	movs r0, #0x10
-	ands r0, r2
-	cmp r0, #0
-	beq .L080C7E50
-	ldr r0, .L080C7E4C @ =0x000008BC
-	adds r1, r4, r0
-	ldr r0, [r1]
-	cmp r0, #6
-	beq .L080C7E50
-	cmp r0, #7
-	beq .L080C7E50
-	cmp r0, #5
-	beq .L080C7E50
-	movs r0, #5
-	b .L080C7E90
-	.align 2, 0
-.L080C7E4C: .4byte 0x000008BC
-.L080C7E50:
-	movs r0, #0x40
-	ands r0, r2
-	cmp r0, #0
-	beq .L080C7E74
-	ldr r0, .L080C7E70 @ =0x000008BC
-	adds r1, r4, r0
-	ldr r0, [r1]
-	cmp r0, #4
-	beq .L080C7E74
-	cmp r0, #5
-	beq .L080C7E74
-	cmp r0, #6
-	beq .L080C7E74
-	movs r0, #6
-	b .L080C7E90
-	.align 2, 0
-.L080C7E70: .4byte 0x000008BC
-.L080C7E74:
-	movs r0, #0x80
-	ands r0, r2
-	cmp r0, #0
-	beq .L080C7E9A
-	ldr r0, .L080C7EA0 @ =0x000008BC
-	adds r1, r4, r0
-	ldr r0, [r1]
-	cmp r0, #4
-	beq .L080C7E9A
-	cmp r0, #5
-	beq .L080C7E9A
-	cmp r0, #7
-	beq .L080C7E9A
-	movs r0, #7
-.L080C7E90:
-	str r0, [r1]
-.L080C7E92:
-	ldr r0, .L080C7EA4 @ =0x000008C4
-	adds r1, r4, r0
-	movs r0, #1
-	strb r0, [r1]
-.L080C7E9A:
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080C7EA0: .4byte 0x000008BC
-.L080C7EA4: .4byte 0x000008C4
 
 	.section .text.g4_after_080C7F1C, "ax", %progbits
 

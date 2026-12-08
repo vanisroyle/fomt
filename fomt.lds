@@ -1654,12 +1654,14 @@ SECTIONS
         src/g4_minigame_results.o(.text.g4_080C12B8);
         asm/code_809E804.o(.text.g4_after_080C12B8);
         src/g4_minigame_results.o(.text.g4_080C14BC);
-        asm/code_809E804.o(.text.g4_after_080C14BC);
+        src/g4_watering_scene.o(.text.g4_080C14C8);
+        src/g4_watering_scene.o(.text.g4_080C160C);
+        asm/code_809E804.o(.text.g4_after_080C160C);
         src/g4_minigame_results.o(.text.g4_080C7B38);
         src/g4_minigame_results.o(.text.g4_080C7B64);
         asm/code_809E804.o(.text.g4_after_080C7B64);
         src/g4_minigame_input.o(.text.g4_080C7D78);
-        asm/code_809E804.o(.text.g4_after_080C7D78);
+        src/g4_minigame_input.o(.text.g4_080C7DF8);
         src/g4_minigame_wrappers.o(.text.g4_080C7EA8);
         src/g4_minigame_results.o(.text.g4_080C7F00);
         src/g4_minigame_wrappers.o(.text.g4_080C7F1C);
