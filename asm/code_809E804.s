@@ -37948,7 +37948,7 @@ func_080BEAD4: @ 0x080BEAD4
 	mov r3, r8
 	ldr r4, [r3]
 	adds r0, r7, #0
-	bl func_080C0B58
+	bl GetSpriteHarvestingPortrait
 	adds r1, r0, #0
 	lsls r1, r1, #0x10
 	lsrs r1, r1, #0x10
@@ -42027,19 +42027,7 @@ func_080C09D8: @ 0x080C09D8
 .L080C0B50: .4byte gUnk_08107FB0
 .L080C0B54: .4byte 0x00000614
 
-	thumb_func_start func_080C0B58
-func_080C0B58: @ 0x080C0B58
-	ldr r1, .L080C0B6C @ =gUnk_08107FC6
-	movs r2, #0xc3
-	lsls r2, r2, #3
-	adds r0, r0, r2
-	ldr r0, [r0]
-	lsls r0, r0, #1
-	adds r0, r0, r1
-	ldrh r0, [r0]
-	bx lr
-	.align 2, 0
-.L080C0B6C: .4byte gUnk_08107FC6
+	.section .text.g4_after_080C0B58, "ax", %progbits
 
 	thumb_func_start func_080C0B70
 func_080C0B70: @ 0x080C0B70
@@ -47262,7 +47250,7 @@ func_080C2D54: @ 0x080C2D54
 	add r0, r8
 	ldr r4, [r0]
 	mov r0, r8
-	bl func_080C7B38
+	bl GetSpriteWateringAnimatorClip
 	adds r1, r0, #0
 	lsls r1, r1, #0x10
 	lsrs r1, r1, #0x10
@@ -48358,7 +48346,7 @@ func_080C3D04: @ 0x080C3D04
 	bl UpdateMessageWindow
 	ldr r4, [r6, r7]
 	adds r0, r7, #0
-	bl func_080C7B64
+	bl GetSpriteWateringPortrait
 	adds r1, r0, #0
 	lsls r1, r1, #0x10
 	lsrs r1, r1, #0x10
@@ -56091,42 +56079,7 @@ func_080C76D4: @ 0x080C76D4
 .L080C7B30: .4byte 0x000008BC
 .L080C7B34: .4byte 0x00000968
 
-	thumb_func_start func_080C7B38
-func_080C7B38: @ 0x080C7B38
-	ldr r2, .L080C7B5C @ =gUnk_08108268
-	ldr r3, .L080C7B60 @ =0x000008BC
-	adds r1, r0, r3
-	ldr r1, [r1]
-	lsls r1, r1, #1
-	adds r1, r1, r2
-	movs r2, #0x98
-	lsls r2, r2, #4
-	adds r0, r0, r2
-	ldr r2, [r0]
-	movs r0, #0x54
-	muls r0, r2, r0
-	ldrh r1, [r1]
-	adds r0, r0, r1
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	bx lr
-	.align 2, 0
-.L080C7B5C: .4byte gUnk_08108268
-.L080C7B60: .4byte 0x000008BC
-
-	thumb_func_start func_080C7B64
-func_080C7B64: @ 0x080C7B64
-	ldr r1, .L080C7B74 @ =gUnk_0810827C
-	ldr r2, .L080C7B78 @ =0x00000984
-	adds r0, r0, r2
-	ldr r0, [r0]
-	lsls r0, r0, #1
-	adds r0, r0, r1
-	ldrh r0, [r0]
-	bx lr
-	.align 2, 0
-.L080C7B74: .4byte gUnk_0810827C
-.L080C7B78: .4byte 0x00000984
+	.section .text.g4_after_080C7B64, "ax", %progbits
 
 	thumb_func_start func_080C7B7C
 func_080C7B7C: @ 0x080C7B7C
