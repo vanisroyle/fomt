@@ -42498,7 +42498,7 @@ func_080C12C4: @ 0x080C12C4
 	adds r0, r7, #0
 	bl ConfigureSpriteWateringRound
 	adds r0, r7, #0
-	bl func_080C3C18
+	bl InitializeSpriteWateringState
 	adds r0, r7, #0
 	bl LoadSpriteWateringBackground
 	adds r0, r7, #0
@@ -47457,118 +47457,7 @@ func_080C38E4: @ 0x080C38E4
 
 	.section .text.g4_after_080C3B18, "ax", %progbits
 
-	thumb_func_start func_080C3C18
-func_080C3C18: @ 0x080C3C18
-	push {r4, lr}
-	ldr r1, .L080C3CE0 @ =0x000008BC
-	adds r2, r0, r1
-	movs r1, #2
-	str r1, [r2]
-	ldr r2, .L080C3CE4 @ =0x000008C4
-	adds r1, r0, r2
-	movs r2, #0
-	movs r3, #1
-	strb r3, [r1]
-	ldr r4, .L080C3CE8 @ =0x000008C5
-	adds r1, r0, r4
-	strb r2, [r1]
-	subs r4, #0x29
-	adds r1, r0, r4
-	str r2, [r1]
-	adds r4, #8
-	adds r1, r0, r4
-	str r2, [r1]
-	subs r4, #4
-	adds r1, r0, r4
-	str r2, [r1]
-	adds r4, #8
-	adds r1, r0, r4
-	str r2, [r1]
-	adds r4, #4
-	adds r1, r0, r4
-	str r2, [r1]
-	adds r4, #0xbc
-	adds r1, r0, r4
-	strb r3, [r1]
-	adds r4, #1
-	adds r1, r0, r4
-	strb r2, [r1]
-	adds r4, #1
-	adds r1, r0, r4
-	strb r2, [r1]
-	adds r4, #1
-	adds r1, r0, r4
-	strb r2, [r1]
-	adds r4, #1
-	adds r1, r0, r4
-	strb r3, [r1]
-	ldr r3, .L080C3CEC @ =0x0000096D
-	adds r1, r0, r3
-	strb r2, [r1]
-	adds r4, #4
-	adds r1, r0, r4
-	strb r2, [r1]
-	adds r3, #2
-	adds r1, r0, r3
-	strb r2, [r1]
-	subs r4, #2
-	adds r1, r0, r4
-	strb r2, [r1]
-	adds r3, #9
-	adds r1, r0, r3
-	strb r2, [r1]
-	adds r4, #0xc
-	adds r1, r0, r4
-	strb r2, [r1]
-	adds r3, #1
-	adds r1, r0, r3
-	strb r2, [r1]
-	subs r4, #0xc6
-	adds r3, r0, r4
-	movs r1, #0x78
-	strb r1, [r3]
-	ldr r1, .L080C3CF0 @ =0x000008B5
-	adds r3, r0, r1
-	movs r1, #0x98
-	strb r1, [r3]
-	ldr r3, .L080C3CF4 @ =0x000008B7
-	adds r1, r0, r3
-	strb r2, [r1]
-	adds r4, #2
-	adds r1, r0, r4
-	strb r2, [r1]
-	adds r3, #2
-	adds r1, r0, r3
-	strb r2, [r1]
-	adds r4, #2
-	adds r1, r0, r4
-	strb r2, [r1]
-	ldr r1, .L080C3CF8 @ =0x0000097B
-	adds r3, r0, r1
-	movs r1, #0x19
-	strb r1, [r3]
-	ldr r3, .L080C3CFC @ =0x0000097E
-	adds r1, r0, r3
-	strb r2, [r1]
-	adds r4, #0xc5
-	adds r1, r0, r4
-	strb r2, [r1]
-	ldr r1, .L080C3D00 @ =0x0000097F
-	adds r0, r0, r1
-	strb r2, [r0]
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080C3CE0: .4byte 0x000008BC
-.L080C3CE4: .4byte 0x000008C4
-.L080C3CE8: .4byte 0x000008C5
-.L080C3CEC: .4byte 0x0000096D
-.L080C3CF0: .4byte 0x000008B5
-.L080C3CF4: .4byte 0x000008B7
-.L080C3CF8: .4byte 0x0000097B
-.L080C3CFC: .4byte 0x0000097E
-.L080C3D00: .4byte 0x0000097F
+	.section .text.g4_after_080C3C18, "ax", %progbits
 
 	thumb_func_start func_080C3D04
 func_080C3D04: @ 0x080C3D04
@@ -47745,7 +47634,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	movs r4, #0
 	str r4, [sp, #0x84]
 	adds r0, r7, #0
-	bl func_080C3C18
+	bl InitializeSpriteWateringState
 	movs r2, #0
 	ldr r6, .L080C3F20 @ =0x00000904
 	adds r0, r7, r6

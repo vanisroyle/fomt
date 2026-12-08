@@ -158,3 +158,41 @@ EC SECTION(".text.g4_080C3B18") void ConfigureSpriteWateringRound(u8 * state) //
     asm("" : "+l"(durationTarget));
     *durationTarget = duration;
 }
+
+EC SECTION(".text.g4_080C3C18") void InitializeSpriteWateringState(u8 * state) // 0x080C3C18
+{
+    *reinterpret_cast<u32 *>(state + 0x8bc) = 2;
+    register u32 flagOffset asm("r2") = 0x8c4;
+    u8 * flag = state + flagOffset;
+    register u32 zero asm("r2") = 0;
+    register u32 one asm("r3") = 1;
+    *flag = one;
+    state[0x8c5] = zero;
+    *reinterpret_cast<u32 *>(state + 0x89c) = zero;
+    *reinterpret_cast<u32 *>(state + 0x8a4) = zero;
+    *reinterpret_cast<u32 *>(state + 0x8a0) = zero;
+    *reinterpret_cast<u32 *>(state + 0x8a8) = zero;
+    *reinterpret_cast<u32 *>(state + 0x8ac) = zero;
+    state[0x968] = one;
+    state[0x969] = zero;
+    state[0x96a] = zero;
+    state[0x96b] = zero;
+    state[0x96c] = one;
+    state[0x96d] = zero;
+    state[0x970] = zero;
+    state[0x96f] = zero;
+    state[0x96e] = zero;
+    state[0x978] = zero;
+    state[0x97a] = zero;
+    state[0x979] = zero;
+    state[0x8b4] = 0x78;
+    state[0x8b5] = 0x98;
+    state[0x8b7] = zero;
+    state[0x8b6] = zero;
+    state[0x8b9] = zero;
+    state[0x8b8] = zero;
+    state[0x97b] = 0x19;
+    state[0x97e] = zero;
+    state[0x97d] = zero;
+    state[0x97f] = zero;
+}
