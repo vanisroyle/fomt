@@ -1645,7 +1645,8 @@ SECTIONS
         src/g3_chicken_festival.o(.text.g3_080BCEC8);
         asm/code_809E804.o(.text.g3_after_080BCEC8);
         src/g4_minigame_results.o(.text.g4_080C0B58);
-        asm/code_809E804.o(.text.g4_after_080C0B58);
+        src/g4_minigame_input.o(.text.g4_080C0B70);
+        asm/code_809E804.o(.text.g4_after_080C0B70);
         src/g4_minigame_wrappers.o(.text.g4_080C0D1C);
         src/g4_minigame_results.o(.text.g4_080C0D74);
         src/g4_minigame_wrappers.o(.text.g4_080C0D90);
@@ -1657,6 +1658,8 @@ SECTIONS
         src/g4_minigame_results.o(.text.g4_080C7B38);
         src/g4_minigame_results.o(.text.g4_080C7B64);
         asm/code_809E804.o(.text.g4_after_080C7B64);
+        src/g4_minigame_input.o(.text.g4_080C7D78);
+        asm/code_809E804.o(.text.g4_after_080C7D78);
         src/g4_minigame_wrappers.o(.text.g4_080C7EA8);
         src/g4_minigame_results.o(.text.g4_080C7F00);
         src/g4_minigame_wrappers.o(.text.g4_080C7F1C);

@@ -39308,7 +39308,7 @@ func_080BF348: @ 0x080BF348
 	b .L080BF730
 .L080BF654:
 	adds r0, r5, #0
-	bl func_080C0B70
+	bl UpdateSpriteHarvestingInput
 	ldr r6, .L080BF694 @ =0x000005FB
 	adds r1, r5, r6
 	ldrb r0, [r1]
@@ -42027,26 +42027,7 @@ func_080C09D8: @ 0x080C09D8
 .L080C0B50: .4byte gUnk_08107FB0
 .L080C0B54: .4byte 0x00000614
 
-	.section .text.g4_after_080C0B58, "ax", %progbits
-
-	thumb_func_start func_080C0B70
-func_080C0B70: @ 0x080C0B70
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	bl HardwareContext_GetPressedKeys
-	adds r4, r0, #0
-	adds r0, r5, #0
-	bl func_080C0CA4
-	movs r0, #8
-	ands r0, r4
-	cmp r0, #0
-	bne .L080C0B8E
-	adds r0, r5, #0
-	bl func_080C0B94
-.L080C0B8E:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+	.section .text.g4_after_080C0B70, "ax", %progbits
 
 	thumb_func_start func_080C0B94
 func_080C0B94: @ 0x080C0B94
@@ -51782,7 +51763,7 @@ func_080C5710: @ 0x080C5710
 	adds r0, r6, #0
 	bl func_080C76D4
 	adds r0, r6, #0
-	bl func_080C7D78
+	bl ToggleSpriteWateringPause
 	ldr r5, [sp, #0x30]
 	adds r5, #1
 	str r5, [sp, #0x30]
@@ -51796,7 +51777,7 @@ func_080C5710: @ 0x080C5710
 	b .L080C5A46
 .L080C5A40:
 	adds r0, r6, #0
-	bl func_080C7D78
+	bl ToggleSpriteWateringPause
 .L080C5A46:
 	adds r0, r6, #0
 	bl func_080C2D54
@@ -56340,71 +56321,7 @@ func_080C7BF0: @ 0x080C7BF0
 .L080C7D70: .4byte 0x000008BC
 .L080C7D74: .4byte 0x000008C4
 
-	thumb_func_start func_080C7D78
-func_080C7D78: @ 0x080C7D78
-	push {r4, lr}
-	adds r4, r0, #0
-	bl HardwareContext_GetPressedKeys
-	movs r1, #8
-	ands r1, r0
-	cmp r1, #0
-	beq .L080C7DF2
-	ldr r1, .L080C7DA4 @ =0x0000081C
-	adds r0, r4, r1
-	movs r1, #0xb8
-	bl AudioPlayer_StartSong
-	ldr r2, .L080C7DA8 @ =0x000008A4
-	adds r1, r4, r2
-	ldr r2, [r1]
-	cmp r2, #0
-	beq .L080C7DAC
-	cmp r2, #1
-	beq .L080C7DCE
-	b .L080C7DF2
-	.align 2, 0
-.L080C7DA4: .4byte 0x0000081C
-.L080C7DA8: .4byte 0x000008A4
-.L080C7DAC:
-	movs r0, #1
-	str r0, [r1]
-	movs r1, #0xbe
-	lsls r1, r1, #3
-	adds r0, r4, r1
-	ldr r0, [r0]
-	strh r2, [r0, #0x10]
-	subs r1, #0x50
-	adds r0, r4, r1
-	ldr r0, [r0]
-	strh r2, [r0, #0x10]
-	movs r1, #0xe5
-	lsls r1, r1, #3
-	adds r0, r4, r1
-	ldr r0, [r0]
-	strh r2, [r0, #0x10]
-	b .L080C7DF2
-.L080C7DCE:
-	movs r0, #0
-	str r0, [r1]
-	movs r2, #0xbe
-	lsls r2, r2, #3
-	adds r0, r4, r2
-	ldr r0, [r0]
-	movs r1, #0x80
-	lsls r1, r1, #1
-	strh r1, [r0, #0x10]
-	subs r2, #0x50
-	adds r0, r4, r2
-	ldr r0, [r0]
-	strh r1, [r0, #0x10]
-	movs r2, #0xe5
-	lsls r2, r2, #3
-	adds r0, r4, r2
-	ldr r0, [r0]
-	strh r1, [r0, #0x10]
-.L080C7DF2:
-	pop {r4}
-	pop {r0}
-	bx r0
+	.section .text.g4_after_080C7D78, "ax", %progbits
 
 	thumb_func_start func_080C7DF8
 func_080C7DF8: @ 0x080C7DF8
