@@ -199,6 +199,7 @@ endif
 ifneq ($(NONMATCHING),0)
 $(ROM_LDS): $(LDS)
 	@sed 's/^\s*ASSERT(/ASSERT(1 || /' $(LDS) > $@
+	@sed -i 's|asm/data/data_0813B288.o(.rodata);|asm/data/data_0813B288.o(.rodata);\n        src/game_state_part1.o(.rodata);|' $@
 endif
 
 # ELF

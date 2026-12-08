@@ -1,5 +1,6 @@
 #include "prelude.h"
 #include "item.hh"
+#include "dma_queue.hh"
 
 #include "entity_actor.hh"
 #include "farm.hh"
@@ -13,9 +14,65 @@
 #include "bachelorette.hh"
 #include "farmer.hh"
 #include "dog.hh"
+#include "unknown_types.hh"
 
 #include <stdlib.h>
 #include <new>
+
+struct Location;
+struct G1NpcRoster;
+struct SavedScriptEvents;
+struct GameStateAudioList;
+struct GameStateLivestockOwnerView;
+
+// A queued script event is an id plus one argument value handed to the
+// scene's event queues.
+struct GameStateScriptEvent
+{
+    u32 id;        // +0x00
+    u32 argument;  // +0x04
+
+    GameStateScriptEvent(u32 eventId, u32 eventArgument) : id(eventId), argument(eventArgument) {}
+};
+
+typedef u32 GameStateUpdateMethod(void * self, u32 a0, u32 a1);
+
+static inline GameStateUpdateMethod ** GameStateUpdateVtable(void * self)
+{
+    return *reinterpret_cast<GameStateUpdateMethod ***>(self);
+}
+
+static inline GameStateUpdateMethod ** GameStateEntityMethodTable(void * entity)
+{
+    return *reinterpret_cast<GameStateUpdateMethod ***>(reinterpret_cast<char *>(entity) + 0x14);
+}
+
+EC void * __builtin_new(u32);
+EC u32 func_080A45A8(Location const * location);
+EC void ApplyRosterLitteringPenalty(G1NpcRoster * roster, Location const * location, SavedScriptEvents const * state);
+EC void SetMessageWindowTextOptions(void * handle, char const * text, u16 speed, void const * substitutions);
+EC MapData const * GetMapData(u32 mapId);
+EC char const * Farm_GetName(Farm const * farm) asm("GetName__C4Farm");
+EC void __builtin_delete(void *);
+EC u32 AudioPlayer_IsPlaying(void * player);
+EC void AudioPlayer_StartSong(void * player, u32 flags);
+extern char const gUnk_080F0654[];
+extern char const gUnk_080F0658[];
+extern char const gUnk_080F065C[];
+extern char const gUnk_080F0660[];
+extern char const gUnk_080F067C[];
+extern char const gUnk_080F0684[];
+extern char const gUnk_080F068C[];
+extern char const gUnk_080F069C[];
+extern char const gUnk_080F06B4[];
+extern char const gUnk_080F06D0[];
+void GameStateAppendBounded(char * buffer, char const * text, u8 terminator);
+EC void GameStateRefreshMapMusic(void * scene);
+EC GameStateAudioList * GameStateGetAudioList(void * scene);
+EC void func_080D7F08(void * self);
+EC void func_080D7F9C(void * self, u32 a, u32 map, u32 x, u32 y, u32 b);
+EC void GameStateQueueScriptEvent(void * scene, GameStateScriptEvent const & event, u32 queue);
+EC void GameState_AppendLivestockStateNames(GameStateLivestockOwnerView * self, u32 state, char * buffer);
 
 struct PACKED GameStateHeader
 {
@@ -950,8 +1007,6 @@ EC GameStateMineFloorPosition * GenerateMineFloor(GameStateMineFloorPosition * e
     MineFloor & floor, u32 mineType, u32 floorDepth,
     GameStateMineFloorPosition const * reservedWorldTiles, u32 count);
 EC u32 GetMineFloorKind(MineFloor & floor);
-EC void func_080D7F08(GameStateRuntime * runtime);
-EC void func_080D7F9C(GameStateRuntime * runtime, u32 a1, u32 mapId, u32 x, u32 y, u32 a5);
 
 struct GameStateMineSpawnRecord
 {
@@ -968,7 +1023,7 @@ struct GameStateMineSpawnRecord
 // is `relStart + floorKey` (the floor being generated or descended into).
 // `relStart` is the first map id of the mine tier: 0x34 for the Spring Mine
 // (0x34-0x133) and 0x134 for the Lake Mine (0x134-0x233).
-static void GameStateMineCollectCells(GameStateRuntime * runtime, u32 kind, u32 relStart,
+static void SECTION(".text.game_state_08017C30") GameStateMineCollectCells(GameStateRuntime * runtime, u32 kind, u32 relStart,
     u32 floorKey, GameStateMineCellList & cells, u32 & count)
 {
     void * entity = reinterpret_cast<void *>(
@@ -1682,7 +1737,7 @@ EC void SECTION(".text.game_state_080159B0") GameScript_DescendMineFloor(GameSta
     record.y = y;
     record.z = 0;
     void ** methods = *reinterpret_cast<void ***>(scene);
-    reinterpret_cast<void (*)(GameStateMineSpawnRecord *, u32)>(methods[0xB4 / 4])(&record, 1);
+    (*reinterpret_cast<void (**)(GameStateMineSpawnRecord *, u32)>(&methods[0xB4 / 4]))(&record, 1);
     func_080D7F08(runtime);
     u32 map = GameStateUpdateVtable(scene)[0x14 / 4](scene, 0, 0);
     func_080D7F9C(runtime, 0, map, x, y, 0);
@@ -2974,9 +3029,9 @@ EC void __3DogPCc(void * dog, u8 const * name);
 EC void ItemCollection_Initialize(void * collection);
 EC void func_0809EEE8(void * roster);
 EC void InitializeSavedScriptEvents(void * events);
-EC void SaveProgress_ResetPrimaryFlags(void * flags);
+EC void SaveProgress_ResetPrimaryFlags(GameStateHeader & header);
 EC void func_0809A8AC(void * arg);
-EC void Selection_Reset(void * selection);
+EC void Selection_Reset(GameStateSelection & selection);
 EC void ResetFishingRecords(void * records);
 EC void InitializeMineFloor(void * mine);
 EC void InitCursedToolProgress(void * progress);
@@ -2984,9 +3039,9 @@ EC void NpcScheduleNoOp(void * schedule);
 EC void ResetMapPatchVariants(void * variants);
 EC void func_0809BFE8(void * area);
 EC u32 SramProxy_Read(void * storage, void * destination, u32 offset, u32 size);
-EC u32 SaveData_SumBytes(u8 * save, u32 size);
+EC u32 SaveData_SumBytes(void const * save, u32 size);
 
-EC u8 * SECTION(".text.game_state_08011650") SaveData_LoadFromStorage(u8 * saveData, void * storage, u32 offset, u32 & errors)
+EC SECTION(".text.game_state_08011650") u8 * SaveData_LoadFromStorage(u8 * saveData, void * storage, u32 offset, u32 & errors)
 {
     u8 * save = saveData;
     u8 * header = save + 8;
@@ -3018,7 +3073,7 @@ EC u8 * SECTION(".text.game_state_08011650") SaveData_LoadFromStorage(u8 * saveD
     save[0x2200] = 0;
     memset(save + 0x21D4, 0, 8);
     memset(save + 0x21DC, 0, 4);
-    SaveProgress_ResetPrimaryFlags(save + 0x2210);
+    SaveProgress_ResetPrimaryFlags(*reinterpret_cast<GameStateHeader *>(save + 0x2210));
     func_0809A8AC(save + 0x2214);
     save[0x2C48] |= 3;
     *reinterpret_cast<u32 *>(save + 0x2C48) &= 0xFFF80003;
@@ -3028,7 +3083,7 @@ EC u8 * SECTION(".text.game_state_08011650") SaveData_LoadFromStorage(u8 * saveD
         save[0x2C4C + i * 4] = 0;
         *reinterpret_cast<u16 *>(save + 0x2C4C + i * 4 + 2) = 0;
     }
-    Selection_Reset(save + 0x2C74);
+    Selection_Reset(*reinterpret_cast<GameStateSelection *>(save + 0x2C74));
     ResetFishingRecords(save + 0x2C80);
     InitializeMineFloor(save + 0x2E58);
     InitCursedToolProgress(save + 0x3480);
@@ -3413,14 +3468,14 @@ EC void NAKED SECTION(".text.game_state_08011650") SaveData_LoadFromStorage_nake
 // 0x08010358
 #if defined(NONMATCHING) && NONMATCHING != 0
 
-EC u32 Random_NonZero();
+EC int Random_NonZero();
 EC void AddAffection__6Animali(void * animal, u32 amount);
 EC u32 method_0800A78C__C9FieldPlot(u32 * plot);
 EC void method_0800A134__9FieldPlotii(u32 * plot, u32 crop, u32 flags);
 
 // Try to place a 2x2 patch at a random position inside the 0x2B-wide field grid,
 // requiring every covered cell to be free (method_0800A78C) and uncropped (bits 8-11 == 0).
-static bool GameStateFieldPlacePatch(u32 * plots, u32 crops[4], u32 cell_count)
+static bool SECTION(".text.game_state_08017C30") GameStateFieldPlacePatch(u32 * plots, u32 crops[4], u32 cell_count)
 {
     for (u32 tries = 0; tries <= 0x63; ++tries)
     {
@@ -3447,7 +3502,7 @@ static bool GameStateFieldPlacePatch(u32 * plots, u32 crops[4], u32 cell_count)
     return false;
 }
 
-EC u8 * SECTION(".text.game_state_08010358") SaveData_InitializeNewGame(
+EC SECTION(".text.game_state_08010358") u8 * SaveData_InitializeNewGame(
     u8 * save, u32 unused, u8 const * name, u32 start_day, u8 const * dog_name)
 {
     save[0] &= ~0x1F;
@@ -3483,7 +3538,7 @@ EC u8 * SECTION(".text.game_state_08010358") SaveData_InitializeNewGame(
     save[0x2200] = 0;
     memset(save + 0x21D4, 0, 8);
     memset(save + 0x21DC, 0, 4);
-    SaveProgress_ResetPrimaryFlags(save + 0x2210);
+    SaveProgress_ResetPrimaryFlags(*reinterpret_cast<GameStateHeader *>(save + 0x2210));
     func_0809A8AC(save + 0x2214);
     save[0x2C48] |= 3;
     *reinterpret_cast<u32 *>(save + 0x2C48) &= 0xFFF80003;
@@ -3493,7 +3548,7 @@ EC u8 * SECTION(".text.game_state_08010358") SaveData_InitializeNewGame(
         save[0x2C4C + i * 4] = 0;
         *reinterpret_cast<u16 *>(save + 0x2C4C + i * 4 + 2) = 0;
     }
-    Selection_Reset(save + 0x2C74);
+    Selection_Reset(*reinterpret_cast<GameStateSelection *>(save + 0x2C74));
     ResetFishingRecords(save + 0x2C80);
     InitializeMineFloor(save + 0x2E58);
     InitCursedToolProgress(save + 0x3480);
@@ -4888,9 +4943,8 @@ EC void * GetNpcScheduleContext(void * roster);
 EC u32 GetRivalEventCount__C12Bachelorette(void * bachelorette);
 EC u32 GetDaysSinceRivalEvent__C12Bachelorette(void * bachelorette);
 EC void method_0800AB08__9FieldPlot6Season(void * plot, u32 season);
-EC void func_0800EE60(void * farmer);
 EC void DayUpdate__3Dog(void * dog);
-EC void Selection_TickDelay(void * selection);
+EC void Selection_TickDelay(GameStateSelection & selection);
 EC void func_080A0B18(void * roster, u32 * weather, void * events, void * farmer);
 EC void ResetAllNpcDailySchedules(void * roster, void * save);
 EC u32 IsConstructionComplete(void * construction);
@@ -4904,7 +4958,7 @@ EC void UpgradeHouseLevel__9FarmHouse(void * farmhouse);
 EC void AddBathroom__9FarmHouse(void * farmhouse);
 EC void Upgrade__4Coop(void * coop);
 EC void Upgrade__4Barn(void * barn);
-EC void SaveProgress_SetFlagB(void * save);
+EC void SaveProgress_SetFlagB(GameStateHeader & header);
 EC void SetWindowStyle__9FarmHouseUi(void * farmhouse, u32 style);
 EC void SetMailboxStyle__9FarmHouseUi(void * farmhouse, u32 style);
 EC void SetDoghouseStyle__9FarmHouseUi(void * farmhouse, u32 style);
@@ -4981,9 +5035,9 @@ EC void SECTION(".text.game_state_08010F54") SaveData_RunDayUpdate(u8 * save)
             method_0800AB08__9FieldPlot6Season(plot, nextSeason);
     }
     void * farmer = save + 0x1BD8;
-    func_0800EE60(farmer);
+    func_0800EE60(*reinterpret_cast<Farmer *>(farmer));
     DayUpdate__3Dog(save + 0x1C70);
-    Selection_TickDelay(save + 0x2C74);
+    Selection_TickDelay(*reinterpret_cast<GameStateSelection *>(save + 0x2C74));
     func_080A0B18(roster, reinterpret_cast<u32 *>(save) + 2, save + 0x214C, farmer);
     ResetAllNpcDailySchedules(roster, save);
     void * construction = save + 0x1F64;
@@ -5001,7 +5055,7 @@ EC void SECTION(".text.game_state_08010F54") SaveData_RunDayUpdate(u8 * save)
                 break;
             case 2: Upgrade__4Coop(save + 0x410); break;
             case 3: Upgrade__4Barn(save + 0x5F0); break;
-            case 4: SaveProgress_SetFlagB(save); break;
+            case 4: SaveProgress_SetFlagB(*reinterpret_cast<GameStateHeader *>(save)); break;
             case 5: SetWindowStyle__9FarmHouseUi(farmhouse, 0); break;
             case 6: SetWindowStyle__9FarmHouseUi(farmhouse, 1); break;
             case 7: SetWindowStyle__9FarmHouseUi(farmhouse, 2); break;
@@ -5695,31 +5749,19 @@ typedef char GameStateMapSceneUpdateLayout[
     offsetof(GameStateMapSceneUpdateView, fieldObjects) == 0x1080 &&
     offsetof(GameStateMapSceneUpdateView, skipDayUpdateEvents) == 0x10C9 ? 1 : -1];
 
-typedef u32 GameStateUpdateMethod(void * self, u32 a0, u32 a1);
-
-static inline GameStateUpdateMethod ** GameStateUpdateVtable(void * self)
-{
-    return *reinterpret_cast<GameStateUpdateMethod ***>(self);
-}
-
-static inline GameStateUpdateMethod ** GameStateEntityMethodTable(void * entity)
-{
-    return *reinterpret_cast<GameStateUpdateMethod ***>(reinterpret_cast<char *>(entity) + 0x14);
-}
 
 #if defined(NONMATCHING) && NONMATCHING != 0
 
-EC u32 func_0800E4FC(void * farmer);
+
+
+
 EC u32 func_0805E8F0(void * spriteAnimation);
 EC void func_0805E860(void * spriteAnimation, u32 animation);
 EC void UpdateGameStateMapOverlay(void * overlay);
 EC void UpdateMapTileEffectQueue(void * queue);
 EC void SetMapCameraPosition(GameStateMapUpdateView * view, i32 x, i32 y);
 EC void GameStateRefreshMapDaylightPalettes(GameStateMapSceneUpdateView * scene, u32 hour, u32 minute, u32 forceRebuild);
-EC void GameStateRefreshMapMusic(GameStateMapSceneUpdateView * scene);
 EC void * InitializeAnimatedMapSpriteSinglePalette(void * object, void * base, u32 animation, GameStateMapSceneUpdateView * scene, u32 a, u32 b, u8 c);
-EC void GameStateQueueScriptEvent(GameStateMapSceneUpdateView * scene, GameStateScriptEvent const & event, u32 queue);
-EC GameStateAudioList * GameStateGetAudioList(GameStateMapSceneUpdateView * scene);
 EC bool HasPendingScriptEvents(void const * events);
 EC void GameScript_PlaySound(GameStateScript & script, i32 mode, u32 songId);
 EC u32 GameScript_IsMusicActive(GameStateScript & script);
@@ -5730,7 +5772,7 @@ struct GameStateUpdateFrame
     u8 clockAdvanced;
 };
 
-static void GameStateAdvanceClock(GameStateClockWord & clock)
+static void SECTION(".text.game_state_08017C30") GameStateAdvanceClock(GameStateClockWord & clock)
 {
     clock.minute = (clock.minute + 1) & 0x3F;
     if (clock.minute > 0x3B)
@@ -5762,7 +5804,7 @@ static void GameStateAdvanceClock(GameStateClockWord & clock)
     }
 }
 
-static bool GameStateSceneryIdle(void * scenery)
+static bool SECTION(".text.game_state_08017C30") GameStateSceneryIdle(void * scenery)
 {
     if (reinterpret_cast<u8 *>(scenery)[0x3F] != 0)
     {
@@ -5780,7 +5822,7 @@ static bool GameStateSceneryIdle(void * scenery)
 EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateMapSceneUpdateView * scene, u32 * frameParam)
 {
     void * farmer = scene->saveData + 0x1BD8;
-    u32 previousField = func_0800E4FC(farmer);
+    u32 previousField = func_0800E4FC(*reinterpret_cast<Farmer const *>(farmer));
     if (scene->dayUpdateRequested)
     {
         scene->dayUpdateRequested = false;
@@ -5789,7 +5831,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
         Location * location = reinterpret_cast<Location *>(scene->saveData + 0x1CCC);
         if (!scene->skipDayUpdateEvents)
         {
-            GameStateAudioList * audioList = GameStateGetAudioList(*scene);
+            GameStateAudioList * audioList = GameStateGetAudioList(scene);
             void ** end = audioList->end;
             void * player;
             void ** cursor = audioList->begin;
@@ -5823,22 +5865,28 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
                 position[1] = (packed[3] >> 2) | ((reinterpret_cast<u16 *>(packed + 4)[0] & 0x3FF) << 6);
                 void * base = reinterpret_cast<void *>(GameStateUpdateVtable(scene)[0x64 / 4](scene, 0, 0));
                 if (scene->litteringMarker.object != nullptr)
-                    (*reinterpret_cast<u32 **>(reinterpret_cast<u8 *>(scene->litteringMarker.object) + 0x24))[2](
-                        scene->litteringMarker.object, 3);
+                {
+                    void (** markerMethods)(void *, u32) = *reinterpret_cast<void (***)(void *, u32)>(
+                        reinterpret_cast<u8 *>(scene->litteringMarker.object) + 0x24);
+                    markerMethods[2](scene->litteringMarker.object, 3);
+                }
                 scene->litteringMarker.object = nullptr;
                 scene->litteringMarker.position = *reinterpret_cast<u32 *>(position);
                 scene->litteringMarker.flag = 0;
                 void * marker = InitializeAnimatedMapSpriteSinglePalette(
                     __builtin_new(0x40), base, 0x1A9, scene, 2, 3, 0);
                 if (scene->litteringMarker.object != nullptr)
-                    (*reinterpret_cast<u32 **>(reinterpret_cast<u8 *>(scene->litteringMarker.object) + 0x24))[2](
-                        scene->litteringMarker.object, 3);
+                {
+                    void (** markerMethods)(void *, u32) = *reinterpret_cast<void (***)(void *, u32)>(
+                        reinterpret_cast<u8 *>(scene->litteringMarker.object) + 0x24);
+                    markerMethods[2](scene->litteringMarker.object, 3);
+                }
                 scene->litteringMarker.object = marker;
             }
             else
             {
                 GameStateScriptEvent event(0x23B, 0);
-                GameStateQueueScriptEvent(*scene, event, 0);
+                GameStateQueueScriptEvent(scene, event, 0);
             }
         }
     }
@@ -5851,7 +5899,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
     GameStateUpdateVtable(viewObject)[3](runtime, 0, 0);
     GameStateMapUpdateView * view = *reinterpret_cast<GameStateMapUpdateView **>(
         reinterpret_cast<u8 *>(viewObject) + 4);
-    bool interior = reinterpret_cast<MapData const *>(GetMapData(view->map))->is_interior;
+    bool interior = reinterpret_cast<MapData const *>(GetMapData(reinterpret_cast<u32>(view->map)))->is_interior;
     u32 mapId = view->id;
     GameStateUpdateFrame frame;
     frame.param = *frameParam;
@@ -5947,7 +5995,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
             }
             else
             {
-                u32 result = func_0805E8F0(interaction + 40);
+                u32 result = func_0805E8F0(bytes + 40);
                 if (static_cast<i32>(result << 0x1E) < 0)
                     bytes[0x3C] = 1;
                 active = result;
@@ -5955,7 +6003,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
             if (static_cast<i32>(active << 0x1D) >= 0)
                 break;
             slot.mode = (slot.mode & ~0xC) | 4;
-            func_0805E860(interaction + 40, 0x86B);
+            func_0805E860(bytes + 40, 0x86B);
             bytes[0x3C] = 1;
             bytes[0x3E] = 0;
             bytes[0x3F] = 1;
@@ -5967,7 +6015,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
             if (--slot.timer != 0)
                 break;
             slot.mode = (slot.mode & ~0xC) | 8;
-            func_0805E860(interaction + 40, 0x873);
+            func_0805E860(bytes + 40, 0x873);
             bytes[0x3C] = 1;
             bytes[0x3E] = 0;
             bytes[0x3F] = 1;
@@ -5983,7 +6031,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
             }
             else
             {
-                u32 result = func_0805E8F0(interaction + 40);
+                u32 result = func_0805E8F0(bytes + 40);
                 if (static_cast<i32>(result << 0x1E) < 0)
                     bytes[0x3C] = 1;
                 active = result;
@@ -5992,7 +6040,10 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
                 break;
             slot.mode &= ~3;
             if (slot.interaction != nullptr)
-                (*reinterpret_cast<u32 **>(bytes + 0x24))[2](slot.interaction, 3);
+            {
+                void (** interactionMethods)(void *, u32) = *reinterpret_cast<void (***)(void *, u32)>(bytes + 0x24);
+                interactionMethods[2](slot.interaction, 3);
+            }
             slot.interaction = nullptr;
             break;
         }
@@ -6004,7 +6055,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Update(GameStateM
         SetMapCameraPosition(view,
             *reinterpret_cast<i16 *>(cameraTarget + 0xA), *reinterpret_cast<i16 *>(cameraTarget + 0xE));
     }
-    if (func_0800E4FC(farmer) != previousField &&
+    if (func_0800E4FC(*reinterpret_cast<Farmer const *>(farmer)) != previousField &&
         (u8) GameScript_IsMusicActive(*scene->script) &&
         !(u8) HasPendingScriptEvents(scene->saveData + 0x214C))
     {
@@ -6935,11 +6986,11 @@ EC void DrawMapOverlayParticles(GameStateMapOverlay & overlay, OamBuffer & sprit
 
 // Resolves the layer's current frame image through its animation method
 // table, then draws it camera-relative when it is on-screen and enabled.
-static u32 GameStateDrawMapLayer(GameStateMapDrawLayer * layer, i32 relX, i32 relY,
+static u32 SECTION(".text.game_state_08017C30") GameStateDrawMapLayer(GameStateMapDrawLayer * layer, i32 relX, i32 relY,
     GameStateMapDrawParam const * frameParam, void * sceneContext)
 {
     void ** animMethods = *static_cast<void ***>(layer->animation);
-    reinterpret_cast<void (*)(void *, u32)>(animMethods[0x10 / 4])(
+    (*reinterpret_cast<void (**)(void *, u32)>(&animMethods[0x10 / 4]))(
         layer->animation, layer->frames[layer->frameIndex * 2]);
     if (layer->flags != 0)
         return 0;
@@ -6980,7 +7031,7 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Draw(GameStateMap
     // Forward the frame arguments to the view object hung off the runtime.
     void * view = reinterpret_cast<u8 *>(scene->runtime) + 0x90;
     void ** viewTable = *static_cast<void ***>(view);
-    reinterpret_cast<void (*)(void *, u32, u32, u32)>(viewTable[0x10 / 4])(
+    (*reinterpret_cast<void (**)(void *, u32, u32, u32)>(&viewTable[0x10 / 4]))(
         view, reinterpret_cast<u32>(frameParam->dmaQueue), frameParam->viewportBase,
         frameParam->clipFlags);
 
@@ -7012,10 +7063,11 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Draw(GameStateMap
     // frame parameters, with the shared draw context as its argument.
     if (frameParam->dmaQueue != nullptr)
     {
-        void * methodTable = *static_cast<void **>(
+        void * methodTable = *reinterpret_cast<void **>(
             reinterpret_cast<u8 *>(frameParam->dmaQueue) + 0x14);
-        reinterpret_cast<void (*)(void *, void *)>(
-            static_cast<void **>(methodTable)[0x1C / 4])(frameParam->dmaQueue, &drawContext);
+        void ** methodSlots = static_cast<void **>(methodTable);
+        (*reinterpret_cast<void (**)(void *, void *)>(
+            &methodSlots[0x1C / 4]))(frameParam->dmaQueue, &drawContext);
     }
     if (scene->mapOverlay != nullptr)
         DrawMapOverlayParticles(*scene->mapOverlay,
@@ -7050,8 +7102,8 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Draw(GameStateMap
 
     // Pick the overlay draw origin from the map kind reported by the scene:
     // vfunc[0x14] minus 0xA selects one of five camera-relative bases.
-    i32 mapKind = reinterpret_cast<i32 (*)(GameStateMapDrawView *)>(
-        scene->vtable[0x14 / 4])(scene);
+    i32 mapKind = (*reinterpret_cast<i32 (**)(GameStateMapDrawView *)>(
+        &scene->vtable[0x14 / 4]))(scene);
     i32 base;
     switch (mapKind - 0xA)
     {
@@ -7062,10 +7114,10 @@ EC void SECTION(".text.game_state_08017C30") GameStateMapScene_Draw(GameStateMap
     case 29: base = 0x18; break;
     default: return;
     }
-    i32 cameraX = reinterpret_cast<i32 (*)(GameStateMapDrawView *)>(
-        scene->vtable[0x18 / 4])(scene);
-    i32 cameraY = reinterpret_cast<i32 (*)(GameStateMapDrawView *)>(
-        scene->vtable[0x1C / 4])(scene);
+    i32 cameraX = (*reinterpret_cast<i32 (**)(GameStateMapDrawView *)>(
+        &scene->vtable[0x18 / 4]))(scene);
+    i32 cameraY = (*reinterpret_cast<i32 (**)(GameStateMapDrawView *)>(
+        &scene->vtable[0x1C / 4]))(scene);
     GameStateDrawMapLayer(layer, base - cameraX, 0x30 - cameraY,
         frameParam, scene->primaryObject);
 }
@@ -10169,7 +10221,7 @@ struct GameStateRuntimeBackgroundView
 EC void * RetryDmaAllocation(u32 byte_count) asm("func_080D3BC0");
 EC DmaCommand * DmaCommand_InitializeFill(DmaCommand * self, u32 fill_value, void * destination, u32 byte_count);
 
-static void GameStateQueueDmaCommand(GameStateRuntimeDmaQueue & queue, DmaCommand const & command)
+static void SECTION(".text.game_state_08017C30") GameStateQueueDmaCommand(GameStateRuntimeDmaQueue & queue, DmaCommand const & command)
 {
     DmaCommand * end = static_cast<DmaCommand *>(queue.end);
     if (end != static_cast<DmaCommand *>(queue.capacityEnd))
@@ -10829,7 +10881,7 @@ EC void SECTION(".text.game_state_0801531C") GameScript_ShowLivestockLossReportS
     strcpy(text, buffer);
     runtime->temporaryText = text;
 
-    if (runtime->dialogue != nullptr)
+    if (runtime->dialogue.Get() != nullptr)
     {
         SetMessageWindowTextOptions(runtime->dialogue.Get(), text, 0x100, runtime->textVariables);
         runtime->pendingCommand = 0x10;
@@ -11433,7 +11485,7 @@ EC void SECTION(".text.game_state_08014D9C") GameScript_ShowLivestockLossReportS
     strcpy(text, buffer);
     runtime->temporaryText = text;
 
-    if (runtime->dialogue != nullptr)
+    if (runtime->dialogue.Get() != nullptr)
     {
         SetMessageWindowTextOptions(runtime->dialogue.Get(), text, 0x100, runtime->textVariables);
         runtime->pendingCommand = 0x10;
@@ -12001,7 +12053,7 @@ struct GameStateLivestockOwnerView
 extern char const gUnk_080F0654[];
 extern char const gUnk_080F0658[];
 
-inline void GameStateAppendBounded(char * buffer, char const * text, u8 terminator)
+void SECTION(".text.game_state_08017C30") GameStateAppendBounded(char * buffer, char const * text, u8 terminator)
 {
     char * dest = buffer + strlen(buffer);
     u32 room = 0x383 - strlen(buffer);
@@ -13063,13 +13115,6 @@ struct GameStateScriptEngine : public ScriptEngine
     virtual int OnCall(int id);
 };
 
-struct GameStateScriptEvent
-{
-    GameStateScriptEvent(u32 id, u32 argument) : id(id), argument(argument) {}
-
-    u32 id;
-    u32 argument;
-};
 
 template <u32 Capacity> struct GameStateScriptEventQueue
 {
@@ -13272,9 +13317,7 @@ EC void ClearSideEntityEffectSprite(void * self);
 EC void BeginSideEntityTransition(void * self);
 EC void CreateSideEntityParticleSprites(void * self);
 EC void func_080D7F3C(GameStateRuntime & self);
-EC void func_080D7F08(GameStateRuntime & self);
 EC void FormatMessageInteger(i32 value, char * text, u32 digits);
-EC void SetMessageWindowTextOptions(void * self, const char * text, u16 speed, const void * substitutions);
 EC void func_08032384(AActorEntity & self, u32 value, bool enabled);
 EC u32 IsSpriteWorkerOutOfTasks(AActorEntity & self);
 EC void CloseMessageWindow(void * self);
@@ -13287,9 +13330,7 @@ EC u32 GetRosterNpcName(void * self, u32 value);
 EC void ShowSpriteWorkerEffect(AActorEntity & self, u32 map, i32 x, i32 y);
 extern u8 const vtable_unk_080E5E64[];
 EC void Scene_DestroyBase(GameStateScript & self, u32 flags);
-EC void func_080D7F9C(GameStateRuntime & self, i32 id, u32 value_1, u32 value_2, u32 value_3, u32 value_4);
 EC void ActivateRosterNamedNpc(void * self, void * value);
-EC void AudioPlayer_StartSong(void * self, u16 amount);
 EC void AudioPlayer_StartSongIfStoppedOrChanged(void * self, u16 amount);
 EC void AudioPlayer_StartOrResumeSong(void * self, u16 amount);
 EC void AudioPlayer_FadeOut(void * self, u32 speed);
@@ -13398,7 +13439,7 @@ EC void SECTION(".text.game_state_080122E0") GameScript_WarpToLocation(GameState
 {
     GameStateRuntime & runtime = *script.runtime;
     runtime.scene->WarpToLocation(Location(mapId, x, y), true);
-    func_080D7F08(runtime);
+    func_080D7F08(&runtime);
 }
 
 EC Bachelorette const * GetRosterBacheloretteByIdConst(void * data, u32 characterId);
@@ -13883,7 +13924,7 @@ EC void SECTION(".text.game_state_08014318") GameScript_SetGameTime(GameStateScr
         clock->RefreshDateAndTime(*reinterpret_cast<SavedCalendarDate const *>(runtime.saveData + 0x10),
             runtime.scene->KeepClockColonVisible() || (reinterpret_cast<GameStateSavedClock const *>(runtime.saveData)->minute & 1));
     }
-    func_080D7F08(runtime);
+    func_080D7F08(&runtime);
 }
 
 struct GameStateMapOverlay;
@@ -14026,9 +14067,7 @@ EC void LoadMapAtLocation(u32 * map_view, void const * location, u32 band, u32 a
 EC void * __builtin_vec_new(u32 size);
 EC void * __builtin_new(u32 size);
 EC void GameStateMap_BuildFarmTerrain(u32 * terrain, Farm * farm, u8 flag);
-EC bool HasPendingScriptEvents(u8 const * events);
 EC u32 GameScript_IsMusicActive(GameStateScript & script);
-EC void GameStateRefreshMapMusic(GameStateMapSceneInitView & scene);
 EC void * InitializeFixedSpriteOverlay(void * storage, GameStateMapSceneInitView & scene);
 EC void DestroyFixedSpriteOverlay(void * overlay, u32 flags);
 EC void DestroyMapTileEffectQueue(void * queue, u32 flags);
@@ -14088,7 +14127,7 @@ EC SECTION(".text.game_state_080175B4") GameStateMapSceneInitView * GameStateMap
             reinterpret_cast<Farm *>(state + 0x14), func_0800E324(state + 0x10) == 3);
     if (restoreEvents && !(HasPendingScriptEvents(state + 0x214C) &&
         (u8) GameScript_IsMusicActive(*reinterpret_cast<GameStateScript *>(scene->script))))
-        GameStateRefreshMapMusic(*scene);
+        GameStateRefreshMapMusic(scene);
 
     void * overlay = InitializeFixedSpriteOverlay(__builtin_new(0xA0), *scene);
     if (overlay != scene->fixed_overlay && scene->fixed_overlay != nullptr)
@@ -14685,8 +14724,6 @@ EC u32 func_080A45A8(Location const * location);
 EC void ApplyRosterLitteringPenalty(G1NpcRoster * roster, Location const * location, SavedScriptEvents const * state);
 EC void DestroyGameStateMapOverlay(GameStateMapOverlay * overlay, u32 flags);
 EC void DestroyMapSceneContents(void * contents, u32 flags);
-EC GameStateAudioList * GameStateGetAudioList(GameStateMapSceneCleanupView & scene);
-EC void GameStateQueueScriptEvent(GameStateMapSceneCleanupView & scene, GameStateScriptEvent const & event, u32 queue);
 
 EC void SECTION(".text.game_state_080179CC") GameStateMapScene_Destroy(GameStateMapSceneCleanupView * scene, u32 flags)
 {
@@ -14698,7 +14735,7 @@ EC void SECTION(".text.game_state_080179CC") GameStateMapScene_Destroy(GameState
         Location const * location = reinterpret_cast<Location const *>(saveData + 0x1CCC);
         if (!scene->skipDayUpdateEvents)
         {
-            GameStateAudioList * audioList = GameStateGetAudioList(*scene);
+            GameStateAudioList * audioList = GameStateGetAudioList(scene);
             void ** end = audioList->end;
             void * player;
             void ** cursor = audioList->begin;
@@ -14730,7 +14767,7 @@ EC void SECTION(".text.game_state_080179CC") GameStateMapScene_Destroy(GameState
             else
             {
                 GameStateScriptEvent event(0x23B, 0);
-                GameStateQueueScriptEvent(*scene, event, 0);
+                GameStateQueueScriptEvent(scene, event, 0);
             }
         }
     }
@@ -16162,7 +16199,7 @@ EC SECTION(".text.game_state_08012064") void GameScript_StartRuntimeOperation(Ga
 {
     GameStateRuntime & runtime = *script.runtime;
     u32 mapId = runtime.scene->GetMapId();
-    func_080D7F9C(runtime, id, mapId, value_2, value_3, value_4);
+    func_080D7F9C(&runtime, id, mapId, value_2, value_3, value_4);
 }
 
 // 0x08016CEC
