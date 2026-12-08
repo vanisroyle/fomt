@@ -3034,8 +3034,8 @@ vtable_unk_080E8538:
 	.global vtable_unk_080E8544
 vtable_unk_080E8544:
 	.incbin "baserom.gba", 0xE8544, 0x8
-	.4byte func_080C0D44
-	.4byte func_080C0D90
+	.4byte DestroySpriteHarvestingWrapper
+	.4byte RunSpriteHarvestingWrapper
 
 	.global vtable_unk_080E8554
 vtable_unk_080E8554:
@@ -3045,8 +3045,8 @@ vtable_unk_080E8554:
 	.global vtable_unk_080E8560
 vtable_unk_080E8560:
 	.incbin "baserom.gba", 0xE8560, 0x8
-	.4byte func_080C7ED0
-	.4byte func_080C7F1C
+	.4byte DestroySpriteWateringWrapper
+	.4byte RunSpriteWateringWrapper
 
 	.global vtable_unk_080E8570
 vtable_unk_080E8570:
