@@ -34130,7 +34130,7 @@ func_080BCCE0: @ 0x080BCCE0
 	adds r0, r7, #0
 	bl func_080BEA34
 	adds r0, r7, #0
-	bl func_080BCFAC
+	bl LoadSpriteHarvestingBackground
 	adds r0, r7, #0
 	bl func_080BD064
 	movs r1, #0xaf
@@ -34311,83 +34311,7 @@ func_080BCCE0: @ 0x080BCCE0
 
 	.section .text.g3_after_080BCEC8, "ax", %progbits
 
-	thumb_func_start func_080BCFAC
-func_080BCFAC: @ 0x080BCFAC
-	push {r4, r5, r6, lr}
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6}
-	sub sp, #4
-	mov sb, r0
-	movs r5, #1
-	rsbs r5, r5, #0
-	ldr r0, .L080BD044 @ =0x0600F000
-	mov r8, r0
-	movs r6, #0x80
-	lsls r6, r6, #4
-	adds r0, r5, #0
-	mov r1, r8
-	adds r2, r6, #0
-	bl Dma3_Fill
-	ldr r4, .L080BD048 @ =0x0600F800
-	adds r0, r5, #0
-	adds r1, r4, #0
-	adds r2, r6, #0
-	bl Dma3_Fill
-	ldr r0, .L080BD04C @ =gUnk_0873BE24
-	adds r1, r4, #0
-	bl Unpack
-	ldr r0, .L080BD050 @ =gUnk_0873BF48
-	mov r1, r8
-	bl Unpack
-	ldr r0, .L080BD054 @ =gUnk_0873BFF0
-	movs r1, #0xc0
-	lsls r1, r1, #0x13
-	bl Unpack
-	ldr r0, .L080BD058 @ =gUnk_0873CBF4
-	movs r1, #0xa0
-	lsls r1, r1, #0x13
-	movs r2, #0x80
-	lsls r2, r2, #2
-	bl Dma3_Copy
-	mov r0, sb
-	bl HardwareContext_GetDisplayRegisters
-	mov r2, sp
-	movs r3, #0xb2
-	lsls r3, r3, #5
-	adds r1, r3, #0
-	strh r1, [r2]
-	strh r1, [r0]
-	mov r0, sb
-	bl HardwareContext_GetDisplayRegisters
-	mov r2, sp
-	ldr r3, .L080BD05C @ =0x00001E41
-	adds r1, r3, #0
-	strh r1, [r2]
-	strh r1, [r0, #0xa]
-	mov r0, sb
-	bl HardwareContext_GetDisplayRegisters
-	mov r2, sp
-	ldr r3, .L080BD060 @ =0x00001F42
-	adds r1, r3, #0
-	strh r1, [r2]
-	strh r1, [r0, #0xc]
-	add sp, #4
-	pop {r3, r4}
-	mov r8, r3
-	mov sb, r4
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080BD044: .4byte 0x0600F000
-.L080BD048: .4byte 0x0600F800
-.L080BD04C: .4byte gUnk_0873BE24
-.L080BD050: .4byte gUnk_0873BF48
-.L080BD054: .4byte gUnk_0873BFF0
-.L080BD058: .4byte gUnk_0873CBF4
-.L080BD05C: .4byte 0x00001E41
-.L080BD060: .4byte 0x00001F42
+	.section .text.g3_after_080BCFAC, "ax", %progbits
 
 	thumb_func_start func_080BD064
 func_080BD064: @ 0x080BD064

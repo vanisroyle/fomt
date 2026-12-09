@@ -1644,6 +1644,8 @@ SECTIONS
         asm/code_809E804.o(.text.g3_after_080BCEBC);
         src/g3_chicken_festival.o(.text.g3_080BCEC8);
         asm/code_809E804.o(.text.g3_after_080BCEC8);
+        src/g4_harvesting_scene.o(.text.g4_080BCFAC);
+        asm/code_809E804.o(.text.g3_after_080BCFAC);
         src/g4_harvesting_scene.o(.text.g4_080BF2EC);
         asm/code_809E804.o(.text.g4_after_080BF2EC);
         src/g4_minigame_input.o(.text.g4_080C0910);
