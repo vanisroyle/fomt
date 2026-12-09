@@ -77,7 +77,7 @@ MODE_SELECT2(08094048, gUnk_081008C4, gUnk_08100824, gUnk_0810084C, gUnk_0810089
 MODE_SELECT2(080944E8, gUnk_08100A04, gUnk_08100964, gUnk_0810098C, gUnk_081009DC)
 
 EC void func_0809AE6C(void *);
-EC void * GetChicken__4CoopUi(void *);
+EC void * GetChicken__4CoopUi(void *, u32);
 EC u32 GetProductRank__C9Livestock(void *);
 
 EC SECTION(".text.f3_0809AB8C") void * func_0809AB8C(void * self)
@@ -114,13 +114,13 @@ EC SECTION(".text.f3_0809AB8C") void * func_0809AB8C(void * self)
     return object;
 }
 
-EC SECTION(".text.f3_0807BE74") u32 func_0807BE74(void * self)
+EC SECTION(".text.f3_0807BE74") u32 func_0807BE74(void * self, u32 chickenIndex)
 {
     void * coop = *reinterpret_cast<void **>(static_cast<u8 *>(self) + 8);
     register u32 offset asm("r2") = 0x82;
     offset <<= 3;
     asm("" : "+r"(offset));
-    void * chicken = GetChicken__4CoopUi(static_cast<u8 *>(coop) + offset);
+    void * chicken = GetChicken__4CoopUi(static_cast<u8 *>(coop) + offset, chickenIndex);
     register u32 result asm("r4") = 0xfa;
     result <<= 1;
     u32 rank = GetProductRank__C9Livestock(chicken);
