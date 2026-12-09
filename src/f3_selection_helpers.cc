@@ -32,6 +32,43 @@ EC SECTION(".text.f3_08075450") u32 func_08075450(void * self, u32 task)
     return bestIndex;
 }
 
+EC void * __builtin_new(u32);
+EC void * func_08070DE4(void *, void *, void *);
+EC void * func_080713B8(void *, void *, void *);
+EC void * func_080722DC(void *, void *, void *);
+EC void func_08076B94(void *, void *);
+
+EC SECTION(".text.f3_0807549C") void func_0807549C(void * self, i32 mode)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    u32 local[2];
+    local[0] = 0;
+    asm volatile("" : "+m"(local));
+    switch (mode)
+    {
+    case 0:
+        func_08070DE4(__builtin_new(0x42fc), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    case 1:
+        func_080713B8(__builtin_new(0x4b94), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    case 2:
+        func_080722DC(__builtin_new(0x8e6c), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    }
+    goto final;
+created:
+    asm volatile("mov r6, sp\n\tadd r5, r0, #0\n\tldr r1, [sp]\n\tcmp r5, r1\n\tbeq 3f\n\tcmp r1, #0\n\tbeq 3f\n\tldr r2, =0x5b4\n\tadd r0, r1, r2\n\tldr r0, [r0]\n\tldr r2, [r0, #8]\n\tadd r0, r1, #0\n\tmovs r1, #3\n\tbl _call_via_r2\n3:\n\tstr r5, [r6]"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r3", "r5", "r6", "memory");
+final:
+    asm volatile("ldr r0, [sp]\n\tmovs r1, #0\n\tstr r1, [sp]\n\tstr r0, [sp, #4]\n\tadd r1, sp, #4\n\tadd r0, r4, #0\n\tbl func_08076B94\n\tldr r1, [sp]\n\tcmp r1, #0\n\tbeq 4f\n\tldr r2, =0x5b4\n\tadd r0, r1, r2\n\tldr r0, [r0]\n\tldr r2, [r0, #8]\n\tadd r0, r1, #0\n\tmovs r1, #3\n\tbl _call_via_r2\n4:"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r3", "memory");
+}
+
 typedef void (*DestroyMethod)(void *, u32);
 
 EC SECTION(".text.f3_08076B94") void func_08076B94(void * self, void * input)
