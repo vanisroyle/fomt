@@ -593,6 +593,18 @@ EC void SECTION(".text.AllocationTree_FreeBlock") AllocationTree_FreeBlock(Alloc
         AllocationTree_MarkEmpty(self);
 }
 
+// 0x080080EC
+EC u32 SECTION(".text.AllocationTree_GetEmptyFlag") AllocationTree_GetEmptyFlag(AllocationTree * self)
+{
+    return self->empty;
+}
+
+// 0x080080F0
+EC u32 SECTION(".text.AllocationTree_GetFullFlag") AllocationTree_GetFullFlag(AllocationTree * self)
+{
+    return self->full;
+}
+
 union TileHeapEntry
 {
     TileHeapEntry * next_free;
@@ -704,6 +716,18 @@ EC void SECTION(".text.TileHeapOwner_Copy") TileHeapOwner_Copy(TileHeapOwner *)
     register u32 count asm("r1") = *reinterpret_cast<u32 *>(address);
     count += 1;
     *reinterpret_cast<u32 *>(address) = count;
+}
+
+// 0x08007E8C
+EC u32 SECTION(".text.TileHeap_GetAllocatedCount") TileHeap_GetAllocatedCount()
+{
+    return gTileHeapState->allocated_count;
+}
+
+// 0x08007EA0
+EC u32 SECTION(".text.TileHeap_GetCapacity") TileHeap_GetCapacity()
+{
+    return 0x100;
 }
 
 union TileHandle
@@ -1107,7 +1131,70 @@ EC SECTION(".text.VBlankDispatcher_GetTasks") void * VBlankDispatcher_GetTasks(v
     return static_cast<u8 *>(*self) + 0xC;
 }
 
+EC void KeyRepeat_SetDelay(KeyRepeatState *, u16);
+EC void KeyRepeat_SetPeriod(KeyRepeatState *, u32);
+
+// 0x080088E0
+EC void SECTION(".text.HardwareContext_SetKeyRepeatDelay") HardwareContext_SetKeyRepeatDelay(HardwareContext * self, u16 delay)
+{
+    KeyRepeat_SetDelay(reinterpret_cast<KeyRepeatState *>(self->state), delay);
+}
+
+// 0x080088F0
+EC void SECTION(".text.HardwareContext_SetKeyRepeatPeriod") HardwareContext_SetKeyRepeatPeriod(HardwareContext * self, u16 period)
+{
+    KeyRepeat_SetPeriod(reinterpret_cast<KeyRepeatState *>(self->state), period);
+}
+
+// 0x08008900
+EC u16 SECTION(".text.HardwareContext_GetKeyRepeatDelay") HardwareContext_GetKeyRepeatDelay(HardwareContext * self)
+{
+    return *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(self->state) + 0x0A);
+}
+
+// 0x08008908
+EC u16 SECTION(".text.HardwareContext_GetKeyRepeatPeriod") HardwareContext_GetKeyRepeatPeriod(HardwareContext * self)
+{
+    return *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(self->state) + 0x0C);
+}
+
+// 0x08008928
+EC SECTION(".text.HardwareContext_AccessDmaQueue") void * HardwareContext_AccessDmaQueue(HardwareContext * self)
+{
+    return self->state->dma_queue;
+}
+
+// 0x08008930
+EC SECTION(".text.HardwareContext_AccessDisplayRegisters") void * HardwareContext_AccessDisplayRegisters(HardwareContext * self)
+{
+    return self->state->display_registers;
+}
+
+// 0x08008938
+EC SECTION(".text.HardwareContext_AccessOamBuffer") void * HardwareContext_AccessOamBuffer(HardwareContext * self)
+{
+    return self->state->oam_buffer;
+}
+
+// 0x08008960
+EC SECTION(".text.HardwareContext_AccessFrameTasks") void * HardwareContext_AccessFrameTasks(HardwareContext * self)
+{
+    return self->state->frame_tasks;
+}
+
+// 0x0800896C
+EC SECTION(".text.HardwareContext_AccessVBlankTasks") void * HardwareContext_AccessVBlankTasks(HardwareContext * self)
+{
+    return VBlankDispatcher_GetTasks(reinterpret_cast<void **>(self->state->vblank_dispatcher));
+}
+
 EC void Irq_Wait(u16 irq_mask);
+
+// 0x08008AE8
+EC SECTION(".text.VBlankDispatcher_AccessTasks") void * VBlankDispatcher_AccessTasks(void ** self)
+{
+    return static_cast<u8 *>(*self) + 0xC;
+}
 
 // 0x08008AF0
 EC void SECTION(".text.VBlankDispatcher_Wait") VBlankDispatcher_Wait(void * self)
