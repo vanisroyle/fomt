@@ -2639,6 +2639,57 @@ EC SECTION(".text.f3_0809AB08") void * func_0809AB08(void * out, void * self, u3
 }
 
 EC void FillMessageTilemapRect(void *, u32, u32, u32, u32, u32);
+EC void DrawTallMessageNumber(u32, u16 *, u32, u32, u32);
+
+EC SECTION(".text.f3_08075220") void func_08075220(void * self, u32 amountArg, u32 slotArg)
+{
+    register u32 amount asm("sb") = amountArg;
+    register u32 slot asm("sl") = slotArg;
+    register u32 column asm("r6") = 0x1a;
+    register u8 * object asm("r8") = static_cast<u8 *>(*reinterpret_cast<void **>(static_cast<u8 *>(self) + 4));
+    if (amount != 0)
+    {
+        u32 remainder = amount % 30;
+        if (remainder != 0)
+        {
+            register u8 * objectCopy asm("r1") = object;
+            u32 tilemap = *reinterpret_cast<u32 *>(objectCopy + 0x18);
+            register u32 row asm("r5") = slot << 6;
+            FillMessageTilemapRect(reinterpret_cast<u16 *>(tilemap + row + 0x34), 0x88, 2, 2, 0, 32);
+            register u8 * drawObject asm("r0") = object;
+            DrawTallMessageNumber(remainder, reinterpret_cast<u16 *>(*reinterpret_cast<u32 *>(drawObject + 0x18) + row + 0x32), 0x120, 0, 32);
+            column = 0x16;
+        }
+        u32 tens = amount / 30;
+        tens &= 3;
+        if (tens != 0)
+        {
+            column -= 4;
+            register u8 * objectCopy asm("r1") = object;
+            u32 tilemap = *reinterpret_cast<u32 *>(objectCopy + 0x18);
+            register u32 row asm("r5") = slot << 6;
+            FillMessageTilemapRect(reinterpret_cast<u16 *>(tilemap + row + column * 2), 0x84, 2, 2, 0, 32);
+            register u8 * drawObject asm("r0") = object;
+            DrawTallMessageNumber(tens, reinterpret_cast<u16 *>(*reinterpret_cast<u32 *>(drawObject + 0x18) + row + (column - 1) * 2), 0x120, 0, 32);
+            column -= 6;
+        }
+        u32 hundreds = amount / 120;
+        if (hundreds != 0)
+        {
+            column -= 6;
+            register u8 * objectCopy asm("r1") = object;
+            u32 tilemap = *reinterpret_cast<u32 *>(objectCopy + 0x18);
+            register u32 row asm("r5") = slot << 6;
+            FillMessageTilemapRect(reinterpret_cast<u16 *>(tilemap + row + column * 2), 0x78, 6, 2, 0, 32);
+            register u8 * drawObject asm("r0") = object;
+            u32 drawTilemap = *reinterpret_cast<u32 *>(drawObject + 0x18);
+            drawTilemap += row;
+            register u32 drawOffset asm("r0") = (column - 1) * 2;
+            DrawTallMessageNumber(tens, reinterpret_cast<u16 *>(drawTilemap + drawOffset), 0x120, 0, 32);
+        }
+    }
+}
+
 
 EC SECTION(".text.f3_08084050") u32 func_08084050(void * self, int mode)
 {
