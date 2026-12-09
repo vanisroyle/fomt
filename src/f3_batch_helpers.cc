@@ -1570,3 +1570,62 @@ EC SECTION(".text.f3_0806EC28") void func_0806EC28(void * unused, u32 tilemap, u
 
 asm(".section .text.f3_0806EC28\n\t.short 0");
 
+EC SECTION(".text.f3_080700B8") void func_080700B8(void * unused, u32 tilemap, u32 xStart, u32 yStart, u32 width, u32 height, u32 palette)
+{
+    register u32 x0 asm("sl");
+    register u32 xEnd asm("r6");
+    register u32 yLimit asm("sb");
+    register u32 widthValue asm("r0");
+    register u32 heightValue asm("r1");
+    volatile u32 tilemapStorage;
+    asm volatile("str r1, [sp]\n\tmov sl, r2\n\tldr %2, [sp, #0x24]\n\tldr %3, [sp, #0x28]\n\tadd %1, r2, %2\n\tadd %3, %3, r3\n\tmov %0, %3"
+        : "=r"(yLimit), "=r"(xEnd), "=r"(widthValue), "=r"(heightValue), "=r"(x0)
+        :
+        : "memory");
+    register u32 y asm("r3") = yStart;
+    if (y < yLimit)
+    {
+        register u32 paletteBits asm("r5");
+        asm volatile("ldr r0, [sp, #0x2c]\n\tlsl r5, r0, #0xc\n\tmov r1, #0xf0\n\tlsl r1, r1, #0x8\n\tadd r0, r1, #0\n\tand r5, r5, r0"
+            : "=r"(paletteBits)
+            :);
+        do
+        {
+            register u32 x asm("r2") = x0;
+            register u32 nextY asm("r7") = y + 1;
+            register u32 nextYKeep asm("ip") = nextY;
+            if (x < xEnd)
+            {
+                register u32 yBlock2 asm("r4");
+                register u32 rowBase asm("r3");
+                asm volatile("lsr r0, r3, #0x5\n\tlsl r4, r0, #0x1\n\tmov r0, #0x1f\n\tand r3, r3, r0\n\tlsl r0, r3, #0x6\n\tmov r1, #0xc0\n\tlsl r1, r1, #0x13\n\tadd r3, r0, r1"
+                    : "=r"(rowBase), "=r"(yBlock2)
+                    :
+                    : "r0", "r1");
+                register u32 mask asm("r8");
+                asm volatile("ldr r7, =0x00000FFF\n\tmov r8, r7" : "=r"(mask) : : "r7");
+                do
+                {
+                    register u32 xBlock asm("r0") = x >> 5;
+                    xBlock = yBlock2 + xBlock;
+                    xBlock = tilemapStorage + xBlock;
+                    xBlock <<= 0xb;
+                    xBlock += rowBase;
+                    register u32 xInBlock asm("r1") = x;
+                    register u32 lowMask = 0x1f;
+                    asm volatile("" : "+r"(lowMask));
+                    xInBlock &= lowMask;
+                    xInBlock <<= 1;
+                    register u8 * address asm("r0") = reinterpret_cast<u8 *>(xBlock + xInBlock);
+                    asm volatile("ldrh r1, [r0]\n\tmov r7, r8\n\tand r1, r1, r7\n\torr r1, r1, r5\n\tstrh r1, [r0]"
+                        :
+                        : "r"(address), "r"(mask), "r"(paletteBits)
+                        : "r1", "r7", "memory");
+                    x += 1;
+                } while (x < xEnd);
+            }
+            y = nextYKeep;
+        } while (y < yLimit);
+    }
+}
+
