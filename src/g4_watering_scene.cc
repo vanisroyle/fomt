@@ -281,3 +281,54 @@ EC SECTION(".text.g4_080C5648") void RunSpriteWateringRoundIntro(u8 * state) // 
         } while (*phase == 3);
     }
 }
+
+union WateringCellPosition
+{
+    u32 packed;
+    struct
+    {
+        u32 x : 8;
+        u32 y : 8;
+    } fields;
+};
+
+EC SECTION(".text.g4_080C7B7C") u32 * GetSpriteWateringCellPosition(u32 * output, void * state, u32 cell) // 0x080C7B7C
+{
+    WateringCellPosition position;
+    asm("" : "=r"(position.packed));
+    u32 cellByte = static_cast<u8>(cell);
+    register u32 xmask asm("r4") = 0xffffff00;
+    position.packed &= xmask;
+    position.packed |= cellByte;
+    register u32 ymask asm("r0") = 0xffff00ff;
+    position.packed &= ymask;
+    register u32 bits asm("r1") = position.packed;
+    if (position.fields.x > 4)
+    {
+        register u32 loopXmask asm("r2") = xmask;
+        do
+        {
+            register u32 x asm("r0") = bits - 5;
+            x = static_cast<u8>(x);
+            position.packed = (position.packed & loopXmask) | x;
+            x = position.packed >> 8;
+            x++;
+            x = (x << 24) >> 16;
+            register u32 loopYmask asm("r1") = 0xffff00ff;
+            position.packed = (position.packed & loopYmask) | x;
+            bits = position.packed;
+            x = static_cast<u8>(position.packed);
+        }
+        while (position.fields.x > 4);
+    }
+    position.fields.x = position.fields.x * 16 + 80;
+    register u32 y asm("r0") = position.packed >> 8;
+    y <<= 28;
+    y += 0xa0 << 22;
+    y >>= 16;
+    register u32 finalMask asm("r1") = 0xffff00ff;
+    position.packed &= finalMask;
+    position.packed |= y;
+    *output = position.packed;
+    return output;
+}

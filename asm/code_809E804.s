@@ -47712,7 +47712,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x10
 	adds r1, r7, #0
 	movs r2, #1
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x10]
 	adds r0, #8
 	ldr r4, .L080C41A0 @ =0x0000097D
@@ -47721,7 +47721,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x14
 	adds r1, r7, #0
 	movs r2, #1
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x14]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -47753,7 +47753,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x18
 	adds r1, r7, #0
 	movs r2, #0x17
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x18]
 	adds r0, #8
 	ldr r6, .L080C4208 @ =0x0000097D
@@ -47762,7 +47762,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x1c
 	adds r1, r7, #0
 	movs r2, #0x17
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x1c]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -47958,7 +47958,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x20
 	adds r1, r7, #0
 	movs r2, #1
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x20]
 	adds r0, #8
 	ldr r2, .L080C43D4 @ =0x0000097D
@@ -47967,7 +47967,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x24
 	adds r1, r7, #0
 	movs r2, #1
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x24]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -48020,7 +48020,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x28
 	adds r1, r7, #0
 	movs r2, #0x17
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x28]
 	adds r0, #8
 	ldr r2, .L080C4468 @ =0x0000097D
@@ -48029,7 +48029,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x2c
 	adds r1, r7, #0
 	movs r2, #0x17
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x2c]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -48238,7 +48238,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x30
 	adds r1, r7, #0
 	movs r2, #3
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x30]
 	adds r0, #8
 	ldr r2, .L080C4644 @ =0x0000097D
@@ -48247,7 +48247,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x34
 	adds r1, r7, #0
 	movs r2, #3
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x34]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -48284,7 +48284,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x38
 	adds r1, r7, #0
 	movs r2, #0x14
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x38]
 	adds r0, #8
 	ldr r3, .L080C46A0 @ =0x0000097D
@@ -48293,7 +48293,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x3c
 	adds r1, r7, #0
 	movs r2, #0x14
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x3c]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -48481,7 +48481,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x40
 	adds r1, r7, #0
 	movs r2, #3
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x40]
 	adds r0, #8
 	ldr r2, .L080C487C @ =0x0000097D
@@ -48490,7 +48490,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x44
 	adds r1, r7, #0
 	movs r2, #3
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x44]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -48549,7 +48549,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x48
 	adds r1, r7, #0
 	movs r2, #0x14
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x48]
 	adds r0, #8
 	ldr r2, .L080C4918 @ =0x0000097D
@@ -48558,7 +48558,7 @@ sub_080C3DC4: @ 0x080C3DC4
 	add r0, sp, #0x4c
 	adds r1, r7, #0
 	movs r2, #0x14
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x4c]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -48831,7 +48831,7 @@ sub_080C4AE0: @ 0x080C4AE0
 	add r0, sp, #0x50
 	adds r1, r7, #0
 	movs r2, #5
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x50]
 	adds r0, #8
 	ldr r2, .L080C4B38 @ =0x0000097D
@@ -48840,7 +48840,7 @@ sub_080C4AE0: @ 0x080C4AE0
 	add r0, sp, #0x54
 	adds r1, r7, #0
 	movs r2, #5
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x54]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -48883,7 +48883,7 @@ sub_080C4AE0: @ 0x080C4AE0
 	add r0, sp, #0x58
 	adds r1, r7, #0
 	movs r2, #0x17
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x58]
 	adds r0, #8
 	ldr r4, .L080C4BA8 @ =0x0000097D
@@ -48892,7 +48892,7 @@ sub_080C4AE0: @ 0x080C4AE0
 	add r0, sp, #0x5c
 	adds r1, r7, #0
 	movs r2, #0x17
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x5c]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -48936,7 +48936,7 @@ sub_080C4BBC: @ 0x080C4BBC
 	add r0, sp, #0x60
 	adds r1, r7, #0
 	movs r2, #0xd
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x60]
 	adds r0, #8
 	ldr r2, .L080C4C14 @ =0x0000097D
@@ -48945,7 +48945,7 @@ sub_080C4BBC: @ 0x080C4BBC
 	add r0, sp, #0x64
 	adds r1, r7, #0
 	movs r2, #0xd
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x64]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -49187,7 +49187,7 @@ sub_080C4BBC: @ 0x080C4BBC
 	add r0, sp, #0x68
 	adds r1, r7, #0
 	movs r2, #5
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x68]
 	adds r0, #8
 	adds r6, #0xbd
@@ -49196,7 +49196,7 @@ sub_080C4BBC: @ 0x080C4BBC
 	add r0, sp, #0x6c
 	adds r1, r7, #0
 	movs r2, #5
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x6c]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -49277,7 +49277,7 @@ sub_080C4BBC: @ 0x080C4BBC
 	add r0, sp, #0x70
 	adds r1, r7, #0
 	movs r2, #0x17
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x70]
 	adds r0, #8
 	ldr r2, .L080C4F10 @ =0x0000097D
@@ -49286,7 +49286,7 @@ sub_080C4BBC: @ 0x080C4BBC
 	add r0, sp, #0x74
 	adds r1, r7, #0
 	movs r2, #0x17
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x74]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -49356,7 +49356,7 @@ sub_080C4BBC: @ 0x080C4BBC
 	add r0, sp, #0x78
 	adds r1, r7, #0
 	movs r2, #0xd
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x78]
 	adds r0, #8
 	ldr r3, .L080C4FC0 @ =0x0000097D
@@ -49365,7 +49365,7 @@ sub_080C4BBC: @ 0x080C4BBC
 	add r0, sp, #0x7c
 	adds r1, r7, #0
 	movs r2, #0xd
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x7c]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -50063,7 +50063,7 @@ func_080C5378: @ 0x080C5378
 	ldrb r2, [r4]
 	add r0, sp, #0x20
 	adds r1, r6, #0
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x20]
 	adds r0, #8
 	ldr r2, .L080C556C @ =0x0000097D
@@ -50072,7 +50072,7 @@ func_080C5378: @ 0x080C5378
 	ldrb r2, [r4]
 	add r0, sp, #0x24
 	adds r1, r6, #0
-	bl func_080C7B7C
+	bl GetSpriteWateringCellPosition
 	ldr r0, [sp, #0x24]
 	lsrs r0, r0, #8
 	adds r0, #0x18
@@ -54904,67 +54904,7 @@ func_080C76D4: @ 0x080C76D4
 
 	.section .text.g4_after_080C7B64, "ax", %progbits
 
-	thumb_func_start func_080C7B7C
-func_080C7B7C: @ 0x080C7B7C
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	lsls r2, r2, #0x18
-	lsrs r2, r2, #0x18
-	ldr r4, .L080C7BE8 @ =0xFFFFFF00
-	ands r3, r4
-	orrs r3, r2
-	ldr r0, .L080C7BEC @ =0xFFFF00FF
-	ands r3, r0
-	adds r1, r3, #0
-	lsls r0, r3, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #4
-	bls .L080C7BBC
-	adds r2, r4, #0
-.L080C7B9A:
-	subs r0, r1, #5
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	ands r3, r2
-	orrs r3, r0
-	lsrs r0, r3, #8
-	adds r0, #1
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x10
-	ldr r1, .L080C7BEC @ =0xFFFF00FF
-	ands r3, r1
-	orrs r3, r0
-	adds r1, r3, #0
-	lsls r0, r3, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #4
-	bhi .L080C7B9A
-.L080C7BBC:
-	lsls r0, r3, #0x1c
-	movs r1, #0xa0
-	lsls r1, r1, #0x17
-	adds r0, r0, r1
-	lsrs r0, r0, #0x18
-	ldr r1, .L080C7BE8 @ =0xFFFFFF00
-	ands r3, r1
-	orrs r3, r0
-	lsrs r0, r3, #8
-	lsls r0, r0, #0x1c
-	movs r1, #0xa0
-	lsls r1, r1, #0x16
-	adds r0, r0, r1
-	lsrs r0, r0, #0x10
-	ldr r1, .L080C7BEC @ =0xFFFF00FF
-	ands r3, r1
-	orrs r3, r0
-	str r3, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L080C7BE8: .4byte 0xFFFFFF00
-.L080C7BEC: .4byte 0xFFFF00FF
+	.section .text.g4_after_080C7B7C, "ax", %progbits
 
 	thumb_func_start func_080C7BF0
 func_080C7BF0: @ 0x080C7BF0
