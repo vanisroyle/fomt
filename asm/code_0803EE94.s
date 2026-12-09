@@ -76742,21 +76742,7 @@ func_0807DD68: @ 0x0807DD68
 	.align 2, 0
 .L0807DDA4: .4byte vtable_unk_080E7C30
 
-	thumb_func_start func_0807DDA8
-func_0807DDA8: @ 0x0807DDA8
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_0807D218
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_0807DDA8, "ax", %progbits
 
 	thumb_func_start func_0807DDC4
 func_0807DDC4: @ 0x0807DDC4
@@ -77538,21 +77524,7 @@ func_0807E438: @ 0x0807E438
 	.byte 0x03, 0x21, 0x55, 0xF0, 0x37, 0xFA, 0x20, 0x1C, 0x29, 0x1C, 0x82, 0xF7, 0x9F, 0xF9, 0x30, 0xBC
 	.byte 0x01, 0xBC, 0x00, 0x47, 0x20, 0x7C, 0x0E, 0x08
 
-	thumb_func_start func_0807E4B8
-func_0807E4B8: @ 0x0807E4B8
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_0807DE3C
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_0807E4B8, "ax", %progbits
 
 	thumb_func_start func_0807E4D4
 func_0807E4D4: @ 0x0807E4D4
@@ -77580,16 +77552,7 @@ func_0807E4D4: @ 0x0807E4D4
 .L0807E500: .4byte vtable_unk_080E7C40
 .L0807E504: .4byte 0x000006A4
 
-	thumb_func_start func_0807E508
-func_0807E508: @ 0x0807E508
-	push {lr}
-	ldr r2, .L0807E518 @ =vtable_unk_080E7C40
-	str r2, [r0, #4]
-	bl InventoryMenu_DestroyHardwareContext
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0807E518: .4byte vtable_unk_080E7C40
+	.section .text.f3_after_0807E508, "ax", %progbits
 
 	thumb_func_start func_0807E51C
 func_0807E51C: @ 0x0807E51C
@@ -78730,21 +78693,7 @@ func_0807EE44: @ 0x0807EE44
 	.align 2, 0
 .L0807EE80: .4byte vtable_unk_080E7C4C
 
-	thumb_func_start func_0807EE84
-func_0807EE84: @ 0x0807EE84
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_0807E558
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_0807EE84, "ax", %progbits
 
 	thumb_func_start func_0807EEA0
 func_0807EEA0: @ 0x0807EEA0
@@ -79721,16 +79670,7 @@ func_0807F63C: @ 0x0807F63C
 .L0807F668: .4byte vtable_unk_080E7C78
 .L0807F66C: .4byte 0x000006A4
 
-	thumb_func_start func_0807F670
-func_0807F670: @ 0x0807F670
-	push {lr}
-	ldr r2, .L0807F680 @ =vtable_unk_080E7C78
-	str r2, [r0, #4]
-	bl InventoryMenu_DestroyHardwareContext
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0807F680: .4byte vtable_unk_080E7C78
+	.section .text.f3_after_0807F670, "ax", %progbits
 
 	thumb_func_start func_0807F684
 func_0807F684: @ 0x0807F684
@@ -81539,16 +81479,7 @@ func_080804F8: @ 0x080804F8
 .L08080524: .4byte vtable_unk_080E7C94
 .L08080528: .4byte 0x000006A4
 
-	thumb_func_start func_0808052C
-func_0808052C: @ 0x0808052C
-	push {lr}
-	ldr r2, .L0808053C @ =vtable_unk_080E7C94
-	str r2, [r0, #4]
-	bl InventoryMenu_DestroyHardwareContext
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0808053C: .4byte vtable_unk_080E7C94
+	.section .text.f3_after_0808052C, "ax", %progbits
 
 	thumb_func_start func_08080540
 func_08080540: @ 0x08080540
@@ -82602,21 +82533,7 @@ func_08080DC4: @ 0x08080DC4
 	.align 2, 0
 .L08080E00: .4byte vtable_unk_080E7CA0
 
-	thumb_func_start func_08080E04
-func_08080E04: @ 0x08080E04
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_08080540
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_08080E04, "ax", %progbits
 
 	thumb_func_start func_08080E20
 func_08080E20: @ 0x08080E20
@@ -82644,16 +82561,7 @@ func_08080E20: @ 0x08080E20
 .L08080E4C: .4byte vtable_unk_080E7CB0
 .L08080E50: .4byte 0x000006A4
 
-	thumb_func_start func_08080E54
-func_08080E54: @ 0x08080E54
-	push {lr}
-	ldr r2, .L08080E64 @ =vtable_unk_080E7CB0
-	str r2, [r0, #4]
-	bl InventoryMenu_DestroyHardwareContext
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08080E64: .4byte vtable_unk_080E7CB0
+	.section .text.f3_after_08080E54, "ax", %progbits
 
 	thumb_func_start func_08080E68
 func_08080E68: @ 0x08080E68
@@ -84147,21 +84055,7 @@ func_08081A70: @ 0x08081A70
 	.align 2, 0
 .L08081AAC: .4byte vtable_unk_080E7CBC
 
-	thumb_func_start func_08081AB0
-func_08081AB0: @ 0x08081AB0
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_0808114C
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_08081AB0, "ax", %progbits
 
 	thumb_func_start func_08081ACC
 func_08081ACC: @ 0x08081ACC
@@ -85091,16 +84985,7 @@ func_080821D0: @ 0x080821D0
 .L08082248: .4byte 0x000048DC
 .L0808224C: .4byte 0x000048E0
 
-	thumb_func_start func_08082250
-func_08082250: @ 0x08082250
-	push {lr}
-	ldr r2, .L08082260 @ =vtable_unk_080E7CE8
-	str r2, [r0, #4]
-	bl InventoryMenu_DestroyHardwareContext
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08082260: .4byte vtable_unk_080E7CE8
+	.section .text.f3_after_08082250, "ax", %progbits
 
 	thumb_func_start func_08082264
 func_08082264: @ 0x08082264
@@ -88198,16 +88083,7 @@ func_08083BD4: @ 0x08083BD4
 .L08083C48: .4byte gUnk_080FF838
 .L08083C4C: .4byte 0x000061F0
 
-	thumb_func_start func_08083C50
-func_08083C50: @ 0x08083C50
-	push {lr}
-	ldr r2, .L08083C60 @ =vtable_unk_080E7D14
-	str r2, [r0, #4]
-	bl InventoryMenu_DestroyHardwareContext
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08083C60: .4byte vtable_unk_080E7D14
+	.section .text.f3_after_08083C50, "ax", %progbits
 
 	thumb_func_start func_08083C64
 func_08083C64: @ 0x08083C64
@@ -90493,21 +90369,7 @@ func_08085528: @ 0x08085528
 	.align 2, 0
 .L08085564: .4byte vtable_unk_080E7D20
 
-	thumb_func_start func_08085568
-func_08085568: @ 0x08085568
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_08084228
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_08085568, "ax", %progbits
 
 	thumb_func_start func_08085584
 func_08085584: @ 0x08085584
@@ -90594,16 +90456,7 @@ func_08085584: @ 0x08085584
 .L08085624: .4byte 0x00003B34
 .L08085628: .4byte 0x00003B98
 
-	thumb_func_start func_0808562C
-func_0808562C: @ 0x0808562C
-	push {lr}
-	ldr r2, .L0808563C @ =vtable_unk_080E7D30
-	str r2, [r0, #4]
-	bl InventoryMenu_DestroyHardwareContext
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0808563C: .4byte vtable_unk_080E7D30
+	.section .text.f3_after_0808562C, "ax", %progbits
 
 	thumb_func_start func_08085640
 func_08085640: @ 0x08085640
@@ -96166,16 +96019,7 @@ func_080882AC: @ 0x080882AC
 .L080882FC: .4byte vtable_unk_080E7D4C
 .L08088300: .4byte 0x00001C2C
 
-	thumb_func_start func_08088304
-func_08088304: @ 0x08088304
-	push {lr}
-	ldr r2, .L08088314 @ =vtable_unk_080E7D4C
-	str r2, [r0, #4]
-	bl func_080E3504
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08088314: .4byte vtable_unk_080E7D4C
+	.section .text.f3_after_08088304, "ax", %progbits
 
 	thumb_func_start func_08088318
 func_08088318: @ 0x08088318
@@ -96460,35 +96304,9 @@ func_080884F4: @ 0x080884F4
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_08088574
-func_08088574: @ 0x08088574
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x94
-	ldr r0, [r0]
-	bl NextInventoryPage
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_080884F4
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_08088574, "ax", %progbits
 
-	thumb_func_start func_08088590
-func_08088590: @ 0x08088590
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x94
-	ldr r0, [r0]
-	bl PreviousInventoryPage
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_080884F4
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_08088590, "ax", %progbits
 
 	thumb_func_start func_080885AC
 func_080885AC: @ 0x080885AC
@@ -100885,21 +100703,7 @@ func_0808AB68: @ 0x0808AB68
 	.align 2, 0
 .L0808ABA4: .4byte vtable_unk_080E7D58
 
-	thumb_func_start func_0808ABA8
-func_0808ABA8: @ 0x0808ABA8
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_0808A55C
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_0808ABA8, "ax", %progbits
 
 	thumb_func_start func_0808ABC4
 func_0808ABC4: @ 0x0808ABC4
@@ -100942,16 +100746,7 @@ func_0808ABC4: @ 0x0808ABC4
 .L0808AC0C: .4byte vtable_unk_080E7D68
 .L0808AC10: .4byte 0x00001C34
 
-	thumb_func_start func_0808AC14
-func_0808AC14: @ 0x0808AC14
-	push {lr}
-	ldr r2, .L0808AC24 @ =vtable_unk_080E7D68
-	str r2, [r0, #4]
-	bl func_080E3504
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0808AC24: .4byte vtable_unk_080E7D68
+	.section .text.f3_after_0808AC14, "ax", %progbits
 
 	thumb_func_start func_0808AC28
 func_0808AC28: @ 0x0808AC28
@@ -103941,21 +103736,7 @@ func_0808C59C: @ 0x0808C59C
 	.align 2, 0
 .L0808C5D8: .4byte vtable_unk_080E7D74
 
-	thumb_func_start func_0808C5DC
-func_0808C5DC: @ 0x0808C5DC
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_0808C0BC
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_0808C5DC, "ax", %progbits
 
 	thumb_func_start func_0808C5F8
 func_0808C5F8: @ 0x0808C5F8
@@ -104000,16 +103781,7 @@ func_0808C5F8: @ 0x0808C5F8
 .L0808C648: .4byte vtable_unk_080E7D84
 .L0808C64C: .4byte 0x00001C2C
 
-	thumb_func_start func_0808C650
-func_0808C650: @ 0x0808C650
-	push {lr}
-	ldr r2, .L0808C660 @ =vtable_unk_080E7D84
-	str r2, [r0, #4]
-	bl func_080E3504
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0808C660: .4byte vtable_unk_080E7D84
+	.section .text.f3_after_0808C650, "ax", %progbits
 
 	thumb_func_start func_0808C664
 func_0808C664: @ 0x0808C664
@@ -104291,35 +104063,9 @@ func_0808C840: @ 0x0808C840
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_0808C8BC
-func_0808C8BC: @ 0x0808C8BC
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x94
-	ldr r0, [r0]
-	bl NextInventoryPage
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_0808C840
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_0808C8BC, "ax", %progbits
 
-	thumb_func_start func_0808C8D8
-func_0808C8D8: @ 0x0808C8D8
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x94
-	ldr r0, [r0]
-	bl PreviousInventoryPage
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_0808C840
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_0808C8D8, "ax", %progbits
 
 	thumb_func_start func_0808C8F4
 func_0808C8F4: @ 0x0808C8F4
@@ -108470,21 +108216,7 @@ func_0808ED08: @ 0x0808ED08
 	.align 2, 0
 .L0808ED44: .4byte vtable_unk_080E7D90
 
-	thumb_func_start func_0808ED48
-func_0808ED48: @ 0x0808ED48
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_0808E6FC
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_0808ED48, "ax", %progbits
 
 	thumb_func_start func_0808ED64
 func_0808ED64: @ 0x0808ED64
@@ -108528,16 +108260,7 @@ func_0808ED64: @ 0x0808ED64
 .L0808EDB0: .4byte vtable_unk_080E7DA0
 .L0808EDB4: .4byte 0x00001C34
 
-	thumb_func_start func_0808EDB8
-func_0808EDB8: @ 0x0808EDB8
-	push {lr}
-	ldr r2, .L0808EDC8 @ =vtable_unk_080E7DA0
-	str r2, [r0, #4]
-	bl func_080E3504
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0808EDC8: .4byte vtable_unk_080E7DA0
+	.section .text.f3_after_0808EDB8, "ax", %progbits
 
 	thumb_func_start func_0808EDCC
 func_0808EDCC: @ 0x0808EDCC
@@ -108704,35 +108427,9 @@ func_0808EE9C: @ 0x0808EE9C
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_0808EF30
-func_0808EF30: @ 0x0808EF30
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x94
-	ldr r0, [r0]
-	bl NextInventoryPage
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_0808EE9C
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_0808EF30, "ax", %progbits
 
-	thumb_func_start func_0808EF4C
-func_0808EF4C: @ 0x0808EF4C
-	push {r4, lr}
-	adds r4, r0, #0
-	adds r0, #0x94
-	ldr r0, [r0]
-	bl PreviousInventoryPage
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_0808EE9C
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_0808EF4C, "ax", %progbits
 
 	thumb_func_start func_0808EF68
 func_0808EF68: @ 0x0808EF68
@@ -112267,21 +111964,7 @@ func_08090E84: @ 0x08090E84
 	.align 2, 0
 .L08090EC0: .4byte vtable_unk_080E7DAC
 
-	thumb_func_start func_08090EC4
-func_08090EC4: @ 0x08090EC4
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_08090960
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_08090EC4, "ax", %progbits
 
 	thumb_func_start func_08090EE0
 func_08090EE0: @ 0x08090EE0
@@ -115099,16 +114782,7 @@ func_08092640: @ 0x08092640
 .L08092688: .4byte vtable_unk_080E7DD8
 .L0809268C: .4byte 0x00001C34
 
-	thumb_func_start func_08092690
-func_08092690: @ 0x08092690
-	push {lr}
-	ldr r2, .L080926A0 @ =vtable_unk_080E7DD8
-	str r2, [r0, #4]
-	bl func_080E3504
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L080926A0: .4byte vtable_unk_080E7DD8
+	.section .text.f3_after_08092690, "ax", %progbits
 
 	thumb_func_start func_080926A4
 func_080926A4: @ 0x080926A4
@@ -116485,21 +116159,7 @@ func_080931E0: @ 0x080931E0
 	.align 2, 0
 .L0809321C: .4byte vtable_unk_080E7DE4
 
-	thumb_func_start func_08093220
-func_08093220: @ 0x08093220
-	push {r4, r5, lr}
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r0, [r4, #4]
-	bl func_08092D64
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_08093220, "ax", %progbits
 
 	thumb_func_start func_0809323C
 func_0809323C: @ 0x0809323C
@@ -117752,32 +117412,7 @@ func_08093EEC: @ 0x08093EEC
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_08093F20
-func_08093F20: @ 0x08093F20
-	ldrb r0, [r0, #0xd]
-	bx lr
-
-	thumb_func_start func_08093F24
-func_08093F24: @ 0x08093F24
-	ldr r0, [r0, #0x10]
-	bx lr
-
-	thumb_func_start func_08093F28
-func_08093F28: @ 0x08093F28
-	push {r4, lr}
-	adds r4, r0, #0
-	ldr r0, [r4]
-	ldr r1, [r0, #0x28]
-	adds r0, r4, #0
-	bl _call_via_r1
-	ldr r0, [r4]
-	ldr r1, [r0, #0x30]
-	adds r0, r4, #0
-	bl _call_via_r1
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_08093F28, "ax", %progbits
 
 	thumb_func_start func_08093F48
 func_08093F48: @ 0x08093F48
@@ -118364,32 +117999,7 @@ func_08094388: @ 0x08094388
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_080943BC
-func_080943BC: @ 0x080943BC
-	ldrb r0, [r0, #0xd]
-	bx lr
-
-	thumb_func_start func_080943C0
-func_080943C0: @ 0x080943C0
-	ldr r0, [r0, #0x10]
-	bx lr
-
-	thumb_func_start func_080943C4
-func_080943C4: @ 0x080943C4
-	push {r4, lr}
-	adds r4, r0, #0
-	ldr r0, [r4]
-	ldr r1, [r0, #0x28]
-	adds r0, r4, #0
-	bl _call_via_r1
-	ldr r0, [r4]
-	ldr r1, [r0, #0x30]
-	adds r0, r4, #0
-	bl _call_via_r1
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_080943C4, "ax", %progbits
 
 	thumb_func_start func_080943E4
 func_080943E4: @ 0x080943E4
@@ -118773,27 +118383,7 @@ func_08094668: @ 0x08094668
 	.align 2, 0
 .L080946A4: .4byte gUnk_081009DC
 
-	thumb_func_start func_080946A8
-func_080946A8: @ 0x080946A8
-	push {lr}
-	movs r1, #1
-	strb r1, [r0, #0xd]
-	ldr r1, [r0]
-	ldr r1, [r1, #0x2c]
-	bl _call_via_r1
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_080946BC
-func_080946BC: @ 0x080946BC
-	bx lr
-	.align 2, 0
-
-	thumb_func_start func_080946C0
-func_080946C0: @ 0x080946C0
-	bx lr
-	.align 2, 0
+	.section .text.f3_after_080946C0, "ax", %progbits
 
 	thumb_func_start func_080946C4
 func_080946C4: @ 0x080946C4
@@ -118995,95 +118585,14 @@ func_080948EC: @ 0x080948EC
 .L080948F8:
 	.byte 0x0C, 0x30, 0x70, 0x47
 
-	thumb_func_start func_080948FC
-func_080948FC: @ 0x080948FC
-	adds r0, #0xc
-	bx lr
+	.section .text.f3_after_08094910, "ax", %progbits
 
-	thumb_func_start func_08094900
-func_08094900: @ 0x08094900
-	ldr r0, [r0, #4]
-	bx lr
-
-	thumb_func_start func_08094904
-func_08094904: @ 0x08094904
-	movs r0, #0x2b
-	bx lr
-
-	thumb_func_start func_08094908
-func_08094908: @ 0x08094908
-	ldr r0, [r0, #8]
-	bx lr
-
-	thumb_func_start func_0809490C
-func_0809490C: @ 0x0809490C
-	movs r0, #0x2f
-	bx lr
-
-	thumb_func_start func_08094910
-func_08094910: @ 0x08094910
-	ldr r0, [r0, #0x14]
-	bx lr
-.L08094914:
+.L08094914:.L08094914:
 	.byte 0x00, 0xB5, 0x82, 0x68, 0x00, 0xF0, 0x72, 0xF8, 0x01, 0xBC, 0x00, 0x47
 	.byte 0x00, 0xB5, 0x82, 0x68, 0x0D, 0x32, 0x00, 0xF0, 0x6B, 0xF8, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00
 	.byte 0x00, 0xB5, 0x82, 0x68, 0x1A, 0x32, 0x00, 0xF0, 0x63, 0xF8, 0x01, 0xBC, 0x00, 0x47, 0x00, 0x00
 
-	thumb_func_start func_08094940
-func_08094940: @ 0x08094940
-	push {lr}
-	ldr r2, [r0, #8]
-	bl func_08094A00
-	pop {r0}
-	bx r0
-
-	thumb_func_start func_0809494C
-func_0809494C: @ 0x0809494C
-	push {lr}
-	ldr r2, [r0, #8]
-	adds r2, #0xd
-	bl func_08094A00
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_0809495C
-func_0809495C: @ 0x0809495C
-	push {lr}
-	ldr r2, [r0, #8]
-	adds r2, #0x1a
-	bl func_08094A00
-	pop {r0}
-	bx r0
-	.align 2, 0
-
-	thumb_func_start func_0809496C
-func_0809496C: @ 0x0809496C
-	ldr r0, [r0, #8]
-	adds r0, #0x27
-	bx lr
-	.align 2, 0
-
-	thumb_func_start func_08094974
-func_08094974: @ 0x08094974
-	push {r4, r5, lr}
-	adds r5, r1, #0
-	adds r4, r2, #0
-	movs r2, #0
-	cmp r2, r3
-	bhs .L0809498E
-.L08094980:
-	adds r0, r5, r2
-	adds r1, r4, r2
-	ldrb r1, [r1]
-	strb r1, [r0]
-	adds r2, #1
-	cmp r2, r3
-	blo .L08094980
-.L0809498E:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+	.section .text.f3_after_08094974, "ax", %progbits
 
 	thumb_func_start func_08094994
 func_08094994: @ 0x08094994
