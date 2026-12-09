@@ -1123,6 +1123,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0807561C);
         src/f3_small_helpers.o(.text.f3_080756B0);
         asm/code_0803EE94.o(.text.f3_after_080756B0);
+        src/f3_misc_wrappers.o(.text.f3_08075AE8);
+        asm/code_0803EE94.o(.text.f3_after_08075AE8);
         src/f3_small_helpers.o(.text.f3_08075DB8);
         asm/code_0803EE94.o(.text.f3_after_08075DB8);
         src/f3_small_helpers.o(.text.f3_08075DD4);
@@ -1131,6 +1133,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08076BE0);
         src/f3_small_helpers.o(.text.f3_08076BEC);
         asm/code_0803EE94.o(.text.f3_after_08076BEC);
+        src/f3_logic_helpers.o(.text.f3_080782C4);
+        asm/code_0803EE94.o(.text.f3_after_080782C4);
         src/f3_object_lifecycle.o(.text.f3_0807DD38);
         asm/code_0803EE94.o(.text.f3_after_0807DD38);
         src/f3_object_lifecycle.o(.text.f3_0807DD68);
@@ -1211,6 +1215,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08085568);
         src/f3_menu_wrappers.o(.text.f3_0808562C);
         asm/code_0803EE94.o(.text.f3_after_0808562C);
+        src/f3_misc_wrappers.o(.text.f3_08085EEC);
+        asm/code_0803EE94.o(.text.f3_after_08085EEC);
         src/f3_object_lifecycle.o(.text.f3_080881AC);
         asm/code_0803EE94.o(.text.f3_after_080881AC);
         src/f3_menu_wrappers.o(.text.f3_08088304);
@@ -1297,6 +1303,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_080943C4);
         src/f3_virtual_forwarders.o(.text.f3_0809444C);
         asm/code_0803EE94.o(.text.f3_after_0809444C);
+        src/f3_logic_helpers.o(.text.f3_080944A8);
+        asm/code_0803EE94.o(.text.f3_after_080944A8);
         src/f3_virtual_forwarders.o(.text.f3_08094560);
         asm/code_0803EE94.o(.text.f3_after_08094560);
         src/f3_virtual_forwarders.o(.text.f3_08094584);
@@ -1307,6 +1315,8 @@ SECTIONS
         src/f3_virtual_accessors.o(.text.f3_080946BC);
         src/f3_virtual_accessors.o(.text.f3_080946C0);
         asm/code_0803EE94.o(.text.f3_after_080946C0);
+        src/f3_logic_helpers.o(.text.f3_08094814);
+        asm/code_0803EE94.o(.text.f3_after_08094814);
         src/f3_small_helpers.o(.text.f3_080948E0);
         asm/code_0803EE94.o(.text.f3_after_080948E0);
         src/f3_small_helpers.o(.text.f3_080948EC);
@@ -1326,6 +1336,10 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08094974);
         src/f3_object_lifecycle.o(.text.f3_0809A518);
         asm/code_0803EE94.o(.text.f3_after_0809A518);
+        src/f3_misc_wrappers.o(.text.f3_0809A558);
+        asm/code_0803EE94.o(.text.f3_after_0809A558);
+        src/f3_logic_helpers.o(.text.f3_0809B018);
+        asm/code_0803EE94.o(.text.f3_after_0809B018);
 
         src/actor.o(.text);
         src/animal.o(.text);

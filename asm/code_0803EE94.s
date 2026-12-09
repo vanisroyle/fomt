@@ -60662,19 +60662,7 @@ func_080757E8: @ 0x080757E8
 	.byte 0x14, 0x30, 0x61, 0x69, 0x91, 0xF7, 0xF4, 0xFC, 0x01, 0xE0, 0x01, 0x20, 0x40, 0x42, 0x01, 0xB0
 	.byte 0xF0, 0xBC, 0x02, 0xBC, 0x08, 0x47, 0x00, 0x00
 
-	thumb_func_start func_08075AE8
-func_08075AE8: @ 0x08075AE8
-	push {r4, lr}
-	sub sp, #4
-	ldr r4, [sp, #0xc]
-	ldr r0, [r0]
-	str r4, [sp]
-	bl func_080E2BB4
-	add sp, #4
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_08075AE8, "ax", %progbits
 
 	thumb_func_start func_08075B00
 func_08075B00: @ 0x08075B00
@@ -65698,29 +65686,7 @@ func_08078044: @ 0x08078044
 .L080782BC: .4byte gUnk_080FD080
 .L080782C0: .4byte gUnk_080FCE14
 
-	thumb_func_start func_080782C4
-func_080782C4: @ 0x080782C4
-	push {r4, lr}
-	movs r4, #0
-	ldrb r0, [r3, #0x10]
-	cmp r0, r1
-	bhi .L080782E2
-	ldrb r0, [r3, #0x12]
-	cmp r1, r0
-	bhi .L080782E2
-	ldrb r0, [r3, #0x11]
-	cmp r0, r2
-	bhi .L080782E2
-	ldrb r3, [r3, #0x13]
-	cmp r2, r3
-	bhi .L080782E2
-	movs r4, #1
-.L080782E2:
-	adds r0, r4, #0
-	pop {r4}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.f3_after_080782C4, "ax", %progbits
 
 	thumb_func_start func_080782EC
 func_080782EC: @ 0x080782EC
@@ -90681,21 +90647,7 @@ func_08085EC4: @ 0x08085EC4
 	bx r1
 	.align 2, 0
 
-	thumb_func_start func_08085EEC
-func_08085EEC: @ 0x08085EEC
-	push {lr}
-	ldr r1, .L08085F00 @ =0x000043D8
-	adds r0, r0, r1
-	ldr r0, [r0]
-	cmp r0, #1
-	bls .L08085EFA
-	ldr r0, .L08085F04 @ =0x000003E7
-.L08085EFA:
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L08085F00: .4byte 0x000043D8
-.L08085F04: .4byte 0x000003E7
+	.section .text.f3_after_08085EEC, "ax", %progbits
 
 	thumb_func_start func_08085F08
 func_08085F08: @ 0x08085F08
@@ -116643,39 +116595,7 @@ func_0809446C: @ 0x0809446C
 	.align 2, 0
 .L080944A4: .4byte gUnk_0810093C
 
-	thumb_func_start func_080944A8
-func_080944A8: @ 0x080944A8
-	push {r4, lr}
-	adds r4, r0, #0
-	ldr r1, [r4, #0x14]
-	ldr r0, [r4, #0x18]
-	str r0, [r1, #8]
-	ldr r0, [r4]
-	ldr r1, [r0, #0x50]
-	adds r0, r4, #0
-	bl _call_via_r1
-	lsls r0, r0, #0x18
-	cmp r0, #0
-	beq .L080944D2
-	ldr r0, [r4]
-	ldr r3, [r0, #0x38]
-	adds r0, r4, #0
-	movs r1, #0
-	movs r2, #0
-	bl _call_via_r3
-	b .L080944E0
-.L080944D2:
-	ldr r0, [r4]
-	ldr r3, [r0, #0x38]
-	adds r0, r4, #0
-	movs r1, #1
-	movs r2, #0
-	bl _call_via_r3
-.L080944E0:
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_080944A8, "ax", %progbits
 
 	thumb_func_start func_080944E8
 func_080944E8: @ 0x080944E8
@@ -116946,32 +116866,7 @@ func_080947BC: @ 0x080947BC
 	.align 2, 0
 .L08094810: .4byte 0x000021D4
 
-	thumb_func_start func_08094814
-func_08094814: @ 0x08094814
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	ldr r0, [r4, #4]
-	cmp r0, #0
-	beq .L08094824
-	bl __builtin_vec_delete
-.L08094824:
-	ldr r0, [r4, #8]
-	cmp r0, #0
-	beq .L0809482E
-	bl __builtin_vec_delete
-.L0809482E:
-	movs r0, #1
-	ands r0, r5
-	cmp r0, #0
-	beq .L0809483C
-	adds r0, r4, #0
-	bl __builtin_delete
-.L0809483C:
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_08094814, "ax", %progbits
 
 	thumb_func_start func_08094844
 func_08094844: @ 0x08094844
@@ -128486,33 +128381,7 @@ func_0809A4D4: @ 0x0809A4D4
 
 	.section .text.f3_after_0809A518, "ax", %progbits
 
-	thumb_func_start func_0809A558
-func_0809A558: @ 0x0809A558
-	push {r4, r5, lr}
-	sub sp, #4
-	adds r5, r0, #0
-	adds r4, r1, #0
-	ldr r1, [r4, #4]
-	mov r0, sp
-	bl func_08094F6C
-	ldr r1, [sp]
-	cmp r1, #0
-	beq .L0809A57A
-	ldr r0, [r1]
-	ldr r2, [r0, #8]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L0809A57A:
-	ldr r1, [r4, #8]
-	movs r0, #0
-	str r0, [r4, #8]
-	str r1, [r5]
-	adds r0, r5, #0
-	add sp, #4
-	pop {r4, r5}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_0809A558, "ax", %progbits
 
 	thumb_func_start func_0809A58C
 func_0809A58C: @ 0x0809A58C
@@ -130008,26 +129877,7 @@ func_0809AE6C: @ 0x0809AE6C
 	pop {r0}
 	bx r0
 
-	thumb_func_start func_0809B018
-func_0809B018: @ 0x0809B018
-	push {lr}
-	adds r3, r0, #0
-	adds r3, #8
-	ldr r2, [r0, #8]
-	cmp r1, r2
-	blo .L0809B028
-	adds r0, #0xc
-	b .L0809B032
-.L0809B028:
-	adds r0, r1, #1
-	subs r0, r2, r0
-	lsls r0, r0, #3
-	adds r0, #4
-	adds r0, r3, r0
-.L0809B032:
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.f3_after_0809B018, "ax", %progbits
 
 	thumb_func_start func_0809B038
 func_0809B038: @ 0x0809B038
