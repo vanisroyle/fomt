@@ -164,3 +164,156 @@ direct:
     func_080CABEC(object, copy.values[4]);
 done:;
 }
+
+EC u32 IsSelectedScriptEvent(void *, u32);
+EC void * GetRosterBacheloretteByIdConst(void *, u32);
+EC u32 GetPlayerEventCount__C12Bachelorette(void *);
+EC u32 GetRivalEventCount__C12Bachelorette(void *);
+
+EC SECTION(".text.f3_080455D8") u32 func_080455D8(void * self, u16 eventId, u32 bacheloretteId, u32 requiredCount, u32 rivalFlag)
+{
+    register u32 third asm("r6") = bacheloretteId;
+    u32 required = requiredCount;
+    register u8 * flagAddress asm("r2") = reinterpret_cast<u8 *>(&rivalFlag);
+    register u32 eventCopy asm("r1") = eventId;
+    eventCopy <<= 0x10;
+    eventCopy >>= 0x10;
+    register u32 flag asm("r5") = *flagAddress;
+    register u32 objectOffset asm("r2") = 0xd4;
+    objectOffset <<= 2;
+    register u8 * slot asm("r4") = static_cast<u8 *>(self) + objectOffset;
+    register u8 * rosterOwner asm("r0") = *reinterpret_cast<u8 **>(slot);
+    register u32 eventOffset asm("r2") = 0x214c;
+    rosterOwner += eventOffset;
+    if ((IsSelectedScriptEvent(rosterOwner, eventCopy) << 24) != 0)
+        return 1;
+    rosterOwner = *reinterpret_cast<u8 **>(slot);
+    eventOffset = 0x1cd4;
+    rosterOwner += eventOffset;
+    register void * bachelorette asm("r0") = GetRosterBacheloretteByIdConst(rosterOwner, third);
+    if (bachelorette == 0)
+        goto zero;
+    if (flag == 0)
+        bachelorette = reinterpret_cast<void *>(GetPlayerEventCount__C12Bachelorette(bachelorette));
+    else
+        bachelorette = reinterpret_cast<void *>(GetRivalEventCount__C12Bachelorette(bachelorette));
+    if (reinterpret_cast<u32>(bachelorette) >= required)
+        goto success;
+zero:
+    return 0;
+success:
+    return 2;
+}
+
+EC void __4ToolUi(void *, u32);
+EC u32 GetDesc__C4Tool(void *);
+EC void __7ArticleUi(void *, u32);
+EC u32 GetDesc__C7Article(void *);
+EC void func_080CABEC(void *, u32);
+EC u32 gUnk_080FE484[];
+
+EC SECTION(".text.f3_0807F684") void func_0807F684(void * self, u32 index)
+{
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    u8 storage[1];
+    register u32 scaled asm("r1") = index;
+    scaled <<= 2;
+    scaled += reinterpret_cast<u32>(object);
+    register u32 offset asm("r0") = 0xaa;
+    offset <<= 2;
+    scaled += offset;
+    register i32 itemKind asm("r2") = *reinterpret_cast<i32 *>(scaled);
+    register u32 useArticle asm("r0") = 0;
+    if (itemKind <= 2)
+        useArticle = 1;
+    u32 description;
+    if (useArticle == 0)
+    {
+        register u32 table asm("r0") = reinterpret_cast<u32>(gUnk_080FE484);
+        register u32 entryOffset asm("r1") = itemKind;
+        entryOffset <<= 3;
+        entryOffset += table;
+        register u32 itemId asm("r1") = *reinterpret_cast<u32 *>(entryOffset);
+        register void * tool asm("r0") = storage;
+        __4ToolUi(tool, itemId);
+        tool = storage;
+        description = GetDesc__C4Tool(tool);
+        goto finish;
+    }
+    {
+        register u32 articleAddress asm("r4") = reinterpret_cast<u32>(storage);
+        asm("" : "+r"(articleAddress));
+        articleAddress += 1;
+        u8 * article = reinterpret_cast<u8 *>(articleAddress);
+        register u32 table asm("r1") = reinterpret_cast<u32>(gUnk_080FE484);
+        register u32 entryOffset asm("r0") = itemKind;
+        entryOffset <<= 3;
+        entryOffset += table;
+        register u32 itemId asm("r1") = *reinterpret_cast<u32 *>(entryOffset);
+        register u8 * articleArgument asm("r0") = article;
+        __7ArticleUi(articleArgument, itemId);
+        articleArgument = article;
+        description = GetDesc__C7Article(articleArgument);
+    }
+finish:
+    register u32 descriptionArg asm("r1") = description;
+    register u8 * objectArg asm("r0") = object;
+    func_080CABEC(objectArg, descriptionArg);
+}
+
+EC void func_0809A58C(void *);
+EC u16 gUnk_081010E8[];
+
+struct ItemInitData
+{
+    u32 values[5];
+};
+
+EC SECTION(".text.f3_080977A0") u32 func_080977A0(void * unused0, void * unused1, void * output)
+{
+    register u8 * result asm("r4") = static_cast<u8 *>(output);
+    ItemInitData data;
+    register void * stack asm("r0") = &data;
+    func_0809A58C(stack);
+    register u8 * destination asm("r1") = result;
+    asm("" : "+r"(destination));
+    register void * copySource asm("r0") = &data;
+    *reinterpret_cast<ItemInitData *>(destination) = *reinterpret_cast<ItemInitData *>(copySource);
+    register u32 first asm("r0") = *reinterpret_cast<u16 *>(result);
+    asm("" : "+r"(first));
+    if (first == 0)
+    {
+        *reinterpret_cast<u16 *>(result + 2) = first;
+        *reinterpret_cast<u16 *>(result + 4) = first;
+        register i32 index asm("r3") = 0;
+        register u16 * table asm("r6") = gUnk_081010E8;
+        register u32 wanted asm("r5") = *reinterpret_cast<u16 *>(result + 6);
+        register u16 * values asm("r2") = table + 1;
+        register u16 * masks asm("r1") = table;
+        do
+        {
+            register u16 mask asm("r0") = masks[0];
+            mask &= wanted;
+            if (mask != 0)
+            {
+                first = values[0];
+                *reinterpret_cast<u16 *>(result) = first;
+                goto check;
+            }
+            values += 2;
+            masks += 2;
+            index += 1;
+        } while (index <= 7);
+check:
+        first = *reinterpret_cast<u16 *>(result);
+        if (first == 0)
+        {
+            first = table[0x11];
+            *reinterpret_cast<u16 *>(result) = first;
+        }
+    }
+    first = *reinterpret_cast<u16 *>(result);
+    return first;
+}
+
+asm(".section .text.f3_080977A0\n\t.short 0");

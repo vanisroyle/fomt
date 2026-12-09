@@ -11373,57 +11373,7 @@ func_0803F8DC: @ 0x0803F8DC
 
 	.section .text.f3_after_08045584, "ax", %progbits
 
-	thumb_func_start func_080455D8
-func_080455D8: @ 0x080455D8
-	push {r4, r5, r6, r7, lr}
-	adds r6, r2, #0
-	adds r7, r3, #0
-	add r2, sp, #0x14
-	lsls r1, r1, #0x10
-	lsrs r1, r1, #0x10
-	ldrb r5, [r2]
-	movs r2, #0xd4
-	lsls r2, r2, #2
-	adds r4, r0, r2
-	ldr r0, [r4]
-	ldr r2, .L08045600 @ =0x0000214C
-	adds r0, r0, r2
-	bl IsSelectedScriptEvent
-	lsls r0, r0, #0x18
-	cmp r0, #0
-	beq .L08045604
-	movs r0, #1
-	b .L08045632
-	.align 2, 0
-.L08045600: .4byte 0x0000214C
-.L08045604:
-	ldr r0, [r4]
-	ldr r1, .L08045620 @ =0x00001CD4
-	adds r0, r0, r1
-	adds r1, r6, #0
-	bl GetRosterBacheloretteByIdConst
-	cmp r0, #0
-	beq .L0804562C
-	cmp r5, #0
-	bne .L08045624
-	bl GetPlayerEventCount__C12Bachelorette
-	b .L08045628
-	.align 2, 0
-.L08045620: .4byte 0x00001CD4
-.L08045624:
-	bl GetRivalEventCount__C12Bachelorette
-.L08045628:
-	cmp r0, r7
-	bhs .L08045630
-.L0804562C:
-	movs r0, #0
-	b .L08045632
-.L08045630:
-	movs r0, #2
-.L08045632:
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
+	.section .text.f3_after_080455D8, "ax", %progbits
 
 	thumb_func_start func_08045638
 func_08045638: @ 0x08045638
@@ -78286,56 +78236,7 @@ func_0807EF90: @ 0x0807EF90
 
 	.section .text.f3_after_0807F670, "ax", %progbits
 
-	thumb_func_start func_0807F684
-func_0807F684: @ 0x0807F684
-	push {r4, r5, lr}
-	sub sp, #4
-	adds r5, r0, #0
-	lsls r1, r1, #2
-	adds r1, r1, r5
-	movs r0, #0xaa
-	lsls r0, r0, #2
-	adds r1, r1, r0
-	ldr r2, [r1]
-	movs r0, #0
-	cmp r2, #2
-	bgt .L0807F69E
-	movs r0, #1
-.L0807F69E:
-	cmp r0, #0
-	bne .L0807F6BC
-	ldr r0, .L0807F6B8 @ =gUnk_080FE484
-	lsls r1, r2, #3
-	adds r1, r1, r0
-	ldr r1, [r1]
-	mov r0, sp
-	bl __4ToolUi
-	mov r0, sp
-	bl GetDesc__C4Tool
-	b .L0807F6D4
-	.align 2, 0
-.L0807F6B8: .4byte gUnk_080FE484
-.L0807F6BC:
-	mov r4, sp
-	adds r4, #1
-	ldr r1, .L0807F6E4 @ =gUnk_080FE484
-	lsls r0, r2, #3
-	adds r0, r0, r1
-	ldr r1, [r0]
-	adds r0, r4, #0
-	bl __7ArticleUi
-	adds r0, r4, #0
-	bl GetDesc__C7Article
-.L0807F6D4:
-	adds r1, r0, #0
-	adds r0, r5, #0
-	bl func_080CABEC
-	add sp, #4
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0807F6E4: .4byte gUnk_080FE484
+	.section .text.f3_after_0807F684, "ax", %progbits
 
 	thumb_func_start func_0807F6E8
 func_0807F6E8: @ 0x0807F6E8
@@ -120375,58 +120276,7 @@ func_080975F4: @ 0x080975F4
 .L08097798: .4byte 0x000033D4
 .L0809779C: .4byte 0x000033D2
 
-	thumb_func_start func_080977A0
-func_080977A0: @ 0x080977A0
-	push {r4, r5, r6, lr}
-	sub sp, #0x14
-	adds r4, r2, #0
-	mov r0, sp
-	bl func_0809A58C
-	adds r1, r4, #0
-	mov r0, sp
-	ldm r0!, {r2, r3, r5}
-	stm r1!, {r2, r3, r5}
-	ldm r0!, {r2, r3}
-	stm r1!, {r2, r3}
-	ldrh r0, [r4]
-	cmp r0, #0
-	bne .L080977F4
-	strh r0, [r4, #2]
-	strh r0, [r4, #4]
-	movs r3, #0
-	ldr r6, .L080977DC @ =gUnk_081010E8
-	ldrh r5, [r4, #6]
-	adds r2, r6, #2
-	adds r1, r6, #0
-.L080977CC:
-	ldrh r0, [r1]
-	ands r0, r5
-	cmp r0, #0
-	beq .L080977E0
-	ldrh r0, [r2]
-	strh r0, [r4]
-	b .L080977EA
-	.align 2, 0
-.L080977DC: .4byte gUnk_081010E8
-.L080977E0:
-	adds r2, #4
-	adds r1, #4
-	adds r3, #1
-	cmp r3, #7
-	ble .L080977CC
-.L080977EA:
-	ldrh r0, [r4]
-	cmp r0, #0
-	bne .L080977F4
-	ldrh r0, [r6, #0x22]
-	strh r0, [r4]
-.L080977F4:
-	ldrh r0, [r4]
-	add sp, #0x14
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.f3_after_080977A0, "ax", %progbits
 
 	thumb_func_start func_08097800
 func_08097800: @ 0x08097800
