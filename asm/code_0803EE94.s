@@ -11371,47 +11371,7 @@ func_0803F8DC: @ 0x0803F8DC
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_08045584
-func_08045584: @ 0x08045584
-	push {r4, r5, lr}
-	lsls r2, r2, #0x18
-	lsrs r5, r2, #0x18
-	movs r2, #0xd4
-	lsls r2, r2, #2
-	adds r0, r0, r2
-	ldr r0, [r0]
-	ldr r2, .L080455B8 @ =0x00001CD4
-	adds r0, r0, r2
-	bl GetRosterBacheloretteByIdConst
-	adds r4, r0, #0
-	cmp r4, #0
-	beq .L080455CE
-	cmp r5, #0
-	bne .L080455BC
-	adds r0, r4, #0
-	bl GetPlayerEventCount__C12Bachelorette
-	cmp r0, #5
-	bne .L080455CE
-	adds r0, r4, #0
-	bl GetDaysSincePlayerEvent_bugged__C12Bachelorette
-	b .L080455D0
-	.align 2, 0
-.L080455B8: .4byte 0x00001CD4
-.L080455BC:
-	adds r0, r4, #0
-	bl GetRivalEventCount__C12Bachelorette
-	cmp r0, #4
-	bne .L080455CE
-	adds r0, r4, #0
-	bl GetDaysSinceRivalEvent__C12Bachelorette
-	b .L080455D0
-.L080455CE:
-	movs r0, #0
-.L080455D0:
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.f3_after_08045584, "ax", %progbits
 
 	thumb_func_start func_080455D8
 func_080455D8: @ 0x080455D8
@@ -44049,44 +44009,7 @@ sub_0806D8B2: @ 0x0806D8B2
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_0806D8C8
-func_0806D8C8: @ 0x0806D8C8
-	push {r4, r5, r6, r7, lr}
-	sub sp, #4
-	adds r7, r0, #0
-	adds r4, r1, #0
-	adds r5, r2, #0
-	adds r6, r3, #0
-	ldr r0, .L0806D910 @ =vtable_unk_080E7AB4
-	str r0, [r7]
-	ldr r1, [r4]
-	movs r0, #0
-	str r0, [r4]
-	str r1, [sp]
-	ldr r0, .L0806D914 @ =0x00004178
-	bl __builtin_new
-	mov r1, sp
-	adds r2, r5, #0
-	adds r3, r6, #0
-	bl func_08069F14
-	str r0, [r7, #4]
-	ldr r4, [r4]
-	cmp r4, #0
-	beq .L0806D904
-	ldr r0, [r4]
-	ldr r2, [r0, #8]
-	adds r0, r4, #0
-	movs r1, #3
-	bl _call_via_r2
-.L0806D904:
-	adds r0, r7, #0
-	add sp, #4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L0806D910: .4byte vtable_unk_080E7AB4
-.L0806D914: .4byte 0x00004178
+	.section .text.f3_after_0806D8C8, "ax", %progbits
 
 	.section .text.f3_after_0806D918, "ax", %progbits
 
@@ -45156,46 +45079,7 @@ func_0806E164: @ 0x0806E164
 	bx r1
 	.align 2, 0
 
-	thumb_func_start func_0806E1E8
-func_0806E1E8: @ 0x0806E1E8
-	push {r4, r5, lr}
-	adds r4, r0, #0
-	movs r5, #0
-	bl HardwareContext_GetRepeatedKeys
-	movs r1, #2
-	ands r0, r1
-	cmp r0, #0
-	beq .L0806E22A
-	adds r0, r4, #0
-	adds r0, #0x14
-	movs r1, #0x6c
-	bl AudioPlayer_StartSong
-	adds r2, r4, #0
-	adds r2, #0x39
-	movs r0, #0
-	ldrsb r0, [r2, r0]
-	cmp r0, #0
-	ble .L0806E228
-	adds r0, r4, #0
-	adds r0, #0x3a
-	ldrb r1, [r0]
-	subs r0, #2
-	strb r1, [r0]
-	strb r5, [r2]
-	adds r0, #0x42
-	movs r1, #0x22
-	strh r1, [r0]
-	adds r0, #8
-	strh r1, [r0]
-	b .L0806E22A
-.L0806E228:
-	movs r5, #1
-.L0806E22A:
-	adds r0, r5, #0
-	pop {r4, r5}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.f3_after_0806E1E8, "ax", %progbits
 
 	thumb_func_start func_0806E234
 func_0806E234: @ 0x0806E234
@@ -81736,39 +81620,7 @@ func_08080E68: @ 0x08080E68
 .L08081100: .4byte gUnk_08753608
 .L08081104: .4byte vtable_unk_080E5A28
 
-	thumb_func_start func_08081108
-func_08081108: @ 0x08081108
-	push {r4, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r0, r1, #0
-	cmp r0, #0xa
-	beq .L08081138
-	ldr r1, .L08081134 @ =gUnk_080FE8FC
-	lsls r0, r0, #3
-	adds r0, r0, r1
-	ldr r1, [r0]
-	mov r0, sp
-	bl __7ArticleUi
-	mov r0, sp
-	bl GetDesc__C7Article
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_080CABEC
-	b .L08081140
-	.align 2, 0
-.L08081134: .4byte gUnk_080FE8FC
-.L08081138:
-	ldr r1, .L08081148 @ =gUnk_080FE974
-	adds r0, r4, #0
-	bl func_080CABEC
-.L08081140:
-	add sp, #4
-	pop {r4}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08081148: .4byte gUnk_080FE974
+	.section .text.f3_after_08081108, "ax", %progbits
 
 	thumb_func_start func_0808114C
 func_0808114C: @ 0x0808114C
@@ -110812,40 +110664,7 @@ func_08091280: @ 0x08091280
 
 	.section .text.f3_after_080913B0, "ax", %progbits
 
-	thumb_func_start func_080913DC
-func_080913DC: @ 0x080913DC
-	push {lr}
-	sub sp, #4
-	mov r0, sp
-	strb r1, [r0]
-	bl GetId__C7Article
-	cmp r0, #0x12
-	beq .L08091414
-	mov r0, sp
-	bl GetId__C7Article
-	cmp r0, #0x13
-	beq .L08091414
-	mov r0, sp
-	bl GetId__C7Article
-	cmp r0, #0x14
-	beq .L08091414
-	mov r0, sp
-	bl GetId__C7Article
-	cmp r0, #0x15
-	beq .L08091414
-	mov r0, sp
-	bl GetId__C7Article
-	cmp r0, #0x1c
-	bne .L08091418
-.L08091414:
-	movs r0, #1
-	b .L0809141A
-.L08091418:
-	movs r0, #0
-.L0809141A:
-	add sp, #4
-	pop {r1}
-	bx r1
+	.section .text.f3_after_080913DC, "ax", %progbits
 
 	thumb_func_start func_08091420
 func_08091420: @ 0x08091420
@@ -112871,47 +112690,7 @@ func_0809152C: @ 0x0809152C
 	bx r1
 	.align 2, 0
 
-	thumb_func_start func_08092570
-func_08092570: @ 0x08092570
-	push {r4, r5, r6, lr}
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6}
-	sub sp, #4
-	adds r6, r0, #0
-	adds r5, r1, #0
-	mov sb, r2
-	lsls r4, r3, #0x18
-	lsrs r4, r4, #0x18
-	ldr r0, .L080925C0 @ =vtable_unk_080E7DC8
-	str r0, [r6]
-	ldr r0, [r5]
-	movs r1, #0
-	mov r8, r1
-	str r1, [r5]
-	str r0, [sp]
-	movs r0, #0xdc
-	lsls r0, r0, #1
-	bl __builtin_new
-	mov r1, sp
-	mov r2, sb
-	adds r3, r4, #0
-	bl func_08090EE0
-	str r0, [r6, #4]
-	ldr r0, [r5]
-	mov r1, r8
-	str r1, [r5]
-	str r0, [r6, #8]
-	adds r0, r6, #0
-	add sp, #4
-	pop {r3, r4}
-	mov r8, r3
-	mov sb, r4
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L080925C0: .4byte vtable_unk_080E7DC8
+	.section .text.f3_after_08092570, "ax", %progbits
 
 	.section .text.f3_after_080925C4, "ax", %progbits
 

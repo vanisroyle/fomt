@@ -1091,6 +1091,8 @@ SECTIONS
         src/code_0803A8A4.o(.text.0803EDCC);
         src/script_engine.o(.text);
         asm/code_0803EE94.o(.text);
+        src/f3_menu_logic_helpers.o(.text.f3_08045584);
+        asm/code_0803EE94.o(.text.f3_after_08045584);
         *(SORT_BY_NAME(.text.item_storage_ui.*));
         *(SORT_BY_NAME(.text.message_rendering.*));
         *(SORT_BY_NAME(.text.message_window.*));
@@ -1105,10 +1107,14 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08069E58);
         src/f3_small_wrappers.o(.text.f3_08069E98);
         asm/code_0803EE94.o(.text.f3_after_08069E98);
+        src/f3_constructor_wrappers.o(.text.f3_0806D8C8);
+        asm/code_0803EE94.o(.text.f3_after_0806D8C8);
         src/f3_object_lifecycle.o(.text.f3_0806D918);
         asm/code_0803EE94.o(.text.f3_after_0806D918);
         src/f3_state_helpers.o(.text.f3_0806D948);
         asm/code_0803EE94.o(.text.f3_after_0806D948);
+        src/f3_menu_logic_helpers.o(.text.f3_0806E1E8);
+        asm/code_0803EE94.o(.text.f3_after_0806E1E8);
         src/f3_nested_object_helpers.o(.text.f3_0806E9D8);
         asm/code_0803EE94.o(.text.f3_after_0806E9D8);
         src/f3_object_lifecycle.o(.text.f3_0806EA00);
@@ -1225,6 +1231,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08080E20);
         src/f3_menu_wrappers.o(.text.f3_08080E54);
         asm/code_0803EE94.o(.text.f3_after_08080E54);
+        src/f3_menu_logic_helpers.o(.text.f3_08081108);
+        asm/code_0803EE94.o(.text.f3_after_08081108);
         src/f3_object_lifecycle.o(.text.f3_08081A40);
         asm/code_0803EE94.o(.text.f3_after_08081A40);
         src/f3_object_lifecycle.o(.text.f3_08081A70);
@@ -1311,6 +1319,10 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08090EC4);
         src/f3_small_wrappers.o(.text.f3_080913B0);
         asm/code_0803EE94.o(.text.f3_after_080913B0);
+        src/f3_menu_logic_helpers.o(.text.f3_080913DC);
+        asm/code_0803EE94.o(.text.f3_after_080913DC);
+        src/f3_constructor_wrappers.o(.text.f3_08092570);
+        asm/code_0803EE94.o(.text.f3_after_08092570);
         src/f3_object_lifecycle.o(.text.f3_080925C4);
         asm/code_0803EE94.o(.text.f3_after_080925C4);
         src/f3_state_helpers.o(.text.f3_08092604);
