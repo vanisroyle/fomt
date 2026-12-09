@@ -676,3 +676,214 @@ EC SECTION(".text.f3_08083BD4") void * func_08083BD4(void * self, void * gameSta
     end[0] = finalZero;
     return object;
 }
+
+EC SECTION(".text.f3_0806E78C") void func_0806E78C(void * self, u32 first, u32 second, u32 third, u32 fourth)
+{
+    register u8 * object asm("ip");
+    register u32 stackValue asm("r6");
+    asm volatile("mov %0, %2\n\tldr %1, [sp, #0x10]" : "=r"(object), "=r"(stackValue) : "r"(self));
+    register u32 countOffset asm("r5") = 0x446;
+    countOffset += reinterpret_cast<u32>(object);
+    register u8 * countSlot asm("r5") = reinterpret_cast<u8 *>(countOffset);
+    register u32 zero asm("r0") = 0;
+    register i32 index asm("r4") = *reinterpret_cast<i16 *>(countSlot);
+    index <<= 3;
+    register u8 * base asm("r0") = object;
+    base += 0x46;
+    base += index;
+    *reinterpret_cast<u16 *>(base) = first;
+    zero = 0;
+    register i32 offset asm("r1") = *reinterpret_cast<i16 *>(countSlot);
+    offset <<= 3;
+    base = object;
+    base += 0x48;
+    base += offset;
+    *reinterpret_cast<u16 *>(base) = second;
+    zero = 0;
+    offset = *reinterpret_cast<i16 *>(countSlot);
+    offset <<= 3;
+    base = object;
+    base += 0x4a;
+    base += offset;
+    *reinterpret_cast<u16 *>(base) = third;
+    zero = 0;
+    offset = *reinterpret_cast<i16 *>(countSlot);
+    offset <<= 3;
+    base = object;
+    base += 0x4c;
+    base += offset;
+    *reinterpret_cast<u16 *>(base) = stackValue;
+    register u32 count asm("r0") = *reinterpret_cast<u16 *>(countSlot);
+    count += 1;
+    *reinterpret_cast<u16 *>(countSlot) = count;
+}
+
+EC void * func_08076BFC(void *, void *, u32, u32, u32);
+EC u32 vtable_unk_080E7B2C[];
+
+EC SECTION(".text.f3_08070C24") void * func_08070C24(void * self, void * gameState, u32 second, u32 third, u32 fourth)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u32 fourthCopy asm("r0") = fourth;
+    func_08076BFC(object, gameState, second, third, fourthCopy);
+    register u32 vtableOffset asm("r0") = 0x5b4;
+    register u8 * vtableSlot asm("r1") = object + vtableOffset;
+    *reinterpret_cast<void **>(vtableSlot) = const_cast<u32 *>(vtable_unk_080E7B2C);
+    vtableOffset = 0xb7;
+    vtableOffset <<= 3;
+    register u8 * entry asm("r1") = object + vtableOffset;
+    register i32 index asm("r3") = 0x77;
+    register u32 maskConstant asm("r0") = 0xffff;
+    asm("" : "+r"(maskConstant));
+    register u32 mask asm("r6") = maskConstant;
+    register u32 zero asm("r2") = 0;
+    register i32 minusOne asm("r5") = 1;
+    minusOne = -minusOne;
+    do
+    {
+        register u32 value asm("r0") = *reinterpret_cast<u16 *>(entry);
+        value |= mask;
+        *reinterpret_cast<u16 *>(entry) = value;
+        entry[4] = zero;
+        *reinterpret_cast<u32 *>(entry + 0x24) = zero;
+        register u8 * byteSlot asm("r0") = entry;
+        byteSlot += 0x28;
+        byteSlot[0] = zero;
+        entry += 0x2c;
+        index -= 1;
+    } while (index != minusOne);
+    register i32 delay asm("r0") = 7;
+    register i32 delayEnd asm("r1") = 1;
+    delayEnd = -delayEnd;
+    do
+    {
+        delay -= 1;
+    } while (delay != delayEnd);
+    return object;
+}
+
+EC void * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void DisplayFade_Initialize(void *, void *);
+EC void DisplayFade_StartIn(void *, u32, u32, u32);
+EC void DisplayFadeTask_Destroy(void *, u32);
+EC void func_08070140(void *);
+EC u32 gDisplayFadeTaskVtable[];
+
+EC SECTION(".text.f3_0806EA78") void func_0806EA78(void * self)
+{
+    u32 storage[5];
+    register u8 * context asm("r5") = static_cast<u8 *>(self);
+    register u8 * display asm("r0") = static_cast<u8 *>(HardwareContext_GetDisplayRegisters(context));
+    register u16 * zeroSlot asm("r1") = reinterpret_cast<u16 *>(storage);
+    register u32 mask asm("r2") = 0x3f;
+    zeroSlot[0] = mask;
+    display += 0x50;
+    *reinterpret_cast<u16 *>(display) = mask;
+    register u8 * contextArg asm("r0") = context;
+    display = static_cast<u8 *>(HardwareContext_GetDisplayRegisters(contextArg));
+    register u8 * displayArg asm("r1") = display;
+    register u8 * task asm("r4") = reinterpret_cast<u8 *>(&storage[1]);
+    register u32 zero asm("r0") = 0;
+    storage[1] = zero;
+    *reinterpret_cast<u32 *>(task + 4) = zero;
+    storage[3] = reinterpret_cast<u32>(gDisplayFadeTaskVtable);
+    register void * fade asm("r0");
+    asm volatile("add %0, sp, #0x10" : "=r"(fade));
+    DisplayFade_Initialize(fade, displayArg);
+    register u32 duration asm("r1") = 0x889;
+    asm volatile("add %0, sp, #0x10" : "=r"(fade));
+    register u32 one2 asm("r2") = 1;
+    register u32 one3 asm("r3") = 1;
+    DisplayFade_StartIn(fade, duration, one2, one3);
+    contextArg = context;
+    register void * tasks asm("r0") = HardwareContext_GetFrameTasks(contextArg);
+    typedef void (*TaskMethod)(void *, void *);
+    register u8 * taskObject asm("r1") = *reinterpret_cast<u8 **>(static_cast<u8 *>(tasks) + 8);
+    register TaskMethod method asm("r2") = *reinterpret_cast<TaskMethod *>(taskObject + 0x10);
+    register u8 * taskArg asm("r1") = task;
+    method(tasks, taskArg);
+    goto test;
+loop:
+    contextArg = context;
+    func_08070140(contextArg);
+    contextArg = context;
+    HardwareContext_CommitFrame(contextArg);
+test:
+    {
+        register i32 state asm("r1") = storage[1];
+        register i32 negated asm("r0") = -state;
+        negated |= state;
+        if (negated < 0)
+            goto loop;
+    }
+    register u8 * destroyArg asm("r0") = task;
+    register u32 destroyMode asm("r1") = 2;
+    DisplayFadeTask_Destroy(destroyArg, destroyMode);
+}
+
+asm(".section .text.f3_0806EA78\n\t.short 0");
+
+EC void * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void DisplayFade_Initialize(void *, void *);
+EC void DisplayFade_StartOut(void *, u32, u32, u32);
+EC void DisplayFadeTask_Destroy(void *, u32);
+EC void func_08070140(void *);
+EC u32 gDisplayFadeTaskVtable[];
+
+EC SECTION(".text.f3_0806EAF4") void func_0806EAF4(void * self)
+{
+    u32 storage[5];
+    register u8 * context asm("r5") = static_cast<u8 *>(self);
+    register u8 * display asm("r0") = static_cast<u8 *>(HardwareContext_GetDisplayRegisters(context));
+    register u16 * zeroSlot asm("r1") = reinterpret_cast<u16 *>(storage);
+    register u32 mask asm("r2") = 0x3f;
+    zeroSlot[0] = mask;
+    display += 0x50;
+    *reinterpret_cast<u16 *>(display) = mask;
+    register u8 * contextArg asm("r0") = context;
+    display = static_cast<u8 *>(HardwareContext_GetDisplayRegisters(contextArg));
+    register u8 * displayArg asm("r1") = display;
+    register u8 * task asm("r4") = reinterpret_cast<u8 *>(&storage[1]);
+    register u32 zero asm("r0") = 0;
+    storage[1] = zero;
+    *reinterpret_cast<u32 *>(task + 4) = zero;
+    storage[3] = reinterpret_cast<u32>(gDisplayFadeTaskVtable);
+    register void * fade asm("r0");
+    asm volatile("add %0, sp, #0x10" : "=r"(fade));
+    DisplayFade_Initialize(fade, displayArg);
+    register u32 duration asm("r1") = 0x889;
+    asm volatile("add %0, sp, #0x10" : "=r"(fade));
+    register u32 one2 asm("r2") = 1;
+    register u32 one3 asm("r3") = 1;
+    DisplayFade_StartOut(fade, duration, one2, one3);
+    contextArg = context;
+    register void * tasks asm("r0") = HardwareContext_GetFrameTasks(contextArg);
+    typedef void (*TaskMethod)(void *, void *);
+    register u8 * taskObject asm("r1") = *reinterpret_cast<u8 **>(static_cast<u8 *>(tasks) + 8);
+    register TaskMethod method asm("r2") = *reinterpret_cast<TaskMethod *>(taskObject + 0x10);
+    register u8 * taskArg asm("r1") = task;
+    method(tasks, taskArg);
+    goto test;
+loop:
+    contextArg = context;
+    func_08070140(contextArg);
+    contextArg = context;
+    HardwareContext_CommitFrame(contextArg);
+test:
+    {
+        register i32 state asm("r1") = storage[1];
+        register i32 negated asm("r0") = -state;
+        negated |= state;
+        if (negated < 0)
+            goto loop;
+    }
+    register u8 * destroyArg asm("r0") = task;
+    register u32 destroyMode asm("r1") = 2;
+    DisplayFadeTask_Destroy(destroyArg, destroyMode);
+}
+
+asm(".section .text.f3_0806EAF4\n\t.short 0");

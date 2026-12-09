@@ -45675,49 +45675,7 @@ func_0806E578: @ 0x0806E578
 	.align 2, 0
 .L0806E788: .4byte 0x0000044A
 
-	thumb_func_start func_0806E78C
-func_0806E78C: @ 0x0806E78C
-	push {r4, r5, r6, lr}
-	mov ip, r0
-	ldr r6, [sp, #0x10]
-	ldr r5, .L0806E7DC @ =0x00000446
-	add r5, ip
-	movs r0, #0
-	ldrsh r4, [r5, r0]
-	lsls r4, r4, #3
-	mov r0, ip
-	adds r0, #0x46
-	adds r0, r0, r4
-	strh r1, [r0]
-	movs r0, #0
-	ldrsh r1, [r5, r0]
-	lsls r1, r1, #3
-	mov r0, ip
-	adds r0, #0x48
-	adds r0, r0, r1
-	strh r2, [r0]
-	movs r0, #0
-	ldrsh r1, [r5, r0]
-	lsls r1, r1, #3
-	mov r0, ip
-	adds r0, #0x4a
-	adds r0, r0, r1
-	strh r3, [r0]
-	movs r0, #0
-	ldrsh r1, [r5, r0]
-	lsls r1, r1, #3
-	mov r0, ip
-	adds r0, #0x4c
-	adds r0, r0, r1
-	strh r6, [r0]
-	ldrh r0, [r5]
-	adds r0, #1
-	strh r0, [r5]
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L0806E7DC: .4byte 0x00000446
+	.section .text.f3_after_0806E78C, "ax", %progbits
 
 	thumb_func_start func_0806E7E0
 func_0806E7E0: @ 0x0806E7E0
@@ -45967,119 +45925,9 @@ func_0806E7E0: @ 0x0806E7E0
 
 	.section .text.f3_after_0806EA6C, "ax", %progbits
 
-	thumb_func_start func_0806EA78
-func_0806EA78: @ 0x0806EA78
-	push {r4, r5, lr}
-	sub sp, #0x14
-	adds r5, r0, #0
-	bl HardwareContext_GetDisplayRegisters
-	mov r1, sp
-	movs r2, #0x3f
-	strh r2, [r1]
-	adds r0, #0x50
-	strh r2, [r0]
-	adds r0, r5, #0
-	bl HardwareContext_GetDisplayRegisters
-	adds r1, r0, #0
-	add r4, sp, #4
-	movs r0, #0
-	str r0, [sp, #4]
-	str r0, [r4, #4]
-	ldr r0, .L0806EAC4 @ =gDisplayFadeTaskVtable
-	str r0, [sp, #0xc]
-	add r0, sp, #0x10
-	bl DisplayFade_Initialize
-	ldr r1, .L0806EAC8 @ =0x00000889
-	add r0, sp, #0x10
-	movs r2, #1
-	movs r3, #1
-	bl DisplayFade_StartIn
-	adds r0, r5, #0
-	bl HardwareContext_GetFrameTasks
-	ldr r1, [r0, #8]
-	ldr r2, [r1, #0x10]
-	adds r1, r4, #0
-	bl _call_via_r2
-	b .L0806EAD8
-	.align 2, 0
-.L0806EAC4: .4byte gDisplayFadeTaskVtable
-.L0806EAC8: .4byte 0x00000889
-.L0806EACC:
-	adds r0, r5, #0
-	bl func_08070140
-	adds r0, r5, #0
-	bl HardwareContext_CommitFrame
-.L0806EAD8:
-	ldr r1, [sp, #4]
-	rsbs r0, r1, #0
-	orrs r0, r1
-	cmp r0, #0
-	blt .L0806EACC
-	adds r0, r4, #0
-	movs r1, #2
-	bl DisplayFadeTask_Destroy
-	add sp, #0x14
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_0806EA78, "ax", %progbits
 
-	thumb_func_start func_0806EAF4
-func_0806EAF4: @ 0x0806EAF4
-	push {r4, r5, lr}
-	sub sp, #0x14
-	adds r5, r0, #0
-	bl HardwareContext_GetDisplayRegisters
-	mov r1, sp
-	movs r2, #0x3f
-	strh r2, [r1]
-	adds r0, #0x50
-	strh r2, [r0]
-	adds r0, r5, #0
-	bl HardwareContext_GetDisplayRegisters
-	adds r1, r0, #0
-	add r4, sp, #4
-	movs r0, #0
-	str r0, [sp, #4]
-	str r0, [r4, #4]
-	ldr r0, .L0806EB40 @ =gDisplayFadeTaskVtable
-	str r0, [sp, #0xc]
-	add r0, sp, #0x10
-	bl DisplayFade_Initialize
-	ldr r1, .L0806EB44 @ =0x00000889
-	add r0, sp, #0x10
-	movs r2, #1
-	movs r3, #1
-	bl DisplayFade_StartOut
-	adds r0, r5, #0
-	bl HardwareContext_GetFrameTasks
-	ldr r1, [r0, #8]
-	ldr r2, [r1, #0x10]
-	adds r1, r4, #0
-	bl _call_via_r2
-	b .L0806EB54
-	.align 2, 0
-.L0806EB40: .4byte gDisplayFadeTaskVtable
-.L0806EB44: .4byte 0x00000889
-.L0806EB48:
-	adds r0, r5, #0
-	bl func_08070140
-	adds r0, r5, #0
-	bl HardwareContext_CommitFrame
-.L0806EB54:
-	ldr r1, [sp, #4]
-	rsbs r0, r1, #0
-	orrs r0, r1
-	cmp r0, #0
-	blt .L0806EB48
-	adds r0, r4, #0
-	movs r1, #2
-	bl DisplayFadeTask_Destroy
-	add sp, #0x14
-	pop {r4, r5}
-	pop {r0}
-	bx r0
-	.align 2, 0
+	.section .text.f3_after_0806EAF4, "ax", %progbits
 
 	thumb_func_start func_0806EB70
 func_0806EB70: @ 0x0806EB70
@@ -50228,57 +50076,7 @@ func_08070B70: @ 0x08070B70
 	.align 2, 0
 .L08070C20: .4byte vtable_unk_080E7B3C
 
-	thumb_func_start func_08070C24
-func_08070C24: @ 0x08070C24
-	push {r4, r5, r6, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	ldr r0, [sp, #0x14]
-	str r0, [sp]
-	adds r0, r4, #0
-	bl func_08076BFC
-	ldr r0, .L08070C7C @ =0x000005B4
-	adds r1, r4, r0
-	ldr r0, .L08070C80 @ =vtable_unk_080E7B2C
-	str r0, [r1]
-	movs r0, #0xb7
-	lsls r0, r0, #3
-	adds r1, r4, r0
-	movs r3, #0x77
-	ldr r0, .L08070C84 @ =0x0000FFFF
-	adds r6, r0, #0
-	movs r2, #0
-	movs r5, #1
-	rsbs r5, r5, #0
-.L08070C4E:
-	ldrh r0, [r1]
-	orrs r0, r6
-	strh r0, [r1]
-	strb r2, [r1, #4]
-	str r2, [r1, #0x24]
-	adds r0, r1, #0
-	adds r0, #0x28
-	strb r2, [r0]
-	adds r1, #0x2c
-	subs r3, #1
-	cmp r3, r5
-	bne .L08070C4E
-	movs r0, #7
-	movs r1, #1
-	rsbs r1, r1, #0
-.L08070C6C:
-	subs r0, #1
-	cmp r0, r1
-	bne .L08070C6C
-	adds r0, r4, #0
-	add sp, #4
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L08070C7C: .4byte 0x000005B4
-.L08070C80: .4byte vtable_unk_080E7B2C
-.L08070C84: .4byte 0x0000FFFF
+	.section .text.f3_after_08070C24, "ax", %progbits
 
 	.section .text.f3_after_08070C88, "ax", %progbits
 
