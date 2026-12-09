@@ -8,6 +8,7 @@ EC void Dma3_Copy(void *, void *, u32);
 EC const u32 vtable_unk_080E7B68[];
 EC const u32 vtable_unk_080E7BA4[];
 EC const u32 vtable_unk_080E7BDC[];
+EC const u32 vtable_unk_080E7BF8[];
 EC const u32 vtable_unk_080E7BEC[];
 EC const u32 vtable_unk_080E7C08[];
 EC const u32 vtable_unk_080E7C14[];
@@ -21,6 +22,8 @@ EC void func_0807EF00(void **, void *);
 EC void func_08081B2C(void **, void *);
 EC void func_08077490(void **, void *);
 EC void func_080790E4(void **, void *);
+EC u32 TileHandle_GetTileIndex(void *, u32);
+EC u32 ResourceHandle_GetIndex(void *, u32);
 EC void __builtin_delete(void *);
 EC u32 gUnk_080FC024[];
 EC u32 gUnk_080FDFA4[];
@@ -158,6 +161,7 @@ typedef void (*DestroyObject)(void *, u32);
 
 SCENE_CONTAINER_DESTRUCTOR(".text.f3_08077C6C", func_08077C6C, vtable_unk_080E7BA4)
 SCENE_CONTAINER_DESTRUCTOR(".text.f3_0807B07C", func_0807B07C, vtable_unk_080E7BDC)
+SCENE_CONTAINER_DESTRUCTOR(".text.f3_0807D0B4", func_0807D0B4, vtable_unk_080E7BF8)
 
 #undef SCENE_CONTAINER_DESTRUCTOR
 
@@ -183,6 +187,57 @@ MOVE_OWNED_TEMP(".text.f3_08077CAC", func_08077CAC, func_08077490)
 MOVE_OWNED_TEMP(".text.f3_0807B0BC", func_0807B0BC, func_080790E4)
 
 #undef MOVE_OWNED_TEMP
+
+#define RESOURCE_TREE_LOOKUP(section, symbol, tree_offset, end_offset, owner_offset, helper) \
+    EC SECTION(section) u32 symbol(void * self, u32 key) \
+    { \
+        register u8 * container asm("r5") = *reinterpret_cast<u8 **>(self); \
+        u32 keyCopy = key; \
+        asm("" : "+m"(keyCopy)); \
+        register u8 * tree asm("r6") = container + (tree_offset); \
+        u32 * keyAddress = &keyCopy; \
+        register u8 * node asm("r4") = *reinterpret_cast<u8 **>(tree + 4); \
+        u8 * child = *reinterpret_cast<u8 **>(node + 4); \
+        while (child != 0) \
+        { \
+            register u32 direction asm("r3") = 0; \
+            if (*reinterpret_cast<u32 *>(child + 16) < key) \
+                direction = 1; \
+            if (direction == 0) \
+            { \
+                node = child; \
+                child = *reinterpret_cast<u8 **>(node + 8); \
+            } \
+            else \
+                child = *reinterpret_cast<u8 **>(child + 12); \
+        } \
+        u8 * end = *reinterpret_cast<u8 **>(tree + 4); \
+        register u32 before asm("r2"); \
+        if (node == end) \
+            goto assignEnd; \
+        before = 0; \
+        if (*keyAddress < *reinterpret_cast<u32 *>(node + 16)) \
+            before = 1; \
+        if (before == 0) \
+            goto validationDone; \
+    assignEnd: \
+        node = end; \
+    validationDone: \
+        u32 inequality = reinterpret_cast<u32>(*reinterpret_cast<u8 **>(container + (end_offset))) ^ reinterpret_cast<u32>(node); \
+        i32 nonzero = inequality | -inequality; \
+        u32 result; \
+        if (nonzero < 0) \
+            result = helper(container + (owner_offset), *reinterpret_cast<u32 *>(node + 20)); \
+        else \
+            result = 0 - 1; \
+        return result; \
+    } \
+    asm(".section " section "\n\t.short 0");
+
+RESOURCE_TREE_LOOKUP(".text.f3_08075A14", func_08075A14, 4, 8, 0, TileHandle_GetTileIndex)
+RESOURCE_TREE_LOOKUP(".text.f3_08075A7C", func_08075A7C, 24, 28, 20, ResourceHandle_GetIndex)
+
+#undef RESOURCE_TREE_LOOKUP
 
 EC SECTION(".text.f3_0807E478") void func_0807E478(void * self, u32 flags)
 {
