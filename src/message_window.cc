@@ -329,6 +329,31 @@ EC SECTION(".text.080ADD20") u32 GetMessagePortraitCount()
     return count;
 }
 
+
+EC SECTION(".text.message_window.08050C70") void * func_08050C70(void * output)
+{
+    u8 data[9];
+    u8 * end = data + 8;
+    *end = 0;
+    memset(data, 0, end - data);
+    asm volatile("mov r0, sp\n\tadd r0, r0, #2\n\tmov r2, #1\n\tstrb r2, [r0]\n\tmov r1, sp\n\tadd r1, r1, #3\n\tmov r0, #0x15\n\tstrb r0, [r1]\n\tmov r0, sp\n\tadd r0, r0, #7\n\tstrb r2, [r0]");
+    register u8 * copyOut asm("r1") = static_cast<u8 *>(output);
+    register u8 * copyIn asm("r0") = data;
+    register u32 first asm("r2");
+    register u32 second asm("r3");
+    asm volatile("ldmia %0!, {%2, %3}\n\tstmia %1!, {%2, %3}" : "+r"(copyIn), "+r"(copyOut), "=r"(first), "=r"(second));
+    return output;
+}
+
+EC SECTION(".text.message_window.08050CB0") u32 func_08050CB0(u32 first, u32 second, u32 flags)
+{
+    register u32 value asm("r2") = flags;
+    register u32 three asm("r1") = 3;
+    value &= 0xffffff00;
+    value |= three;
+    return value;
+}
+
 EC SECTION(".text.message_window.08050D34") i32 GetMessageWindowPhase(MessageWindow * handle)
 {
     return handle->state->phase;
