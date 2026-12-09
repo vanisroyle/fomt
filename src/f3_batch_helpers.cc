@@ -114,3 +114,53 @@ EC SECTION(".text.f3_080779B4") void func_080779B4(void * self)
         count -= 1;
     } while (count >= 0);
 }
+
+EC void __4ToolUi(void *, u32);
+EC u32 GetDesc__C4Tool(void *);
+EC void func_080CABEC(void *, u32);
+EC u32 gUnk_080FED8C[];
+
+struct ToolMenuEntry
+{
+    u32 values[5];
+};
+
+EC SECTION(".text.f3_08082C14") void func_08082C14(void * self, u32 index)
+{
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register u32 offset asm("r0") = index;
+    offset <<= 2;
+    offset += index;
+    offset <<= 2;
+    register u32 table asm("r1") = reinterpret_cast<u32>(gUnk_080FED8C);
+    register u32 entryAddress asm("r2") = offset + table;
+    register u8 * entry asm("r2") = reinterpret_cast<u8 *>(entryAddress);
+    ToolMenuEntry copy = *reinterpret_cast<ToolMenuEntry *>(entry);
+    register i32 kind asm("r0") = copy.values[3];
+    if (kind == 1)
+        goto tool;
+    if (kind > 1)
+        goto greater;
+    if (kind == 0)
+        goto direct;
+    goto done;
+greater:
+    if (kind > 3)
+        goto done;
+    goto direct;
+tool:
+    {
+        u32 toolStorage[1];
+        register u32 * tool asm("r4") = toolStorage;
+        register u32 toolId asm("r1") = *reinterpret_cast<u32 *>(entry);
+        register u32 * toolArgument asm("r0") = tool;
+        __4ToolUi(toolArgument, toolId);
+        register u32 description asm("r0") = GetDesc__C4Tool(tool);
+        register u32 descriptionArg asm("r1") = description;
+        func_080CABEC(object, descriptionArg);
+        goto done;
+    }
+direct:
+    func_080CABEC(object, copy.values[4]);
+done:;
+}

@@ -84473,56 +84473,7 @@ func_08082A9C: @ 0x08082A9C
 .L08082C0C: .4byte gUnk_080FF040
 .L08082C10: .4byte 0x000006A4
 
-	thumb_func_start func_08082C14
-func_08082C14: @ 0x08082C14
-	push {r4, r5, r6, lr}
-	sub sp, #0x18
-	adds r5, r0, #0
-	lsls r0, r1, #2
-	adds r0, r0, r1
-	lsls r0, r0, #2
-	ldr r1, .L08082C40 @ =gUnk_080FED8C
-	adds r2, r0, r1
-	mov r1, sp
-	adds r0, r2, #0
-	ldm r0!, {r3, r4, r6}
-	stm r1!, {r3, r4, r6}
-	ldm r0!, {r3, r4}
-	stm r1!, {r3, r4}
-	ldr r0, [sp, #0xc]
-	cmp r0, #1
-	beq .L08082C4A
-	cmp r0, #1
-	bgt .L08082C44
-	cmp r0, #0
-	beq .L08082C64
-	b .L08082C6C
-	.align 2, 0
-.L08082C40: .4byte gUnk_080FED8C
-.L08082C44:
-	cmp r0, #3
-	bgt .L08082C6C
-	b .L08082C64
-.L08082C4A:
-	add r4, sp, #0x14
-	ldr r1, [r2]
-	adds r0, r4, #0
-	bl __4ToolUi
-	adds r0, r4, #0
-	bl GetDesc__C4Tool
-	adds r1, r0, #0
-	adds r0, r5, #0
-	bl func_080CABEC
-	b .L08082C6C
-.L08082C64:
-	ldr r1, [sp, #0x10]
-	adds r0, r5, #0
-	bl func_080CABEC
-.L08082C6C:
-	add sp, #0x18
-	pop {r4, r5, r6}
-	pop {r0}
-	bx r0
+	.section .text.f3_after_08082C14, "ax", %progbits
 
 	thumb_func_start func_08082C74
 func_08082C74: @ 0x08082C74
