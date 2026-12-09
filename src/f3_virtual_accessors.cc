@@ -145,3 +145,127 @@ EC SECTION(".text.f3_08094974") void func_08094974(void * self, u8 * output, u8 
     for (u32 index = 0; index < count; index++)
         output[index] = input[index];
 }
+
+#define F3_EMPTY_STUB(section_name, symbol) \
+    EC SECTION(section_name) void symbol(void) \
+    { \
+    } \
+    asm(".section " section_name "\n\t.short 0");
+
+#define F3_ZERO_STUB(section_name, symbol) \
+    EC SECTION(section_name) u32 symbol(void) \
+    { \
+        return 0; \
+    }
+
+#define F3_NESTED_STUB(section_name, symbol) \
+    EC SECTION(section_name) void * symbol(void * self) \
+    { \
+        return *reinterpret_cast<void **>(*reinterpret_cast<u8 **>(static_cast<u8 *>(self) + 0x14) + 8); \
+    } \
+    asm(".section " section_name "\n\t.short 0");
+
+
+F3_EMPTY_STUB(".text.f3_080946EC", func_080946EC)
+
+F3_ZERO_STUB(".text.f3_080946F0", func_080946F0)
+
+F3_EMPTY_STUB(".text.f3_080946F4", func_080946F4)
+
+F3_EMPTY_STUB(".text.f3_080946F8", func_080946F8)
+
+F3_ZERO_STUB(".text.f3_080946FC", func_080946FC)
+
+F3_EMPTY_STUB(".text.f3_08094700", func_08094700)
+
+F3_EMPTY_STUB(".text.f3_08094704", func_08094704)
+
+F3_ZERO_STUB(".text.f3_08094708", func_08094708)
+
+F3_EMPTY_STUB(".text.f3_0809470C", func_0809470C)
+
+F3_EMPTY_STUB(".text.f3_08094710", func_08094710)
+
+F3_ZERO_STUB(".text.f3_08094714", func_08094714)
+
+F3_EMPTY_STUB(".text.f3_08094718", func_08094718)
+
+F3_EMPTY_STUB(".text.f3_0809471C", func_0809471C)
+
+F3_ZERO_STUB(".text.f3_08094720", func_08094720)
+
+F3_EMPTY_STUB(".text.f3_08094724", func_08094724)
+
+F3_EMPTY_STUB(".text.f3_08094728", func_08094728)
+
+F3_ZERO_STUB(".text.f3_0809472C", func_0809472C)
+
+F3_EMPTY_STUB(".text.f3_08094730", func_08094730)
+
+F3_EMPTY_STUB(".text.f3_08094734", func_08094734)
+
+F3_ZERO_STUB(".text.f3_08094738", func_08094738)
+
+F3_EMPTY_STUB(".text.f3_0809473C", func_0809473C)
+
+F3_EMPTY_STUB(".text.f3_08094740", func_08094740)
+
+F3_ZERO_STUB(".text.f3_08094744", func_08094744)
+
+F3_EMPTY_STUB(".text.f3_08094748", func_08094748)
+
+F3_NESTED_STUB(".text.f3_0809474C", func_0809474C)
+
+F3_EMPTY_STUB(".text.f3_08094754", func_08094754)
+
+F3_ZERO_STUB(".text.f3_08094758", func_08094758)
+
+F3_EMPTY_STUB(".text.f3_0809475C", func_0809475C)
+
+F3_EMPTY_STUB(".text.f3_08094760", func_08094760)
+
+F3_ZERO_STUB(".text.f3_08094764", func_08094764)
+
+F3_EMPTY_STUB(".text.f3_08094768", func_08094768)
+
+F3_EMPTY_STUB(".text.f3_0809476C", func_0809476C)
+
+F3_ZERO_STUB(".text.f3_08094770", func_08094770)
+
+F3_EMPTY_STUB(".text.f3_08094774", func_08094774)
+
+F3_EMPTY_STUB(".text.f3_08094778", func_08094778)
+
+F3_ZERO_STUB(".text.f3_0809477C", func_0809477C)
+
+F3_EMPTY_STUB(".text.f3_08094780", func_08094780)
+
+F3_EMPTY_STUB(".text.f3_08094784", func_08094784)
+
+F3_ZERO_STUB(".text.f3_08094788", func_08094788)
+
+F3_EMPTY_STUB(".text.f3_0809478C", func_0809478C)
+
+F3_EMPTY_STUB(".text.f3_08094790", func_08094790)
+
+F3_ZERO_STUB(".text.f3_08094794", func_08094794)
+
+F3_EMPTY_STUB(".text.f3_08094798", func_08094798)
+
+F3_EMPTY_STUB(".text.f3_0809479C", func_0809479C)
+
+F3_ZERO_STUB(".text.f3_080947A0", func_080947A0)
+
+F3_EMPTY_STUB(".text.f3_080947A4", func_080947A4)
+
+F3_EMPTY_STUB(".text.f3_080947A8", func_080947A8)
+
+F3_ZERO_STUB(".text.f3_080947AC", func_080947AC)
+
+F3_EMPTY_STUB(".text.f3_080947B0", func_080947B0)
+
+F3_NESTED_STUB(".text.f3_080947B4", func_080947B4)
+
+#undef F3_EMPTY_STUB
+#undef F3_ZERO_STUB
+#undef F3_NESTED_STUB
