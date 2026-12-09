@@ -5,8 +5,8 @@ EC void func_0807EF90(void *);
 EC void func_0807F8C8(void *);
 EC void func_08081BBC(void *);
 EC void func_08093364(void *);
-EC void func_08076E0C(void *);
-EC void TaskNode_Destroy(void *);
+EC void func_08076E0C(void *, u32);
+EC void TaskNode_Destroy(void *, u32);
 EC u32 GetAffection__C6Animal(void *);
 EC i32 GetId__C4Tool(void *);
 EC u32 __udivsi3(u32, u32);
@@ -87,7 +87,7 @@ EC SECTION(".text.f3_08093AD4") void * func_08093AD4(void * output, void * input
     return result;
 }
 
-EC SECTION(".text.f3_08070C88") void func_08070C88(void * self)
+EC SECTION(".text.f3_08070C88") void func_08070C88(void * self, u32 flags)
 {
     u8 * object = static_cast<u8 *>(self);
     register u32 offsetOrVtable asm("r2") = 0x5b4;
@@ -95,14 +95,14 @@ EC SECTION(".text.f3_08070C88") void func_08070C88(void * self)
     register u8 * inner asm("r3") = object + offsetOrVtable;
     offsetOrVtable = reinterpret_cast<u32>(const_cast<u32 *>(vtable_unk_080E7B2C));
     *reinterpret_cast<u32 *>(inner) = offsetOrVtable;
-    func_08076E0C(self);
+    func_08076E0C(self, flags);
 }
 
-EC SECTION(".text.f3_08075DEC") void func_08075DEC(void * self)
+EC SECTION(".text.f3_08075DEC") void func_08075DEC(void * self, u32 flags)
 {
     register u32 vtable asm("r2") = reinterpret_cast<u32>(const_cast<u32 *>(vtable_unk_080E7B68));
     *reinterpret_cast<u32 *>(static_cast<u8 *>(self) + 8) = vtable;
-    TaskNode_Destroy(self);
+    TaskNode_Destroy(self, flags);
 }
 
 EC SECTION(".text.f3_080946C4") void func_080946C4(void * self, u32 mode)
