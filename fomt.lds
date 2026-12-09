@@ -2321,6 +2321,10 @@ SECTIONS
         asm/code_080D102C.o(.text);
         src/g5_random.o(.text.g5_rand);
         asm/code_080D102C.o(.text.g5_after_rand);
+        src/g5_encoding.o(.text.unpack_080D1518);
+        src/g5_encoding.o(.text.unpack_080D1548);
+        src/g5_encoding.o(.text.unpack_080D1564);
+        src/g5_encoding.o(.text.unpack_080D1574);
 
         src/m4a_1.o(.text);
         src/m4a.o(.text);
