@@ -189,3 +189,69 @@ EC SECTION(".text.f3_08077E34") void func_08077E34(void * unused, u32 tilemap, u
     } while (row <= 0xc);
 }
 asm(".section .text.f3_08077E34\n\t.short 0");
+
+EC void func_0805E8F0(void *);
+EC u32 TileHandle_GetTileIndex(void *, void *);
+EC u32 ResourceHandle_GetIndex(void *, void *);
+EC void * HardwareContext_GetOamBuffer(void *);
+EC void func_0805E99C(void *, u32, u32, void *);
+
+struct Copy20 { u32 data[8]; };
+struct Copy1C { u32 data[7]; };
+
+EC SECTION(".text.f3_0809A3E0") void func_0809A3E0(void * self)
+{
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    u8 frame[0x5c];
+    register u8 * sptr asm("r1") = frame;
+    register u32 zero8 asm("r2") = 0;
+    register u32 zero32 asm("r0") = 0;
+    *reinterpret_cast<u16 *>(sptr) = zero32;
+    *reinterpret_cast<u16 *>(sptr + 2) = zero32;
+    *reinterpret_cast<u16 *>(sptr + 4) = zero32;
+    *reinterpret_cast<u16 *>(sptr + 6) = zero32;
+    *reinterpret_cast<u16 *>(sptr + 8) = zero32;
+    *reinterpret_cast<u32 *>(frame + 0xc) = zero32;
+    sptr[0x10] = zero8;
+    sptr[0x11] = zero8;
+    *reinterpret_cast<u32 *>(frame + 0x14) = zero32;
+    sptr[0x18] = zero8;
+    register u8 * entry asm("r6") = frame + 0x1c;
+    *reinterpret_cast<u32 *>(frame + 0x1c) = zero32;
+    *reinterpret_cast<u16 *>(entry + 4) = zero32;
+    register u8 * slot asm("r1") = frame + 0x24;
+    *reinterpret_cast<u32 *>(frame + 0x24) = zero32;
+    *reinterpret_cast<u16 *>(slot + 4) = zero32;
+    slot = frame + 0x2c;
+    *reinterpret_cast<u32 *>(frame + 0x2c) = zero32;
+    *reinterpret_cast<u16 *>(slot + 4) = zero32;
+    slot = frame + 0x34;
+    *reinterpret_cast<u32 *>(frame + 0x34) = zero32;
+    *reinterpret_cast<u16 *>(slot + 4) = zero32;
+    register u32 offset asm("r0") = 0x8e;
+    offset <<= 2;
+    register u8 * resource asm("r4") = object + offset;
+    func_0805E8F0(resource);
+    register u8 * copy asm("r4");
+    asm volatile("ldr r1, [r4]\n\tldr r3, [r1]\n\tldrh r2, [r4, #0xc]\n\tmovs r4, #0x8f\n\tlsl r4, r4, #2\n\tadd r0, r5, r4\n\tlsl r2, r2, #2\n\tldr r0, [r0]\n\tadd r0, r0, r2\n\tldrh r2, [r0]\n\tadd r0, sp, #0x3c\n\tldr r3, [r3, #0x10]\n\tbl _call_via_r3\n\tadd r4, sp, #0x3c\n\tadd r0, r4, #0\n\tadd r1, r4, #0\n\tmovs r2, #0x20\n\tbl memcpy"
+        : "=r"(copy)
+        : "r"(object), "r"(resource)
+        : "r0", "r1", "r2", "r3", "r4", "memory");
+    asm volatile("add r0, r6, #0\n\tldm r4!, {r1, r2, r3}\n\tstm r0!, {r1, r2, r3}\n\tldm r4!, {r1, r2, r3}\n\tstm r0!, {r1, r2, r3}\n\tldm r4!, {r1, r2}\n\tstm r0!, {r1, r2}\n\tmov r1, sp\n\tmovs r3, #0x93\n\tlsl r3, r3, #2\n\tadd r0, r5, r3\n\tldm r0!, {r2, r3, r4}\n\tstm r1!, {r2, r3, r4}\n\tldm r0!, {r2, r3, r4}\n\tstm r1!, {r2, r3, r4}\n\tldr r0, [r0]\n\tstr r0, [r1]\n\tmov r1, sp\n\tmovs r4, #0xd8\n\tlsl r4, r4, #2\n\tadd r0, r5, r4\n\tldrh r0, [r0]\n\tstrh r0, [r1]\n\tldr r2, =0x00000362\n\tadd r0, r5, r2\n\tldrh r0, [r0]\n\tstrh r0, [r1, #2]\n\tmovs r3, #0xbc\n\tlsl r3, r3, #2\n\tadd r0, r5, r3\n\tldr r1, [r0, #4]\n\tbl TileHandle_GetTileIndex\n\tmov r1, sp\n\tstrh r0, [r1, #6]\n\tsub r4, #0x68\n\tadd r0, r5, r4\n\tldr r1, [r0, #4]\n\tbl ResourceHandle_GetIndex"
+        :
+        : "r"(object), "r"(entry), "r"(copy)
+        : "r0", "r1", "r2", "r3", "r4", "memory", "cc");
+    register u32 res asm("r0");
+    asm volatile("" : "=r"(res));
+    sptr = frame;
+    *reinterpret_cast<u16 *>(sptr + 4) = res;
+    register u32 one8 asm("r2") = 1;
+    register u32 one16 asm("r0") = 1;
+    *reinterpret_cast<u16 *>(sptr + 8) = one16;
+    frame[0x18] = one8;
+    register void * oam asm("r3") = HardwareContext_GetOamBuffer(object);
+    asm volatile("ldr r0, [sp, #0x1c]\n\tadd r1, r0, #0\n\tmovs r2, #0\n\tcmp r1, #0\n\tbeq 1f\n\tldrh r2, [r6, #4]\n1:\n\tadd r0, r3, #0\n\tmov r3, sp\n\tbl func_0805E99C"
+        :
+        : "r"(oam)
+        : "r0", "r1", "r2", "r3", "memory");
+}

@@ -3071,3 +3071,61 @@ final:
         : "r"(object)
         : "r0", "r1", "r2", "r3", "memory");
 }
+
+EC void func_080CE19C(void *, void *);
+
+EC SECTION(".text.f3_08090EE0") void * func_08090EE0(void * self, void * ownership, void * init, u32 kind)
+{
+    u8 * object = static_cast<u8 *>(self);
+    u8 flag = static_cast<u8>(kind);
+    func_080CE19C(self, init);
+    *reinterpret_cast<const u32 **>(object + 4) = vtable_unk_080E7DBC;
+    u8 * firstFlag = object + 0x98;
+    u32 zero = 0;
+    *firstFlag = zero;
+    u8 ** first = reinterpret_cast<u8 **>(object + 0xfc);
+    u8 * base = *reinterpret_cast<u8 **>(object + 8);
+    *first = base + 0x1c34;
+    *reinterpret_cast<u8 **>(object + 0x100) = base + 0x1c2c;
+    *reinterpret_cast<u8 **>(object + 0x104) = base + 0x1c38;
+    *reinterpret_cast<u32 *>(object + 0x108) = zero;
+    *reinterpret_cast<u32 *>(object + 0x10c) = zero;
+    u32 * transferred = reinterpret_cast<u32 *>(object + 0x110);
+    u32 saved = *reinterpret_cast<u32 *>(ownership);
+    *reinterpret_cast<u32 *>(ownership) = zero;
+    *transferred = saved;
+    object[0x114] = flag;
+    object[0x118] = zero;
+    return self;
+}
+
+
+EC char const * GetName__C4Farm(void *);
+EC char const * GetFarmerName(void *);
+EC void * GetActiveScheduleNpc(void *);
+EC char * GetNamedNpcName(void *);
+EC void func_08094994(void *, u8 *, char const *);
+EC void func_08094974(void *, u8 *, void const *, u32);
+
+EC SECTION(".text.f3_08094844") void func_08094844(void * self)
+{
+    u8 * object = static_cast<u8 *>(self);
+    u8 * output = *reinterpret_cast<u8 **>(object + 4);
+    u8 * root = *reinterpret_cast<u8 **>(object);
+    u32 * sourcePair = reinterpret_cast<u32 *>(root + 0x21cc);
+    u32 first = sourcePair[0];
+    u32 pair[1];
+    pair[0] = sourcePair[1];
+    asm volatile("" : "+m"(pair));
+    register char const * farm asm("sb") = GetName__C4Farm((*reinterpret_cast<u8 **>(object)) + 0x14);
+    register char const * farmer asm("sl") = GetFarmerName((*reinterpret_cast<u8 **>(object)) + 0x1bd8);
+    register char const * npc asm("r8") = GetNamedNpcName(GetActiveScheduleNpc((*reinterpret_cast<u8 **>(object)) + 0x1cd4));
+    u8 * extra = (*reinterpret_cast<u8 **>(object)) + 0x21dc;
+    *reinterpret_cast<u32 *>(object + 0xc) = first;
+    register u32 second asm("r1") = pair[0];
+    *reinterpret_cast<u32 *>(object + 0x10) = second;
+    func_08094994(object, output, farm);
+    func_08094994(object, output + 0xd, farmer);
+    func_08094994(object, output + 0x1a, npc);
+    func_08094974(object, output + 0x27, extra, 4);
+}

@@ -448,7 +448,7 @@ SECTIONS
         src/more_items.o(.text.ItemCollection_Append);
         asm/more_items.o(.text.after_0800FFF4);
         src/more_items.o(.text.set);
-        asm/more_items.o(.text.clear);
+        src/more_items.o(.text.clear);
         src/game_scene.o(.text.GameScene_RunScript);
         asm/game_scene.o(.text);
         src/game_scene.o(.text);
@@ -1415,6 +1415,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08090E84);
         src/f3_menu_wrappers.o(.text.f3_08090EC4);
         asm/code_0803EE94.o(.text.f3_after_08090EC4);
+        src/f3_batch_helpers.o(.text.f3_08090EE0);
         src/f3_batch_helpers.o(.text.f3_08090F58);
         asm/code_0803EE94.o(.text.f3_after_08090F58);
         src/f3_batch_helpers.o(.text.f3_08090FCC);
@@ -1534,6 +1535,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_080947BC);
         src/f3_logic_helpers.o(.text.f3_08094814);
         asm/code_0803EE94.o(.text.f3_after_08094814);
+        src/f3_batch_helpers.o(.text.f3_08094844);
         src/f3_small_helpers.o(.text.f3_080948E0);
         asm/code_0803EE94.o(.text.f3_after_080948E0);
         src/f3_small_helpers.o(.text.f3_080948EC);
@@ -1561,6 +1563,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08096EE8);
         src/f3_batch_helpers.o(.text.f3_080977A0);
         asm/code_0803EE94.o(.text.f3_after_080977A0);
+        src/f3_scene_helpers.o(.text.f3_0809A3E0);
         src/f3_constructor_helpers.o(.text.f3_0809A4D4);
         asm/code_0803EE94.o(.text.f3_after_0809A4D4);
         src/f3_object_lifecycle.o(.text.f3_0809A518);

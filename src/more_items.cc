@@ -77,3 +77,22 @@ EC void SECTION(".text.set") ItemCollection_SetExtraItems(ItemCollection * self,
 {
     self->extra_items = extra_items;
 }
+
+// 0x08010024
+EC void SECTION(".text.clear") func_08010024(ItemCollection * self)
+{
+    register u8 * object asm("r3") = reinterpret_cast<u8 *>(self);
+    register u8 * begin asm("r5") = object + 4;
+    register u8 * end asm("r0") = object + (*reinterpret_cast<u32 *>(object) + 4);
+    register u8 * finalEnd asm("r2") = end;
+    register u8 * it asm("r1") = begin;
+    register u32 count asm("r4") = *reinterpret_cast<u32 *>(object);
+    while (it != finalEnd)
+    {
+        ++it;
+        asm volatile("" : "+r"(it));
+    }
+    register u32 diff asm("r0") = static_cast<u32>(end - begin);
+    diff = count - diff;
+    *reinterpret_cast<u32 *>(object) = diff;
+}
