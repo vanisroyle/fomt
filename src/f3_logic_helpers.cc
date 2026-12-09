@@ -46,7 +46,7 @@ EC SECTION(".text.f3_080944A8") void func_080944A8(void * self)
     }
 }
 
-typedef void (*VirtualInit)(void *);
+typedef void (*VirtualInit)(void *, u32, u32);
 
 EC u32 gUnk_081007AC;
 EC u32 gUnk_081008EC;
@@ -56,7 +56,7 @@ EC SECTION(".text.f3_08093DEC") void func_08093DEC(void * self, u32 argument1, u
     u8 * object = static_cast<u8 *>(self);
     u8 * vtable = static_cast<u8 *>(*reinterpret_cast<void **>(object));
     register VirtualInit initialize asm("r3") = *reinterpret_cast<VirtualInit *>(vtable + 0x20);
-    initialize(self);
+    initialize(self, argument1, argument2);
     *reinterpret_cast<u32 *>(object + 0x14) = argument3;
     *reinterpret_cast<u32 *>(object + 0x18) = argument4;
     *reinterpret_cast<u32 *>(object + 0x1c) = argument5;
@@ -97,7 +97,7 @@ EC SECTION(".text.f3_08094288") void func_08094288(void * self, u32 argument1, u
     u8 * object = static_cast<u8 *>(self);
     u8 * vtable = static_cast<u8 *>(*reinterpret_cast<void **>(object));
     register VirtualInit initialize asm("r3") = *reinterpret_cast<VirtualInit *>(vtable + 0x20);
-    initialize(self);
+    initialize(self, argument1, argument2);
     *reinterpret_cast<u32 *>(object + 0x14) = argument3;
     *reinterpret_cast<u32 *>(object + 0x20) = argument4;
     *reinterpret_cast<u32 *>(object + 0x24) = argument5;
