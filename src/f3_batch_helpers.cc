@@ -1629,3 +1629,367 @@ EC SECTION(".text.f3_080700B8") void func_080700B8(void * unused, u32 tilemap, u
     }
 }
 
+extern const u32 vtable_unk_080E7CE8[];
+
+EC SECTION(".text.f3_080821D0") void * func_080821D0(void * self, void * arg1, u32 type, void * arg3, void * arg4, u32 arg5, void * arg6)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register void * third = arg3;
+    register u32 mode asm("r5") = arg5;
+    register u32 typeByte asm("r6") = static_cast<u8>(type);
+    func_080C7F58(self, arg1);
+    *reinterpret_cast<const u32 **>(object + 4) = vtable_unk_080E7CE8;
+    register u32 * modeSlot asm("r1") = reinterpret_cast<u32 *>(object + 0x6a4);
+    if (mode != 0)
+        modeSlot[0] = 9;
+    else
+        modeSlot[0] = mode;
+    register u32 enabled asm("r1") = 1;
+    if (typeByte == 0)
+    {
+        register u32 negated asm("r0") = -mode;
+        negated |= mode;
+        enabled = negated >> 0x1f;
+    }
+    object[0x6a8] = enabled;
+    register u32 delay asm("r0") = 10;
+    register i32 end asm("r1") = -1;
+    do
+    {
+        delay -= 1;
+    } while (delay != end);
+    *reinterpret_cast<void **>(object + 0x48d8) = third;
+    *reinterpret_cast<void **>(object + 0x48dc) = arg4;
+    *reinterpret_cast<u32 *>(object + 0x48e0) = mode;
+    *reinterpret_cast<void **>(object + 0x48e4) = arg6;
+    return object;
+}
+
+extern const u32 vtable_unk_080E7D04[];
+
+EC SECTION(".text.f3_08083A7C") void * func_08083A7C(void * self, void * source, void * gameState, u32 type, void * arg4, void * arg5, void * arg6, void * arg7)
+{
+    register u8 * object = static_cast<u8 *>(self);
+    register void * sourceObject = source;
+    register void * state = gameState;
+    register u32 typeByte = static_cast<u8>(type);
+    register void * fourth = arg4;
+    register void * fifth = arg5;
+    *reinterpret_cast<const u32 **>(object) = vtable_unk_080E7D04;
+    register void * nested = __builtin_new(0x48e8);
+    nested = func_080821D0(nested, state, typeByte, fourth, arg5, reinterpret_cast<u32>(arg6), arg7);
+    *reinterpret_cast<void **>(object + 4) = nested;
+    register void ** sourceMemory = static_cast<void **>(sourceObject);
+    register void * owned = sourceMemory[0];
+    register u32 zero = 0;
+    register void ** sourceWrite = static_cast<void **>(sourceObject);
+    sourceWrite[0] = reinterpret_cast<void *>(zero);
+    *reinterpret_cast<void **>(object + 8) = owned;
+    *reinterpret_cast<void **>(object + 0xc) = fourth;
+    *reinterpret_cast<void **>(object + 0x10) = fifth;
+    *reinterpret_cast<void **>(object + 0x14) = arg6;
+    *reinterpret_cast<void **>(object + 0x18) = arg7;
+    *reinterpret_cast<void **>(object + 0x1c) = state;
+    return object;
+}
+
+#include <string.h>
+
+EC void func_080C7F58(void *, void *);
+extern const u32 vtable_unk_080E7D30[];
+extern const char gUnk_080FFC6C[];
+
+EC SECTION(".text.f3_08085584") void * func_08085584(void * self, void * gameState, u32 mode)
+{
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register u32 modeValue asm("r4") = mode;
+    func_080C7F58(self, gameState);
+    *reinterpret_cast<const u32 **>(object + 4) = vtable_unk_080E7D30;
+    register u32 * modeSlot = reinterpret_cast<u32 *>(object + 0x6a4);
+    if (modeValue != 0)
+    {
+        if (modeValue != 1)
+        {
+            modeSlot[0] = 6;
+            goto modeDone;
+        }
+        modeSlot[0] = 5;
+        goto modeDone;
+    }
+    modeSlot[0] = modeValue;
+modeDone:
+    register u32 flagOffset asm("r1") = 0xd5;
+    flagOffset <<= 3;
+    register u8 * flagAddress asm("r0") = object + flagOffset;
+    register u32 zero asm("r1") = 0;
+    flagAddress[0] = zero;
+    register u32 storageOffset asm("r2") = 0x72c;
+    asm volatile("" : "+r"(storageOffset));
+    register u8 * storageAddress asm("r0") = object + storageOffset;
+    *reinterpret_cast<u32 *>(storageAddress) = zero;
+    register u32 delay asm("r0") = 0x10;
+    register const char * initialText = gUnk_080FFC6C;
+    asm volatile("" : "+r"(initialText));
+    zero -= 1;
+    register i32 delayEnd = zero;
+    do
+    {
+        delay -= 1;
+    } while (delay != delayEnd);
+    register u8 * text = object + 0x3ab4;
+    register u32 length = strlen(initialText);
+    if (length > 0x7f)
+        length = 0x7f;
+    memcpy(text, initialText, length);
+    register u8 * terminator asm("r1") = text + length;
+    register u32 zeroOut asm("r0") = 0;
+    terminator[0] = zeroOut;
+    register u32 extraOffset asm("r2") = 0x3b34;
+    asm volatile("" : "+r"(extraOffset));
+    register u8 * extraByte asm("r1") = object + extraOffset;
+    asm volatile("mov r0, #0");
+    extraByte[0] = zeroOut;
+    register u8 * entries = object + 0x3b98;
+    register i32 count asm("r1") = 0xf;
+    register u32 loopZero asm("r3") = 0;
+    register i32 end asm("r2") = -1;
+    do
+    {
+        entries[4] = loopZero;
+        entries += 0x84;
+        count -= 1;
+    } while (count != end);
+    return object;
+}
+
+EC void * GetFoodStackAt__6FridgeUi(void *, u32);
+EC bool IsEmpty__C9FoodStack(void *);
+EC void GetFood__C9FoodStack(void *, void *);
+EC u32 GetIconId__C4Food(void *);
+EC u32 GetAmount__C9FoodStack(void *);
+EC void InventoryMenu_SetAnimatedResourceSlotEntry(void *, u32, void *, u32, u32);
+EC void ClearRightInventorySlotCount(void *, u32);
+EC u8 gUnk_086678A0[];
+
+EC SECTION(".text.f3_080884F4") void func_080884F4(void * self, u32 foodType)
+{
+    u32 amountStorage;
+    u32 stackStorage;
+    u32 foodStorage;
+    register u8 * object = static_cast<u8 *>(self);
+    register u32 type = foodType;
+    register u32 index = 0;
+    do
+    {
+        register u32 fridgeOffset asm("r1");
+        asm volatile("mov %0, #0x82" : "=r"(fridgeOffset));
+        fridgeOffset <<= 1;
+        register u8 ** fridgeSlot asm("r0") = reinterpret_cast<u8 **>(object + fridgeOffset);
+        register void * fridge asm("r0") = *fridgeSlot;
+        register u32 stackIndex = type;
+        stackIndex <<= 3;
+        stackIndex += index;
+        register void * stack = GetFoodStackAt__6FridgeUi(fridge, stackIndex);
+        stackStorage = *reinterpret_cast<u32 *>(stack);
+        if (IsEmpty__C9FoodStack(&stackStorage) == 0)
+        {
+            GetFood__C9FoodStack(&foodStorage, &stackStorage);
+            register u16 icon = GetIconId__C4Food(&foodStorage);
+            register u32 amount = GetAmount__C9FoodStack(&stackStorage);
+            register void * menu = *reinterpret_cast<void **>(object + 0x7c);
+            amountStorage = amount;
+            InventoryMenu_SetAnimatedResourceSlotEntry(menu, index, gUnk_086678A0, icon, amount);
+        }
+        else
+        {
+            register void * menu = *reinterpret_cast<void **>(object + 0x7c);
+            ClearRightInventorySlotCount(menu, index);
+        }
+        index += 1;
+    } while (index <= 7);
+}
+
+asm(".section .text.f3_080884F4\n\t.short 0");
+
+EC bool func_0800F190(void *);
+EC u32 InventoryMenu_GetHeldItemDescription(void *, void *, void *);
+EC int GetInventoryGridCellIndex(void *, int, int);
+EC void * GetItemAt__8RucksackUi(void *, u32);
+EC bool IsEmpty__C12RucksackItem(void *);
+EC u32 InventoryMenu_GetRucksackItemDescription(void *, void *, u32);
+EC void * GetFoodStackAt__6FridgeUi(void *, u32);
+EC bool IsEmpty__C9FoodStack(void *);
+EC void GetFood__C9FoodStack(void *, void *);
+EC u32 GetDesc__C4Food(void *);
+EC void SetMessageWindowTextOptions(void *, u32, u32, u32);
+EC u32 gUnk_08100030[];
+
+EC SECTION(".text.f3_080885AC") void func_080885AC(void * self, int index)
+{
+    u32 storage[2];
+    register u8 * object = static_cast<u8 *>(self);
+    register u32 description = 0;
+    register u8 * descriptionStorage = object + 0x98;
+    descriptionStorage[0] = description;
+    if (index == 0)
+    {
+        register u8 * heldSlot = object + 0xfc;
+        if (!func_0800F190(*reinterpret_cast<void **>(heldSlot)))
+            description = InventoryMenu_GetHeldItemDescription(object, descriptionStorage, *reinterpret_cast<void **>(heldSlot));
+    }
+    else if (index <= 8)
+    {
+        register u32 rucksackOffset = 0x80;
+        rucksackOffset <<= 1;
+        register void * rucksack = *reinterpret_cast<void **>(object + rucksackOffset);
+        register int cell = GetInventoryGridCellIndex(object, index, 0);
+        register void * item = GetItemAt__8RucksackUi(rucksack, cell);
+        storage[0] = *reinterpret_cast<u32 *>(item);
+        if (!IsEmpty__C12RucksackItem(storage))
+        {
+            storage[1] = storage[0];
+            description = InventoryMenu_GetRucksackItemDescription(object, descriptionStorage, storage[1]);
+        }
+    }
+    else
+    {
+        register u8 * typeLink = object + 0x94;
+        typeLink = *reinterpret_cast<u8 **>(typeLink);
+        typeLink += 0xbc;
+        register u32 type = *reinterpret_cast<u32 *>(typeLink);
+        register int cell = GetInventoryGridCellIndex(object, index, 0);
+        type <<= 3;
+        register u32 foodIndex = type + cell;
+        register u32 fridgeOffset = 0x82;
+        fridgeOffset <<= 1;
+        register u8 ** fridgeSlot = reinterpret_cast<u8 **>(object + fridgeOffset);
+        if (!IsEmpty__C9FoodStack(GetFoodStackAt__6FridgeUi(*fridgeSlot, foodIndex)))
+        {
+            register void * foodStack = GetFoodStackAt__6FridgeUi(*fridgeSlot, foodIndex);
+            GetFood__C9FoodStack(storage, foodStack);
+            description = GetDesc__C4Food(storage);
+        }
+    }
+    if (description != 0)
+        SetMessageWindowTextOptions(object + 0x80, description, 0, 0);
+    else
+        SetMessageWindowTextOptions(object + 0x80, reinterpret_cast<u32>(gUnk_08100030), 0, 0);
+}
+
+
+EC u32 func_0800F204(void *);
+EC u32 func_0800F258(void *);
+EC u32 GetId__C7Article(void *);
+EC void func_0800ED2C(void *);
+EC void func_0800F390(void *);
+EC void InventoryMenu_ClearRightSpecialSlotCount(void *);
+EC int GetInventoryGridCellIndex(void *, int, int);
+EC void ExtractItemAt__8RucksackUi(void *, void *, u32);
+EC u32 GetKind__C12RucksackItem(void *);
+EC u32 GetArticle__C12RucksackItem(void *);
+EC void ClearRightInventorySlotCount(void *, u32);
+
+EC SECTION(".text.f3_0808BC14") void func_0808BC14(void * self, u32 index)
+{
+    u32 storage[2];
+    register u8 * object = static_cast<u8 *>(self);
+    register u32 slot = index;
+    if (slot == 9)
+    {
+        register u32 rucksackOffset asm("r0") = 0x80;
+        rucksackOffset <<= 1;
+        register u8 ** rucksackSlot asm("r4") = reinterpret_cast<u8 **>(object + rucksackOffset);
+        if (func_0800F204(*rucksackSlot) == 1)
+        {
+            register u32 article = func_0800F258(*rucksackSlot);
+            register void * articleObject;
+            asm volatile("add r1, r0, #0\n\tadd r0, sp, #4\n\tstrb r1, [r0]"
+                : "=r"(articleObject)
+                : "0"(article)
+                : "r1", "memory");
+            if (GetId__C7Article(articleObject) == 0x35)
+                func_0800ED2C(*reinterpret_cast<u8 **>(object + 8) + 0x1bd8);
+        }
+        register u32 clearOffset asm("r1") = 0x80;
+        clearOffset <<= 1;
+        func_0800F390(*reinterpret_cast<void **>(object + clearOffset));
+        InventoryMenu_ClearRightSpecialSlotCount(*reinterpret_cast<void **>(object + 0x7c));
+    }
+    else
+    {
+        register u32 shelfOffset asm("r1") = 0x82;
+        shelfOffset <<= 1;
+        register void * rucksack asm("r4") = *reinterpret_cast<void **>(object + shelfOffset);
+        register u32 cell = GetInventoryGridCellIndex(object, slot, 0);
+        ExtractItemAt__8RucksackUi(storage, rucksack, cell);
+        if (GetKind__C12RucksackItem(storage) == 1)
+        {
+            register u32 article = GetArticle__C12RucksackItem(storage);
+            register void * articleObject;
+            asm volatile("add r1, r0, #0\n\tmov r0, sp\n\tadd r0, #5\n\tstrb r1, [r0]"
+                : "=r"(articleObject)
+                : "0"(article)
+                : "r1", "memory");
+            if (GetId__C7Article(articleObject) == 0x35)
+                func_0800ED2C(*reinterpret_cast<u8 **>(object + 8) + 0x1bd8);
+        }
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x7c);
+        ClearRightInventorySlotCount(menu, GetInventoryGridCellIndex(object, slot, 0));
+    }
+}
+
+EC void * GetArticleStackAt__5ShelfUi(void *, u32);
+EC bool IsEmpty__C12ArticleStack(void *);
+EC u32 GetArticle__C12ArticleStack(void *);
+EC u32 GetIconId__C7Article(void *);
+EC u32 GetAmount__C12ArticleStack(void *);
+EC void InventoryMenu_SetAnimatedResourceSlotEntry(void *, u32, void *, u32, u32);
+EC void ClearRightInventorySlotCount(void *, u32);
+EC u8 gUnk_086678A0[];
+
+EC SECTION(".text.f3_0808C840") void func_0808C840(void * self, u32 articleType)
+{
+    u32 amountStorage;
+    u16 stackStorage;
+    u32 articleStorage;
+    register u8 * object = static_cast<u8 *>(self);
+    register u32 type = articleType;
+    register u32 index = 0;
+    do
+    {
+        register u32 shelfOffset asm("r1");
+        asm volatile("mov %0, #0x82" : "=r"(shelfOffset));
+        shelfOffset <<= 1;
+        register u8 ** shelfSlot asm("r0") = reinterpret_cast<u8 **>(object + shelfOffset);
+        register void * shelf asm("r0") = *shelfSlot;
+        register u32 stackIndex = type;
+        stackIndex <<= 3;
+        stackIndex += index;
+        register void * stack = GetArticleStackAt__5ShelfUi(shelf, stackIndex);
+        memcpy(&stackStorage, stack, 2);
+        if (!IsEmpty__C12ArticleStack(&stackStorage))
+        {
+            register u32 article = GetArticle__C12ArticleStack(&stackStorage);
+            register u8 * articleAddress;
+            asm volatile("add r1, r0, #0\n\tadd r0, sp, #8\n\tstrb r1, [r0]"
+                : "=r"(articleAddress)
+                : "0"(article)
+                : "r1", "memory");
+            asm volatile("" : "+m"(articleStorage));
+            register u16 icon = GetIconId__C7Article(articleAddress);
+            register u32 amount = GetAmount__C12ArticleStack(&stackStorage);
+            register void * menu = *reinterpret_cast<void **>(object + 0x7c);
+            amountStorage = amount;
+            InventoryMenu_SetAnimatedResourceSlotEntry(menu, index, gUnk_086678A0, icon, amount);
+        }
+        else
+        {
+            register void * menu = *reinterpret_cast<void **>(object + 0x7c);
+            ClearRightInventorySlotCount(menu, index);
+        }
+        index += 1;
+    } while (index <= 7);
+}
+
+asm(".section .text.f3_0808C840\n\t.short 0");
+
