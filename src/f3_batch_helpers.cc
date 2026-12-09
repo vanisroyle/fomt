@@ -3259,3 +3259,96 @@ EC SECTION(".text.f3_08094844") void func_08094844(void * self)
     func_08094994(object, output + 0x1a, npc);
     func_08094974(object, output + 0x27, extra, 4);
 }
+
+struct EntryPair9ADA8 { u32 first; u32 second; };
+EC SECTION(".text.f3_0809ADA8") void func_0809ADA8(void * self)
+{
+    u8 * object = static_cast<u8 *>(self);
+    register u8 * base asm("r3") = object + 8;
+    register u32 empty asm("r1") = 0;
+    register u8 * initialCountObject asm("r2") = object;
+    register u32 countValue asm("r0") = *reinterpret_cast<u32 *>(initialCountObject + 8);
+    if (countValue == 0)
+        empty = 1;
+    if (empty == 0)
+    {
+        register u32 * maximum asm("r2") = reinterpret_cast<u32 *>(object + 0x120);
+        register u32 maximumValue asm("r1") = *maximum;
+        register u32 lastValue asm("r0") = countValue - 1;
+        lastValue <<= 3;
+        lastValue += 4;
+        lastValue = reinterpret_cast<u32>(base) + lastValue;
+        lastValue = *reinterpret_cast<u32 *>(lastValue);
+        if (maximumValue < lastValue)
+            *maximum = lastValue;
+        maximum = reinterpret_cast<u32 *>(object + 0x124);
+        maximumValue = *maximum;
+        lastValue = *reinterpret_cast<u32 *>(object + 8);
+        lastValue--;
+        lastValue <<= 3;
+        lastValue += 4;
+        lastValue = reinterpret_cast<u32>(base) + lastValue;
+        lastValue = *reinterpret_cast<u32 *>(lastValue + 4);
+        if (maximumValue < lastValue)
+            *maximum = lastValue;
+    }
+    register u8 * loopBase asm("r6") = object + 8;
+    register u32 count asm("r1") = *reinterpret_cast<u32 *>(object + 8);
+    if (count > 0x1d)
+    {
+        register u8 * countBase asm("r5") = loopBase;
+        u8 * copyDestinationBase = object + 0xc;
+        do
+        {
+            if (count != 0)
+            {
+                register u32 endValue asm("r0") = count << 3;
+                endValue += 4;
+                endValue = reinterpret_cast<u32>(loopBase) + endValue;
+                register u8 * first asm("r1") = object + 0x14;
+                if (first != reinterpret_cast<u8 *>(endValue))
+                {
+                    register u8 * source asm("r3") = first;
+                    register u8 * destination asm("r4") = copyDestinationBase;
+                    endValue -= reinterpret_cast<u32>(source);
+                    register i32 entries asm("r2") = static_cast<i32>(endValue) >> 3;
+                    if (entries > 0)
+                    {
+                        do
+                        {
+                            *reinterpret_cast<EntryPair9ADA8 *>(destination) = *reinterpret_cast<EntryPair9ADA8 *>(source);
+                            source += 8;
+                            destination += 8;
+                            entries--;
+                        } while (entries > 0);
+                    }
+                }
+                register u32 decreased asm("r0") = *reinterpret_cast<u32 *>(countBase);
+                decreased--;
+                *reinterpret_cast<u32 *>(countBase) = decreased;
+            }
+            register u8 * reloadObject asm("r2") = object;
+            count = *reinterpret_cast<u32 *>(reloadObject + 8);
+        } while (count > 0x1d);
+    }
+    volatile u32 zero[2];
+    zero[0] = 0;
+    zero[1] = 0;
+    if (count <= 0x1d)
+    {
+        register u32 appendOffset asm("r0") = count << 3;
+        appendOffset += 4;
+        register u32 * append asm("r2") = reinterpret_cast<u32 *>(reinterpret_cast<u32>(loopBase) + appendOffset);
+        if (append != 0)
+        {
+            register u32 firstZero asm("r0") = zero[0];
+            register u32 secondZero asm("r1") = zero[1];
+            append[0] = firstZero;
+            append[1] = secondZero;
+        }
+        register u8 * incrementObject asm("r4") = object;
+        register u32 incremented asm("r0") = *reinterpret_cast<u32 *>(incrementObject + 8);
+        incremented++;
+        *reinterpret_cast<u32 *>(incrementObject + 8) = incremented;
+    }
+}
