@@ -237,6 +237,9 @@ EC void FormatDecimalDigits(u32 number, char * buffer);
 EC u8 gDigitGlyphBase[];
 EC u8 gGlyphSpace[];
 EC u8 gGlyphMinus[];
+EC u32 TileHandle_GetTileIndex(void *, u32);
+EC u8 vtable_unk_080E78E0[];
+
 EC SECTION(".text.message_rendering.0804EB64") void func_0804EB64(i32 valueArg, u8 * outputArg, u32 widthArg)
 {
     register i32 value asm("r6");
@@ -464,6 +467,99 @@ EC SECTION(".text.080ADD20") u32 GetMessagePortraitCount()
     return count;
 }
 
+
+EC SECTION(".text.message_window.080510E8") void func_080510E8(void * self)
+{
+    register u8 * object asm("r8") = static_cast<u8 *>(self);
+    register i32 row asm("r1") = 0;
+    do
+    {
+        i32 slot = 0;
+        register u32 rowOffset asm("r0") = static_cast<u32>(row) << 2;
+        row++;
+        register u32 rowCopy asm("r9") = row;
+        register u8 * rowPointer asm("r6") = reinterpret_cast<u8 *>(rowOffset + reinterpret_cast<u32>(object));
+        rowPointer += 8;
+        do
+        {
+            asm("" : "+r"(slot));
+            u8 * entries = static_cast<u8 *>(*reinterpret_cast<void * volatile *>(rowPointer));
+            u8 * entry = entries + (static_cast<u32>(slot) << 4);
+            if (entry[12] != 0)
+            {
+                register u8 * handle asm("r2") = entry + 4;
+                register u32 sourceWord asm("r1") = *reinterpret_cast<u32 *>(handle + 4);
+                u32 nonzero = sourceWord | -sourceWord;
+                if (static_cast<i32>(nonzero) < 0)
+                {
+                    u8 * sourcePixels = *reinterpret_cast<u8 **>(entry) + 4;
+                    u32 index = TileHandle_GetTileIndex(handle, sourceWord);
+                    index <<= 5;
+                    void * destination = reinterpret_cast<void *>(index + 0x06010000);
+                    CpuFastSet(sourcePixels, destination, 64);
+                }
+                entry[12] = 0;
+            }
+            slot++;
+        } while (slot <= 6);
+        row = rowCopy;
+    } while (row <= 2);
+    register u8 * flagPointer asm("r1") = object;
+    if (*reinterpret_cast<volatile u8 *>(flagPointer + 25) != 0)
+        *reinterpret_cast<volatile u8 *>(flagPointer + 25) = 0;
+    flagPointer = object;
+    if (*reinterpret_cast<volatile u8 *>(flagPointer + 26) != 0)
+        *reinterpret_cast<volatile u8 *>(flagPointer + 26) = 0;
+}
+
+EC SECTION(".text.message_window.080512B8") u32 func_080512B8(void * self, u32 row)
+{
+    i32 value = row + *(static_cast<u8 *>(self) + 24);
+    if (value > 2)
+        value -= 3;
+    return value;
+}
+
+EC SECTION(".text.message_window.080512C8") void * func_080512C8(void * self, u32 row)
+{
+    return *reinterpret_cast<void **>(static_cast<u8 *>(self) + row * 4 + 8);
+}
+
+EC SECTION(".text.message_window.080512D0") void * func_080512D0(void * self, u32 row)
+{
+    return *reinterpret_cast<void **>(static_cast<u8 *>(self) + row * 4 + 8);
+}
+
+struct MessageWindowPackedThird
+{
+    u16 third : 14;
+    u16 unused : 2;
+};
+
+struct MessageWindowPackedFlag
+{
+    u8 unused : 6;
+    u8 clear : 1;
+    u8 flag : 1;
+};
+
+EC SECTION(".text.message_window.080512D8") void * func_080512D8(void * self, u32 first, u32 second, u32 third, u32 unusedFlag)
+{
+    u8 * object = static_cast<u8 *>(self);
+    register u32 flagValue asm("r5");
+    asm volatile("add r4, sp, #0xc\n\tldrb %0, [r4]" : "=r"(flagValue));
+    u32 zero = 0;
+    *reinterpret_cast<u32 *>(object) = zero;
+    *reinterpret_cast<u32 *>(object + 4) = zero;
+    *reinterpret_cast<u32 *>(object + 8) = reinterpret_cast<u32>(vtable_unk_080E78E0);
+    *reinterpret_cast<u32 *>(object + 12) = first;
+    *reinterpret_cast<u32 *>(object + 16) = second;
+    reinterpret_cast<MessageWindowPackedThird *>(object + 20)->third = third;
+    MessageWindowPackedFlag * packedFlag = reinterpret_cast<MessageWindowPackedFlag *>(object + 21);
+    packedFlag->clear = 0;
+    packedFlag->flag = flagValue;
+    return self;
+}
 
 EC SECTION(".text.message_window.08050C70") void * func_08050C70(void * output)
 {
