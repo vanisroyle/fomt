@@ -261,7 +261,7 @@ finish:
     func_080CABEC(objectArg, descriptionArg);
 }
 
-EC void func_0809A58C(void *);
+EC void func_0809A58C(void *, void *);
 EC u16 gUnk_081010E8[];
 
 struct ItemInitData
@@ -274,7 +274,8 @@ EC SECTION(".text.f3_080977A0") u32 func_080977A0(void * unused0, void * unused1
     register u8 * result asm("r4") = static_cast<u8 *>(output);
     ItemInitData data;
     register void * stack asm("r0") = &data;
-    func_0809A58C(stack);
+    register void * ingredient asm("r1") = unused1;
+    func_0809A58C(stack, ingredient);
     register u8 * destination asm("r1") = result;
     asm("" : "+r"(destination));
     register void * copySource asm("r0") = &data;
