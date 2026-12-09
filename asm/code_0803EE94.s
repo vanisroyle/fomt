@@ -70377,71 +70377,8 @@ func_0807AF78: @ 0x0807AF78
 	.byte 0x05, 0xD0, 0x08, 0x68, 0x82, 0x68, 0x08, 0x1C, 0x03, 0x21, 0x58, 0xF0, 0x1B, 0xFC, 0xA1, 0x68
 	.byte 0x00, 0x20, 0xA0, 0x60, 0x29, 0x60, 0x28, 0x1C, 0x01, 0xB0, 0x30, 0xBC, 0x02, 0xBC, 0x08, 0x47
 
-	thumb_func_start func_0807B0F0
-func_0807B0F0: @ 0x0807B0F0
-	push {r4, r5, r6, r7, lr}
-	adds r5, r0, #0
-	adds r4, r2, #0
-	bl func_080C7F58
-	ldr r0, .L0807B10C @ =vtable_unk_080E7BEC
-	str r0, [r5, #4]
-	ldr r0, .L0807B110 @ =0x000006A4
-	adds r1, r5, r0
-	cmp r4, #0
-	beq .L0807B114
-	movs r0, #4
-	str r0, [r1]
-	b .L0807B116
-	.align 2, 0
-.L0807B10C: .4byte vtable_unk_080E7BEC
-.L0807B110: .4byte 0x000006A4
-.L0807B114:
-	str r4, [r1]
-.L0807B116:
-	movs r1, #0xd5
-	lsls r1, r1, #3
-	adds r0, r5, r1
-	movs r1, #0
-	strb r1, [r0]
-	ldr r2, .L0807B164 @ =0x000006EC
-	adds r0, r5, r2
-	str r1, [r0]
-	movs r0, #8
-	ldr r7, .L0807B168 @ =gUnk_080FD9EC
-	subs r1, #1
-.L0807B12C:
-	subs r0, #1
-	cmp r0, r1
-	bne .L0807B12C
-	ldr r0, .L0807B16C @ =0x00002234
-	adds r6, r5, r0
-	adds r0, r7, #0
-	bl strlen
-	adds r4, r0, #0
-	cmp r4, #0x7f
-	bls .L0807B144
-	movs r4, #0x7f
-.L0807B144:
-	adds r0, r6, #0
-	adds r1, r7, #0
-	adds r2, r4, #0
-	bl memcpy
-	adds r1, r6, r4
-	movs r0, #0
-	strb r0, [r1]
-	ldr r2, .L0807B170 @ =0x000022B4
-	adds r1, r5, r2
-	movs r0, #0
-	strb r0, [r1]
-	adds r0, r5, #0
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L0807B164: .4byte 0x000006EC
-.L0807B168: .4byte gUnk_080FD9EC
-.L0807B16C: .4byte 0x00002234
-.L0807B170: .4byte 0x000022B4
+	.section .text.f3_after_0807B0F0, "ax", %progbits
+
 .L0807B174:
 	.byte 0x00, 0xB5, 0x03, 0x4A, 0x42, 0x60, 0x4D, 0xF0, 0xF1, 0xF8, 0x01, 0xBC
 	.byte 0x00, 0x47, 0x00, 0x00, 0xEC, 0x7B, 0x0E, 0x08
@@ -85898,64 +85835,7 @@ func_08083B2C: @ 0x08083B2C
 	.align 2, 0
 .L08083BD0: .4byte vtable_unk_080E7CF4
 
-	thumb_func_start func_08083BD4
-func_08083BD4: @ 0x08083BD4
-	push {r4, r5, r6, r7, lr}
-	adds r5, r0, #0
-	bl func_080C7F58
-	ldr r0, .L08083C3C @ =vtable_unk_080E7D14
-	str r0, [r5, #4]
-	ldr r1, .L08083C40 @ =0x000006A4
-	adds r0, r5, r1
-	movs r1, #0
-	strb r1, [r0]
-	movs r2, #0xe1
-	lsls r2, r2, #3
-	adds r0, r5, r2
-	str r1, [r0]
-	adds r2, #4
-	adds r0, r5, r2
-	strb r1, [r0]
-	adds r2, #4
-	adds r0, r5, r2
-	str r1, [r0]
-	movs r0, #0x13
-	subs r1, #1
-.L08083C00:
-	subs r0, #1
-	cmp r0, r1
-	bne .L08083C00
-	ldr r0, .L08083C44 @ =0x00006170
-	adds r6, r5, r0
-	ldr r7, .L08083C48 @ =gUnk_080FF838
-	adds r0, r7, #0
-	bl strlen
-	adds r4, r0, #0
-	cmp r4, #0x7f
-	bls .L08083C1A
-	movs r4, #0x7f
-.L08083C1A:
-	adds r0, r6, #0
-	adds r1, r7, #0
-	adds r2, r4, #0
-	bl memcpy
-	adds r1, r6, r4
-	movs r0, #0
-	strb r0, [r1]
-	ldr r2, .L08083C4C @ =0x000061F0
-	adds r1, r5, r2
-	movs r0, #0
-	strb r0, [r1]
-	adds r0, r5, #0
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L08083C3C: .4byte vtable_unk_080E7D14
-.L08083C40: .4byte 0x000006A4
-.L08083C44: .4byte 0x00006170
-.L08083C48: .4byte gUnk_080FF838
-.L08083C4C: .4byte 0x000061F0
+	.section .text.f3_after_08083BD4, "ax", %progbits
 
 	.section .text.f3_after_08083C50, "ax", %progbits
 

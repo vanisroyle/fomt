@@ -576,3 +576,103 @@ direct:
     }
 done:;
 }
+
+#include <string.h>
+EC void func_080C7F58(void *, void *);
+EC u32 vtable_unk_080E7BEC[];
+EC char gUnk_080FD9EC[];
+
+EC SECTION(".text.f3_0807B0F0") void * func_0807B0F0(void * self, void * gameState, u32 mode)
+{
+    u8 * object = static_cast<u8 *>(self);
+    register u32 modeCopy asm("r4") = mode;
+    func_080C7F58(object, gameState);
+    *reinterpret_cast<void **>(object + 4) = const_cast<u32 *>(vtable_unk_080E7BEC);
+    register u32 firstOffset asm("r0") = 0x6a4;
+    register u32 * modeSlot asm("r1") = reinterpret_cast<u32 *>(object + firstOffset);
+    if (modeCopy != 0)
+    {
+        firstOffset = 4;
+        *modeSlot = firstOffset;
+        goto afterMode;
+    }
+    *modeSlot = modeCopy;
+afterMode:
+    firstOffset = 0xd5;
+    firstOffset <<= 3;
+    register u8 * byteSlot asm("r0") = object + firstOffset;
+    register u32 zero asm("r1") = 0;
+    byteSlot[0] = zero;
+    register u32 wordOffset asm("r2") = 0x6ec;
+    register u8 * slot asm("r0") = object + wordOffset;
+    *reinterpret_cast<u32 *>(slot) = zero;
+    register i32 delay asm("r0") = 8;
+    char * source = gUnk_080FD9EC;
+    zero -= 1;
+    do
+    {
+        delay -= 1;
+    } while (delay != zero);
+    firstOffset = 0x2234;
+    register u8 * destination asm("r6") = object + firstOffset;
+    register u32 length asm("r4") = strlen(source);
+    if (length > 0x7f)
+        length = 0x7f;
+    memcpy(destination, source, length);
+    register u8 * end asm("r1") = destination + length;
+    register u32 finalZero asm("r0") = 0;
+    end[0] = finalZero;
+    register u32 lastOffset asm("r2") = 0x22b4;
+    asm("" : "+r"(lastOffset));
+    end = object + lastOffset;
+    asm volatile("movs %0, #0" : "=r"(finalZero));
+    end[0] = finalZero;
+    return object;
+}
+
+#include <string.h>
+EC u32 vtable_unk_080E7D14[];
+EC char gUnk_080FF838[];
+
+EC SECTION(".text.f3_08083BD4") void * func_08083BD4(void * self, void * gameState)
+{
+    u8 * object = static_cast<u8 *>(self);
+    func_080C7F58(object, gameState);
+    *reinterpret_cast<void **>(object + 4) = const_cast<u32 *>(vtable_unk_080E7D14);
+    register u32 firstOffset asm("r1") = 0x6a4;
+    register u8 * byteSlot asm("r0") = object + firstOffset;
+    register u32 zero asm("r1") = 0;
+    byteSlot[0] = zero;
+    register u32 wordOffset asm("r2") = 0xe1;
+    wordOffset <<= 3;
+    register u8 * slot asm("r0") = object + wordOffset;
+    *reinterpret_cast<u32 *>(slot) = zero;
+    wordOffset += 4;
+    slot = object + wordOffset;
+    slot[0] = zero;
+    wordOffset += 4;
+    slot = object + wordOffset;
+    *reinterpret_cast<u32 *>(slot) = zero;
+    register i32 delay asm("r0") = 0x13;
+    zero -= 1;
+    do
+    {
+        delay -= 1;
+    } while (delay != zero);
+    firstOffset = 0x6170;
+    register u8 * destination asm("r6") = object + firstOffset;
+    char * source = gUnk_080FF838;
+    register u32 length asm("r4") = strlen(source);
+    if (length > 0x7f)
+        length = 0x7f;
+    memcpy(destination, source, length);
+    register u8 * end asm("r1") = destination + length;
+    register u32 finalZero asm("r0") = 0;
+    end[0] = finalZero;
+    register u32 lastOffset asm("r2") = 0x61f0;
+    asm("" : "+r"(lastOffset));
+    end = object + lastOffset;
+    asm volatile("movs %0, #0" : "=r"(finalZero));
+    end[0] = finalZero;
+    return object;
+}
