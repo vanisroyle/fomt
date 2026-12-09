@@ -77410,68 +77410,7 @@ func_0807E558: @ 0x0807E558
 
 	.section .text.f3_after_0807EF00, "ax", %progbits
 
-	thumb_func_start func_0807EF14
-func_0807EF14: @ 0x0807EF14
-	push {r4, r5, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r3, r1, #0
-	ldr r5, .L0807EF68 @ =gUnk_080FE2D8
-	movs r0, #0xa9
-	lsls r0, r0, #2
-	adds r2, r4, r0
-	ldr r0, [r4, #0x10]
-	lsls r0, r0, #2
-	adds r0, #4
-	adds r0, r2, r0
-	ldr r1, [r0]
-	lsls r0, r1, #3
-	subs r0, r0, r1
-	lsls r0, r0, #2
-	adds r1, r5, #0
-	adds r1, #0xc
-	adds r0, r0, r1
-	ldr r0, [r0]
-	cmp r0, #0
-	bne .L0807EF6C
-	lsls r0, r3, #2
-	adds r0, #4
-	adds r0, r2, r0
-	ldr r1, [r0]
-	lsls r0, r1, #3
-	subs r0, r0, r1
-	lsls r0, r0, #2
-	adds r0, r0, r5
-	ldr r1, [r0]
-	mov r0, sp
-	bl __4FoodUi
-	mov r0, sp
-	bl GetDesc__C4Food
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_080CABEC
-	b .L0807EF88
-	.align 2, 0
-.L0807EF68: .4byte gUnk_080FE2D8
-.L0807EF6C:
-	lsls r0, r3, #2
-	adds r0, #4
-	adds r0, r2, r0
-	ldr r1, [r0]
-	lsls r0, r1, #3
-	subs r0, r0, r1
-	lsls r0, r0, #2
-	adds r1, r5, #0
-	adds r1, #8
-	adds r0, r0, r1
-	ldr r1, [r0]
-	adds r0, r4, #0
-	bl func_080CABEC
-.L0807EF88:
-	add sp, #4
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+	.section .text.f3_after_0807EF14, "ax", %progbits
 
 	thumb_func_start func_0807EF90
 func_0807EF90: @ 0x0807EF90
@@ -82320,68 +82259,7 @@ func_0808114C: @ 0x0808114C
 
 	.section .text.f3_after_08081B2C, "ax", %progbits
 
-	thumb_func_start func_08081B40
-func_08081B40: @ 0x08081B40
-	push {r4, r5, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r3, r1, #0
-	ldr r5, .L08081B94 @ =gUnk_080FEB60
-	movs r0, #0xa9
-	lsls r0, r0, #2
-	adds r2, r4, r0
-	ldr r0, [r4, #0x10]
-	lsls r0, r0, #2
-	adds r0, #4
-	adds r0, r2, r0
-	ldr r1, [r0]
-	lsls r0, r1, #3
-	subs r0, r0, r1
-	lsls r0, r0, #2
-	adds r1, r5, #0
-	adds r1, #0xc
-	adds r0, r0, r1
-	ldr r0, [r0]
-	cmp r0, #0
-	bne .L08081B98
-	lsls r0, r3, #2
-	adds r0, #4
-	adds r0, r2, r0
-	ldr r1, [r0]
-	lsls r0, r1, #3
-	subs r0, r0, r1
-	lsls r0, r0, #2
-	adds r0, r0, r5
-	ldr r1, [r0]
-	mov r0, sp
-	bl __4FoodUi
-	mov r0, sp
-	bl GetDesc__C4Food
-	adds r1, r0, #0
-	adds r0, r4, #0
-	bl func_080CABEC
-	b .L08081BB4
-	.align 2, 0
-.L08081B94: .4byte gUnk_080FEB60
-.L08081B98:
-	lsls r0, r3, #2
-	adds r0, #4
-	adds r0, r2, r0
-	ldr r1, [r0]
-	lsls r0, r1, #3
-	subs r0, r0, r1
-	lsls r0, r0, #2
-	adds r1, r5, #0
-	adds r1, #8
-	adds r0, r0, r1
-	ldr r1, [r0]
-	adds r0, r4, #0
-	bl func_080CABEC
-.L08081BB4:
-	add sp, #4
-	pop {r4, r5}
-	pop {r0}
-	bx r0
+	.section .text.f3_after_08081B40, "ax", %progbits
 
 	thumb_func_start func_08081BBC
 func_08081BBC: @ 0x08081BBC

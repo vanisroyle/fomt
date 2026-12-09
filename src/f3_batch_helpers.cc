@@ -434,3 +434,145 @@ EC SECTION(".text.f3_08090F58") void func_08090F58(void * self, u32 flags)
     register u32 flagsArg2 asm("r1") = destroyFlags;
     func_080E3504(objectArg, flagsArg2);
 }
+
+EC void __4FoodUi(void *, u32);
+EC u32 GetDesc__C4Food(void *);
+EC void func_080CABEC(void *, u32);
+EC u32 gUnk_080FE2D8[];
+
+EC SECTION(".text.f3_0807EF14") void func_0807EF14(void * self, u32 index)
+{
+    u8 foodStorage[1];
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u32 slotIndex asm("r3") = index;
+    register u8 * table asm("r5") = reinterpret_cast<u8 *>(gUnk_080FE2D8);
+    register u32 entriesOffset asm("r0") = 0xa9;
+    entriesOffset <<= 2;
+    register u8 * entries asm("r2") = object + entriesOffset;
+    entriesOffset = *reinterpret_cast<u32 *>(object + 0x10);
+    entriesOffset <<= 2;
+    entriesOffset += 4;
+    asm volatile("add %0, %1, %0" : "+r"(entriesOffset) : "r"(entries));
+    register u32 recordIndex asm("r1") = *reinterpret_cast<u32 *>(entriesOffset);
+    register u32 recordOffset asm("r0") = recordIndex;
+    recordOffset <<= 3;
+    recordOffset -= recordIndex;
+    recordOffset <<= 2;
+    register u8 * fieldBase asm("r1") = table;
+    fieldBase += 0xc;
+    recordOffset += reinterpret_cast<u32>(fieldBase);
+    register u32 hasText asm("r0") = *reinterpret_cast<u32 *>(recordOffset);
+    if (hasText != 0)
+        goto direct;
+    {
+    recordOffset = slotIndex;
+    recordOffset <<= 2;
+    recordOffset += 4;
+    asm volatile("add %0, %1, %0" : "+r"(recordOffset) : "r"(entries));
+    recordIndex = *reinterpret_cast<u32 *>(recordOffset);
+    recordOffset = recordIndex;
+    recordOffset <<= 3;
+    recordOffset -= recordIndex;
+    recordOffset <<= 2;
+    recordOffset += reinterpret_cast<u32>(table);
+    recordIndex = *reinterpret_cast<u32 *>(recordOffset);
+    register void * food asm("r0") = foodStorage;
+    __4FoodUi(food, recordIndex);
+    food = foodStorage;
+    recordOffset = GetDesc__C4Food(food);
+    recordIndex = recordOffset;
+    register u8 * objectArg asm("r0") = object;
+    func_080CABEC(objectArg, recordIndex);
+    }
+    goto done;
+direct:
+    recordOffset = slotIndex;
+    recordOffset <<= 2;
+    recordOffset += 4;
+    asm volatile("add %0, %1, %0" : "+r"(recordOffset) : "r"(entries));
+    recordIndex = *reinterpret_cast<u32 *>(recordOffset);
+    recordOffset = recordIndex;
+    recordOffset <<= 3;
+    recordOffset -= recordIndex;
+    recordOffset <<= 2;
+    fieldBase = table;
+    fieldBase += 8;
+    recordOffset += reinterpret_cast<u32>(fieldBase);
+    recordIndex = *reinterpret_cast<u32 *>(recordOffset);
+    {
+        register u8 * objectArg asm("r0") = object;
+        func_080CABEC(objectArg, recordIndex);
+    }
+done:;
+}
+
+EC void __4FoodUi(void *, u32);
+EC u32 GetDesc__C4Food(void *);
+EC void func_080CABEC(void *, u32);
+EC u32 gUnk_080FEB60[];
+
+EC SECTION(".text.f3_08081B40") void func_08081B40(void * self, u32 index)
+{
+    u8 foodStorage[1];
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u32 slotIndex asm("r3") = index;
+    register u8 * table asm("r5") = reinterpret_cast<u8 *>(gUnk_080FEB60);
+    register u32 entriesOffset asm("r0") = 0xa9;
+    entriesOffset <<= 2;
+    register u8 * entries asm("r2") = object + entriesOffset;
+    entriesOffset = *reinterpret_cast<u32 *>(object + 0x10);
+    entriesOffset <<= 2;
+    entriesOffset += 4;
+    asm volatile("add %0, %1, %0" : "+r"(entriesOffset) : "r"(entries));
+    register u32 recordIndex asm("r1") = *reinterpret_cast<u32 *>(entriesOffset);
+    register u32 recordOffset asm("r0") = recordIndex;
+    recordOffset <<= 3;
+    recordOffset -= recordIndex;
+    recordOffset <<= 2;
+    register u8 * fieldBase asm("r1") = table;
+    fieldBase += 0xc;
+    recordOffset += reinterpret_cast<u32>(fieldBase);
+    register u32 hasText asm("r0") = *reinterpret_cast<u32 *>(recordOffset);
+    if (hasText != 0)
+        goto direct;
+    {
+    recordOffset = slotIndex;
+    recordOffset <<= 2;
+    recordOffset += 4;
+    asm volatile("add %0, %1, %0" : "+r"(recordOffset) : "r"(entries));
+    recordIndex = *reinterpret_cast<u32 *>(recordOffset);
+    recordOffset = recordIndex;
+    recordOffset <<= 3;
+    recordOffset -= recordIndex;
+    recordOffset <<= 2;
+    recordOffset += reinterpret_cast<u32>(table);
+    recordIndex = *reinterpret_cast<u32 *>(recordOffset);
+    register void * food asm("r0") = foodStorage;
+    __4FoodUi(food, recordIndex);
+    food = foodStorage;
+    recordOffset = GetDesc__C4Food(food);
+    recordIndex = recordOffset;
+    register u8 * objectArg asm("r0") = object;
+    func_080CABEC(objectArg, recordIndex);
+    }
+    goto done;
+direct:
+    recordOffset = slotIndex;
+    recordOffset <<= 2;
+    recordOffset += 4;
+    asm volatile("add %0, %1, %0" : "+r"(recordOffset) : "r"(entries));
+    recordIndex = *reinterpret_cast<u32 *>(recordOffset);
+    recordOffset = recordIndex;
+    recordOffset <<= 3;
+    recordOffset -= recordIndex;
+    recordOffset <<= 2;
+    fieldBase = table;
+    fieldBase += 8;
+    recordOffset += reinterpret_cast<u32>(fieldBase);
+    recordIndex = *reinterpret_cast<u32 *>(recordOffset);
+    {
+        register u8 * objectArg asm("r0") = object;
+        func_080CABEC(objectArg, recordIndex);
+    }
+done:;
+}
