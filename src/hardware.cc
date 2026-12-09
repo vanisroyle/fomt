@@ -1586,7 +1586,82 @@ EC i16 SECTION(".text.DisplayFade_GetSpeed") DisplayFade_GetSpeed(DisplayFade * 
     return self->state->step;
 }
 
-EC bool DisplayFade_Update(DisplayFade *);
+// 0x080093AC
+EC bool SECTION(".text.DisplayFade_Update") DisplayFade_Update(DisplayFade * self)
+{
+    DisplayFadeState * state = self->state;
+    int step = state->step;
+    if (step != 0)
+    {
+        register u32 intensity asm("r4") = state->intensity;
+        if (state->blend_mode != 0)
+        {
+            u32 coefficients = 0;
+            coefficients = state->blend_mode == 1 ? 0x80 : state->blend_mode == 2 ? 0xc0 : coefficients;
+            register u8 * registers asm("r3") = static_cast<u8 *>(state->register_buffer);
+            register volatile u16 * blend_control asm("r2");
+            if (registers != nullptr)
+            {
+                blend_control = reinterpret_cast<volatile u16 *>(registers);
+                blend_control = reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(blend_control) + 0x50);
+            }
+            else
+                blend_control = reinterpret_cast<volatile u16 *>(0x04000050);
+            *blend_control = (*blend_control & 0xff3f) | coefficients;
+            register volatile u16 * blend_alpha asm("r1");
+            if (registers != nullptr)
+            {
+                blend_alpha = reinterpret_cast<volatile u16 *>(registers);
+                blend_alpha = reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(blend_alpha) + 0x54);
+            }
+            else
+                blend_alpha = reinterpret_cast<volatile u16 *>(0x04000054);
+            u32 alpha;
+            if (intensity > 0xfffe)
+                alpha = 0x10;
+            else if (intensity == 0)
+                alpha = 0;
+            else
+                alpha = ((intensity * 15) >> 16) + 1;
+            *blend_alpha = alpha;
+        }
+        if (state->mosaic_enabled)
+        {
+            u32 mosaic;
+            if (intensity > 0xfffe)
+                mosaic = 0xf;
+            else if (intensity == 0)
+                mosaic = 0;
+            else
+                mosaic = ((intensity * 14) >> 16) + 1;
+            mosaic |= mosaic << 4;
+            mosaic |= mosaic << 8;
+            register u8 * mosaic_registers asm("r0") = static_cast<u8 *>(state->register_buffer);
+            register volatile u16 * mosaic_register asm("r0");
+            if (mosaic_registers != nullptr)
+            {
+                mosaic_register = reinterpret_cast<volatile u16 *>(mosaic_registers);
+                mosaic_register = reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(mosaic_register) + 0x4c);
+            }
+            else
+                mosaic_register = reinterpret_cast<volatile u16 *>(0x0400004c);
+            *mosaic_register = mosaic;
+        }
+        if ((step >= 0 && intensity == 0xffff) || (step < 0 && intensity == 0))
+        {
+            state->step = 0;
+            return false;
+        }
+        register int next asm("r0") = intensity + step;
+        if (next < 0)
+            next = 0;
+        else if (next > 0xffff)
+            next = 0xffff;
+        state->intensity = next;
+        return true;
+    }
+    return false;
+}
 
 // 0x080094AC
 EC bool SECTION(".text.DisplayFadeTask_Update") DisplayFadeTask_Update(u8 * self)
@@ -2391,10 +2466,50 @@ struct DisplayFadeTask
     DisplayFade fade;
 };
 
+// 0x080094E0
+EC bool SECTION(".text.DisplayFadeTask_IsActive") DisplayFadeTask_IsActive(DisplayFadeTask * self)
+{
+    return DisplayFade_GetSpeed(&self->fade) != 0;
+}
+
+// 0x080094F8
+EC i16 SECTION(".text.DisplayFadeTask_GetSpeed") DisplayFadeTask_GetSpeed(DisplayFadeTask * self)
+{
+    return DisplayFade_GetSpeed(&self->fade);
+}
+
 // 0x08009508
 EC i16 SECTION(".text.DisplayFadeTask_SetSpeed") DisplayFadeTask_SetSpeed(DisplayFadeTask * self, i16 step)
 {
     return DisplayFade_SetSpeed(&self->fade, step);
+}
+
+// 0x0800951C
+EC void SECTION(".text.DisplayFadeTask_StartOut") DisplayFadeTask_StartOut(DisplayFadeTask * self, i16 step, u32 blend_mode, u32 mosaic_enabled)
+{
+    DisplayFade_StartOut(&self->fade, step, blend_mode, mosaic_enabled);
+}
+
+// 0x0800952C
+EC void SECTION(".text.DisplayFadeTask_StartIn") DisplayFadeTask_StartIn(DisplayFadeTask * self, i16 step, u32 blend_mode, u32 mosaic_enabled)
+{
+    DisplayFade_StartIn(&self->fade, step, blend_mode, mosaic_enabled);
+}
+
+// 0x0800953C
+EC SECTION(".text.DisplayFadeTask_SetRegisterBuffer") void * DisplayFadeTask_SetRegisterBuffer(DisplayFadeTask * self, void * register_buffer)
+{
+    return DisplayFade_SetRegisterBuffer(&self->fade, register_buffer);
+}
+
+// 0x08009548
+EC SECTION(".text.DisplayFadeTask_Initialize") DisplayFadeTask * DisplayFadeTask_Initialize(DisplayFadeTask * self, void * register_buffer)
+{
+    self->node.previous_link = nullptr;
+    self->node.next = nullptr;
+    self->node.vtable = &gDisplayFadeTaskVtable;
+    DisplayFade_Initialize(&self->fade, register_buffer);
+    return self;
 }
 
 // 0x080094B8
