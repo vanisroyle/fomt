@@ -69,7 +69,7 @@ SECTIONS
         src/sram_proxy.o(.text.SaveSlot_GetSramOffset);
         asm/sram_proxy_1.o(.text.after_080003DC);
         src/sram_header.o(.text.flags);
-        asm/sram_proxy_1.o(.text.tail);
+        src/sram_header.o(.text.tail);
         src/sram_selection.o(.text);
         src/interrupt.o(.text);
         asm/interrupt.o(.text.enable);
@@ -87,9 +87,10 @@ SECTIONS
         src/pure_virtual.o(.text);
         src/sram_proxy.o(.text);
         asm/sram_proxy_2.o(.text);
-        asm/sram_proxy_2.o(.text.write);
+        src/sram_io.o(.text.erase);
+        src/sram_io.o(.text.write);
         src/sram_io.o(.text);
-        asm/sram_proxy_2.o(.text.tail);
+        src/sram_io.o(.text.tail);
         src/sram_error.o(.text);
         src/scene.o(.text);
         src/scene.o(.text.SceneMain);
