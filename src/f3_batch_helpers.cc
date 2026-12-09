@@ -2637,3 +2637,132 @@ EC SECTION(".text.f3_08084050") u32 func_08084050(void * self, int mode)
     return row;
 }
 
+EC SECTION(".text.f3_0808BCD0") void func_0808BCD0(void * self, u32 count)
+{
+    u32 amountStorage;
+    u16 stackStorage;
+    u32 toolStorage;
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register u32 toolCount asm("r8") = count;
+    register u32 index = 0;
+    if (toolCount != 0)
+    {
+        do
+        {
+            register u32 rucksackOffset asm("r1");
+            asm volatile("mov %0, #0x82" : "=r"(rucksackOffset));
+            rucksackOffset <<= 1;
+            register u8 ** rucksackSlot asm("r0") = reinterpret_cast<u8 **>(object + rucksackOffset);
+            register void * rucksack asm("r0") = *rucksackSlot;
+            register void * stack = GetToolAt__8RucksackUi(rucksack, index);
+            memcpy(&stackStorage, stack, 2);
+            if (!IsEmptyToolStackBool(&stackStorage))
+            {
+                register u32 tool = GetTool__C9ToolStack(&stackStorage);
+                register u8 * gameData = *reinterpret_cast<u8 **>(object + 8);
+                register u32 mappedTool = func_0800E550(gameData + 0x1bd8, tool);
+                register void * toolObject;
+                asm volatile("add r1, r0, #0\n\tadd r0, sp, #8\n\tstrb r1, [r0]"
+                    : "=r"(toolObject)
+                    : "0"(mappedTool)
+                    : "r1", "memory");
+                asm volatile("" : "+m"(toolStorage));
+                register u32 rawIcon asm("r0") = GetIconId__C4Tool(toolObject);
+                register u32 icon asm("r6");
+                asm volatile("lsl r0, r0, #0x10\n\tlsr %0, r0, #0x10"
+                    : "=r"(icon)
+                    : "r"(rawIcon)
+                    : "r0");
+                register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x78);
+                register u32 amount = GetAmount__C9ToolStack(&stackStorage);
+                amountStorage = amount;
+                InventoryMenu_SetAnimatedSlotEntry(menu, index, gUnk_086678A0, icon, amount);
+            }
+            index += 1;
+        } while (index < toolCount);
+    }
+    register u8 ** heldSlot asm("r7") = reinterpret_cast<u8 **>(object + 0xfc);
+    if (!IsEmptyToolStackBool(*heldSlot))
+    {
+        register u32 tool = GetTool__C9ToolStack(*heldSlot);
+        register u8 * gameData = *reinterpret_cast<u8 **>(object + 8);
+        register u32 mappedTool = func_0800E550(gameData + 0x1bd8, tool);
+        register void * toolObject;
+        asm volatile("add r1, r0, #0\n\tmov r0, sp\n\tadd r0, #9\n\tstrb r1, [r0]"
+            : "=r"(toolObject)
+            : "0"(mappedTool)
+            : "r1", "memory");
+        register u32 rawIcon asm("r0") = GetIconId__C4Tool(toolObject);
+        register u32 icon asm("r6");
+        asm volatile("lsl r0, r0, #0x10\n\tlsr %0, r0, #0x10"
+            : "=r"(icon)
+            : "r"(rawIcon)
+            : "r0");
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x78);
+        register void * resource asm("r5") = gUnk_086678A0;
+        register u32 amount = GetAmount__C9ToolStack(*heldSlot);
+        InventoryMenu_SetAnimatedSpecialSlotEntry(menu, resource, icon, amount);
+    }
+}
+
+EC void * GetItemAt__8RucksackUi(void *, u32);
+EC void * GetFridge__9FarmHouse(void *);
+EC void * GetFoodStackAt__6FridgeUi(void *, u32);
+EC bool IsEmpty__C9FoodStack(void *);
+EC void GetFood__C9FoodStack(void *, void *);
+EC u32 GetAmount__C9FoodStack(void *);
+EC void ConstructRucksackItem(void *) asm("__12RucksackItem");
+EC void ConstructRucksackItemFood(void *, u32) asm("__12RucksackItemG4Food");
+
+EC SECTION(".text.f3_08096EE8") u32 func_08096EE8(void * self, u32 * out, u32 type, u32 slot)
+{
+    u32 storage[3];
+    register u8 * object = static_cast<u8 *>(self);
+    register u32 * output = out;
+    register u32 foodType asm("r6") = type;
+    register u32 index asm("r5") = slot;
+    register u32 result asm("r8") = 0;
+    if (foodType == 0)
+    {
+        if ((int)index < *(int *)(object + 0x2ba0))
+        {
+            register void * rucksack = *reinterpret_cast<u8 **>(object + 0x8c) + 0x1c38;
+            register void * item = GetItemAt__8RucksackUi(rucksack, index);
+            output[0] = *reinterpret_cast<u32 *>(item);
+            result = 1;
+        }
+        else
+        {
+            ConstructRucksackItem(&storage[0]);
+            output[0] = storage[0];
+        }
+    }
+    else
+    {
+        register void * farmHouse = *reinterpret_cast<u8 **>(object + 0x8c) + 0x1f4;
+        register void * fridge = GetFridge__9FarmHouse(farmHouse);
+        register u32 stackIndex = foodType - 1;
+        stackIndex <<= 3;
+        stackIndex += index;
+        register void * stack = GetFoodStackAt__6FridgeUi(fridge, stackIndex);
+        storage[0] = *reinterpret_cast<u32 *>(stack);
+        if (!IsEmpty__C9FoodStack(&storage[0]))
+        {
+            asm volatile("add r5, sp, #4\n\tadd r4, sp, #8\n\tadd r0, r4, #0\n\tmov r1, sp\n\tbl GetFood__C9FoodStack\n\tldrb r1, [r4]\n\tmov r0, sp\n\tadd r0, #9\n\tldrb r0, [r0]\n\tlsl r0, r0, #8\n\torr r0, r1\n\tmov r1, sp\n\tadd r1, #0xa\n\tldrb r1, [r1]\n\tlsl r1, r1, #0x10\n\torr r1, r0\n\tadd r0, r5, #0\n\tbl __12RucksackItemG4Food"
+                :
+                :
+                : "r0", "r1", "r4", "r5", "memory");
+            output[0] = storage[1];
+            result = static_cast<u8>(GetAmount__C9FoodStack(&storage[0]));
+        }
+        else
+        {
+            ConstructRucksackItem(&storage[1]);
+            output[0] = storage[1];
+        }
+    }
+    return result;
+}
+
+asm(".section .text.f3_08096EE8\n\t.short 0");
+
