@@ -2261,6 +2261,82 @@ EC SECTION(".text.f3_0808EE9C") void func_0808EE9C(void * self, u32 toolType)
 asm(".section .text.f3_0808EE9C\n\t.short 0");
 
 
+EC char const * InventoryMenu_GetToolDescription(void *, void *, void *, u32);
+EC char const gUnk_08100144[];
+
+EC SECTION(".text.f3_0808EF68") void func_0808EF68(void * selfArg, int indexArg)
+{
+    u8 toolBytes[4];
+    register u8 * object asm("r6") = static_cast<u8 *>(selfArg);
+    int index = indexArg;
+    register char const * description asm("sb") = 0;
+    if (index == 0)
+    {
+        u8 ** heldSlot = reinterpret_cast<u8 **>(object + 0xfc);
+        if ((IsEmpty__C9ToolStack(*heldSlot) << 24) == 0)
+        {
+            void * storage = object + 0x98;
+            toolBytes[0] = GetTool__C9ToolStack(*heldSlot);
+            description = InventoryMenu_GetToolDescription(object, storage, toolBytes, 1);
+        }
+    }
+    else if (index != 9)
+    {
+        if (index <= 8)
+        {
+            register u32 rucksackSlotOffset asm("r1") = 0x80;
+            rucksackSlotOffset <<= 1;
+            asm volatile("" : "+r"(rucksackSlotOffset));
+            rucksackSlotOffset += reinterpret_cast<u32>(object);
+            asm volatile("" : "+r"(rucksackSlotOffset));
+            register u8 ** initialRucksackSlot asm("r1") = reinterpret_cast<u8 **>(rucksackSlotOffset);
+            register u8 ** rucksackSlot asm("r8") = initialRucksackSlot;
+            void * rucksack = *initialRucksackSlot;
+            int cell = GetInventoryGridCellIndex(object, index, 0);
+            void * stack = GetToolAt__8RucksackUi(rucksack, cell);
+            if ((IsEmpty__C9ToolStack(stack) << 24) == 0)
+            {
+                void * storage = object + 0x98;
+                void * rucksack2 = *rucksackSlot;
+                int cell2 = GetInventoryGridCellIndex(object, index, 0);
+                void * stack2 = GetToolAt__8RucksackUi(rucksack2, cell2);
+                register u32 rucksackTool asm("r0") = GetTool__C9ToolStack(stack2);
+                register u8 * rucksackToolByte asm("r2");
+                asm volatile("mov %0, sp\n\tadd %0, %0, #1" : "=r"(rucksackToolByte));
+                *rucksackToolByte = rucksackTool;
+                description = InventoryMenu_GetToolDescription(object, storage, rucksackToolByte, 0);
+            }
+        }
+        else
+        {
+            register u32 chestSlotOffset asm("r1") = 0x82;
+            chestSlotOffset <<= 1;
+            asm volatile("" : "+r"(chestSlotOffset));
+            register u32 chestSlotAddress asm("r0") = reinterpret_cast<u32>(object) + chestSlotOffset;
+            register void * chestOwner asm("r4") = *reinterpret_cast<void **>(chestSlotAddress);
+            u8 * typeLink = *reinterpret_cast<u8 **>(object + 0x94);
+            int row = *reinterpret_cast<u32 *>(typeLink + 0xbc);
+            int cell = GetInventoryGridCellIndex(object, index, row);
+            void * stack = GetToolStackAt__9ToolChestUi(chestOwner, cell);
+            if ((IsEmpty__C9ToolStack(stack) << 24) == 0)
+            {
+                void * storage = object + 0x98;
+                register u32 chestTool asm("r0") = GetTool__C9ToolStack(stack);
+                register u8 * chestToolByte asm("r2");
+                asm volatile("mov %0, sp\n\tadd %0, %0, #2" : "=r"(chestToolByte));
+                *chestToolByte = chestTool;
+                description = InventoryMenu_GetToolDescription(object, storage, chestToolByte, 0);
+            }
+        }
+    }
+    asm volatile("" : "+r"(index));
+    if (description != 0)
+        SetMessageWindowTextOptions(object + 0x80, reinterpret_cast<u32>(description), 0, 0);
+    else
+        SetMessageWindowTextOptions(object + 0x80, reinterpret_cast<u32>(gUnk_08100144), 0, 0);
+}
+
+
 EC void InitializeUiEntry(void *);
 EC int GetInventoryGridCellIndex(void *, int, int);
 EC void * GetLeftInventorySpecialUiEntry(void *);
