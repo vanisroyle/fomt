@@ -2638,6 +2638,85 @@ EC SECTION(".text.f3_0809AB08") void * func_0809AB08(void * out, void * self, u3
     return output;
 }
 
+EC SECTION(".text.f3_08075BC8") void func_08075BC8(void * selfArg, i32 startArg, i32 end)
+{
+    u8 * object = static_cast<u8 *>(selfArg);
+    register i32 start asm("r5") = startArg;
+    register u8 * transfer asm("r6") = object;
+    transfer += 0x28;
+    register u32 stored asm("r1") = *reinterpret_cast<u32 *>(object + 0x28);
+    register u32 nonzero asm("r0") = -stored;
+    nonzero |= stored;
+    if (static_cast<i32>(nonzero) < 0)
+        return;
+    if (start == 0 && end == 0)
+        return;
+    i32 difference = end - start;
+    if (difference > 0x20)
+        start = end + 0x20;
+    u32 maskConstant = 0x1f;
+    register u32 maskedCopy asm("ip") = maskConstant;
+    register u32 masked asm("r1") = maskedCopy & end;
+    asm volatile("mov %0, %1" : "=r"(maskedCopy) : "r"(masked));
+    register i32 width asm("r4") = end - start;
+    if (maskedCopy < static_cast<u32>(width) && masked != 0)
+    {
+        register i32 overlap asm("r2") = width - masked;
+        register u32 tilemap asm("r4") = *reinterpret_cast<u32 *>(object + 0x18);
+        register u32 first asm("r3") = start << 6;
+        first = tilemap + first;
+        register u32 count asm("r1") = 0x20 - overlap;
+        register u32 secondOffset asm("r0") = start + overlap;
+        secondOffset <<= 6;
+        tilemap += secondOffset;
+        count <<= 6;
+        secondOffset = *reinterpret_cast<u32 *>(object + 0x10);
+        count += secondOffset;
+        overlap <<= 6;
+        asm volatile("mov r5, ip\n\tlsl r5, r5, #6" : "+r"(start));
+        *reinterpret_cast<u32 *>(transfer + 0xc) = first;
+        *reinterpret_cast<u32 *>(transfer + 0x10) = count;
+        *reinterpret_cast<u32 *>(transfer + 0x14) = overlap;
+        *reinterpret_cast<u32 *>(transfer + 0x18) = tilemap;
+        *reinterpret_cast<u32 *>(transfer + 0x1c) = secondOffset;
+        *reinterpret_cast<u32 *>(transfer + 0x20) = start;
+        asm volatile("ldr r0, [r7]\n\tldr r1, [r0, #8]\n\tldr r2, [r1, #0x10]\n\tadd r1, r6, #0\n\tbl _call_via_r2" : : : "r0", "r1", "r2", "memory");
+    }
+    else
+    {
+        register u32 tilemap2 asm("r3") = *reinterpret_cast<u32 *>(object + 0x18);
+        register u32 shiftedStart asm("r0") = start << 6;
+        tilemap2 += shiftedStart;
+        shiftedStart = 0x1f;
+        shiftedStart &= start;
+        register u8 * transfer2 asm("r1") = object;
+        transfer2 += 0x28;
+        shiftedStart <<= 6;
+        register u32 zeroOrBase asm("r2") = *reinterpret_cast<u32 *>(object + 0x10);
+        shiftedStart += zeroOrBase;
+        width <<= 6;
+        zeroOrBase = 0;
+        *reinterpret_cast<u32 *>(transfer2 + 0xc) = tilemap2;
+        *reinterpret_cast<u32 *>(transfer2 + 0x10) = shiftedStart;
+        *reinterpret_cast<u32 *>(transfer2 + 0x14) = width;
+        *reinterpret_cast<u32 *>(transfer2 + 0x18) = zeroOrBase;
+        *reinterpret_cast<u32 *>(transfer2 + 0x1c) = zeroOrBase;
+        *reinterpret_cast<u32 *>(transfer2 + 0x20) = zeroOrBase;
+        asm volatile("ldr r0, [r7]\n\tldr r2, [r0, #8]\n\tldr r2, [r2, #0x10]\n\tbl _call_via_r2" : : : "r0", "r2", "memory");
+    }
+    register u32 positionOffset asm("r1") = 0xc;
+    register i32 position asm("r0") = *reinterpret_cast<i16 *>(object + positionOffset);
+    register i32 adjusted asm("r1") = position;
+    if (position < 0)
+        adjusted = position + 7;
+    adjusted >>= 3;
+    adjusted <<= 3;
+    adjusted = position - adjusted;
+    position = *reinterpret_cast<u16 *>(object + 0xc);
+    position -= adjusted;
+    *reinterpret_cast<u16 *>(object + 0xa) = position;
+}
+
 EC void FillMessageTilemapRect(void *, u32, u32, u32, u32, u32);
 EC void DrawTallMessageNumber(u32, u16 *, u32, u32, u32);
 
