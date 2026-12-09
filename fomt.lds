@@ -1272,6 +1272,7 @@ SECTIONS
         src/f3_object_lifecycle.o(.text.f3_0808048C);
         asm/code_0803EE94.o(.text.f3_after_0808048C);
         src/f3_small_wrappers.o(.text.f3_080804CC);
+        src/f3_small_wrappers.o(.text.f3_080804E8);
         asm/code_0803EE94.o(.text.f3_after_080804CC);
         src/f3_scene_initializers.o(.text.f3_080804F8);
         asm/code_0803EE94.o(.text.f3_after_080804F8);
@@ -1481,6 +1482,7 @@ SECTIONS
         src/f3_state_helpers.o(.text.f3_08094000);
         asm/code_0803EE94.o(.text.f3_after_08094000);
         src/f3_mode_helpers.o(.text.f3_08094048);
+        src/f3_mode_helpers.o(.text.f3_080940BC);
         asm/code_0803EE94.o(.text.f3_after_08094048);
         src/f3_virtual_forwarders.o(.text.f3_080940C0);
         asm/code_0803EE94.o(.text.f3_after_080940C0);
@@ -1514,6 +1516,7 @@ SECTIONS
         src/f3_logic_helpers.o(.text.f3_080944A8);
         asm/code_0803EE94.o(.text.f3_after_080944A8);
         src/f3_mode_helpers.o(.text.f3_080944E8);
+        src/f3_mode_helpers.o(.text.f3_0809455C);
         asm/code_0803EE94.o(.text.f3_after_080944E8);
         src/f3_virtual_forwarders.o(.text.f3_08094560);
         asm/code_0803EE94.o(.text.f3_after_08094560);
@@ -1547,6 +1550,9 @@ SECTIONS
         src/f3_virtual_accessors.o(.text.f3_08094908);
         src/f3_virtual_accessors.o(.text.f3_0809490C);
         src/f3_virtual_accessors.o(.text.f3_08094910);
+        src/f3_virtual_accessors.o(.text.f3_08094914);
+        src/f3_virtual_accessors.o(.text.f3_08094920);
+        src/f3_virtual_accessors.o(.text.f3_08094930);
         asm/code_0803EE94.o(.text.f3_after_08094910);
         src/f3_virtual_accessors.o(.text.f3_08094940);
         src/f3_virtual_accessors.o(.text.f3_0809494C);
@@ -1815,10 +1821,14 @@ SECTIONS
         src/g1_minigame_run.o(.text.g1_080A3AF8);
         asm/g1_npc.o(.text.g1_after_b15_080A3AF8);
         src/g1_minigame.o(.text.g1_080A3BF4);
+        src/g1_minigame.o(.text.g1_080A3C24);
         asm/g1_npc.o(.text.g1_after_b3_080A3BF4);
         src/g1_minigame.o(.text.g1_080A3C40);
+        src/g1_minigame.o(.text.g1_080A3C70);
         asm/g1_npc.o(.text.g1_after_b3_080A3C40);
         src/g1_minigame.o(.text.g1_080A3C8C);
+        src/g1_minigame.o(.text.g1_080A3CBC);
+        src/g1_minigame.o(.text.g1_080A3CD8);
         asm/g1_npc.o(.text.g1_after_b3_080A3C8C);
         src/g1_animal_naming.o(.text.g1_080A3CF4);
         asm/g1_npc.o(.text.g1_after_b15_080A3CF4);

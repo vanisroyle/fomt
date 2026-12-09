@@ -101,6 +101,23 @@ EC SECTION(".text.f3_08094910") u32 func_08094910(u8 * self) // 0x08094910
 
 EC void func_08094A00(void *, void *, void *);
 
+EC SECTION(".text.f3_08094914") void func_08094914(void * self, void * output)
+{
+    func_08094A00(self, output, *reinterpret_cast<void **>(static_cast<u8 *>(self) + 8));
+}
+
+EC SECTION(".text.f3_08094920") void func_08094920(void * self, void * output)
+{
+    func_08094A00(self, output, static_cast<void *>(static_cast<u8 *>(*reinterpret_cast<void **>(static_cast<u8 *>(self) + 8)) + 0xd));
+}
+asm(".section .text.f3_08094920\n\t.short 0");
+
+EC SECTION(".text.f3_08094930") void func_08094930(void * self, void * output)
+{
+    func_08094A00(self, output, static_cast<void *>(static_cast<u8 *>(*reinterpret_cast<void **>(static_cast<u8 *>(self) + 8)) + 0x1a));
+}
+asm(".section .text.f3_08094930\n\t.short 0");
+
 EC SECTION(".text.f3_08094940") void func_08094940(void * self, void * output) // 0x08094940
 {
     func_08094A00(self, output, *reinterpret_cast<void **>(static_cast<u8 *>(self) + 8));

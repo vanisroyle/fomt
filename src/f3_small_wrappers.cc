@@ -166,3 +166,9 @@ EC SECTION(".text.f3_08093C3C") void func_08093C3C(void)
 {
 }
 asm(".section .text.f3_08093C3C\n\t.short 0");
+
+EC SECTION(".text.f3_080804E8") u32 func_080804E8(void * unused, i32 value)
+{
+    return value <= 2;
+}
+asm(".section .text.f3_080804E8\n\t.short 0");

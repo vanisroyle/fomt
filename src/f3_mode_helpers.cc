@@ -137,3 +137,13 @@ EC SECTION(".text.f3_0807BE74") u32 func_0807BE74(void * self, u32 chickenIndex)
     }
     return result;
 }
+
+EC SECTION(".text.f3_080940BC") void func_080940BC(void)
+{
+}
+asm(".section .text.f3_080940BC\n\t.short 0");
+
+EC SECTION(".text.f3_0809455C") void func_0809455C(void)
+{
+}
+asm(".section .text.f3_0809455C\n\t.short 0");
