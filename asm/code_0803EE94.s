@@ -36550,39 +36550,7 @@ func_08069D84: @ 0x08069D84
 	pop {r0}
 	bx r0
 
-	thumb_func_start func_08069E14
-func_08069E14: @ 0x08069E14
-	push {r4, r5, r6, lr}
-	mov r6, r8
-	push {r6}
-	adds r5, r0, #0
-	mov r8, r1
-	adds r6, r2, #0
-	lsls r4, r3, #0x18
-	lsrs r4, r4, #0x18
-	ldr r0, .L08069E54 @ =vtable_unk_080E7A98
-	str r0, [r5]
-	movs r0, #0xb2
-	lsls r0, r0, #1
-	bl __builtin_new
-	adds r1, r6, #0
-	adds r2, r4, #0
-	bl InitFarmReportMenu
-	str r0, [r5, #4]
-	mov r0, r8
-	ldr r1, [r0]
-	movs r0, #0
-	mov r2, r8
-	str r0, [r2]
-	str r1, [r5, #8]
-	adds r0, r5, #0
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L08069E54: .4byte vtable_unk_080E7A98
+	.section .text.f3_after_08069E14, "ax", %progbits
 
 	.section .text.f3_after_08069E58, "ax", %progbits
 
@@ -70776,38 +70744,8 @@ func_0807AFF4: @ 0x0807AFF4
 	pop {r1}
 	bx r1
 
-	thumb_func_start func_0807B038
-func_0807B038: @ 0x0807B038
-	push {r4, r5, r6, lr}
-	mov r6, r8
-	push {r6}
-	adds r4, r0, #0
-	mov r8, r1
-	adds r5, r2, #0
-	adds r6, r3, #0
-	ldr r0, .L0807B074 @ =vtable_unk_080E7BDC
-	str r0, [r4]
-	ldr r0, .L0807B078 @ =0x00000A74
-	bl __builtin_new
-	adds r1, r5, #0
-	adds r2, r6, #0
-	bl func_08078E40
-	str r0, [r4, #4]
-	mov r0, r8
-	ldr r1, [r0]
-	movs r0, #0
-	mov r2, r8
-	str r0, [r2]
-	str r1, [r4, #8]
-	adds r0, r4, #0
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L0807B074: .4byte vtable_unk_080E7BDC
-.L0807B078: .4byte 0x00000A74
+	.section .text.f3_after_0807B038, "ax", %progbits
+
 .L0807B07C:
 	.byte 0x30, 0xB5, 0x04, 0x1C
 	.byte 0x0D, 0x1C, 0x0D, 0x48, 0x20, 0x60, 0xA1, 0x68, 0x00, 0x29, 0x05, 0xD0, 0x08, 0x68, 0x82, 0x68
@@ -74685,39 +74623,8 @@ sub_0807C194: @ 0x0807C194
 	bx r1
 	.align 2, 0
 
-	thumb_func_start func_0807D070
-func_0807D070: @ 0x0807D070
-	push {r4, r5, r6, lr}
-	mov r6, r8
-	push {r6}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	mov r8, r2
-	adds r6, r3, #0
-	ldr r0, .L0807D0AC @ =vtable_unk_080E7BF8
-	str r0, [r4]
-	ldr r0, .L0807D0B0 @ =0x0000231C
-	bl __builtin_new
-	mov r1, r8
-	adds r2, r6, #0
-	bl func_0807B0F0
-	str r0, [r4, #4]
-	ldr r1, [r5]
-	movs r0, #0
-	str r0, [r5]
-	str r1, [r4, #8]
-	str r6, [r4, #0xc]
-	mov r0, r8
-	str r0, [r4, #0x10]
-	adds r0, r4, #0
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L0807D0AC: .4byte vtable_unk_080E7BF8
-.L0807D0B0: .4byte 0x0000231C
+	.section .text.f3_after_0807D070, "ax", %progbits
+
 .L0807D0B4:
 	.byte 0x30, 0xB5, 0x04, 0x1C, 0x0D, 0x1C, 0x0D, 0x48, 0x20, 0x60, 0xA1, 0x68
 	.byte 0x00, 0x29, 0x05, 0xD0, 0x08, 0x68, 0x82, 0x68, 0x08, 0x1C, 0x03, 0x21, 0x56, 0xF0, 0x22, 0xFC
@@ -94450,39 +94357,7 @@ sub_08087710: @ 0x08087710
 	bx r1
 	.align 2, 0
 
-	thumb_func_start func_08088168
-func_08088168: @ 0x08088168
-	push {r4, r5, r6, lr}
-	mov r6, r8
-	push {r6}
-	adds r4, r0, #0
-	adds r5, r1, #0
-	mov r8, r2
-	adds r6, r3, #0
-	ldr r0, .L080881A4 @ =vtable_unk_080E7D3C
-	str r0, [r4]
-	ldr r0, .L080881A8 @ =0x000043E0
-	bl __builtin_new
-	mov r1, r8
-	adds r2, r6, #0
-	bl func_08085584
-	str r0, [r4, #4]
-	ldr r1, [r5]
-	movs r0, #0
-	str r0, [r5]
-	str r1, [r4, #8]
-	str r6, [r4, #0xc]
-	mov r0, r8
-	str r0, [r4, #0x10]
-	adds r0, r4, #0
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L080881A4: .4byte vtable_unk_080E7D3C
-.L080881A8: .4byte 0x000043E0
+	.section .text.f3_after_08088168, "ax", %progbits
 
 	.section .text.f3_after_080881AC, "ax", %progbits
 
@@ -127600,39 +127475,7 @@ func_0809A3E0: @ 0x0809A3E0
 	.align 2, 0
 .L0809A4D0: .4byte 0x00000362
 
-	thumb_func_start func_0809A4D4
-func_0809A4D4: @ 0x0809A4D4
-	push {r4, r5, r6, lr}
-	mov r6, r8
-	push {r6}
-	adds r5, r0, #0
-	mov r8, r1
-	adds r6, r2, #0
-	lsls r4, r3, #0x18
-	lsrs r4, r4, #0x18
-	ldr r0, .L0809A510 @ =vtable_unk_080E824C
-	str r0, [r5]
-	ldr r0, .L0809A514 @ =0x000033E0
-	bl __builtin_new
-	adds r1, r6, #0
-	adds r2, r4, #0
-	bl func_08094AC0
-	str r0, [r5, #4]
-	mov r0, r8
-	ldr r1, [r0]
-	movs r0, #0
-	mov r2, r8
-	str r0, [r2]
-	str r1, [r5, #8]
-	adds r0, r5, #0
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L0809A510: .4byte vtable_unk_080E824C
-.L0809A514: .4byte 0x000033E0
+	.section .text.f3_after_0809A4D4, "ax", %progbits
 
 	.section .text.f3_after_0809A518, "ax", %progbits
 

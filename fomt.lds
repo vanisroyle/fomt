@@ -1099,6 +1099,8 @@ SECTIONS
         *(SORT_BY_NAME(.text.horse_race.*));
         *(SORT_BY_NAME(.text.f3.*));
         asm/code_0803EE94.o(.text.after_f3);
+        src/f3_constructor_helpers.o(.text.f3_08069E14);
+        asm/code_0803EE94.o(.text.f3_after_08069E14);
         src/f3_object_lifecycle.o(.text.f3_08069E58);
         asm/code_0803EE94.o(.text.f3_after_08069E58);
         src/f3_small_wrappers.o(.text.f3_08069E98);
@@ -1155,8 +1157,12 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08077E34);
         src/f3_logic_helpers.o(.text.f3_080782C4);
         asm/code_0803EE94.o(.text.f3_after_080782C4);
+        src/f3_constructor_helpers.o(.text.f3_0807B038);
+        asm/code_0803EE94.o(.text.f3_after_0807B038);
         src/f3_small_wrappers.o(.text.f3_0807B8F4);
         asm/code_0803EE94.o(.text.f3_after_0807B8F4);
+        src/f3_constructor_helpers.o(.text.f3_0807D070);
+        asm/code_0803EE94.o(.text.f3_after_0807D070);
         src/f3_scene_helpers.o(.text.f3_0807D194);
         asm/code_0803EE94.o(.text.f3_after_0807D194);
         src/f3_scene_helpers.o(.text.f3_0807D1DC);
@@ -1255,6 +1261,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08085EC4);
         src/f3_misc_wrappers.o(.text.f3_08085EEC);
         asm/code_0803EE94.o(.text.f3_after_08085EEC);
+        src/f3_constructor_helpers.o(.text.f3_08088168);
+        asm/code_0803EE94.o(.text.f3_after_08088168);
         src/f3_object_lifecycle.o(.text.f3_080881AC);
         asm/code_0803EE94.o(.text.f3_after_080881AC);
         src/f3_menu_wrappers.o(.text.f3_08088304);
@@ -1400,6 +1408,8 @@ SECTIONS
         src/f3_virtual_accessors.o(.text.f3_0809496C);
         src/f3_virtual_accessors.o(.text.f3_08094974);
         asm/code_0803EE94.o(.text.f3_after_08094974);
+        src/f3_constructor_helpers.o(.text.f3_0809A4D4);
+        asm/code_0803EE94.o(.text.f3_after_0809A4D4);
         src/f3_object_lifecycle.o(.text.f3_0809A518);
         asm/code_0803EE94.o(.text.f3_after_0809A518);
         src/f3_misc_wrappers.o(.text.f3_0809A558);
