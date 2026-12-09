@@ -1231,6 +1231,10 @@ struct AudioPlayer
 EC MusicPlayer * Audio_GetPlayerByIndex(u32 index);
 
 extern u8 const _M4aNumMusicPlayers[];
+extern u8 const _UnkAudioConstantD3[];
+EC void m4aSongNumStartOrContinue(u16);
+EC void m4aSongNumContinue(u16);
+EC void m4aMPlayAllContinue(void);
 
 // 0x08008B24
 EC SECTION(".text.Audio_GetPlayerByIndex") MusicPlayer * Audio_GetPlayerByIndex(u32 index)
@@ -1280,10 +1284,28 @@ EC void SECTION(".text.AudioPlayer_Stop") AudioPlayer_Stop(AudioPlayer * self)
     m4aMPlayStop(self->player);
 }
 
+// 0x08008BEC
+EC void SECTION(".text.AudioPlayer_Continue") AudioPlayer_Continue(AudioPlayer * self)
+{
+    m4aMPlayContinue(self->player);
+}
+
 // 0x08008BF8
 EC void SECTION(".text.AudioPlayer_FadeOut") AudioPlayer_FadeOut(AudioPlayer * self, u16 speed)
 {
     m4aMPlayFadeOut(self->player, speed);
+}
+
+// 0x08008C08
+EC void SECTION(".text.AudioPlayer_FadeOutTemporarily") AudioPlayer_FadeOutTemporarily(AudioPlayer * self, u16 speed)
+{
+    m4aMPlayFadeOutTemporarily(self->player, speed);
+}
+
+// 0x08008C18
+EC void SECTION(".text.AudioPlayer_FadeIn") AudioPlayer_FadeIn(AudioPlayer * self, u16 speed)
+{
+    m4aMPlayFadeIn(self->player, speed);
 }
 
 // 0x08008C28
@@ -1334,12 +1356,76 @@ EC bool SECTION(".text.AudioPlayer_IsPlaying") AudioPlayer_IsPlaying(AudioPlayer
     return (self->player->status >> 31) ^ 1;
 }
 
+// 0x08008CDC
+EC u16 SECTION(".text.AudioPlayer_GetStatus") AudioPlayer_GetStatus(AudioPlayer * self)
+{
+    return self->player->status;
+}
+
+// 0x08008CE4
+EC u8 SECTION(".text.AudioPlayer_GetTrackCount") AudioPlayer_GetTrackCount(AudioPlayer * self)
+{
+    return self->player->track_count;
+}
+
+// 0x08008CEC
+EC u8 SECTION(".text.AudioPlayer_GetPriority") AudioPlayer_GetPriority(AudioPlayer * self)
+{
+    return self->player->priority;
+}
+
+// 0x08008CF4
+EC u32 SECTION(".text.AudioPlayer_GetClock") AudioPlayer_GetClock(AudioPlayer * self)
+{
+    return self->player->clock;
+}
+
+// 0x08008CFC
+EC SECTION(".text.Audio_GetPlayerZero") MusicPlayer * Audio_GetPlayerZero()
+{
+    AudioPlayer player;
+    AudioPlayer_Initialize(&player, 0);
+    return player.player;
+}
+
+// 0x08008D10
+EC SECTION(".text.Audio_GetDefaultPlayer") MusicPlayer * Audio_GetDefaultPlayer()
+{
+    AudioPlayer player;
+    AudioPlayer_Initialize(&player, u32(_M4aNumMusicPlayers));
+    return player.player;
+}
+
+// 0x08008D2C
+EC void SECTION(".text.AudioPointer_Advance") func_08008D2C(void ** self)
+{
+    *self = static_cast<u8 *>(*self) + 0x40;
+}
+
+// 0x08008D34
+EC void SECTION(".text.AudioPointer_Rewind") func_08008D34(void ** self)
+{
+    *self = static_cast<u8 *>(*self) - 0x40;
+}
+
 // 0x08008D3C
 EC SECTION(".text.Audio_GetSongPlayer") MusicPlayer * Audio_GetSongPlayer(u16 song_id)
 {
     AudioPlayer song_player;
     AudioPlayer_Initialize(&song_player, gSongTable[song_id].ms);
     return song_player.player;
+}
+
+// 0x08008D5C
+EC u8 SECTION(".text.Audio_GetSongHeaderByte0") Audio_GetSongHeaderByte0(u16 song_id)
+{
+    return *reinterpret_cast<u8 const *>(gSongTable[song_id].song);
+}
+
+// 0x08008D70
+EC u8 SECTION(".text.Audio_GetSongHeaderByte2") Audio_GetSongHeaderByte2(u16 song_id)
+{
+    return *(reinterpret_cast<u8 const *>(gSongTable[song_id].song) + 2);
 }
 
 // 0x08008D84
@@ -1372,10 +1458,61 @@ EC void SECTION(".text.Audio_StartOrChangeSong") Audio_StartOrChangeSong(u16 son
     m4aSongNumStartOrChange(song_id);
 }
 
+// 0x08008DC8
+EC void SECTION(".text.Audio_StartOrContinueSong") Audio_StartOrContinueSong(u16 song_id)
+{
+    m4aSongNumStartOrContinue(song_id);
+}
+
+// 0x08008DD8
+EC void SECTION(".text.Audio_StopSong") Audio_StopSong(u16 song_id)
+{
+    m4aSongNumStop(song_id);
+}
+
 // 0x08008DE8
 EC void SECTION(".text.Audio_StopAllPlayers") Audio_StopAllPlayers()
 {
     m4aMPlayAllStop();
+}
+
+// 0x08008DF4
+EC void SECTION(".text.Audio_ContinueSong") Audio_ContinueSong(u16 song_id)
+{
+    m4aSongNumContinue(song_id);
+}
+
+// 0x08008E04
+EC void SECTION(".text.Audio_ContinueAllPlayers") Audio_ContinueAllPlayers()
+{
+    m4aMPlayAllContinue();
+}
+
+// 0x08008E10
+EC u8 SECTION(".text.Audio_GetMusicPlayerCount") Audio_GetMusicPlayerCount()
+{
+    return u32(_M4aNumMusicPlayers);
+}
+
+// 0x08008E1C
+EC u8 SECTION(".text.Audio_GetConstantD3") Audio_GetConstantD3()
+{
+    return u32(_UnkAudioConstantD3);
+}
+
+// 0x08008E28
+EC u32 SECTION(".text.Dma_BuildCopyControlFunction") Dma_BuildCopyControlFunction(u32 source, u32 destination, u32 byte_count)
+{
+    if (byte_count != 0 && ((source | destination | byte_count) & 1) == 0)
+    {
+        if (((source | destination | byte_count) & 3) == 0)
+            byte_count = u16(byte_count / 4) | 0x84000000;
+        else
+            byte_count = u16(byte_count / 2) | 0x80000000;
+    }
+    else
+        byte_count = 0;
+    return byte_count;
 }
 
 inline u32 Dma_BuildCopyControl(u32 source, u32 destination, u32 byte_count)

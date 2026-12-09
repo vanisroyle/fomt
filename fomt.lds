@@ -2,6 +2,7 @@ OUTPUT_ARCH(arm)
 
 _M4aNumMusicPlayers = 5;
 _M4aMaxLines = 0x50;
+_UnkAudioConstantD3 = 0xD3;
 
 gMPlayJumpTableTemplate = gUnk_08139A88;
 gScaleTable = gUnk_08139B18;
@@ -309,9 +310,10 @@ SECTIONS
         src/hardware.o(.text.AudioPlayer_StartOrResumeSong);
         asm/hardware.o(.text.after_08008BB0);
         src/hardware.o(.text.AudioPlayer_Stop);
-        asm/hardware.o(.text.after_08008BE0);
+        src/hardware.o(.text.AudioPlayer_Continue);
         src/hardware.o(.text.AudioPlayer_FadeOut);
-        asm/hardware.o(.text.after_08008BF8);
+        src/hardware.o(.text.AudioPlayer_FadeOutTemporarily);
+        src/hardware.o(.text.AudioPlayer_FadeIn);
         src/hardware.o(.text.AudioPlayer_SetTempo);
         asm/hardware.o(.text.after_08008C28);
         src/hardware.o(.text.AudioPlayer_SetTrackVolume);
@@ -327,9 +329,17 @@ SECTIONS
         src/hardware.o(.text.AudioPlayer_ResetChannels);
         asm/hardware.o(.text.after_08008CC4);
         src/hardware.o(.text.AudioPlayer_IsPlaying);
-        asm/hardware.o(.text.after_08008CD0);
+        src/hardware.o(.text.AudioPlayer_GetStatus);
+        src/hardware.o(.text.AudioPlayer_GetTrackCount);
+        src/hardware.o(.text.AudioPlayer_GetPriority);
+        src/hardware.o(.text.AudioPlayer_GetClock);
+        src/hardware.o(.text.Audio_GetPlayerZero);
+        src/hardware.o(.text.Audio_GetDefaultPlayer);
+        src/hardware.o(.text.AudioPointer_Advance);
+        src/hardware.o(.text.AudioPointer_Rewind);
         src/hardware.o(.text.Audio_GetSongPlayer);
-        asm/hardware.o(.text.after_08008D3C);
+        src/hardware.o(.text.Audio_GetSongHeaderByte0);
+        src/hardware.o(.text.Audio_GetSongHeaderByte2);
         src/hardware.o(.text.Audio_EnableVBlankDma);
         asm/hardware.o(.text.after_08008D84);
         src/hardware.o(.text.Audio_DisableVBlankDma);
@@ -339,9 +349,14 @@ SECTIONS
         src/hardware.o(.text.Audio_StartSong);
         asm/hardware.o(.text.after_08008DA8);
         src/hardware.o(.text.Audio_StartOrChangeSong);
-        asm/hardware.o(.text.after_08008DB8);
+        src/hardware.o(.text.Audio_StartOrContinueSong);
+        src/hardware.o(.text.Audio_StopSong);
         src/hardware.o(.text.Audio_StopAllPlayers);
-        asm/hardware.o(.text.after_08008DE8);
+        src/hardware.o(.text.Audio_ContinueSong);
+        src/hardware.o(.text.Audio_ContinueAllPlayers);
+        src/hardware.o(.text.Audio_GetMusicPlayerCount);
+        src/hardware.o(.text.Audio_GetConstantD3);
+        src/hardware.o(.text.Dma_BuildCopyControlFunction);
         src/hardware.o(.text.Dma3_Copy);
         asm/hardware.o(.text.after_08008E64);
         src/hardware.o(.text.Dma3_Fill);
