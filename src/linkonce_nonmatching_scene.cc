@@ -90,60 +90,7 @@ EC void MoveScriptActorAndUpdateFarmState(ScriptActorRuntime * runtime, i32 acto
         RecordHighestMineFloor(*reinterpret_cast<Farmer *>(runtime->saveData + 0x1BD8), mineFloor);
 }
 
-struct ScriptEntrySceneFactory
-{
-    enum Mode { LoadSavedScene, LoadAlternateScene, LoadPackedLocation };
-    void const * methods;
-    u8 map;
-    u16 packedPosition;
-    u32 packedArguments;
-    u8 * saveData;
-    i32 mode;
-};
-
-struct ScriptEntrySceneSpec
-{
-    u32 variant;
-    u32 location;
-    u32 extraArguments;
-};
-
 EC void * __builtin_new(size_t);
-EC AScene * GameScript_InitializeWithSceneSpec(void *, u8 *, ScriptEntrySceneSpec const *);
-
-inline void * operator new(size_t, SmartPtr<AScene> * address) { return address; }
-
-EC SmartPtr<AScene> * CreateScriptSceneFromEntryMode(SmartPtr<AScene> *, ScriptEntrySceneFactory const *)
-    asm("func_080DB238") SECTION(".text.linkonce.before_npc_wrappers.080DB238");
-
-EC SmartPtr<AScene> * CreateScriptSceneFromEntryMode(SmartPtr<AScene> * result, ScriptEntrySceneFactory const * factory)
-{
-    ScriptEntrySceneSpec spec;
-    spec.variant = 42;
-    spec.location = 0;
-    spec.extraArguments = 0;
-    switch (factory->mode)
-    {
-    case ScriptEntrySceneFactory::LoadSavedScene:
-        spec.variant = 1;
-        break;
-    case ScriptEntrySceneFactory::LoadAlternateScene:
-        spec.variant = 5;
-        break;
-    case ScriptEntrySceneFactory::LoadPackedLocation:
-        spec.location = factory->map;
-        if (factory->map != 0)
-        {
-            spec.location |= (factory->packedPosition & 0x3FF) << 8;
-            u32 lowArguments = (factory->packedPosition >> 10) | ((factory->packedArguments & 0x3FF) << 6);
-            spec.extraArguments = lowArguments | (u32(u16(factory->packedArguments >> 10)) << 16);
-        }
-        break;
-    }
-    SmartPtr<AScene> scene(GameScript_InitializeWithSceneSpec(__builtin_new(8), factory->saveData, &spec));
-    new (result) SmartPtr<AScene>(scene);
-    return result;
-}
 
 struct HardwareContext;
 struct DisplayFade;
