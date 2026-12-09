@@ -451,6 +451,30 @@ EC SECTION(".text.080ADD08") MessagePortraitClipSet & CopyMessagePortraitClips(M
     return *original;
 }
 
+// 0x080ADC30
+EC SECTION(".text.080ADC30") SpriteFrameView ** CreateMessagePortraitFrame(SpriteFrameView ** output, u32 clip_id)
+{
+    struct PortraitFrameLookup
+    {
+        MessagePortraitResources resources;
+        SpriteKeyframe const * keyframes;
+        u16 length;
+    } lookup;
+    register SpriteFrameView ** result asm("r8") = output;
+    register u32 clip asm("r5") = clip_id;
+    SpriteFrameView * frame = static_cast<SpriteFrameView *>(operator new(sizeof(SpriteFrameView)));
+    func_0805E6CC(&lookup.resources, gUnk_0852D984);
+    MessagePortraitAnimationMethods const * methods = reinterpret_cast<MessagePortraitAnimationMethods const *>(lookup.resources.vtable);
+    methods->getClip(reinterpret_cast<SpriteAnimationClip *>(&lookup.keyframes), &lookup.resources, clip);
+    u32 frame_id = lookup.keyframes->frame;
+    register SpriteFrameView * frame_arg asm("r0") = frame;
+    register void (*get_frame)(SpriteFrameView *, MessagePortraitResources const *, u32) asm("r3") = methods->getFrame;
+    get_frame(frame_arg, &lookup.resources, frame_id);
+    lookup.resources.vtable = reinterpret_cast<u32 const *>(vtable_unk_080E5A28);
+    *result = frame;
+    return result;
+}
+
 EC SECTION(".text.080ADC84") void DestroyMessagePortraitClips(MessagePortraitClips * clips, unsigned flags)
 {
     __builtin_delete(clips->entries);

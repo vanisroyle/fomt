@@ -1078,6 +1078,22 @@ EC SECTION(".text.080AD778") u32 func_080AD778(void * self)
     return *reinterpret_cast<u32 *>(static_cast<u8 *>(self) + 4);
 }
 
+EC void Dma3_Copy(void const *, void *, u32);
+
+// 0x080AAF9C
+EC void SECTION(".text.080AAF9C") func_080AAF9C(void * self, void * destination)
+{
+    u8 * object = static_cast<u8 *>(self);
+    if (destination != nullptr && *reinterpret_cast<u32 *>(object) == 2)
+        Dma3_Copy(*reinterpret_cast<void **>(object + 0x2C), destination, 0xB000);
+}
+
+// 0x080AAFB8
+EC bool SECTION(".text.080AAFB8") func_080AAFB8(void * self)
+{
+    return GetMapData(*reinterpret_cast<u32 *>(static_cast<u8 *>(self) + 4))->is_interior;
+}
+
 EC SECTION(".text.080ADB3C") u32 func_080ADB3C(void * self, u32 index)
 {
     u8 * object = static_cast<u8 *>(self) + 8;

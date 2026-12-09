@@ -1459,9 +1459,6 @@ func_08005278: @ 0x08005278
     .section .text.after_080059D0,"ax",%progbits
 
     .section .text.after_08005A3C,"ax",%progbits
-.L08005A4C:
-    .byte 0x01, 0x49, 0x40, 0x18
-    .byte 0x00, 0x78, 0x70, 0x47, 0x76, 0x1A, 0x00, 0x00
 
 
     .section .text.after_08005B38,"ax",%progbits

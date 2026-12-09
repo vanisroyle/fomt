@@ -30,6 +30,13 @@ EC SECTION(".text.g1_080A6420") u32 GetDefaultMapGraphicsId(G1MapState const * s
     return GetMapGraphicsVariantId(self->type, 1, 0, 0, 0);
 }
 
+EC SECTION(".text.g1_080A643C") TerrainInfo * GetTerrainAt(G1MapState const * self, u32 x, u32 y)
+{
+    u16 width = GetMapData(self->map_id)->width;
+    u32 index = x + width * y;
+    return reinterpret_cast<TerrainInfo *>(reinterpret_cast<u8 *>(self->terrain) + index * 4);
+}
+
 EC SECTION(".text.g1_080A645C") u32 func_080A645C(void * self)
 {
     return *reinterpret_cast<u32 *>(static_cast<u8 *>(self) + 4);

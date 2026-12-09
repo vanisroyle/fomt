@@ -156,7 +156,7 @@ SECTIONS
         asm/new_game.o(.text.after_080059D0);
         src/new_game.o(.text.func_08005A00);
         src/new_game.o(.text.func_08005A3C);
-        asm/new_game.o(.text.after_08005A3C);
+        src/new_game.o(.text.func_08005A4C);
         src/new_game.o(.text.func_08005A58);
         src/new_game.o(.text.func_08005B38);
         asm/new_game.o(.text.after_08005B38);
@@ -256,7 +256,7 @@ SECTIONS
         src/hardware.o(.text.HardwareContext_Destroy);
         asm/hardware.o(.text.after_080086BC);
         src/hardware.o(.text.HardwareContext_ForceBlank);
-        asm/hardware.o(.text.after_08008724);
+        src/hardware.o(.text.HardwareContext_ClearForceBlank);
         src/hardware.o(.text.HardwareContext_CommitFrame);
         asm/hardware.o(.text.after_080087C8);
         src/hardware.o(.text.HardwareContext_UpdateKeys);
@@ -364,9 +364,9 @@ SECTIONS
         src/hardware.o(.text.DmaCommand_InitializeCopy);
         asm/hardware.o(.text.after_08008F0C);
         src/hardware.o(.text.DmaCommand_InitializeFill);
-        asm/hardware.o(.text.after_08008F60);
+        src/hardware.o(.text.DmaCommand_Execute);
         src/hardware.o(.text.DmaCommand_ExecuteRange);
-        asm/hardware.o(.text.after_08008FE4);
+        src/hardware.o(.text.DmaCommand_ExecuteCpu);
         src/hardware.o(.text.DmaCommand_ExecuteCpuRange);
         asm/hardware.o(.text.after_08009094);
         src/hardware.o(.text.Keys_ReadHardware);
@@ -386,7 +386,7 @@ SECTIONS
         src/hardware.o(.text.KeyRepeat_Initialize);
         asm/hardware.o(.text.after_080091A4);
         src/hardware.o(.text.KeyRepeat_InitializeWithHeldKeys);
-        asm/hardware.o(.text.after_080091E8);
+        src/hardware.o(.text.KeyRepeat_InitializeWithHeldKeysAndTiming);
         src/hardware.o(.text.KeyRepeat_Poll);
         asm/hardware.o(.text.after_08009268);
         src/hardware.o(.text.KeyRepeat_SetDelay);
@@ -2065,7 +2065,7 @@ SECTIONS
         src/g1_map.o(.text.g1_080A63B8);
         asm/g1_npc.o(.text.g1_after_b2_080A63B8);
         src/g1_map_motion.o(.text.g1_080A6420);
-        asm/g1_npc.o(.text.g1_after_b4_080A6420);
+        src/g1_map_motion.o(.text.g1_080A643C);
         src/g1_map_motion.o(.text.g1_080A645C);
         src/g1_map_motion.o(.text.g1_080A6460);
         src/g1_map_motion.o(.text.g1_080A6464);
@@ -2094,7 +2094,9 @@ SECTIONS
         src/map_updates.o(.text.080AAF1C);
         src/map_updates.o(.text.080AAF28);
         src/map_updates.o(.text.080AAF3C);
-        asm/code_809E804.o(.text.080AAF9C);
+        src/map_scene.o(.text.080AAF9C);
+        src/map_scene.o(.text.080AAFB8);
+        asm/code_809E804.o(.text.080AAFC8);
         src/map_scene.o(.text.080AB2E4);
         src/map_scene.o(.text.080AB380);
         asm/code_809E804.o(.text.080AB410);
@@ -2176,7 +2178,7 @@ SECTIONS
         src/map_scene.o(.text.080ADBA8);
         src/map_scene.o(.text.080ADBB4);
         src/message_window.o(.text.080ADC00);
-        asm/code_809E804.o(.text.080ADC30);
+        src/message_window.o(.text.080ADC30);
         src/message_window.o(.text.080ADC84);
         src/message_window.o(.text.080ADCA4);
         src/message_window.o(.text.080ADD08);

@@ -1550,6 +1550,19 @@ EC void SECTION(".text.Dma3_Fill") Dma3_Fill(u32 fill_value, void * destination,
     }
 }
 
+// 0x08008FB8
+EC void SECTION(".text.DmaCommand_Execute") DmaCommand_Execute(DmaCommand const * command)
+{
+    void const * source = reinterpret_cast<void const *>(command->source_or_fill_value);
+    u32 fill_value;
+    if (command->is_fill == 1)
+    {
+        fill_value = u32(source);
+        source = &fill_value;
+    }
+    Dma_ExecuteTransfer(source, command->destination, command->control_flags, reinterpret_cast<void volatile *>(0x040000D4));
+}
+
 // 0x08008FE4
 EC void SECTION(".text.DmaCommand_ExecuteRange") DmaCommand_ExecuteRange(DmaCommand const * begin, DmaCommand const * end)
 {
@@ -1663,6 +1676,18 @@ EC SECTION(".text.KeyRepeat_InitializeWithHeldKeys") KeyRepeatState * KeyRepeat_
     self->repeated_keys = self->pressed_keys;
     self->repeat_delay = 30;
     self->repeat_period = 4;
+    fill_inl(self->repeat_counters, self->repeat_counters + 10, 0);
+    return self;
+}
+
+// 0x08009224
+EC SECTION(".text.KeyRepeat_InitializeWithHeldKeysAndTiming") KeyRepeatState * KeyRepeat_InitializeWithHeldKeysAndTiming(
+    KeyRepeatState * self, u16 delay, u16 period, u32 keys)
+{
+    KeyEdges_Initialize(self, keys);
+    self->repeated_keys = self->pressed_keys;
+    self->repeat_delay = delay;
+    self->repeat_period = period;
     fill_inl(self->repeat_counters, self->repeat_counters + 10, 0);
     return self;
 }
@@ -2581,6 +2606,27 @@ EC void SECTION(".text.HardwareContext_ForceBlank") HardwareContext_ForceBlank(H
     TaskNode_Destroy(&task.node, 2);
 }
 
+// 0x08008774
+EC void SECTION(".text.HardwareContext_ClearForceBlank") HardwareContext_ClearForceBlank(HardwareContext * self)
+{
+    HardwareRuntime * state = reinterpret_cast<HardwareRuntime *>(self->state);
+    DisplayRegisterBuffer * registers = &state->display;
+    u32 unlinked = 0;
+    register u32 display_control asm("r1") = DisplayRegisters_ReadHalfword(registers->register_halfwords, 0);
+    register u32 display_control_mask asm("r0") = 0xFF7F;
+    state->display.register_halfwords[0] = display_control_mask & display_control;
+    HardwareDisplayCommitTask task;
+    task.node.previous_link = reinterpret_cast<TaskNode **>(unlinked);
+    task.node.next = reinterpret_cast<TaskNode *>(unlinked);
+    task.node.vtable = &vtable_unk_080E5AF0;
+    task.registers = registers;
+    VBlankDispatcher * dispatcher = &state->vblank;
+    TaskList * tasks = static_cast<TaskList *>(VBlankDispatcher_GetTasks(reinterpret_cast<void **>(dispatcher)));
+    tasks->node.vtable->append(tasks, &task.node);
+    VBlankDispatcher_Wait(dispatcher);
+    TaskNode_Destroy(&task.node, 2);
+}
+
 struct HardwareOamCommitTask
 {
     TaskNode node;
@@ -2818,6 +2864,38 @@ EC void SECTION(".text.DisplayFadeTask_Destroy") DisplayFadeTask_Destroy(Display
     self->node.vtable = &gDisplayFadeTaskVtable;
     DisplayFade_Destroy(&self->fade, 2);
     TaskNode_Destroy(&self->node, destructor_flags);
+}
+
+// 0x0800901C
+EC void SECTION(".text.DmaCommand_ExecuteCpu") DmaCommand_ExecuteCpu(DmaCommand const * command)
+{
+    u8 const * source = reinterpret_cast<u8 const *>(command->source_or_fill_value);
+    u32 fill_value;
+    if (command->is_fill == 1)
+    {
+        fill_value = u32(source);
+        source = reinterpret_cast<u8 const *>(&fill_value);
+    }
+    u32 control = command->control_flags;
+    u8 * destination = static_cast<u8 *>(command->destination);
+    if (control & 0x04000000)
+    {
+        u32 count = control & 0xFFFF;
+        u32 tail = count & 7;
+        count -= tail;
+        if (count != 0 || tail == 0)
+        {
+            CpuFastSet(source, destination, control - tail);
+            u32 byte_count = count * 4;
+            destination += byte_count;
+            if (!(control & 0x01000000))
+                source += byte_count;
+        }
+        if (tail != 0)
+            CpuSet(source, destination, control - count);
+    }
+    else
+        CpuSet(source, destination, control);
 }
 
 // 0x08009094
