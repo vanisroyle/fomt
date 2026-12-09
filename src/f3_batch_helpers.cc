@@ -25,8 +25,67 @@ EC SECTION(".text.f3_0807E438") void * func_0807E438(void * self, void * input, 
 
 EC void * GetCow__4BarnUi(void *, u32);
 EC void * GetSheep__4BarnUi(void *, u32);
+EC u32 GetProductRank__C9Livestock(void *);
 EC u32 IsPregnant__C10BarnAnimal(void *);
 EC u32 GetCapacity__C4Barn(void *);
+
+EC SECTION(".text.f3_080868E4") u32 func_080868E4(void * self, u32 unused, u32 animalType)
+{
+    register u32 price asm("r4") = 0xbb8;
+    if (animalType == 0)
+    {
+        register u8 * barn asm("r0") = *reinterpret_cast<u8 **>(static_cast<u8 *>(self) + 8);
+        register u32 offset asm("r2") = 0xbe;
+        offset <<= 3;
+        barn += offset;
+        u32 rank = GetProductRank__C9Livestock(GetCow__4BarnUi(barn, unused));
+        switch (rank)
+        {
+        case 0:
+            price = 0xbb8;
+            break;
+        case 1:
+            price = 0xfa0;
+            break;
+        case 2:
+            price = 0x1388;
+            break;
+        case 3:
+            price = 0x1770;
+            break;
+        case 4:
+            price = 0x1b58;
+            break;
+        }
+    }
+    else if (animalType == 1)
+    {
+        register u8 * barn asm("r0") = *reinterpret_cast<u8 **>(static_cast<u8 *>(self) + 8);
+        register u32 offset asm("r2") = 0xbe;
+        offset <<= 3;
+        barn += offset;
+        u32 rank = GetProductRank__C9Livestock(GetSheep__4BarnUi(barn, unused));
+        switch (rank)
+        {
+        case 0:
+            price = 0x7d0;
+            break;
+        case 1:
+            price = 0x9c4;
+            break;
+        case 2:
+            price = 0xbb8;
+            break;
+        case 3:
+            price = 0xfa0;
+            break;
+        case 4:
+            price = 0x1388;
+            break;
+        }
+    }
+    return price;
+}
 
 EC SECTION(".text.f3_080869A0") u32 func_080869A0(void * self)
 {
