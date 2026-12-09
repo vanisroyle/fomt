@@ -64178,57 +64178,7 @@ func_08077810: @ 0x08077810
 .L080779AC: .4byte 0x00002060
 .L080779B0: .4byte 0x00000804
 
-	thumb_func_start func_080779B4
-func_080779B4: @ 0x080779B4
-	push {r4, r5, r6, r7, lr}
-	mov r7, sb
-	mov r6, r8
-	push {r6, r7}
-	sub sp, #4
-	adds r4, r0, #0
-	ldr r1, .L08077A14 @ =0x06000C00
-	movs r2, #0xe0
-	lsls r2, r2, #4
-	movs r0, #0
-	bl Dma3_Fill
-	mov r5, sp
-	movs r0, #0x1c
-	mov sb, r0
-	movs r0, #2
-	mov r8, r0
-	adds r4, #0x14
-	ldr r7, .L08077A18 @ =0x06001A00
-	movs r6, #8
-.L080779DC:
-	mov r0, sb
-	strh r0, [r5]
-	mov r0, r8
-	strh r0, [r5, #2]
-	ldr r0, [sp]
-	adds r1, r4, #0
-	movs r2, #0
-	bl FillMessageTiles
-	adds r0, r4, #0
-	adds r1, r7, #0
-	movs r2, #0xe0
-	lsls r2, r2, #3
-	bl Dma3_Copy
-	movs r0, #0xe0
-	lsls r0, r0, #3
-	adds r7, r7, r0
-	subs r6, #1
-	cmp r6, #0
-	bge .L080779DC
-	add sp, #4
-	pop {r3, r4}
-	mov r8, r3
-	mov sb, r4
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08077A14: .4byte 0x06000C00
-.L08077A18: .4byte 0x06001A00
+	.section .text.f3_after_080779B4, "ax", %progbits
 
 	thumb_func_start func_08077A1C
 func_08077A1C: @ 0x08077A1C
@@ -76430,38 +76380,8 @@ func_0807DE3C: @ 0x0807DE3C
 	.align 2, 0
 .L0807E434: .4byte vtable_unk_080E5A28
 
-	thumb_func_start func_0807E438
-func_0807E438: @ 0x0807E438
-	push {r4, r5, r6, lr}
-	mov r6, r8
-	push {r6}
-	adds r4, r0, #0
-	mov r8, r1
-	adds r5, r2, #0
-	adds r6, r3, #0
-	ldr r0, .L0807E474 @ =vtable_unk_080E7C20
-	str r0, [r4]
-	movs r0, #0xe2
-	lsls r0, r0, #3
-	bl __builtin_new
-	adds r1, r5, #0
-	adds r2, r6, #0
-	bl func_0807DDC4
-	str r0, [r4, #4]
-	mov r0, r8
-	ldr r1, [r0]
-	movs r0, #0
-	mov r2, r8
-	str r0, [r2]
-	str r1, [r4, #8]
-	adds r0, r4, #0
-	pop {r3}
-	mov r8, r3
-	pop {r4, r5, r6}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L0807E474: .4byte vtable_unk_080E7C20
+	.section .text.f3_after_0807E438, "ax", %progbits
+
 .L0807E478:
 	.byte 0x30, 0xB5, 0x04, 0x1C, 0x0D, 0x1C, 0x0D, 0x48
 	.byte 0x20, 0x60, 0xA1, 0x68, 0x00, 0x29, 0x05, 0xD0, 0x08, 0x68, 0x82, 0x68, 0x08, 0x1C, 0x03, 0x21
@@ -91117,59 +91037,7 @@ func_080868E4: @ 0x080868E4
 	.align 2, 0
 .L0808699C: .4byte 0x00001388
 
-	thumb_func_start func_080869A0
-func_080869A0: @ 0x080869A0
-	push {r4, r5, r6, r7, lr}
-	adds r4, r0, #0
-	movs r6, #0
-	movs r5, #0
-	movs r7, #0xbe
-	lsls r7, r7, #3
-	b .L080869F2
-.L080869AE:
-	ldr r0, [r4, #8]
-	movs r1, #0xbe
-	lsls r1, r1, #3
-	adds r0, r0, r1
-	adds r1, r5, #0
-	bl GetCow__4BarnUi
-	cmp r0, #0
-	beq .L080869CC
-	ldr r0, [r4, #8]
-	adds r0, r0, r7
-	adds r1, r5, #0
-	bl GetCow__4BarnUi
-	b .L080869E4
-.L080869CC:
-	ldr r0, [r4, #8]
-	adds r0, r0, r7
-	adds r1, r5, #0
-	bl GetSheep__4BarnUi
-	cmp r0, #0
-	beq .L080869F0
-	ldr r0, [r4, #8]
-	adds r0, r0, r7
-	adds r1, r5, #0
-	bl GetSheep__4BarnUi
-.L080869E4:
-	bl IsPregnant__C10BarnAnimal
-	lsls r0, r0, #0x18
-	cmp r0, #0
-	beq .L080869F0
-	adds r6, #1
-.L080869F0:
-	adds r5, #1
-.L080869F2:
-	ldr r0, [r4, #8]
-	adds r0, r0, r7
-	bl GetCapacity__C4Barn
-	cmp r5, r0
-	blo .L080869AE
-	adds r0, r6, #0
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
+	.section .text.f3_after_080869A0, "ax", %progbits
 
 	thumb_func_start func_08086A08
 func_08086A08: @ 0x08086A08
