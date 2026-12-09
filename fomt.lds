@@ -1459,7 +1459,15 @@ SECTIONS
         src/f3_small_helpers.o(.text.f3_08093AC8);
         asm/code_0803EE94.o(.text.f3_after_08093AC8);
         src/f3_small_wrappers.o(.text.f3_08093AD4);
-        asm/code_0803EE94.o(.text.f3_after_08093AD4);
+        src/f3_joybus_dialogue.o(.text.f3_08093AF0);
+        src/f3_joybus_dialogue.o(.text.f3_08093AFC);
+        src/f3_joybus_dialogue.o(.text.f3_08093B14);
+        asm/code_0803EE94.o(.text.f3_after_08093B14);
+        src/f3_joybus_dialogue.o(.text.f3_08093B94);
+        src/f3_joybus_dialogue.o(.text.f3_08093BD4);
+        src/f3_joybus_dialogue.o(.text.f3_08093BD8);
+        src/f3_joybus_dialogue.o(.text.f3_08093BFC);
+        src/f3_joybus_dialogue.o(.text.f3_08093C14);
         src/f3_small_wrappers.o(.text.f3_08093C3C);
         asm/code_0803EE94.o(.text.f3_after_08093C3C);
         src/f3_small_helpers.o(.text.f3_08093DCC);
