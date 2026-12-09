@@ -49,6 +49,7 @@ EC SECTION(".text.f3_080944A8") void func_080944A8(void * self)
 typedef void (*VirtualInit)(void *, u32, u32);
 
 EC u32 gUnk_081007AC;
+EC u32 gUnk_0810089C;
 EC u32 gUnk_081008EC;
 
 EC SECTION(".text.f3_08093DEC") void func_08093DEC(void * self, u32 argument1, u32 argument2, u32 argument3, u32 argument4, u32 argument5, u32 argument6, u32 argument7)
@@ -64,6 +65,43 @@ EC SECTION(".text.f3_08093DEC") void func_08093DEC(void * self, u32 argument1, u
     *reinterpret_cast<u32 *>(object + 0x24) = argument7;
     *reinterpret_cast<u32 *>(object + 8) = reinterpret_cast<u32>(&gUnk_081007AC);
     object[0xd] = 0;
+}
+
+typedef void (*Run2C)(void *);
+
+EC SECTION(".text.f3_08094208") void func_08094208(void * self)
+{
+    u8 * object = static_cast<u8 *>(self);
+    object[0xd] = 1;
+    u8 * vtable = static_cast<u8 *>(*reinterpret_cast<void **>(object));
+    (*reinterpret_cast<Run2C *>(vtable + 0x2c))(self);
+}
+
+EC SECTION(".text.f3_0809421C") void func_0809421C(void)
+{
+}
+asm(".section .text.f3_0809421C\n\t.short 0");
+
+EC SECTION(".text.f3_08094220") void func_08094220(void)
+{
+}
+asm(".section .text.f3_08094220\n\t.short 0");
+
+EC SECTION(".text.f3_08094224") void func_08094224(void * self, u32 mode)
+{
+    u8 * object = static_cast<u8 *>(self);
+    if (mode == 2)
+        goto mode2;
+    if (mode == 3)
+        goto mode3;
+    goto done;
+mode2:
+    *reinterpret_cast<u32 *>(object + 8) = reinterpret_cast<u32>(&gUnk_081007AC);
+    goto done;
+mode3:
+    *reinterpret_cast<u32 *>(object + 0x10) = 1;
+    *reinterpret_cast<u32 *>(object + 8) = reinterpret_cast<u32>(&gUnk_0810089C);
+done:;
 }
 
 typedef void (*AdjustedMethod)(void *);

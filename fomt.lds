@@ -1510,7 +1510,10 @@ SECTIONS
         src/f3_virtual_forwarders.o(.text.f3_080941A8);
         asm/code_0803EE94.o(.text.f3_after_080941A8);
         src/f3_state_helpers.o(.text.f3_080941C8);
-        asm/code_0803EE94.o(.text.f3_after_080941C8);
+        src/f3_logic_helpers.o(.text.f3_08094208);
+        src/f3_logic_helpers.o(.text.f3_0809421C);
+        src/f3_logic_helpers.o(.text.f3_08094220);
+        src/f3_logic_helpers.o(.text.f3_08094224);
         src/f3_small_helpers.o(.text.f3_0809424C);
         asm/code_0803EE94.o(.text.f3_after_0809424C);
         src/f3_small_helpers.o(.text.f3_08094268);
