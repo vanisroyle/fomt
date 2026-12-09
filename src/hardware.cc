@@ -1927,6 +1927,14 @@ EC void SECTION(".text.DisplayRegisters_Commit") DisplayRegisters_Commit(Display
     *reinterpret_cast<u16 volatile *>(0x04000054) = self->register_halfwords[0x54 / 2];
 }
 
+// 0x08009710
+EC void SECTION(".text.DisplayRegisters_CommitShadow") DisplayRegisters_CommitShadow(DisplayRegisterBuffer * self)
+{
+    CpuFastSet(self, reinterpret_cast<void *>(0x04000000), 0x10);
+    CpuSet(reinterpret_cast<u8 *>(self) + 0x40, reinterpret_cast<void *>(0x04000040), 0x04000005);
+    *reinterpret_cast<u16 volatile *>(0x04000014) = *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(self) + 0x14);
+}
+
 struct OamEntry
 {
     union
@@ -1978,6 +1986,12 @@ EC SECTION(".text.OamBuffer_Initialize") OamBuffer * OamBuffer_Initialize(OamBuf
 EC void SECTION(".text.OamBuffer_Commit") OamBuffer_Commit(OamBuffer * self)
 {
     Dma3_Copy(self->sprites, reinterpret_cast<void *>(0x07000000), 0x400);
+}
+
+// 0x08009790
+EC void SECTION(".text.OamBuffer_CommitFast") OamBuffer_CommitFast(OamBuffer * self)
+{
+    CpuFastSet(self->sprites, reinterpret_cast<void *>(0x07000000), 0x100);
 }
 
 // 0x080097A4
@@ -2050,6 +2064,20 @@ EC void SECTION(".text.OamBuffer_CommitAndReset") OamBuffer_CommitAndReset(OamBu
     OamBuffer_Reset(self);
 }
 
+// 0x08009878
+EC void SECTION(".text.OamBuffer_CommitFastAndReset") OamBuffer_CommitFastAndReset(OamBuffer * self)
+{
+    CpuFastSet(self->sprites, reinterpret_cast<void *>(0x07000000), 0x100);
+    OamBuffer_Reset(self);
+}
+
+// 0x08009898
+EC void SECTION(".text.OamBuffer_CommitByPriorityAndReset") OamBuffer_CommitByPriorityAndReset(OamBuffer * self)
+{
+    OamBuffer_CommitByPriority(self);
+    OamBuffer_Reset(self);
+}
+
 struct TaskNode;
 struct TaskList;
 
@@ -2066,6 +2094,7 @@ struct TaskVtable
 extern TaskVtable gTaskNodeVtable; // 0x080E5BE8
 extern TaskVtable gTaskListVtable; // 0x080E5BB4
 extern TaskVtable gIrqTaskListVtable; // 0x080E5B90
+extern TaskVtable vtable_unk_080E5BD8;
 
 struct TaskNode
 {
@@ -2099,6 +2128,53 @@ EC void TaskNode_Destroy(TaskNode *, u32);
 EC void TaskList_Destroy(TaskList *, u32);
 EC u16 Irq_Disable(u16);
 EC u16 Irq_Enable(u16);
+
+// 0x080098D8
+EC u32 SECTION(".text.TaskNode_RunDefault") TaskNode_RunDefault(TaskNode *)
+{
+    return 1;
+}
+
+// 0x080099EC
+EC u32 SECTION(".text.TaskList_IsEmpty") TaskList_IsEmpty(TaskList * self)
+{
+    u32 empty = 0;
+    if (self->first == &self->sentinel)
+        empty = 1;
+    return empty;
+}
+
+// 0x08009A04
+EC SECTION(".text.TaskList_InitializeCopy") TaskList * TaskList_InitializeCopy(TaskList * self)
+{
+    register u32 zero asm("r3") = 0;
+    self->node.previous_link = reinterpret_cast<TaskNode **>(zero);
+    self->node.next = reinterpret_cast<TaskNode *>(zero);
+    self->node.vtable = &gTaskListVtable;
+    register TaskNode * sentinel asm("r2") = &self->sentinel;
+    self->first = sentinel;
+    sentinel->next = reinterpret_cast<TaskNode *>(zero);
+    asm volatile("" : "+m"(sentinel->next));
+    sentinel->vtable = &vtable_unk_080E5BD8;
+    self->sentinel.previous_link = &self->first;
+    self->sentinel.next = sentinel;
+    return self;
+}
+
+// 0x08009A2C
+EC bool SECTION(".text.TaskNode_IsLinked") TaskNode_IsLinked(TaskNode * self)
+{
+    return self->previous_link != nullptr;
+}
+
+// 0x08009A38
+EC SECTION(".text.TaskNode_InitializeCopy") TaskNode * TaskNode_InitializeCopy(TaskNode * self)
+{
+    self->vtable = &gTaskNodeVtable;
+    self->previous_link = nullptr;
+    self->next = nullptr;
+    return self;
+}
 
 struct ScopedIrqDisable
 {
