@@ -2,6 +2,7 @@
 #include "prelude.h"
 
 EC u32 HardwareContext_GetPressedKeys(void *);
+EC u32 HardwareContext_GetHeldKeys(void *);
 EC void AudioPlayer_StartSong(void *, u32);
 EC void ToggleSpriteHarvestingPause(u8 *);
 EC void UpdateSpriteHarvestingMashInput(u8 *);
@@ -155,6 +156,121 @@ EC SECTION(".text.g4_080C0CA4") void ToggleSpriteHarvestingPause(u8 * state) // 
     *paused = pauseState;
 }
 
+EC SECTION(".text.g4_080C7BF0") void UpdateSpriteWateringActionInput(u8 * state) // 0x080C7BF0
+{
+    if ((HardwareContext_GetHeldKeys(state) & 1) == 0)
+        return;
+    register u32 actionOffset asm("r1") = 0x8bc;
+    asm("" : "+l"(actionOffset));
+    register u8 * actionAddress asm("r0") = state + actionOffset;
+    asm("" : "+l"(actionAddress));
+    i32 action = *reinterpret_cast<i32 *>(actionAddress);
+    if (action > 3)
+        return;
+    if (state[0x968] == 0)
+        return;
+
+    *reinterpret_cast<u32 *>(state + 0x8c0) = action;
+    state[0x96f]++;
+    register u32 target asm("sb") = state[0x8b6] + state[0x8b7] * 5;
+    register i32 index asm("r8") = 0;
+    register u32 hitOffset asm("r0") = 0x978;
+    asm("" : "+l"(hitOffset));
+    register u8 * hits asm("r2") = state + hitOffset;
+    register u32 actionOffset2 asm("r1") = 0x8bc;
+    asm("" : "+l"(actionOffset2));
+    u32 * actionPtr = reinterpret_cast<u32 *>(state + actionOffset2);
+    hitOffset -= 0xb4;
+    asm("" : "+l"(hitOffset));
+    register u8 * changed asm("ip") = state + hitOffset;
+    register u32 one asm("r6") = 1;
+    actionOffset2 += 0xd;
+    asm("" : "+l"(actionOffset2));
+    register u8 * marked asm("r5") = state + actionOffset2;
+    register u32 cellOffset asm("r0") = 0x8c8;
+    asm("" : "+l"(cellOffset));
+    register u8 * cell asm("r1") = state + cellOffset;
+    cellOffset += 0xa1;
+    asm("" : "+l"(cellOffset));
+    register u8 * mistake asm("r3") = state + cellOffset;
+
+loop:
+    {
+        if (cell[0] != 0)
+        {
+            (*hits)++;
+            *actionPtr = 9;
+            register u8 * changedCopy asm("r1") = changed;
+            asm("" : "+l"(changedCopy));
+            *changedCopy = one;
+            *mistake = one;
+            register u32 audioOffset asm("r2") = 0x820;
+            asm("" : "+l"(audioOffset));
+            AudioPlayer_StartSong(state + audioOffset, 0xc7);
+            goto done;
+        }
+        if (cell[2] == target)
+        {
+            if (cell[1] != 0)
+            {
+                *actionPtr = 9;
+                *changed = one;
+                (*hits)++;
+                *mistake = one;
+                register u32 audioOffset asm("r1") = 0x820;
+                asm("" : "+l"(audioOffset));
+                AudioPlayer_StartSong(state + audioOffset, 0xc7);
+                goto done;
+            }
+            marked[0] = one;
+            register u32 countOffset asm("r2") = 0x96f;
+            asm("" : "+l"(countOffset));
+            register u8 * count asm("r0") = state + countOffset;
+            asm("" : "+l"(count));
+            if (index == *count - 1 && *mistake == 0)
+            {
+                register u32 comboOffset asm("r0") = 0x970;
+                asm("" : "+l"(comboOffset));
+                register u8 * combo asm("r1") = state + comboOffset;
+                asm("" : "+l"(combo));
+                (*combo)++;
+            }
+            else
+                *mistake = one;
+            *actionPtr = 8;
+            register u8 * changedCopy2 asm("r1") = changed;
+            asm("" : "+l"(changedCopy2));
+            *changedCopy2 = one;
+            register u32 audioOffset2 asm("r2") = 0x820;
+            asm("" : "+l"(audioOffset2));
+            AudioPlayer_StartSong(state + audioOffset2, 0xbc);
+            register u32 audioOffset3 asm("r1") = 0x818;
+            asm("" : "+l"(audioOffset3));
+            AudioPlayer_StartSong(state + audioOffset3, 0xbe);
+            register u32 scoreOffset asm("r2") = 0x97f;
+            asm("" : "+l"(scoreOffset));
+            register u8 * score asm("r1") = state + scoreOffset;
+            asm("" : "+l"(score));
+            (*score)++;
+            goto done;
+        }
+        marked += 4;
+        cell += 4;
+        index++;
+    }
+    if (index <= 14)
+        goto loop;
+done:
+    if (index == 15)
+    {
+        state[0x978]++;
+        *reinterpret_cast<u32 *>(state + 0x8bc) = 9;
+        state[0x8c4] = 1;
+        state[0x969] = 1;
+        AudioPlayer_StartSong(state + 0x820, 0xc7);
+    }
+}
+
 EC SECTION(".text.g4_080C7D78") void ToggleSpriteWateringPause(u8 * state) // 0x080C7D78
 {
     if ((HardwareContext_GetPressedKeys(state) & 8) == 0)
@@ -178,8 +294,6 @@ EC SECTION(".text.g4_080C7D78") void ToggleSpriteWateringPause(u8 * state) // 0x
         break;
     }
 }
-
-EC u32 HardwareContext_GetHeldKeys(void *);
 
 EC SECTION(".text.g4_080C7DF8") void UpdateSpriteWateringDirectionInput(u8 * state) // 0x080C7DF8
 {

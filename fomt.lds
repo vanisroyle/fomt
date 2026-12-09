@@ -1679,6 +1679,8 @@ SECTIONS
         asm/code_809E804.o(.text.g4_after_080C7B64);
         src/g4_watering_scene.o(.text.g4_080C7B7C);
         asm/code_809E804.o(.text.g4_after_080C7B7C);
+        src/g4_minigame_input.o(.text.g4_080C7BF0);
+        asm/code_809E804.o(.text.g4_after_080C7BF0);
         src/g4_minigame_input.o(.text.g4_080C7D78);
         src/g4_minigame_input.o(.text.g4_080C7DF8);
         src/g4_minigame_wrappers.o(.text.g4_080C7EA8);
