@@ -256,6 +256,18 @@ EC u32 SECTION(".text.handle_count") ResourceHandle_GetRefCount(ResourceHandleOw
     return 0;
 }
 
+// 0x08007564
+EC u32 SECTION(".text.handle_allocated_count") func_08007564()
+{
+    return gResourceHandleRegistry->allocated_count;
+}
+
+// 0x08007574
+EC u32 SECTION(".text.handle_capacity") func_08007574()
+{
+    return 0x10;
+}
+
 struct ResourceHandleValue
 {
     ResourceHandleOwner owner;
@@ -679,6 +691,19 @@ EC SECTION(".text.TileHeapOwner_Initialize") TileHeapOwner * TileHeapOwner_Initi
         gTileHeapState = new TileHeapState;
     gTileHeapState->owner_count += owner_increment;
     return self;
+}
+
+// 0x080079D0
+EC void SECTION(".text.TileHeapOwner_Copy") TileHeapOwner_Copy(TileHeapOwner *)
+{
+    register TileHeapState ** globalSlot asm("r1") = &gTileHeapState;
+    register TileHeapState * heap asm("r2") = *globalSlot;
+    register u32 offset asm("r1") = 0x924;
+    asm volatile("" : "+r"(offset));
+    register u32 address asm("r2") = reinterpret_cast<u32>(heap) + offset;
+    register u32 count asm("r1") = *reinterpret_cast<u32 *>(address);
+    count += 1;
+    *reinterpret_cast<u32 *>(address) = count;
 }
 
 union TileHandle

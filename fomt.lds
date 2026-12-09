@@ -193,6 +193,8 @@ SECTIONS
         src/hardware.o(.text.ResourceHandle_GetIndex);
         asm/hardware.o(.text.after_080074C0);
         src/hardware.o(.text.handle_count);
+        src/hardware.o(.text.handle_allocated_count);
+        src/hardware.o(.text.handle_capacity);
         asm/hardware.o(.text);
         src/hardware.o(.text.ResourcePool_Initialize);
         asm/hardware.o(.text.after_0800770C);
@@ -205,7 +207,7 @@ SECTIONS
         src/hardware.o(.text.AllocationBitset_FreeBlock);
         asm/hardware.o(.text.after_08007844);
         src/hardware.o(.text.TileHeapOwner_Initialize);
-        asm/hardware.o(.text.after_08007874);
+        src/hardware.o(.text.TileHeapOwner_Copy);
         src/hardware.o(.text.TileHeapOwner_Destroy);
         asm/hardware.o(.text.after_080079E8);
         src/hardware.o(.text.TileHandle_Allocate);
