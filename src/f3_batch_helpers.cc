@@ -887,3 +887,436 @@ test:
 }
 
 asm(".section .text.f3_0806EAF4\n\t.short 0");
+
+EC void * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void DisplayFade_Initialize(void *, void *);
+EC void DisplayFade_StartIn(void *, u32, u32, u32);
+EC void DisplayFadeTask_Destroy(void *, u32);
+EC void func_080785C8(void *);
+EC u32 gDisplayFadeTaskVtable[];
+
+EC SECTION(".text.f3_08077CE0") void func_08077CE0(void * self)
+{
+    u32 storage[5];
+    register u8 * context asm("r5") = static_cast<u8 *>(self);
+    register u8 * display asm("r0") = static_cast<u8 *>(HardwareContext_GetDisplayRegisters(context));
+    register u16 * zeroSlot asm("r1") = reinterpret_cast<u16 *>(storage);
+    register u32 mask asm("r2") = 0x3f;
+    zeroSlot[0] = mask;
+    display += 0x50;
+    *reinterpret_cast<u16 *>(display) = mask;
+    register u8 * contextArg asm("r0") = context;
+    display = static_cast<u8 *>(HardwareContext_GetDisplayRegisters(contextArg));
+    register u8 * displayArg asm("r1") = display;
+    register u8 * task asm("r4") = reinterpret_cast<u8 *>(&storage[1]);
+    register u32 zero asm("r0") = 0;
+    storage[1] = zero;
+    *reinterpret_cast<u32 *>(task + 4) = zero;
+    storage[3] = reinterpret_cast<u32>(gDisplayFadeTaskVtable);
+    register void * fade asm("r0");
+    asm volatile("add %0, sp, #0x10" : "=r"(fade));
+    DisplayFade_Initialize(fade, displayArg);
+    register u32 duration asm("r1") = 0x889;
+    asm volatile("add %0, sp, #0x10" : "=r"(fade));
+    register u32 one2 asm("r2") = 1;
+    register u32 one3 asm("r3") = 1;
+    DisplayFade_StartIn(fade, duration, one2, one3);
+    contextArg = context;
+    register void * tasks asm("r0") = HardwareContext_GetFrameTasks(contextArg);
+    typedef void (*TaskMethod)(void *, void *);
+    register u8 * taskObject asm("r1") = *reinterpret_cast<u8 **>(static_cast<u8 *>(tasks) + 8);
+    register TaskMethod method asm("r2") = *reinterpret_cast<TaskMethod *>(taskObject + 0x10);
+    register u8 * taskArg asm("r1") = task;
+    method(tasks, taskArg);
+    goto test;
+loop:
+    contextArg = context;
+    func_080785C8(contextArg);
+    contextArg = context;
+    HardwareContext_CommitFrame(contextArg);
+test:
+    {
+        register i32 state asm("r1") = storage[1];
+        register i32 negated asm("r0") = -state;
+        negated |= state;
+        if (negated < 0)
+            goto loop;
+    }
+    register u8 * destroyArg asm("r0") = task;
+    register u32 destroyMode asm("r1") = 2;
+    DisplayFadeTask_Destroy(destroyArg, destroyMode);
+}
+
+asm(".section .text.f3_08077CE0\n\t.short 0");
+
+EC void * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void DisplayFade_Initialize(void *, void *);
+EC void DisplayFade_StartOut(void *, u32, u32, u32);
+EC void DisplayFadeTask_Destroy(void *, u32);
+EC void func_080785C8(void *);
+EC u32 gDisplayFadeTaskVtable[];
+
+EC SECTION(".text.f3_08077D5C") void func_08077D5C(void * self)
+{
+    u32 storage[5];
+    register u8 * context asm("r5") = static_cast<u8 *>(self);
+    register u8 * display asm("r0") = static_cast<u8 *>(HardwareContext_GetDisplayRegisters(context));
+    register u16 * zeroSlot asm("r1") = reinterpret_cast<u16 *>(storage);
+    register u32 mask asm("r2") = 0x3f;
+    zeroSlot[0] = mask;
+    display += 0x50;
+    *reinterpret_cast<u16 *>(display) = mask;
+    register u8 * contextArg asm("r0") = context;
+    display = static_cast<u8 *>(HardwareContext_GetDisplayRegisters(contextArg));
+    register u8 * displayArg asm("r1") = display;
+    register u8 * task asm("r4") = reinterpret_cast<u8 *>(&storage[1]);
+    register u32 zero asm("r0") = 0;
+    storage[1] = zero;
+    *reinterpret_cast<u32 *>(task + 4) = zero;
+    storage[3] = reinterpret_cast<u32>(gDisplayFadeTaskVtable);
+    register void * fade asm("r0");
+    asm volatile("add %0, sp, #0x10" : "=r"(fade));
+    DisplayFade_Initialize(fade, displayArg);
+    register u32 duration asm("r1") = 0x889;
+    asm volatile("add %0, sp, #0x10" : "=r"(fade));
+    register u32 one2 asm("r2") = 1;
+    register u32 one3 asm("r3") = 1;
+    DisplayFade_StartOut(fade, duration, one2, one3);
+    contextArg = context;
+    register void * tasks asm("r0") = HardwareContext_GetFrameTasks(contextArg);
+    typedef void (*TaskMethod)(void *, void *);
+    register u8 * taskObject asm("r1") = *reinterpret_cast<u8 **>(static_cast<u8 *>(tasks) + 8);
+    register TaskMethod method asm("r2") = *reinterpret_cast<TaskMethod *>(taskObject + 0x10);
+    register u8 * taskArg asm("r1") = task;
+    method(tasks, taskArg);
+    goto test;
+loop:
+    contextArg = context;
+    func_080785C8(contextArg);
+    contextArg = context;
+    HardwareContext_CommitFrame(contextArg);
+test:
+    {
+        register i32 state asm("r1") = storage[1];
+        register i32 negated asm("r0") = -state;
+        negated |= state;
+        if (negated < 0)
+            goto loop;
+    }
+    register u8 * destroyArg asm("r0") = task;
+    register u32 destroyMode asm("r1") = 2;
+    DisplayFadeTask_Destroy(destroyArg, destroyMode);
+}
+
+asm(".section .text.f3_08077D5C\n\t.short 0");
+
+EC void free(void *);
+EC void __builtin_delete(void *);
+EC void func_08075DEC(void *, u32);
+EC u32 vtable_unk_080E7B88[];
+
+EC SECTION(".text.f3_08076E0C") void func_08076E0C(void * self, u32 flags)
+{
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register u32 destroyFlags asm("r6") = flags;
+    register u32 vtableOffset asm("r0") = 0x5b4;
+    register u8 * vtableSlot asm("r1") = object + vtableOffset;
+    *reinterpret_cast<u32 **>(vtableSlot) = const_cast<u32 *>(vtable_unk_080E7B88);
+    register u32 firstOffset asm("r1") = 0x5a4;
+    register u8 * firstVector asm("r0") = object + firstOffset;
+    register u8 * end asm("r2") = *reinterpret_cast<u8 **>(firstVector + 4);
+    register u8 * begin asm("r1") = *reinterpret_cast<u8 **>(firstVector);
+    if (begin != end)
+    {
+        do
+        {
+            begin += 0x10;
+        } while (begin != end);
+    }
+    register u8 * allocation asm("r0") = *reinterpret_cast<u8 **>(firstVector);
+    if (allocation != 0)
+        free(allocation);
+    register u32 secondOffset asm("r1") = 0x594;
+    register u8 * secondVector asm("r0") = object + secondOffset;
+    end = *reinterpret_cast<u8 **>(secondVector + 4);
+    begin = *reinterpret_cast<u8 **>(secondVector);
+    if (begin != end)
+    {
+        do
+        {
+            begin += 0x10;
+        } while (begin != end);
+    }
+    allocation = *reinterpret_cast<u8 **>(secondVector);
+    if (allocation != 0)
+        free(allocation);
+    register u8 * child asm("r0") = *reinterpret_cast<u8 **>(object + 4);
+    if (child != 0)
+    {
+        register u8 * childCopy asm("r4") = child;
+        child += 0x28;
+        func_08075DEC(child, 2);
+        register u8 * childVector asm("r0") = childCopy;
+        childVector += 0x18;
+        end = *reinterpret_cast<u8 **>(childVector + 4);
+        begin = *reinterpret_cast<u8 **>(childCopy + 0x18);
+        if (begin != end)
+        {
+            do
+            {
+                begin += 0x40;
+            } while (begin != end);
+        }
+        allocation = *reinterpret_cast<u8 **>(childVector);
+        if (allocation != 0)
+            free(allocation);
+        __builtin_delete(childCopy);
+    }
+    register u32 shouldDelete asm("r0") = 1;
+    shouldDelete &= destroyFlags;
+    if (shouldDelete != 0)
+        __builtin_delete(object);
+}
+
+EC void func_0800F390(void *);
+EC void InventoryMenu_ClearLeftSpecialSlotCount(void *);
+EC int GetInventoryGridCellIndex(void *, int, int);
+EC void ExtractItemAt__8RucksackUi(void *, void *, u32);
+EC void ClearInventorySlotCount(void *, u32);
+EC void * GetFoodStackAt__6FridgeUi(void *, u32);
+EC void __9FoodStack(void *);
+EC void ClearRightInventorySlotCount(void *, u32);
+
+EC SECTION(".text.f3_0808A4C0") void func_0808A4C0(void * self, int index)
+{
+    u32 tempStorage[1];
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register i32 slot asm("r6") = index;
+    if (slot == 0)
+    {
+        register u8 * special asm("r0") = object;
+        special += 0xfc;
+        func_0800F390(*reinterpret_cast<void **>(special));
+        InventoryMenu_ClearLeftSpecialSlotCount(*reinterpret_cast<void **>(object + 0x78));
+    }
+    else if (slot <= 8)
+    {
+        register u32 rucksackOffset asm("r1") = 0x80;
+        rucksackOffset <<= 1;
+        register u8 ** rucksackSlot asm("r0") = reinterpret_cast<u8 **>(object + rucksackOffset);
+        register void * rucksack asm("r4") = *reinterpret_cast<void **>(rucksackSlot);
+        register int cell asm("r2") = GetInventoryGridCellIndex(object, slot, 0);
+        register void * output asm("r0") = tempStorage;
+        ExtractItemAt__8RucksackUi(output, rucksack, cell);
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x78);
+        register int cell2 asm("r1") = GetInventoryGridCellIndex(object, slot, 0);
+        ClearInventorySlotCount(menu, cell2);
+    }
+    else
+    {
+        register u8 * fridgeLink asm("r0") = object;
+        fridgeLink += 0x94;
+        fridgeLink = *reinterpret_cast<u8 **>(fridgeLink);
+        fridgeLink += 0xbc;
+        register void * fridge asm("r2") = *reinterpret_cast<void **>(fridgeLink);
+        register int cell asm("r1") = GetInventoryGridCellIndex(object, slot, reinterpret_cast<i32>(fridge));
+        register u32 fridgeOffset asm("r2") = 0x82;
+        fridgeOffset <<= 1;
+        register u8 ** fridgeSlot asm("r0") = reinterpret_cast<u8 **>(object + fridgeOffset);
+        register u32 * food asm("r4") = static_cast<u32 *>(GetFoodStackAt__6FridgeUi(*fridgeSlot, cell));
+        register void * temp asm("r0") = tempStorage;
+        __9FoodStack(temp);
+        register u32 zeroValue asm("r0") = tempStorage[0];
+        food[0] = zeroValue;
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x7c);
+        register int cell2 asm("r1") = GetInventoryGridCellIndex(object, slot, 0);
+        ClearRightInventorySlotCount(menu, cell2);
+    }
+}
+
+asm(".section .text.f3_0808A4C0\n\t.short 0");
+
+EC void func_0800F390(void *);
+EC void InventoryMenu_ClearLeftSpecialSlotCount(void *);
+EC int GetInventoryGridCellIndex(void *, int, int);
+EC void ExtractItemAt__8RucksackUi(void *, void *, u32);
+EC void ClearInventorySlotCount(void *, u32);
+EC void * GetArticleStackAt__5ShelfUi(void *, u32);
+EC void __12ArticleStack(void *);
+EC void ClearRightInventorySlotCount(void *, u32);
+
+EC SECTION(".text.f3_0808E65C") void func_0808E65C(void * self, int index)
+{
+    u32 tempStorage[1];
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register i32 slot asm("r6") = index;
+    if (slot == 0)
+    {
+        register u8 * special asm("r0") = object;
+        special += 0xfc;
+        func_0800F390(*reinterpret_cast<void **>(special));
+        InventoryMenu_ClearLeftSpecialSlotCount(*reinterpret_cast<void **>(object + 0x78));
+    }
+    else if (slot <= 8)
+    {
+        register u32 rucksackOffset asm("r1") = 0x80;
+        rucksackOffset <<= 1;
+        register u8 ** rucksackSlot asm("r0") = reinterpret_cast<u8 **>(object + rucksackOffset);
+        register void * rucksack asm("r4") = *reinterpret_cast<void **>(rucksackSlot);
+        register int cell asm("r2") = GetInventoryGridCellIndex(object, slot, 0);
+        register void * output asm("r0") = tempStorage;
+        ExtractItemAt__8RucksackUi(output, rucksack, cell);
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x78);
+        register int cell2 asm("r1") = GetInventoryGridCellIndex(object, slot, 0);
+        ClearInventorySlotCount(menu, cell2);
+    }
+    else
+    {
+        register u8 * fridgeLink asm("r0") = object;
+        fridgeLink += 0x94;
+        fridgeLink = *reinterpret_cast<u8 **>(fridgeLink);
+        fridgeLink += 0xbc;
+        register void * fridge asm("r2") = *reinterpret_cast<void **>(fridgeLink);
+        register int cell asm("r1") = GetInventoryGridCellIndex(object, slot, reinterpret_cast<i32>(fridge));
+        register u32 fridgeOffset asm("r2") = 0x82;
+        fridgeOffset <<= 1;
+        register u8 ** fridgeSlot asm("r0") = reinterpret_cast<u8 **>(object + fridgeOffset);
+        register u32 * food asm("r4") = static_cast<u32 *>(GetArticleStackAt__5ShelfUi(*fridgeSlot, cell));
+        register void * temp asm("r0") = tempStorage;
+        __12ArticleStack(temp);
+        register void * articleDest asm("r0") = food;
+        register void * articleSrc asm("r1") = tempStorage;
+        register u32 articleSize asm("r2") = 2;
+        memcpy(articleDest, articleSrc, articleSize);
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x7c);
+        register int cell2 asm("r1") = GetInventoryGridCellIndex(object, slot, 0);
+        ClearRightInventorySlotCount(menu, cell2);
+    }
+}
+
+EC void HardwareContext_InitializeWithKeyRepeat(void *, void *);
+EC void AudioPlayer_Initialize(void *, u32);
+EC void FillMessageTiles(u32, void *, u32);
+EC u32 vtable_unk_080E7B98[];
+EC u32 gUnk_080FC4B4[];
+
+EC SECTION(".text.f3_080773E8") void * func_080773E8(void * self)
+{
+    u16 initStorage[2];
+    u16 messageStorage[2];
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u16 * init asm("r3") = initStorage;
+    register u32 first asm("r1") = 0x1e;
+    register u32 second asm("r2") = 1;
+    register u32 zero asm("r5") = 0;
+    register void * initArg asm("r0") = initStorage;
+    *reinterpret_cast<u16 *>(initArg) = first;
+    register u32 one asm("r6") = 1;
+    init[1] = second;
+    HardwareContext_InitializeWithKeyRepeat(object, initStorage);
+    *reinterpret_cast<u32 **>(object + 4) = const_cast<u32 *>(vtable_unk_080E7B98);
+    register u8 * audio asm("r0") = object;
+    audio += 8;
+    AudioPlayer_Initialize(audio, 0);
+    audio = object;
+    audio += 0xc;
+    AudioPlayer_Initialize(audio, 1);
+    register u16 * message asm("r2") = messageStorage;
+    register u32 messageFirst asm("r0") = 0x1c;
+    register u32 messageSecond asm("r1") = 2;
+    message[0] = messageFirst;
+    message[1] = messageSecond;
+    register u32 packedMessage asm("r0") = *reinterpret_cast<u32 *>(messageStorage);
+    register u8 * tiles asm("r1") = object;
+    tiles += 0x14;
+    FillMessageTiles(packedMessage, tiles, 0);
+    register u32 offset asm("r0") = 0x714;
+    register u8 * slot asm("r1") = object + offset;
+    register u32 initial asm("r0") = 0x80;
+    initial <<= 1;
+    *reinterpret_cast<u16 *>(slot) = initial;
+    register u32 nextOffset asm("r1") = 0x716;
+    register u8 * cursor asm("r0") = object + nextOffset;
+    *reinterpret_cast<u16 *>(cursor) = zero;
+    nextOffset += 2;
+    cursor = object + nextOffset;
+    *reinterpret_cast<u16 *>(cursor) = zero;
+    nextOffset += 4;
+    cursor = object + nextOffset;
+    *reinterpret_cast<u32 *>(cursor) = zero;
+    nextOffset += 4;
+    cursor = object + nextOffset;
+    *reinterpret_cast<u32 *>(cursor) = zero;
+    nextOffset += 4;
+    cursor = object + nextOffset;
+    *reinterpret_cast<u32 *>(cursor) = zero;
+    nextOffset += 4;
+    cursor = object + nextOffset;
+    cursor[0] = one;
+    nextOffset += 2;
+    cursor = object + nextOffset;
+    *reinterpret_cast<u16 *>(cursor) = zero;
+    register u32 tableOffset asm("r0") = 0x72c;
+    slot = object + tableOffset;
+    *reinterpret_cast<u32 **>(slot) = const_cast<u32 *>(gUnk_080FC4B4);
+    return object;
+}
+
+EC void func_0800F528(void *);
+EC void InventoryMenu_SetAnimatedResourceSpecialSlotEntry(void *, void *, u32, u32);
+EC int GetInventoryGridCellIndex(void *, int, int);
+EC void * GetItemAt__8RucksackUi(void *, u32);
+EC void TryWrap__12RucksackItem(void *);
+EC void InventoryMenu_SetAnimatedResourceSlotEntry(void *, u32, void *, u32, u32);
+EC void func_0809ACC0(void *, u32);
+EC void AddNpcScheduleCounter7(void *, u32);
+EC u8 gUnk_086678A0[];
+
+EC SECTION(".text.f3_08092CD0") void func_08092CD0(void * self, int index)
+{
+    u32 tempStorage[1];
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register i32 slot asm("r6") = index;
+    if (slot == 9)
+    {
+        register u32 rucksackOffset asm("r1") = 0x80;
+        rucksackOffset <<= 1;
+        register u8 ** rucksackSlot asm("r0") = reinterpret_cast<u8 **>(object + rucksackOffset);
+        func_0800F528(*rucksackSlot);
+        register void * menu asm("r0") = *reinterpret_cast<void **>(object + 0x7c);
+        register void * sprites asm("r1") = gUnk_086678A0;
+        register u32 position asm("r2") = 0xb0;
+        position <<= 1;
+        InventoryMenu_SetAnimatedResourceSpecialSlotEntry(menu, sprites, position, 1);
+    }
+    else
+    {
+        register u32 rucksackOffset asm("r1") = 0x82;
+        rucksackOffset <<= 1;
+        register u8 ** rucksackSlot asm("r0") = reinterpret_cast<u8 **>(object + rucksackOffset);
+        register void * rucksack asm("r4") = *rucksackSlot;
+        register int cell asm("r1") = GetInventoryGridCellIndex(object, slot, 0);
+        register void * item asm("r0") = GetItemAt__8RucksackUi(rucksack, cell);
+        TryWrap__12RucksackItem(item);
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x7c);
+        register int cell2 asm("r1") = GetInventoryGridCellIndex(object, slot, 0);
+        register void * sprites asm("r2") = gUnk_086678A0;
+        register u32 position asm("r3") = 0xb0;
+        position <<= 1;
+        register u32 one asm("r0") = 1;
+        tempStorage[0] = one;
+        InventoryMenu_SetAnimatedResourceSlotEntry(menu, cell2, sprites, position, one);
+    }
+    register u8 * gameState asm("r0") = *reinterpret_cast<u8 **>(object + 8);
+    register u32 counterOffset asm("r1") = 0x1aa8;
+    gameState += counterOffset;
+    func_0809ACC0(gameState, 0x64);
+    gameState = *reinterpret_cast<u8 **>(object + 8);
+    counterOffset = 0x1cd4;
+    gameState += counterOffset;
+    AddNpcScheduleCounter7(gameState, 1);
+}
