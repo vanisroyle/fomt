@@ -154,17 +154,16 @@ EC SECTION(".text.f3_08070B70") void * func_08070B70(void * self, void * input)
     *reinterpret_cast<u32 *>(object + 4) = reinterpret_cast<u32>(const_cast<u32 *>(vtable_unk_080E7B3C));
     *reinterpret_cast<void **>(object + 0x120) = param;
     register u32 * entries asm("r3");
-    asm volatile("movs r0, #0x92\n\tlsl r0, r0, #1\n\tadd r3, r5, r0" : : "r"(object) : "r0", "r3");
+    asm volatile("movs r0, #0x92\n\tlsl r0, r0, #1\n\tadd %0, %1, r0" : "=r"(entries) : "r"(object) : "r0");
     register u32 zero asm("r0") = 0;
     entries[0] = zero;
     asm volatile("mov r1, sp\n\tstr r0, [sp]\n\tstrh r0, [r1, #4]\n\tstr r0, [sp]" : : "r"(zero) : "r1", "memory");
     register u32 * first asm("r2");
-    asm volatile("movs r1, #0x94\n\tlsl r1, r1, #1\n\tadd r2, r5, r1" : : "r"(object) : "r1", "r2");
+    asm volatile("movs r1, #0x94\n\tlsl r1, r1, #1\n\tadd %0, %1, r1" : "=r"(first) : "r"(object) : "r1");
     if (first != 0)
         asm volatile("ldr r0, [sp]\n\tldr r1, [sp, #4]\n\tstr r0, [r2]\n\tstr r1, [r2, #4]" : : "r"(first) : "r0", "r1", "memory");
     register u32 count asm("r1");
-    asm volatile("ldr r0, [r3]\n\tadd r1, r0, #1\n\tstr r1, [r3]" : : "r"(entries) : "r0", "r1", "memory");
-    asm volatile("" : "=r"(count));
+    asm volatile("ldr r0, [r3]\n\tadd %0, r0, #1\n\tstr %0, [r3]" : "=r"(count) : "r"(entries) : "r0", "memory");
     asm volatile("movs r0, #1\n\tstr r0, [sp]" : : : "r0", "memory");
     register u32 * entry asm("r2") = entries;
     if (count <= 9)
