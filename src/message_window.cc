@@ -231,6 +231,141 @@ struct MessagePortraitAnimationMethods
 
 EC void * CopyMessagePortraitFrameBytes(void *, void const *, unsigned) asm("memcpy");
 
+EC i32 __divsi3(i32, i32);
+EC i32 __modsi3(i32, i32);
+EC void FormatDecimalDigits(u32 number, char * buffer);
+EC u8 gDigitGlyphBase[];
+EC u8 gGlyphSpace[];
+EC u8 gGlyphMinus[];
+EC SECTION(".text.message_rendering.0804EB64") void func_0804EB64(i32 valueArg, u8 * outputArg, u32 widthArg)
+{
+    register i32 value asm("r6");
+    register u8 * output asm("r9");
+    u32 width;
+    asm("add %0, %1, #0" : "=r"(value) : "r"(valueArg));
+    asm("mov %0, %1" : "=r"(output) : "r"(outputArg));
+    asm("add %0, %1, #0" : "=r"(width) : "r"(widthArg));
+    char formatted[11];
+    char digits[12];
+    if (width != 0)
+    {
+        register u32 negative asm("sl") = 0;
+        if (value < 0)
+        {
+            value = -value;
+            asm("movs r1, #1\n\tmov %0, r1" : "+r"(negative));
+        }
+        register u32 count asm("r5") = 0;
+        register u32 scratch4 asm("r4");
+        register u32 scratch8 asm("r8");
+        asm volatile(
+            "mov r0, sp\n"
+            "\tadd r0, r0, r7\n"
+            "\tstr r0, [sp, #0x18]\n"
+            "\tcmp r5, r7\n"
+            "\tbcs 3f\n"
+            "\tadd r1, sp, #0xc\n"
+            "\tmov r8, r1\n"
+            "1:\n"
+            "\tmov r0, r8\n"
+            "\tadd r4, r0, r5\n"
+            "\tmov r0, r6\n"
+            "\tmov r1, #0xa\n"
+            "\tbl __modsi3\n"
+            "\tadd r0, r0, #0x30\n"
+            "\tstrb r0, [r4]\n"
+            "\tmov r0, r6\n"
+            "\tmov r1, #0xa\n"
+            "\tbl __divsi3\n"
+            "\tmov r6, r0\n"
+            "\tcmp r6, #0\n"
+            "\tbne 2f\n"
+            "\tadd r5, r5, #1\n"
+            "\tcmp r5, r7\n"
+            "\tbcs 3f\n"
+            "\tmov r4, r8\n"
+            "\tmov r1, #0x20\n"
+            "4:\n"
+            "\tadd r0, r4, r5\n"
+            "\tstrb r1, [r0]\n"
+            "\tadd r5, r5, #1\n"
+            "\tcmp r5, r7\n"
+            "\tbcc 4b\n"
+            "\tb 3f\n"
+            "2:\n"
+            "\tadd r5, r5, #1\n"
+            "\tcmp r5, r7\n"
+            "\tbcc 1b\n"
+            "3:"
+            : "+r"(width), "+r"(value), "+r"(count), "+r"(scratch4), "+r"(scratch8) : : "r0", "r1", "r2", "r3");
+        u8 * volatile end;
+        asm("" : "+m"(end));
+        register u32 negativeCheck asm("r1") = negative;
+        asm("" : "+r"(negativeCheck));
+        if (negativeCheck != 0)
+            digits[count] = '-';
+        u32 index = 0;
+        while (index < width)
+        {
+            formatted[width - 1 - index] = digits[index];
+            index++;
+        }
+        asm volatile("movs r0, #0\n\tldr r6, [sp, #0x18]\n\tstrb r0, [r6]");
+    }
+    else
+    {
+        register i32 number asm("r2") = value;
+        char * write = formatted;
+        if (number < 0)
+        {
+            *write = '-';
+            write++;
+            number = -number;
+        }
+        FormatDecimalDigits(number, write);
+        formatted[10] = width;
+    }
+    register char * scan asm("r2") = formatted;
+    register u8 * digitGlyphs asm("r5") = gDigitGlyphBase;
+    register u8 * spaceGlyph asm("r4") = gGlyphSpace;
+    register u8 * minusGlyph asm("r3") = gGlyphMinus;
+    register u32 current asm("r1");
+    register u8 * copyOut asm("r6");
+    goto test;
+copy:
+    {
+        u32 first = reinterpret_cast<u8 *>(current)[0];
+        copyOut = output;
+        copyOut[0] = first;
+        copyOut[1] = reinterpret_cast<u8 *>(current)[1];
+    }
+    asm("movs r0, #2\n\tadd %0, %0, r0" : "+r"(output));
+    scan++;
+test:
+    current = *reinterpret_cast<u8 *>(scan);
+    if (current == 0)
+        goto done;
+    if (static_cast<u8>(current - '0') <= 9)
+    {
+        current = current * 3 + reinterpret_cast<u32>(digitGlyphs);
+        goto copy;
+    }
+    if (current == ' ')
+    {
+        current = reinterpret_cast<u32>(spaceGlyph);
+        goto copy;
+    }
+    if (current == '-')
+    {
+        current = reinterpret_cast<u32>(minusGlyph);
+        goto copy;
+    }
+done:
+    register u32 finalZero asm("r0") = 0;
+    register u8 * finalOut asm("r1") = output;
+    *finalOut = finalZero;
+}
+
 EC SECTION(".text.080ADCA4") void LoadMessagePortraitAnimationFrame(MessagePortraitClips & owner, u32 portraitId)
 {
     struct PortraitFrameLookup
