@@ -1993,3 +1993,647 @@ EC SECTION(".text.f3_0808C840") void func_0808C840(void * self, u32 articleType)
 
 asm(".section .text.f3_0808C840\n\t.short 0");
 
+
+EC bool func_0800F190(void *);
+EC u32 InventoryMenu_GetHeldItemDescription(void *, void *, void *);
+EC int GetInventoryGridCellIndex(void *, int, int);
+EC void * GetItemAt__8RucksackUi(void *, u32);
+EC bool IsEmpty__C12RucksackItem(void *);
+EC u32 InventoryMenu_GetRucksackItemDescription(void *, void *, u32);
+EC void * GetArticleStackAt__5ShelfUi(void *, u32);
+EC bool IsEmpty__C12ArticleStack(void *);
+EC u32 GetArticle__C12ArticleStack(void *);
+EC u32 GetDesc__C7Article(void *);
+EC void SetMessageWindowTextOptions(void *, u32, u32, u32);
+EC u8 gUnk_081000D0[];
+
+EC SECTION(".text.f3_0808C8F4") void func_0808C8F4(void * self, int index)
+{
+    u32 storage[2];
+    u32 articleStorage;
+    register u8 * object = static_cast<u8 *>(self);
+    register u32 description = 0;
+    register u8 * descriptionStorage = object + 0x98;
+    descriptionStorage[0] = description;
+    if (index == 0)
+    {
+        register u8 * heldSlot = object + 0xfc;
+        if (!func_0800F190(*reinterpret_cast<void **>(heldSlot)))
+            description = InventoryMenu_GetHeldItemDescription(object, descriptionStorage, *reinterpret_cast<void **>(heldSlot));
+    }
+    else if (index <= 8)
+    {
+        register u32 rucksackOffset = 0x80;
+        rucksackOffset <<= 1;
+        register void * rucksack = *reinterpret_cast<void **>(object + rucksackOffset);
+        register int cell = GetInventoryGridCellIndex(object, index, 0);
+        register void * item = GetItemAt__8RucksackUi(rucksack, cell);
+        storage[0] = *reinterpret_cast<u32 *>(item);
+        if (!IsEmpty__C12RucksackItem(storage))
+        {
+            storage[1] = storage[0];
+            description = InventoryMenu_GetRucksackItemDescription(object, descriptionStorage, storage[1]);
+        }
+    }
+    else
+    {
+        register u8 * typeLink = object + 0x94;
+        typeLink = *reinterpret_cast<u8 **>(typeLink);
+        typeLink += 0xbc;
+        register u32 type = *reinterpret_cast<u32 *>(typeLink);
+        register int cell = GetInventoryGridCellIndex(object, index, 0);
+        type <<= 3;
+        register u32 articleIndex = type + cell;
+        register u32 shelfOffset = 0x82;
+        shelfOffset <<= 1;
+        register u8 ** shelfSlot = reinterpret_cast<u8 **>(object + shelfOffset);
+        if (!IsEmpty__C12ArticleStack(GetArticleStackAt__5ShelfUi(*shelfSlot, articleIndex)))
+        {
+            register u32 article = GetArticle__C12ArticleStack(GetArticleStackAt__5ShelfUi(*shelfSlot, articleIndex));
+            register void * articleObject;
+            asm volatile("add r1, r0, #0\n\tadd r0, sp, #8\n\tstrb r1, [r0]"
+                : "=r"(articleObject)
+                : "0"(article)
+                : "r1", "memory");
+            asm volatile("" : "+m"(articleStorage));
+            description = GetDesc__C7Article(articleObject);
+        }
+    }
+    if (description != 0)
+        SetMessageWindowTextOptions(object + 0x80, description, 0, 0);
+    else
+        SetMessageWindowTextOptions(object + 0x80, reinterpret_cast<u32>(gUnk_081000D0), 0, 0);
+}
+
+EC void * GetToolAt__8RucksackUi(void *, u32);
+EC bool IsEmptyToolStackBool(void *) asm("IsEmpty__C9ToolStack");
+EC u32 GetTool__C9ToolStack(void *);
+EC u32 func_0800E550(void *, u32);
+EC u32 GetIconId__C4Tool(void *);
+EC u32 GetAmount__C9ToolStack(void *);
+EC void InventoryMenu_SetAnimatedSlotEntry(void *, u32, void *, u32, u32);
+EC void InventoryMenu_SetAnimatedSpecialSlotEntry(void *, void *, u32, u32);
+EC u8 gUnk_086678A0[];
+
+EC SECTION(".text.f3_0808EDCC") void func_0808EDCC(void * self, u32 count)
+{
+    u32 amountStorage;
+    u16 stackStorage;
+    u32 toolStorage;
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register u32 toolCount asm("r8") = count;
+    register u32 index = 0;
+    if (toolCount != 0)
+    {
+        do
+        {
+            register u32 rucksackOffset asm("r1");
+            asm volatile("mov %0, #0x80" : "=r"(rucksackOffset));
+            rucksackOffset <<= 1;
+            register u8 ** rucksackSlot asm("r0") = reinterpret_cast<u8 **>(object + rucksackOffset);
+            register void * rucksack asm("r0") = *rucksackSlot;
+            register void * stack = GetToolAt__8RucksackUi(rucksack, index);
+            memcpy(&stackStorage, stack, 2);
+            if (!IsEmptyToolStackBool(&stackStorage))
+            {
+                register u32 tool = GetTool__C9ToolStack(&stackStorage);
+                register u8 * gameData = *reinterpret_cast<u8 **>(object + 8);
+                register u32 mappedTool = func_0800E550(gameData + 0x1bd8, tool);
+                register void * toolObject;
+                asm volatile("add r1, r0, #0\n\tadd r0, sp, #8\n\tstrb r1, [r0]"
+                    : "=r"(toolObject)
+                    : "0"(mappedTool)
+                    : "r1", "memory");
+                asm volatile("" : "+m"(toolStorage));
+                register u32 rawIcon asm("r0") = GetIconId__C4Tool(toolObject);
+                register u32 icon asm("r6");
+                asm volatile("lsl r0, r0, #0x10\n\tlsr %0, r0, #0x10"
+                    : "=r"(icon)
+                    : "r"(rawIcon)
+                    : "r0");
+                register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x78);
+                register u32 amount = GetAmount__C9ToolStack(&stackStorage);
+                amountStorage = amount;
+                InventoryMenu_SetAnimatedSlotEntry(menu, index, gUnk_086678A0, icon, amount);
+            }
+            index += 1;
+        } while (index < toolCount);
+    }
+    register u8 ** heldSlot asm("r7") = reinterpret_cast<u8 **>(object + 0xfc);
+    if (!IsEmptyToolStackBool(*heldSlot))
+    {
+        register u32 tool = GetTool__C9ToolStack(*heldSlot);
+        register u8 * gameData = *reinterpret_cast<u8 **>(object + 8);
+        register u32 mappedTool = func_0800E550(gameData + 0x1bd8, tool);
+        register void * toolObject;
+        asm volatile("add r1, r0, #0\n\tmov r0, sp\n\tadd r0, #9\n\tstrb r1, [r0]"
+            : "=r"(toolObject)
+            : "0"(mappedTool)
+            : "r1", "memory");
+        register u32 rawIcon asm("r0") = GetIconId__C4Tool(toolObject);
+        register u32 icon asm("r6");
+        asm volatile("lsl r0, r0, #0x10\n\tlsr %0, r0, #0x10"
+            : "=r"(icon)
+            : "r"(rawIcon)
+            : "r0");
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x78);
+        register void * resource asm("r5") = gUnk_086678A0;
+        register u32 amount = GetAmount__C9ToolStack(*heldSlot);
+        InventoryMenu_SetAnimatedSpecialSlotEntry(menu, resource, icon, amount);
+    }
+}
+
+EC void * GetToolStackAt__9ToolChestUi(void *, u32);
+EC bool IsEmptyToolStackBool(void *) asm("IsEmpty__C9ToolStack");
+EC u32 GetTool__C9ToolStack(void *);
+EC u32 func_0800E550(void *, u32);
+EC u32 GetIconId__C4Tool(void *);
+EC u32 GetAmount__C9ToolStack(void *);
+EC void InventoryMenu_SetAnimatedResourceSlotEntry(void *, u32, void *, u32, u32);
+EC void ClearRightInventorySlotCount(void *, u32);
+EC u8 gUnk_086678A0[];
+
+EC SECTION(".text.f3_0808EE9C") void func_0808EE9C(void * self, u32 toolType)
+{
+    u32 amountStorage;
+    u16 stackStorage;
+    u32 toolStorage;
+    register u8 * object asm("r6") = static_cast<u8 *>(self);
+    register u32 type asm("r8") = toolType;
+    register u32 index = 0;
+    do
+    {
+        register u32 chestOffset asm("r1");
+        asm volatile("mov %0, #0x82" : "=r"(chestOffset));
+        chestOffset <<= 1;
+        register u8 ** chestSlot asm("r0") = reinterpret_cast<u8 **>(object + chestOffset);
+        register void * chest asm("r0") = *chestSlot;
+        register u32 stackIndex = type;
+        stackIndex <<= 3;
+        stackIndex += index;
+        register void * stack = GetToolStackAt__9ToolChestUi(chest, stackIndex);
+        memcpy(&stackStorage, stack, 2);
+        if (!IsEmptyToolStackBool(&stackStorage))
+        {
+            register u32 tool = GetTool__C9ToolStack(&stackStorage);
+            register u8 * gameData = *reinterpret_cast<u8 **>(object + 8);
+            register u32 mappedTool = func_0800E550(gameData + 0x1bd8, tool);
+            register void * toolObject;
+            asm volatile("add r1, r0, #0\n\tadd r0, sp, #8\n\tstrb r1, [r0]"
+                : "=r"(toolObject)
+                : "0"(mappedTool)
+                : "r1", "memory");
+            asm volatile("" : "+m"(toolStorage));
+            register u16 icon = GetIconId__C4Tool(toolObject);
+            register void * menu asm("r5") = *reinterpret_cast<void **>(object + 0x7c);
+            register u32 amount = GetAmount__C9ToolStack(&stackStorage);
+            amountStorage = amount;
+            InventoryMenu_SetAnimatedResourceSlotEntry(menu, index, gUnk_086678A0, icon, amount);
+        }
+        else
+        {
+            register void * menu = *reinterpret_cast<void **>(object + 0x7c);
+            ClearRightInventorySlotCount(menu, index);
+        }
+        index += 1;
+    } while (index <= 7);
+}
+
+asm(".section .text.f3_0808EE9C\n\t.short 0");
+
+
+EC void InitializeUiEntry(void *);
+EC int GetInventoryGridCellIndex(void *, int, int);
+EC void * GetLeftInventorySpecialUiEntry(void *);
+EC void * GetLeftInventoryUiEntry(void *, u32);
+EC void * GetRightInventoryUiEntry(void *, u32);
+EC void SetMessageWindowTextOptions(void *, u32, u32, u32);
+EC void AudioPlayer_StartSong(void *, u32);
+EC u32 gUnk_08117ADC[];
+
+struct UiEntry908 { u32 first; u32 second; u32 third; };
+
+EC SECTION(".text.f3_080908CC") void func_080908CC(void * self, int index)
+{
+    u32 storage[3];
+    register u8 * object asm("r6") = static_cast<u8 *>(self);
+    register int slot asm("r5") = index;
+    InitializeUiEntry(storage);
+    register void * entry;
+    if (slot == 0)
+        entry = GetLeftInventorySpecialUiEntry(*reinterpret_cast<void **>(object + 0x78));
+    else if (slot <= 8)
+        entry = GetLeftInventoryUiEntry(*reinterpret_cast<void **>(object + 0x78), GetInventoryGridCellIndex(object, slot, 0));
+    else
+        entry = GetRightInventoryUiEntry(*reinterpret_cast<void **>(object + 0x7c), GetInventoryGridCellIndex(object, slot, 0));
+    register void * entryCopy asm("r0") = entry;
+    asm volatile("mov r1, sp\n\tldm r0!, {r2, r3, r4}\n\tstm r1!, {r2, r3, r4}"
+        :
+        : "r"(entryCopy)
+        : "r0", "r1", "r2", "r3", "r4", "memory");
+    register u32 invalid = 0;
+    if (storage[1] == 0 || storage[2] == 0)
+        invalid = 1;
+    if (invalid == 0)
+    {
+        SetMessageWindowTextOptions(object + 0x80, gUnk_08117ADC[0], 0, 0);
+        register u32 flagOffset = 0x84;
+        flagOffset <<= 1;
+        *reinterpret_cast<u32 *>(object + flagOffset) = 1;
+        AudioPlayer_StartSong(object + 0xc, 0xc7);
+    }
+}
+
+EC void * GetToolAt__8RucksackUi(void *, u32);
+EC bool IsEmptyToolStackBool(void *) asm("IsEmpty__C9ToolStack");
+EC u32 GetTool__C9ToolStack(void *);
+EC u32 func_0800E550(void *, u32);
+EC u32 GetIconId__C4Tool(void *);
+EC u32 GetAmount__C9ToolStack(void *);
+EC void InventoryMenu_SetAnimatedSlotEntry(void *, u32, void *, u32, u32);
+EC void InventoryMenu_SetAnimatedSpecialSlotEntry(void *, void *, u32, u32);
+EC u8 gUnk_086678A0[];
+
+EC SECTION(".text.f3_08090FCC") void func_08090FCC(void * self, u32 count)
+{
+    u32 amountStorage;
+    u16 stackStorage;
+    u32 toolStorage;
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u32 toolCount = count;
+    register u32 index = 0;
+    if (toolCount != 0)
+    {
+        do
+        {
+            register u32 rucksackOffset asm("r1");
+            asm volatile("mov %0, #0x82" : "=r"(rucksackOffset));
+            rucksackOffset <<= 1;
+            register u8 ** rucksackSlot asm("r0") = reinterpret_cast<u8 **>(object + rucksackOffset);
+            register void * rucksack asm("r0") = *rucksackSlot;
+            register void * stack = GetToolAt__8RucksackUi(rucksack, index);
+            memcpy(&stackStorage, stack, 2);
+            if (!IsEmptyToolStackBool(&stackStorage))
+            {
+                register u32 tool = GetTool__C9ToolStack(&stackStorage);
+                register u8 * gameData = *reinterpret_cast<u8 **>(object + 8);
+                register u32 mappedTool = func_0800E550(gameData + 0x1bd8, tool);
+                register void * toolObject;
+                asm volatile("add r1, r0, #0\n\tadd r0, sp, #8\n\tstrb r1, [r0]"
+                    : "=r"(toolObject)
+                    : "0"(mappedTool)
+                    : "r1", "memory");
+                asm volatile("" : "+m"(toolStorage));
+                register u32 rawIcon asm("r0") = GetIconId__C4Tool(toolObject);
+                register u32 icon asm("r6");
+                asm volatile("lsl r0, r0, #0x10\n\tlsr %0, r0, #0x10"
+                    : "=r"(icon)
+                    : "r"(rawIcon)
+                    : "r0");
+                register u32 amount = GetAmount__C9ToolStack(&stackStorage);
+                register void * menu = *reinterpret_cast<void **>(object + 0x78);
+                amountStorage = amount;
+                InventoryMenu_SetAnimatedSlotEntry(menu, index, gUnk_086678A0, icon, amount);
+            }
+            index += 1;
+        } while (index < toolCount);
+    }
+    register u8 ** heldSlot asm("r7") = reinterpret_cast<u8 **>(object + 0xfc);
+    if (!IsEmptyToolStackBool(*heldSlot))
+    {
+        register u32 tool = GetTool__C9ToolStack(*heldSlot);
+        register u8 * gameData = *reinterpret_cast<u8 **>(object + 8);
+        register u32 mappedTool = func_0800E550(gameData + 0x1bd8, tool);
+        register void * toolObject;
+        asm volatile("add r1, r0, #0\n\tmov r0, sp\n\tadd r0, #9\n\tstrb r1, [r0]"
+            : "=r"(toolObject)
+            : "0"(mappedTool)
+            : "r1", "memory");
+        register u32 rawIcon asm("r0") = GetIconId__C4Tool(toolObject);
+        register u32 icon asm("r6");
+        asm volatile("lsl r0, r0, #0x10\n\tlsr %0, r0, #0x10"
+            : "=r"(icon)
+            : "r"(rawIcon)
+            : "r0");
+        register void * menu asm("r4") = *reinterpret_cast<void **>(object + 0x78);
+        register void * resource asm("r5") = gUnk_086678A0;
+        register u32 amount = GetAmount__C9ToolStack(*heldSlot);
+        InventoryMenu_SetAnimatedSpecialSlotEntry(menu, resource, icon, amount);
+    }
+}
+
+EC void * GetToolAt__8RucksackUi(void *, u32);
+EC bool IsEmptyToolStackBool(void *) asm("IsEmpty__C9ToolStack");
+EC u32 GetTool__C9ToolStack(void *);
+EC u32 GetIconId__C4Tool(void *);
+EC u32 GetAmount__C9ToolStack(void *);
+EC void InventoryMenu_SetAnimatedSlotEntry(void *, u32, void *, u32, u32);
+EC void InventoryMenu_SetAnimatedSpecialSlotEntry(void *, void *, u32, u32);
+EC u8 gUnk_086678A0[];
+
+EC SECTION(".text.f3_080926A4") void func_080926A4(void * self, u32 count)
+{
+    u32 amountStorage;
+    u16 stackStorage;
+    u32 toolStorage;
+    register u8 * object asm("r6") = static_cast<u8 *>(self);
+    register u32 toolCount = count;
+    register u32 index = 0;
+    if (index < toolCount)
+    {
+        do
+        {
+            register u32 rucksackOffset asm("r1");
+            asm volatile("mov %0, #0x82" : "=r"(rucksackOffset));
+            rucksackOffset <<= 1;
+            register u8 ** rucksackSlot asm("r0") = reinterpret_cast<u8 **>(object + rucksackOffset);
+            register void * rucksack asm("r0") = *rucksackSlot;
+            register void * stack = GetToolAt__8RucksackUi(rucksack, index);
+            memcpy(&stackStorage, stack, 2);
+            if (!IsEmptyToolStackBool(&stackStorage))
+            {
+                register u32 tool = GetTool__C9ToolStack(&stackStorage);
+                register void * toolObject;
+                asm volatile("add r1, r0, #0\n\tadd r0, sp, #8\n\tstrb r1, [r0]"
+                    : "=r"(toolObject)
+                    : "0"(tool)
+                    : "r1", "memory");
+                asm volatile("" : "+m"(toolStorage));
+                register u16 icon = GetIconId__C4Tool(toolObject);
+                register u32 amount = GetAmount__C9ToolStack(&stackStorage);
+                register void * menu = *reinterpret_cast<void **>(object + 0x78);
+                amountStorage = amount;
+                InventoryMenu_SetAnimatedSlotEntry(menu, index, gUnk_086678A0, icon, amount);
+            }
+            index += 1;
+        } while (index < toolCount);
+    }
+    register u8 ** heldSlot asm("r7") = reinterpret_cast<u8 **>(object + 0xfc);
+    if (!IsEmptyToolStackBool(*heldSlot))
+    {
+        register u32 tool = GetTool__C9ToolStack(*heldSlot);
+        register void * toolObject;
+        asm volatile("add r1, r0, #0\n\tmov r0, sp\n\tadd r0, #9\n\tstrb r1, [r0]"
+            : "=r"(toolObject)
+            : "0"(tool)
+            : "r1", "memory");
+        register u16 icon = GetIconId__C4Tool(toolObject);
+        register void * menu asm("r5") = *reinterpret_cast<void **>(object + 0x78);
+        register void * resource asm("r6") = gUnk_086678A0;
+        register u32 amount = GetAmount__C9ToolStack(*heldSlot);
+        InventoryMenu_SetAnimatedSpecialSlotEntry(menu, resource, icon, amount);
+    }
+}
+
+EC void * HardwareContext_GetOamBuffer(void *);
+EC void func_08075AE8(void *, void *, void *, int, int);
+
+EC SECTION(".text.f3_08070140") void func_08070140(void * self)
+{
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register u8 * entry = object + 0xd0;
+    register u32 * current asm("r4") = *reinterpret_cast<u32 **>(entry);
+    register u32 * end = reinterpret_cast<u32 **>(entry)[1];
+    if (current != end)
+    {
+        register u8 * renderer asm("r8") = object + 0x18;
+        do
+        {
+            register void * oam = HardwareContext_GetOamBuffer(object);
+            u8 sprite[0x20];
+            asm volatile("ldr r1, [r4, #0x8]\n\tldr r3, [r1]\n\tldrh r2, [r4, #0x14]\n\tlsl r2, r2, #0x2\n\tldr r0, [r4, #0xc]\n\tadd r0, r0, r2\n\tldrh r2, [r0]\n\tadd r0, sp, #4\n\tldr r3, [r3, #0x10]\n\tbl _call_via_r3"
+                :
+                :
+                : "r0", "r2", "memory");
+            register void * copyDest asm("r0");
+            register void * copySource asm("r1");
+            asm volatile("add r0, sp, #4\n\tadd r1, r0, #0"
+                : "=r"(copyDest), "=r"(copySource));
+            memcpy(copyDest, copySource, 0x20);
+            register int xScroll asm("r1") = *reinterpret_cast<int *>(object + 0x14);
+            if (xScroll < 0)
+                xScroll += 0xff;
+            xScroll >>= 8;
+            register int x = reinterpret_cast<int *>(current)[0] - xScroll;
+            register int yScroll = *reinterpret_cast<int *>(object + 0x10);
+            if (yScroll < 0)
+                yScroll += 0xff;
+            yScroll >>= 8;
+            register int y = reinterpret_cast<int *>(current)[1] - yScroll;
+            func_08075AE8(renderer, oam, sprite, x, y);
+            current += 7;
+        } while (current != end);
+    }
+}
+
+EC void func_08077DD8(void *);
+EC void * HardwareContext_GetOamBuffer(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void func_08075AE8_4(void *, void *, void *, int) asm("func_08075AE8");
+EC void DrawClockDisplay(void *, u32, u32, void *, void *);
+
+EC SECTION(".text.f3_080785C8") void func_080785C8(void * self)
+{
+    register u8 * object = static_cast<u8 *>(self);
+    func_08077DD8(object);
+    register u32 listOffset asm("r1");
+    asm volatile("mov %0, #0xe6" : "=r"(listOffset));
+    listOffset <<= 1;
+    register u32 ** listSlot asm("r0") = reinterpret_cast<u32 **>(object + listOffset);
+    register u32 * current asm("r5") = listSlot[0];
+    register u32 * end = listSlot[1];
+    if (current != end)
+    {
+        do
+        {
+            register void * oam asm("r4") = HardwareContext_GetOamBuffer(object);
+            u8 sprite[0x20];
+            asm volatile("ldr r1, [r5, #0x8]\n\tldr r3, [r1]\n\tldrh r2, [r5, #0x14]\n\tlsl r2, r2, #0x2\n\tldr r0, [r5, #0xc]\n\tadd r0, r0, r2\n\tldrh r2, [r0]\n\tadd r0, sp, #4\n\tldr r3, [r3, #0x10]\n\tbl _call_via_r3"
+                :
+                :
+                : "r0", "r2", "memory");
+            register void * copyDest asm("r0");
+            register void * copySource asm("r1");
+            asm volatile("add r0, sp, #4\n\tadd r1, r0, #0"
+                : "=r"(copyDest), "=r"(copySource));
+            memcpy(copyDest, copySource, 0x20);
+            register int x asm("r3") = reinterpret_cast<int *>(current)[0];
+            register int y asm("r0") = reinterpret_cast<int *>(current)[1];
+            asm volatile("str %0, [sp]" : : "r"(y) : "memory");
+            func_08075AE8_4(object + 0x20, oam, sprite, x);
+            current += 7;
+        } while (current != end);
+    }
+    register u8 * state = *reinterpret_cast<u8 **>(object + 8);
+    register u32 flags = state[0x2210];
+    if ((static_cast<int>(flags) << 30) < 0)
+    {
+        register void * oam asm("r4") = HardwareContext_GetOamBuffer(object);
+        register void * frameTasks = HardwareContext_GetFrameTasks(object);
+        DrawClockDisplay(object + 0x1c, 0x98, 0x50, oam, frameTasks);
+    }
+}
+
+EC void KeyRepeat_InitializeWithHeldKeys(void *, u32);
+EC void * HardwareContext_GetOamBuffer(void *);
+EC void * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void * HardwareContext_GetVBlankTasks(void *);
+EC void UpdateMessageWindow(void *, void *, void *, void *, void *, void *, u32);
+
+EC SECTION(".text.f3_08077DD8") void func_08077DD8(void * self)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u32 zero asm("sb") = 0;
+    u8 keys[0x24];
+    KeyRepeat_InitializeWithHeldKeys(keys, 0);
+    register void * oam asm("r8") = HardwareContext_GetOamBuffer(object);
+    register void * display asm("r6") = HardwareContext_GetDisplayRegisters(object);
+    register void * frameTasks asm("r5") = HardwareContext_GetFrameTasks(object);
+    register void * vblankTasks = HardwareContext_GetVBlankTasks(object);
+    object += 0x18;
+    UpdateMessageWindow(object, keys, oam, display, frameTasks, vblankTasks, zero);
+}
+
+asm(".section .text.f3_08077DD8\n\t.short 0");
+
+EC u32 HardwareContext_GetRepeatedKeys(void *);
+EC void AudioPlayer_StartSong(void *, u32);
+EC int __divsi3(int, int);
+EC int __modsi3(int, int);
+
+EC SECTION(".text.f3_0806E164") u32 func_0806E164(void * self)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    u32 result = 0;
+    register u32 pressed asm("r5") = 0;
+    register u32 keyBits asm("r0") = HardwareContext_GetRepeatedKeys(object);
+    keyBits &= 1;
+    if (keyBits != 0)
+        pressed = 1;
+    else if ((keyBits = HardwareContext_GetRepeatedKeys(object), (keyBits &= 8) != 0))
+        pressed = 1;
+    asm volatile("" : "+r"(pressed));
+    if (pressed != 0)
+    {
+        AudioPlayer_StartSong(object + 0x14, 0x6a);
+        register u8 * selection asm("r6") = object + 0x39;
+        if (*reinterpret_cast<i8 *>(selection) == 0)
+        {
+            register u8 * backup = object + 0x38;
+            asm volatile("ldrb r0, [r5]\n\tadd r1, r4, #0\n\tadd r1, #0x3a\n\tstrb r0, [r1]" : : : "r0", "r1", "memory");
+            object += 0x44a;
+            selection[0] = __divsi3(*reinterpret_cast<i8 *>(object) - 1, 7) + 1;
+            backup[0] = (__modsi3(*reinterpret_cast<i8 *>(object) - 1, 7) << 1) + 1;
+        }
+        else
+            result = 1;
+    }
+    return result;
+}
+
+asm(".section .text.f3_0806E164\n\t.short 0");
+
+EC void func_0809A58C(void *, void *);
+
+EC SECTION(".text.f3_0809AB08") void * func_0809AB08(void * out, void * self, u32 index)
+{
+    u8 result[0x14];
+    u8 tempStorage[0x14];
+    register u8 * temp asm("r4");
+    register u8 * output asm("r8") = static_cast<u8 *>(out);
+    register u8 * object asm("r5") = static_cast<u8 *>(self);
+    register int wanted asm("ip") = index;
+    asm volatile("mov r0, sp\n\tmovs r1, #0\n\tstrh r1, [r0]" : : : "r0", "r1", "memory");
+    register int count asm("r6") = 0;
+    register int i asm("r2") = 0;
+    if (i < object[0xa06])
+    {
+        temp = tempStorage;
+        register u8 * scan asm("r3") = object;
+        register u8 * entry asm("r1") = object;
+        do
+        {
+            if (*reinterpret_cast<u16 *>(scan) <= 0xab && (scan[0x13] << 27) < 0)
+            {
+                if (count == wanted)
+                {
+                    func_0809A58C(temp, entry);
+                    asm volatile("mov r1, sp\n\tadd r0, r4, #0\n\tldm r0!, {r2, r3, r4}\n\tstm r1!, {r2, r3, r4}\n\tldm r0!, {r2, r7}\n\tstm r1!, {r2, r7}"
+                        :
+                        :
+                        : "r0", "r1", "r2", "r3", "r7", "memory");
+                    break;
+                }
+                count += 1;
+            }
+            scan += 0x14;
+            entry += 0x14;
+            i += 1;
+        } while (i < object[0xa06]);
+    }
+    asm volatile("mov r1, r8\n\tmov r0, sp\n\tldm r0!, {r2, r3, r4}\n\tstm r1!, {r2, r3, r4}\n\tldm r0!, {r2, r7}\n\tstm r1!, {r2, r7}"
+        :
+        :
+        : "r0", "r1", "r2", "r3", "r4", "r7", "memory");
+    return output;
+}
+
+EC void FillMessageTilemapRect(void *, u32, u32, u32, u32, u32);
+
+EC SECTION(".text.f3_08084050") u32 func_08084050(void * self, int mode)
+{
+    register u8 * object asm("r8") = static_cast<u8 *>(self);
+    register u32 tileBase asm("ip") = 0xb;
+    u32 row = 4;
+    register u32 * countPtr asm("r4") = reinterpret_cast<u32 *>(object + 0x20);
+    register u32 * entries asm("r6") = reinterpret_cast<u32 *>(object + 0x24);
+    register u32 initialCount asm("r0");
+    asm volatile("mov r2, r8\n\tldr r0, [r2, #0x20]" : "=r"(initialCount) : : "r2");
+    register u32 endOffset = (initialCount << 4) + 4;
+    register u8 * end asm("r0") = reinterpret_cast<u8 *>(countPtr) + endOffset;
+    register u8 * endCompare asm("r3") = end;
+    register u8 * scan = reinterpret_cast<u8 *>(entries);
+    register u32 count asm("r5") = countPtr[0];
+    while (scan != endCompare)
+        scan += 0x10;
+    register u32 newCount asm("r0") = count - ((end - reinterpret_cast<u8 *>(entries)) >> 4);
+    countPtr[0] = newCount;
+    switch (mode)
+    {
+    case 8:
+        asm volatile("movs r0, #0xb\n\tmov ip, r0" : : : "r0");
+        break;
+    case 9:
+        asm volatile("movs r1, #0xe\n\tmov ip, r1" : : : "r1");
+        break;
+    case 0xa:
+        asm volatile("movs r2, #0x11\n\tmov ip, r2" : : : "r2");
+        break;
+    default:
+        break;
+    }
+    register u32 tileInput asm("r1") = tileBase;
+    register u32 tileCalc asm("r0") = tileInput << 3;
+    tileCalc += tileBase;
+    tileCalc <<= 2;
+    asm volatile("" : "+r"(tileCalc));
+    register u32 tile asm("r4") = tileCalc;
+    tile += 0xd0;
+    register int iteration asm("r5") = 2;
+    do
+    {
+        register u8 * tilemap asm("r0");
+        asm volatile("mov r2, r8\n\tldr r0, [r2, #0x1c]\n\tldr r0, [r0, #0x18]" : "=r"(tilemap) : : "r2");
+        tilemap += row << 6;
+        tilemap += 4;
+        register u32 tileParam asm("r1");
+        asm volatile("lsl %0, %1, #0x10\n\tlsr %0, %0, #0x10" : "=r"(tileParam) : "r"(tile));
+        FillMessageTilemapRect(tilemap, tileParam, 0x12, 2, 0, 0x20);
+        row += 2;
+        tile += 0x24;
+        iteration -= 1;
+    } while (iteration >= 0);
+    return row;
+}
+
