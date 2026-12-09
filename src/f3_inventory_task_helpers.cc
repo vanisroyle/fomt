@@ -8,6 +8,7 @@ EC void Dma3_Copy(void *, void *, u32);
 EC const u32 vtable_unk_080E7B68[];
 EC const u32 vtable_unk_080E7BA4[];
 EC const u32 vtable_unk_080E7BDC[];
+EC const u32 vtable_unk_080E7BC0[];
 EC const u32 vtable_unk_080E7BF8[];
 EC const u32 vtable_unk_080E7BEC[];
 EC const u32 vtable_unk_080E7C08[];
@@ -187,6 +188,20 @@ MOVE_OWNED_TEMP(".text.f3_08077CAC", func_08077CAC, func_08077490)
 MOVE_OWNED_TEMP(".text.f3_0807B0BC", func_0807B0BC, func_080790E4)
 
 #undef MOVE_OWNED_TEMP
+
+
+EC SECTION(".text.f3_08078AE8") void func_08078AE8(void * self, u32 flags)
+{
+    u8 * object = static_cast<u8 *>(self);
+    *reinterpret_cast<void **>(object) = const_cast<u32 *>(vtable_unk_080E7BC0);
+    void * child = *reinterpret_cast<void **>(object + 4);
+    if (child != 0)
+    {
+        u8 * vtable = static_cast<u8 *>(*reinterpret_cast<void **>(static_cast<u8 *>(child) + 4));
+        (*reinterpret_cast<DestroyObject *>(vtable + 8))(child, 3);
+    }
+    Scene_DestroyBase(self, flags);
+}
 
 #define RESOURCE_TREE_LOOKUP(section, symbol, tree_offset, end_offset, owner_offset, helper) \
     EC SECTION(section) u32 symbol(void * self, u32 key) \

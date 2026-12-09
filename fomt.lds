@@ -1223,6 +1223,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_080782C4);
         src/f3_batch_helpers.o(.text.f3_080785C8);
         asm/code_0803EE94.o(.text.f3_after_080785C8);
+        src/f3_inventory_task_helpers.o(.text.f3_08078AE8);
+        asm/code_0803EE94.o(.text.f3_after_08078AE8);
         src/f3_batch_helpers.o(.text.f3_0807AF78);
         src/f3_copy_helpers.o(.text.f3_0807AFF4);
         asm/code_0803EE94.o(.text.f3_after_0807AFF4);
