@@ -2889,6 +2889,8 @@ vtable_unk_080E82B8:
 	.incbin "baserom.gba", 0xE82B8, 0x8
 	.4byte DestroyChickenFestivalScene
 	.4byte RunChickenFestivalScene
+	.global vtable_unk_080E82C8
+vtable_unk_080E82C8:
 	.incbin "baserom.gba", 0xE82C8, 0x8
 	.4byte DestroyAnimalNamingScene
 	.4byte RunAnimalNamingScene

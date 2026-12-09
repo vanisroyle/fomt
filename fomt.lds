@@ -1722,6 +1722,7 @@ SECTIONS
         src/g1_roster.o(.text.g1_080A0030);
         asm/g1_npc.o(.text.g1_after_b3_080A0030);
         src/g1_roster.o(.text.g1_080A01F8);
+        src/g1_roster.o(.text.g1_080A02B0);
         asm/g1_npc.o(.text.g1_after_b3_080A01F8);
         src/g1_roster.o(.text.g1_080A031C);
         asm/g1_npc.o(.text.g1_after_b3_080A031C);
@@ -1740,6 +1741,13 @@ SECTIONS
         src/g1_npc.o(.text.g1_080A0504);
         asm/g1_npc.o(.text.g1_after_080A0504);
         src/g1_schedule_extra.o(.text.g1_080A0518);
+        src/g1_schedule_extra.o(.text.g1_080A0590);
+        src/g1_schedule_extra.o(.text.g1_080A0598);
+        src/g1_schedule_extra.o(.text.g1_080A05A0);
+        src/g1_schedule_extra.o(.text.g1_080A05A8);
+        src/g1_schedule_extra.o(.text.g1_080A05C4);
+        src/g1_schedule_extra.o(.text.g1_080A05E0);
+        src/g1_schedule_extra.o(.text.g1_080A05E4);
         asm/g1_npc.o(.text.g1_after_b4_080A0518);
         src/g1_roster_activation.o(.text.g1_080A05E8);
         asm/g1_npc.o(.text.g1_after_b7_080A05E8);
@@ -1831,6 +1839,7 @@ SECTIONS
         src/g1_minigame.o(.text.g1_080A3CD8);
         asm/g1_npc.o(.text.g1_after_b3_080A3C8C);
         src/g1_animal_naming.o(.text.g1_080A3CF4);
+        src/g1_animal_naming.o(.text.g1_080A3E70);
         asm/g1_npc.o(.text.g1_after_b15_080A3CF4);
         src/g1_map_region.o(.text.g1_080A3E90);
         asm/g1_npc.o(.text.g1_after_b5_080A3E90);
@@ -1906,6 +1915,10 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b2_080A63B8);
         src/g1_map_motion.o(.text.g1_080A6420);
         asm/g1_npc.o(.text.g1_after_b4_080A6420);
+        src/g1_map_motion.o(.text.g1_080A645C);
+        src/g1_map_motion.o(.text.g1_080A6460);
+        src/g1_map_motion.o(.text.g1_080A6464);
+        src/g1_map_motion.o(.text.g1_080A646C);
         src/g1_map_buffers.o(.text.g1_080A6474);
         asm/g1_npc.o(.text.g1_after_b4_080A6474);
         src/g1_map_animation.o(.text.g1_080A64B8);

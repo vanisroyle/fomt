@@ -29,3 +29,25 @@ EC SECTION(".text.g1_080A6420") u32 GetDefaultMapGraphicsId(G1MapState const * s
 {
     return GetMapGraphicsVariantId(self->type, 1, 0, 0, 0);
 }
+
+EC SECTION(".text.g1_080A645C") u32 func_080A645C(void * self)
+{
+    return *reinterpret_cast<u32 *>(static_cast<u8 *>(self) + 4);
+}
+
+EC SECTION(".text.g1_080A6460") u32 func_080A6460(void * self)
+{
+    return *reinterpret_cast<u32 *>(self);
+}
+
+EC SECTION(".text.g1_080A6464") i32 func_080A6464(void * self)
+{
+    return *reinterpret_cast<i16 *>(static_cast<u8 *>(self) + 0xe);
+}
+asm(".section .text.g1_080A6464\n\t.short 0");
+
+EC SECTION(".text.g1_080A646C") i32 func_080A646C(void * self)
+{
+    return *reinterpret_cast<i16 *>(static_cast<u8 *>(self) + 0xa);
+}
+asm(".section .text.g1_080A646C\n\t.short 0");
