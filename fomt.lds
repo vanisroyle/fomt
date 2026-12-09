@@ -1273,6 +1273,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08082250);
         src/f3_batch_helpers.o(.text.f3_08082C14);
         asm/code_0803EE94.o(.text.f3_after_08082C14);
+        src/f3_batch_helpers.o(.text.f3_08082C74);
+        asm/code_0803EE94.o(.text.f3_after_08082C74);
         src/f3_object_lifecycle.o(.text.f3_08083AEC);
         asm/code_0803EE94.o(.text.f3_after_08083AEC);
         src/f3_menu_wrappers.o(.text.f3_08083C50);
@@ -1347,6 +1349,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08090E84);
         src/f3_menu_wrappers.o(.text.f3_08090EC4);
         asm/code_0803EE94.o(.text.f3_after_08090EC4);
+        src/f3_batch_helpers.o(.text.f3_08090F58);
+        asm/code_0803EE94.o(.text.f3_after_08090F58);
         src/f3_small_wrappers.o(.text.f3_080913B0);
         asm/code_0803EE94.o(.text.f3_after_080913B0);
         src/f3_menu_logic_helpers.o(.text.f3_080913DC);

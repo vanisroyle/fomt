@@ -317,3 +317,119 @@ check:
 }
 
 asm(".section .text.f3_080977A0\n\t.short 0");
+
+EC u32 GetFirstSlotWith__C9ToolChestUi(void *, u32);
+EC u32 GetFirstSlotWithTool__C8RucksackUi(void *, u32);
+EC u32 IsEmpty__C9ToolStack(void *);
+EC u32 GetTool__C9ToolStack(void *);
+EC u32 GetId__C4Tool(void *);
+
+EC SECTION(".text.f3_08082C74") u32 func_08082C74(void * self, u32 toolId)
+{
+    u8 toolStorage[1];
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u32 wanted asm("r6") = toolId;
+    u32 result = 1;
+    u32 id;
+    u32 same;
+    register u8 * byteSlot asm("r1");
+    register u8 * toolObject asm("r0");
+    register u32 toolByte asm("r0");
+    register u8 * state asm("r0") = *reinterpret_cast<u8 **>(object + 8);
+    register u32 offset asm("r1") = 0xe0;
+    offset <<= 2;
+    state += offset;
+    register u32 wantedArg asm("r1") = wanted;
+    register u32 slot asm("r5") = GetFirstSlotWith__C9ToolChestUi(state, wantedArg);
+    register u32 negativeOne asm("r0") = 1;
+    negativeOne = -negativeOne;
+    if (slot == negativeOne)
+    {
+        state = *reinterpret_cast<u8 **>(object + 8);
+        offset = 0x1c38;
+        state += offset;
+        wantedArg = wanted;
+        register u32 rucksackSlot asm("r0") = GetFirstSlotWithTool__C8RucksackUi(state, wantedArg);
+        if (rucksackSlot == slot)
+            goto stackCheck;
+    }
+    result = 0;
+stackCheck:
+    state = *reinterpret_cast<u8 **>(object + 8);
+    offset = 0x1c34;
+    state += offset;
+    if ((IsEmpty__C9ToolStack(state) << 24) != 0)
+        goto done;
+    state = *reinterpret_cast<u8 **>(object + 8);
+    offset = 0x1c34;
+    state += offset;
+    toolByte = GetTool__C9ToolStack(state);
+    byteSlot = toolStorage;
+    *byteSlot = toolByte;
+    toolObject = toolStorage;
+    id = GetId__C4Tool(toolObject);
+    same = 0;
+    if (id == wanted)
+        same = 1;
+    if (same != 0)
+        result = 0;
+done:
+    return result;
+}
+
+EC void func_080E3504(void *, u32);
+EC void ResourceHandle_Release(void *, u32);
+EC void ResourceHandles_Destroy(void *, u32);
+EC void TileHandle_Release(void *, u32);
+EC void TileHeapOwner_Destroy(void *, u32);
+EC void __builtin_delete(void *);
+EC u32 vtable_unk_080E7DBC[];
+EC u32 vtable_unk_080E5A28[];
+
+EC SECTION(".text.f3_08090F58") void func_08090F58(void * self, u32 flags)
+{
+    u8 * object = static_cast<u8 *>(self);
+    u32 destroyFlags = flags;
+    *reinterpret_cast<void **>(object + 4) = const_cast<u32 *>(vtable_unk_080E7DBC);
+    register u32 childOffset asm("r1") = 0x88;
+    childOffset <<= 1;
+    register u8 * childSlot asm("r0") = object + childOffset;
+    register u8 * child asm("r1") = *reinterpret_cast<u8 **>(childSlot);
+    if (child != 0)
+    {
+        register u8 * vtable asm("r0") = *reinterpret_cast<u8 **>(child);
+        typedef void (*DestroyMethod)(void *, u32);
+        register DestroyMethod destroy asm("r2") = *reinterpret_cast<DestroyMethod *>(vtable + 8);
+        register u8 * childArg asm("r0") = child;
+        register u32 flagsArg asm("r1") = 3;
+        destroy(childArg, flagsArg);
+    }
+    childOffset = 0x86;
+    childOffset <<= 1;
+    childSlot = object + childOffset;
+    register u8 * resourceObject asm("r5") = *reinterpret_cast<u8 **>(childSlot);
+    if (resourceObject != 0)
+    {
+        register u8 * resource asm("r4") = resourceObject;
+        resource += 0x74;
+        register u32 handle asm("r1") = *reinterpret_cast<u32 *>(resource + 4);
+        register u8 * resourceArg asm("r0") = resource;
+        ResourceHandle_Release(resourceArg, handle);
+        resourceArg = resource;
+        register u32 destroyMode asm("r1") = 2;
+        ResourceHandles_Destroy(resourceArg, destroyMode);
+        resource -= 8;
+        handle = *reinterpret_cast<u32 *>(resource + 4);
+        resourceArg = resource;
+        TileHandle_Release(resourceArg, handle);
+        resourceArg = resource;
+        destroyMode = 2;
+        TileHeapOwner_Destroy(resourceArg, destroyMode);
+        *reinterpret_cast<void **>(resourceObject + 4) = const_cast<u32 *>(vtable_unk_080E5A28);
+        register u8 * deleteArg asm("r0") = resourceObject;
+        __builtin_delete(deleteArg);
+    }
+    register u8 * objectArg asm("r0") = object;
+    register u32 flagsArg2 asm("r1") = destroyFlags;
+    func_080E3504(objectArg, flagsArg2);
+}

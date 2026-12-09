@@ -84376,66 +84376,7 @@ func_08082A9C: @ 0x08082A9C
 
 	.section .text.f3_after_08082C14, "ax", %progbits
 
-	thumb_func_start func_08082C74
-func_08082C74: @ 0x08082C74
-	push {r4, r5, r6, r7, lr}
-	sub sp, #4
-	adds r4, r0, #0
-	adds r6, r1, #0
-	movs r7, #1
-	ldr r0, [r4, #8]
-	movs r1, #0xe0
-	lsls r1, r1, #2
-	adds r0, r0, r1
-	adds r1, r6, #0
-	bl GetFirstSlotWith__C9ToolChestUi
-	adds r5, r0, #0
-	movs r0, #1
-	rsbs r0, r0, #0
-	cmp r5, r0
-	bne .L08082CA6
-	ldr r0, [r4, #8]
-	ldr r1, .L08082CE4 @ =0x00001C38
-	adds r0, r0, r1
-	adds r1, r6, #0
-	bl GetFirstSlotWithTool__C8RucksackUi
-	cmp r0, r5
-	beq .L08082CA8
-.L08082CA6:
-	movs r7, #0
-.L08082CA8:
-	ldr r0, [r4, #8]
-	ldr r1, .L08082CE8 @ =0x00001C34
-	adds r0, r0, r1
-	bl IsEmpty__C9ToolStack
-	lsls r0, r0, #0x18
-	cmp r0, #0
-	bne .L08082CDA
-	ldr r0, [r4, #8]
-	ldr r1, .L08082CE8 @ =0x00001C34
-	adds r0, r0, r1
-	bl GetTool__C9ToolStack
-	mov r1, sp
-	strb r0, [r1]
-	mov r0, sp
-	bl GetId__C4Tool
-	movs r1, #0
-	cmp r0, r6
-	bne .L08082CD4
-	movs r1, #1
-.L08082CD4:
-	cmp r1, #0
-	beq .L08082CDA
-	movs r7, #0
-.L08082CDA:
-	adds r0, r7, #0
-	add sp, #4
-	pop {r4, r5, r6, r7}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L08082CE4: .4byte 0x00001C38
-.L08082CE8: .4byte 0x00001C34
+	.section .text.f3_after_08082C74, "ax", %progbits
 
 	thumb_func_start func_08082CEC
 func_08082CEC: @ 0x08082CEC
@@ -109495,60 +109436,7 @@ func_08090EE0: @ 0x08090EE0
 .L08090F50: .4byte vtable_unk_080E7DBC
 .L08090F54: .4byte 0x00001C34
 
-	thumb_func_start func_08090F58
-func_08090F58: @ 0x08090F58
-	push {r4, r5, r6, r7, lr}
-	adds r6, r0, #0
-	adds r7, r1, #0
-	ldr r0, .L08090FC4 @ =vtable_unk_080E7DBC
-	str r0, [r6, #4]
-	movs r1, #0x88
-	lsls r1, r1, #1
-	adds r0, r6, r1
-	ldr r1, [r0]
-	cmp r1, #0
-	beq .L08090F7A
-	ldr r0, [r1]
-	ldr r2, [r0, #8]
-	adds r0, r1, #0
-	movs r1, #3
-	bl _call_via_r2
-.L08090F7A:
-	movs r1, #0x86
-	lsls r1, r1, #1
-	adds r0, r6, r1
-	ldr r5, [r0]
-	cmp r5, #0
-	beq .L08090FB6
-	adds r4, r5, #0
-	adds r4, #0x74
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl ResourceHandle_Release
-	adds r0, r4, #0
-	movs r1, #2
-	bl ResourceHandles_Destroy
-	subs r4, #8
-	ldr r1, [r4, #4]
-	adds r0, r4, #0
-	bl TileHandle_Release
-	adds r0, r4, #0
-	movs r1, #2
-	bl TileHeapOwner_Destroy
-	ldr r0, .L08090FC8 @ =vtable_unk_080E5A28
-	str r0, [r5, #4]
-	adds r0, r5, #0
-	bl __builtin_delete
-.L08090FB6:
-	adds r0, r6, #0
-	adds r1, r7, #0
-	bl func_080E3504
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
-.L08090FC4: .4byte vtable_unk_080E7DBC
-.L08090FC8: .4byte vtable_unk_080E5A28
+	.section .text.f3_after_08090F58, "ax", %progbits
 
 	thumb_func_start func_08090FCC
 func_08090FCC: @ 0x08090FCC
