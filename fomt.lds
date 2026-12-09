@@ -252,7 +252,7 @@ SECTIONS
         src/hardware.o(.text.HardwareContext_InitializeWithKeyRepeat);
         asm/hardware.o(.text.after_080084DC);
         src/hardware.o(.text.HardwareContext_InitializeWithOamReservation);
-        asm/hardware.o(.text.after_08008574);
+        src/hardware.o(.text.HardwareContext_InitializeWithKeyRepeatAndOamReservation);
         src/hardware.o(.text.HardwareContext_Destroy);
         asm/hardware.o(.text.after_080086BC);
         src/hardware.o(.text.HardwareContext_ForceBlank);
@@ -2009,7 +2009,7 @@ SECTIONS
         src/g1_map_resources.o(.text.g1_080A49A0);
         asm/g1_npc.o(.text.g1_after_b6_080A49A0);
         src/g1_map_resources.o(.text.g1_080A4A00);
-        asm/g1_npc.o(.text.g1_after_b6_080A4A00);
+        src/g1_map_resources.o(.text.g1_080A4A4C);
         src/g1_map_buffers.o(.text.g1_080A4A94);
         asm/g1_npc.o(.text.g1_after_b4_080A4A94);
         src/g1_map_buffers.o(.text.g1_080A4B6C);
@@ -2418,7 +2418,7 @@ SECTIONS
         src/g5_drawing.o(.text.g5_080CCD48);
         src/g5_resource_slot_entries.o(.text.g5_080CCE58);
         src/g5_resource_special_slot_entry.o(.text.g5_080CD14C);
-        asm/code_080C8360.o(.text.g5_after_080CCD48);
+        src/g5_drawing.o(.text.g5_080CD43C);
         src/g5_drawing.o(.text.g5_080CD4D4);
         src/g5_helpers.o(.text.g5_080CD534);
         src/g5_initialization.o(.text.g5_080CD578);
