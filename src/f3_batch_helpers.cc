@@ -1331,7 +1331,7 @@ EC int GetInventoryGridCellIndex(void *, int, int);
 EC void * GetItemAt__8RucksackUi(void *, u32);
 EC void TryWrap__12RucksackItem(void *);
 EC void InventoryMenu_SetAnimatedResourceSlotEntry(void *, u32, void *, u32, u32);
-EC void func_0809ACC0(void *, u32);
+EC u32 func_0809ACC0(void *, u32);
 EC void AddNpcScheduleCounter7(void *, u32);
 EC u8 gUnk_086678A0[];
 
@@ -2974,3 +2974,100 @@ selectionDone:
     asm volatile("bl func_08076BE0" : : : "r0", "r1", "r2", "r3", "memory");
 }
 
+
+EC SECTION(".text.f3_0809ABD8") void func_0809ABD8(void * self, u32 amount)
+{
+    register u8 * object asm("r3") = static_cast<u8 *>(self);
+    register u32 value asm("r5") = amount;
+    u32 pair[4];
+    register u32 * smallBase asm("r4") = reinterpret_cast<u32 *>(object + 0xfc);
+    asm volatile("movs r0, #0\n\tldr r1, [r4]\n\tcmp r1, #0\n\tbne 1f\n\tmovs r0, #1\n1:\n\tcmp r0, #0\n\tbeq 2f\n\tmovs r0, #0\n\tstr r0, [sp]\n\tstr r0, [sp, #4]\n\tcmp r1, #3\n\tbhi 2f\n\tlsl r0, r1, #3\n\tadd r0, #4\n\tadd r2, r4, r0\n\tcmp r2, #0\n\tbeq 3f\n\tldr r0, [sp]\n\tldr r1, [sp, #4]\n\tstr r0, [r2]\n\tstr r1, [r2, #4]\n3:\n\tldr r0, [r4]\n\tadd r0, #1\n\tstr r0, [r4]\n2:"
+        :
+        : "r"(smallBase)
+        : "r0", "r1", "r2", "memory", "cc");
+    register u32 * entries asm("r4");
+    asm volatile("movs r0, #0\n\tldr r1, [r3, #8]\n\tadd r4, r3, #0\n\tadd r4, #8\n\tcmp r1, #0\n\tbne 4f\n\tmovs r0, #1\n4:\n\tcmp r0, #0\n\tbeq 5f\n\tmovs r0, #0\n\tstr r0, [sp, #8]\n\tstr r0, [sp, #0xc]\n\tcmp r1, #0x1d\n\tbhi 5f\n\tlsl r0, r1, #3\n\tadd r0, #4\n\tadd r2, r4, r0\n\tcmp r2, #0\n\tbeq 6f\n\tldr r0, [sp, #8]\n\tldr r1, [sp, #0xc]\n\tstr r0, [r2]\n\tstr r1, [r2, #4]\n6:\n\tldr r0, [r3, #8]\n\tadd r0, #1\n\tstr r0, [r3, #8]\n5:"
+        : "=r"(entries)
+        : "r"(object)
+        : "r0", "r1", "r2", "memory", "cc");
+    asm volatile("ldr r0, [r3]\n\tadd r1, r0, #0\n\tldr r6, =0x3B9ACA00\n\tsub r0, r6, r1\n\tcmp r0, r5\n\tbls 7f\n\tadd r0, r5, #0\n7:\n\tadd r1, r1, r0\n\tstr r1, [r3]\n\tldr r0, =0x05F5E0FF\n\tcmp r1, r0\n\tbls 8f\n\tldrb r0, [r3, #4]\n\tmovs r1, #2\n\torr r0, r1\n\tstrb r0, [r3, #4]\n8:\n\tldr r0, [r3, #8]\n\tsub r0, #1\n\tlsl r0, r0, #3\n\tadd r0, #4\n\tadd r4, r4, r0\n\tadd r1, r3, #0\n\tadd r1, #0xfc\n\tldr r0, [r1]\n\tsub r0, #1\n\tlsl r0, r0, #3\n\tadd r0, #4\n\tadd r1, r1, r0\n\tldr r2, [r4]\n\tsub r0, r6, r2\n\tcmp r0, r5\n\tbls 9f\n\tadd r0, r5, #0\n9:\n\tadd r0, r2, r0\n\tstr r0, [r4]\n\tldr r2, [r1]\n\tsub r0, r6, r2\n\tcmp r0, r5\n\tbls 10f\n\tadd r0, r5, #0\n10:\n\tadd r0, r2, r0\n\tstr r0, [r1]\n\tldr r1, [r4]\n\tldr r0, =0x0001869F\n\tcmp r1, r0\n\tbls 11f\n\tldrb r0, [r3, #4]\n\tmovs r1, #1\n\torr r0, r1\n\tstrb r0, [r3, #4]\n11:"
+        :
+        : "r"(object), "r"(value), "r"(entries)
+        : "r0", "r1", "r2", "r6", "memory", "cc");
+}
+
+EC SECTION(".text.f3_0809ACC0") u32 func_0809ACC0(void * self, u32 amount)
+{
+    register u8 * object asm("ip") = static_cast<u8 *>(self);
+    register u32 value asm("r4") = amount;
+    u32 pair[4];
+    register u32 * smallBase asm("r3") = reinterpret_cast<u32 *>(object + 0xfc);
+    asm volatile("movs r0, #0\n\tldr r1, [r3]\n\tcmp r1, #0\n\tbne 1f\n\tmovs r0, #1\n1:\n\tcmp r0, #0\n\tbeq 2f\n\tmovs r0, #0\n\tstr r0, [sp]\n\tstr r0, [sp, #4]\n\tcmp r1, #3\n\tbhi 2f\n\tlsl r0, r1, #3\n\tadd r0, #4\n\tadd r2, r3, r0\n\tcmp r2, #0\n\tbeq 3f\n\tldr r0, [sp]\n\tldr r1, [sp, #4]\n\tstr r0, [r2]\n\tstr r1, [r2, #4]\n3:\n\tldr r0, [r3]\n\tadd r0, #1\n\tstr r0, [r3]\n2:"
+        :
+        : "r"(smallBase)
+        : "r0", "r1", "r2", "memory", "cc");
+    register u32 * entries asm("r3");
+    asm volatile("movs r0, #0\n\tmov r2, ip\n\tldr r1, [r2, #8]\n\tmov r3, ip\n\tadd r3, #8\n\tcmp r1, #0\n\tbne 4f\n\tmovs r0, #1\n4:\n\tcmp r0, #0\n\tbeq 5f\n\tmovs r0, #0\n\tstr r0, [sp, #8]\n\tstr r0, [sp, #0xc]\n\tcmp r1, #0x1d\n\tbhi 5f\n\tlsl r0, r1, #3\n\tadd r0, #4\n\tadd r2, r3, r0\n\tcmp r2, #0\n\tbeq 6f\n\tldr r0, [sp, #8]\n\tldr r1, [sp, #0xc]\n\tstr r0, [r2]\n\tstr r1, [r2, #4]\n6:\n\tmov r1, ip\n\tldr r0, [r1, #8]\n\tadd r0, #1\n\tstr r0, [r1, #8]\n5:"
+        : "=r"(entries)
+        : "r"(object)
+        : "r0", "r1", "r2", "memory", "cc");
+    asm volatile("mov r2, ip\n\tldr r0, [r2]\n\tcmp r4, r0\n\tbls 7f\n\tmovs r0, #0\n\tb 11f\n7:\n\tadd r1, r0, #0\n\tcmp r0, r4\n\tbls 8f\n\tadd r1, r4, #0\n8:\n\tsub r0, r0, r1\n\tmov r1, ip\n\tstr r0, [r1]\n\tldr r0, [r1, #8]\n\tsub r0, #1\n\tlsl r0, r0, #3\n\tadd r0, #4\n\tadd r3, r3, r0\n\tadd r1, #0xfc\n\tldr r0, [r1]\n\tsub r0, #1\n\tlsl r0, r0, #3\n\tadd r0, #4\n\tadd r1, r1, r0\n\tldr r2, [r3, #4]\n\tldr r5, =0x3B9ACA00\n\tsub r0, r5, r2\n\tcmp r0, r4\n\tbls 9f\n\tadd r0, r4, #0\n9:\n\tadd r0, r2, r0\n\tstr r0, [r3, #4]\n\tldr r2, [r1, #4]\n\tsub r0, r5, r2\n\tcmp r0, r4\n\tbls 10f\n\tadd r0, r4, #0\n10:\n\tadd r0, r2, r0\n\tstr r0, [r1, #4]\n\tldr r1, [r3, #4]\n\tldr r0, =0x0001869F\n\tcmp r1, r0\n\tbls 12f\n\tmov r2, ip\n\tldrb r0, [r2, #4]\n\tmovs r1, #1\n\torr r0, r1\n\tstrb r0, [r2, #4]\n12:\n\tmovs r0, #1\n11:"
+        :
+        : "r"(object), "r"(value), "r"(entries)
+        : "r0", "r1", "r2", "r5", "memory", "cc");
+    register u32 result asm("r0");
+    asm volatile("" : "=r"(result));
+    return result;
+}
+
+EC void * InitFarmOverviewReport(void *, void *, void *);
+EC void * InitChickenReport(void *, void *, void *);
+EC void * InitCowReport(void *, void *, void *);
+EC void * InitSheepReport(void *, void *, void *);
+EC void * InitHarvestSpriteReport(void *, void *, void *);
+EC void * func_0806644C(void *, void *, void *);
+EC void * func_08068344(void *, void *, void *);
+EC void func_08076B94(void *, void *);
+
+EC SECTION(".text.f3_08069C34") void func_08069C34(void * self, u32 mode)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    u32 local[2];
+    local[0] = 0;
+    asm volatile("" : "+m"(local));
+    switch (mode)
+    {
+    case 0:
+        InitFarmOverviewReport(__builtin_new(0x1b6c), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    case 1:
+        InitChickenReport(__builtin_new(0x431c), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    case 2:
+        InitCowReport(__builtin_new(0x431c), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    case 3:
+        InitSheepReport(__builtin_new(0x431c), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    case 4:
+        InitHarvestSpriteReport(__builtin_new(0x22b8), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    case 5:
+        func_0806644C(__builtin_new(0x19fc), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    case 6:
+        func_08068344(__builtin_new(0x9f4), object, *reinterpret_cast<void **>(object + 0x120));
+        goto created;
+    }
+    goto final;
+created:
+    asm volatile("mov r6, sp\n\tadd r5, r0, #0\n\tldr r1, [sp]\n\tcmp r5, r1\n\tbeq 3f\n\tcmp r1, #0\n\tbeq 3f\n\tldr r2, =0x5b4\n\tadd r0, r1, r2\n\tldr r0, [r0]\n\tldr r2, [r0, #8]\n\tadd r0, r1, #0\n\tmovs r1, #3\n\tbl _call_via_r2\n3:\n\tstr r5, [r6]"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r3", "r5", "r6", "memory");
+final:
+    asm volatile("ldr r0, [sp]\n\tmovs r1, #0\n\tstr r1, [sp]\n\tstr r0, [sp, #4]\n\tadd r1, sp, #4\n\tadd r0, r4, #0\n\tbl func_08076B94\n\tldr r1, [sp]\n\tcmp r1, #0\n\tbeq 4f\n\tldr r2, =0x5b4\n\tadd r0, r1, r2\n\tldr r0, [r0]\n\tldr r2, [r0, #8]\n\tadd r0, r1, #0\n\tmovs r1, #3\n\tbl _call_via_r2\n4:"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r3", "memory");
+}

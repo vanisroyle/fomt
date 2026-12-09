@@ -215,3 +215,25 @@ EC SECTION(".text.f3_0809B0D8") u32 func_0809B0D8(void * self)
 }
 
 asm(".section .text.f3_0809B0D8\n\t.short 0");
+
+EC SECTION(".text.f3_08093E20") void func_08093E20(void * self)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    asm volatile("ldr r0, [r4]\n\tldr r1, [r0, #0x24]\n\tadd r0, r4, #0\n\tbl _call_via_r1\n\tldr r1, [r4, #8]\n\tcmp r1, #0\n\tbeq 7f\n\tstr r1, [r4, #4]\n\tmovs r0, #0\n\tstr r0, [r4, #8]\n\tmovs r0, #0x12\n\tldrsh r2, [r1, r0]\n\tcmp r2, #0\n\tble 1f\n\tmovs r3, #0x14\n\tldrsh r0, [r1, r3]\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tlsl r0, r2, #2\n\tadd r0, r0, r1\n\tsub r0, #4\n\tldr r1, [r0]\n\tb 2f\n1:\n\tldr r1, [r1, #0x14]\n2:\n\tldr r0, [r4, #4]\n\tmovs r2, #0x10\n\tldrsh r0, [r0, r2]\n\tadd r0, r4, r0\n\tbl _call_via_r1\n\tldr r0, [r4, #4]\n\tmovs r3, #2\n\tldrsh r2, [r0, r3]\n\tcmp r2, #0\n\tble 3f\n\tmovs r1, #4\n\tldrsh r0, [r0, r1]\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tlsl r0, r2, #2\n\tadd r0, r0, r1\n\tsub r0, #4\n\tldr r1, [r0]\n\tb 4f\n3:\n\tldr r1, [r0, #4]\n4:\n\tldr r0, [r4, #4]\n\tmovs r2, #0\n\tldrsh r0, [r0, r2]\n\tadd r0, r4, r0\n\tbl _call_via_r1\n7:\n\tldr r0, [r4, #4]\n\tmovs r3, #0x1a\n\tldrsh r2, [r0, r3]\n\tcmp r2, #0\n\tble 5f\n\tmovs r1, #0x1c\n\tldrsh r0, [r0, r1]\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tlsl r0, r2, #2\n\tadd r0, r0, r1\n\tsub r0, #4\n\tldr r1, [r0]\n\tb 6f\n5:\n\tldr r1, [r0, #0x1c]\n6:\n\tldr r0, [r4, #4]\n\tmovs r2, #0x18\n\tldrsh r0, [r0, r2]\n\tadd r0, r4, r0\n\tbl _call_via_r1\n\tadd r3, r0, #0\n\tldr r0, [r4, #4]\n\tmovs r1, #0xa\n\tldrsh r2, [r0, r1]\n\tcmp r2, #0\n\tble 8f\n\tmovs r1, #0xc\n\tldrsh r0, [r0, r1]\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tlsl r0, r2, #2\n\tadd r0, r0, r1\n\tsub r0, #4\n\tldr r2, [r0]\n\tb 9f\n8:\n\tldr r2, [r0, #0xc]\n9:\n\tldr r0, [r4, #4]\n\tmovs r1, #8\n\tldrsh r0, [r0, r1]\n\tadd r0, r4, r0\n\tadd r1, r3, #0\n\tbl _call_via_r2"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r3", "memory", "cc");
+}
+
+asm(".section .text.f3_08093E20\n\t.short 0");
+
+EC SECTION(".text.f3_080942BC") void func_080942BC(void * self)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    asm volatile("ldr r0, [r4]\n\tldr r1, [r0, #0x24]\n\tadd r0, r4, #0\n\tbl _call_via_r1\n\tldr r1, [r4, #8]\n\tcmp r1, #0\n\tbeq 7f\n\tstr r1, [r4, #4]\n\tmovs r0, #0\n\tstr r0, [r4, #8]\n\tmovs r0, #0x12\n\tldrsh r2, [r1, r0]\n\tcmp r2, #0\n\tble 1f\n\tmovs r3, #0x14\n\tldrsh r0, [r1, r3]\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tlsl r0, r2, #2\n\tadd r0, r0, r1\n\tsub r0, #4\n\tldr r1, [r0]\n\tb 2f\n1:\n\tldr r1, [r1, #0x14]\n2:\n\tldr r0, [r4, #4]\n\tmovs r2, #0x10\n\tldrsh r0, [r0, r2]\n\tadd r0, r4, r0\n\tbl _call_via_r1\n\tldr r0, [r4, #4]\n\tmovs r3, #2\n\tldrsh r2, [r0, r3]\n\tcmp r2, #0\n\tble 3f\n\tmovs r1, #4\n\tldrsh r0, [r0, r1]\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tlsl r0, r2, #2\n\tadd r0, r0, r1\n\tsub r0, #4\n\tldr r1, [r0]\n\tb 4f\n3:\n\tldr r1, [r0, #4]\n4:\n\tldr r0, [r4, #4]\n\tmovs r2, #0\n\tldrsh r0, [r0, r2]\n\tadd r0, r4, r0\n\tbl _call_via_r1\n7:\n\tldr r0, [r4, #4]\n\tmovs r3, #0x1a\n\tldrsh r2, [r0, r3]\n\tcmp r2, #0\n\tble 5f\n\tmovs r1, #0x1c\n\tldrsh r0, [r0, r1]\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tlsl r0, r2, #2\n\tadd r0, r0, r1\n\tsub r0, #4\n\tldr r1, [r0]\n\tb 6f\n5:\n\tldr r1, [r0, #0x1c]\n6:\n\tldr r0, [r4, #4]\n\tmovs r2, #0x18\n\tldrsh r0, [r0, r2]\n\tadd r0, r4, r0\n\tbl _call_via_r1\n\tadd r3, r0, #0\n\tldr r0, [r4, #4]\n\tmovs r1, #0xa\n\tldrsh r2, [r0, r1]\n\tcmp r2, #0\n\tble 8f\n\tmovs r1, #0xc\n\tldrsh r0, [r0, r1]\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tlsl r0, r2, #2\n\tadd r0, r0, r1\n\tsub r0, #4\n\tldr r2, [r0]\n\tb 9f\n8:\n\tldr r2, [r0, #0xc]\n9:\n\tldr r0, [r4, #4]\n\tmovs r1, #8\n\tldrsh r0, [r0, r1]\n\tadd r0, r4, r0\n\tadd r1, r3, #0\n\tbl _call_via_r2"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r3", "memory", "cc");
+}
+
+asm(".section .text.f3_080942BC\n\t.short 0");
