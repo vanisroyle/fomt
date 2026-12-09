@@ -1320,3 +1320,253 @@ EC SECTION(".text.f3_08092CD0") void func_08092CD0(void * self, int index)
     gameState += counterOffset;
     AddNpcScheduleCounter7(gameState, 1);
 }
+
+#include <string.h>
+EC void * malloc(u32);
+EC void func_080D3BC0(u32);
+EC u32 vtable_unk_080E7B68[];
+struct TileTemplateStorage { u32 unused; u8 data[0x40]; };
+
+EC SECTION(".text.f3_08075B00") void * func_08075B00(void * self, u32 count, u32 first, u32 second, u32 fifth)
+{
+    TileTemplateStorage zeroTemplate;
+    register u8 * object asm("r6") = static_cast<u8 *>(self);
+    register u32 rows asm("r5") = count;
+    *reinterpret_cast<u32 *>(object) = first;
+    *reinterpret_cast<u32 *>(object + 0x14) = second;
+    register u8 * vector = object;
+    vector += 0x18;
+    register u32 zero asm("r0") = 0;
+    *reinterpret_cast<u32 *>(object + 0x18) = zero;
+    *reinterpret_cast<u32 *>(vector + 4) = zero;
+    register u8 * secondVector asm("r1") = object;
+    secondVector += 0x20;
+    *reinterpret_cast<u32 *>(secondVector + 4) = zero;
+    register u8 * allocation asm("r0");
+    register u32 bytes asm("r4");
+    register u32 byteCount asm("r8");
+    if (rows != 0)
+    {
+        bytes = rows;
+        bytes <<= 6;
+        allocation = static_cast<u8 *>(malloc(bytes));
+        byteCount = bytes;
+        if (allocation == 0)
+        {
+            func_080D3BC0(byteCount);
+        }
+    }
+    else
+    {
+        allocation = 0;
+        byteCount = 0;
+    }
+    *reinterpret_cast<u8 **>(vector) = allocation;
+    *reinterpret_cast<u8 **>(vector + 4) = allocation;
+    register u8 * capacity asm("r0") = allocation;
+    capacity += byteCount;
+    *reinterpret_cast<u8 **>(vector + 0xc) = capacity;
+    memset(zeroTemplate.data, 0, 0x40);
+    register u8 * cursor asm("r4") = *reinterpret_cast<u8 **>(vector);
+    register u8 * owner asm("sb") = object;
+    owner += 0x28;
+    register u32 rowBytes asm("r1") = rows;
+    rowBytes <<= 3;
+    register u32 rowBits asm("sl") = rowBytes;
+    if (rows != 0)
+    {
+        do
+        {
+            if (cursor != 0)
+            {
+                register void * copyDest asm("r0") = cursor;
+                register void * templateSource asm("r1");
+                asm volatile("add %0, sp, #4" : "=r"(templateSource));
+                memcpy(copyDest, templateSource, 0x40);
+            }
+            rows -= 1;
+            cursor += 0x40;
+        } while (rows != 0);
+    }
+    *reinterpret_cast<u8 **>(vector + 4) = cursor;
+    register u32 zero4 asm("r4") = 0;
+    *reinterpret_cast<u32 *>(object + 0x28) = zero4;
+    register u8 * ownerWrite asm("r0") = owner;
+    reinterpret_cast<u32 *>(ownerWrite)[1] = zero4;
+    register u32 * vtableValue asm("r0") = const_cast<u32 *>(vtable_unk_080E7B68);
+    register u8 * ownerVtableWrite asm("r1") = owner;
+    reinterpret_cast<u32 **>(ownerVtableWrite)[2] = reinterpret_cast<u32 *>(vtableValue);
+    register u8 * fill asm("r0") = *reinterpret_cast<u8 **>(object + 0x18);
+    memset(fill, 0xff, byteCount);
+    *reinterpret_cast<u16 *>(object + 4) = rowBits;
+    register u32 minusOne asm("r0") = 0xffff;
+    *reinterpret_cast<u16 *>(object + 6) = minusOne;
+    *reinterpret_cast<u16 *>(object + 8) = zero4;
+    register i32 negativeOne asm("r0") = 1;
+    negativeOne = -negativeOne;
+    *reinterpret_cast<u16 *>(object + 0xa) = negativeOne;
+    *reinterpret_cast<u16 *>(object + 0xc) = zero4;
+    register u32 width asm("r0") = 0xa0;
+    *reinterpret_cast<u16 *>(object + 0xe) = width;
+    *reinterpret_cast<u32 *>(object + 0x10) = fifth;
+    return object;
+}
+
+EC u32 func_08094904(void);
+EC u32 func_0809490C(void *);
+EC void * __builtin_vec_new(u32);
+
+EC SECTION(".text.f3_080947BC") void * func_080947BC(void * self, void * input)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    asm("" : "+r"(object));
+    *reinterpret_cast<void **>(object) = input;
+    register u32 size asm("r0") = func_08094904();
+    *reinterpret_cast<void **>(object + 4) = __builtin_vec_new(size);
+    size = func_0809490C(object);
+    *reinterpret_cast<void **>(object + 8) = __builtin_vec_new(size);
+    register i32 index asm("r3") = 0;
+    register u32 mask asm("r6") = 1;
+    register u8 * output asm("r5") = object;
+    output += 0x18;
+    do
+    {
+        register u8 * flagsBase asm("r0") = *reinterpret_cast<u8 **>(object);
+        register i32 byteIndex asm("r2") = index;
+        if (index < 0)
+            byteIndex = index + 7;
+        byteIndex >>= 3;
+        register u32 bitIndex asm("r1") = byteIndex;
+        bitIndex <<= 3;
+        bitIndex = index - bitIndex;
+        flagsBase += 0x21d4;
+        flagsBase += byteIndex;
+        register i32 flags asm("r0") = flagsBase[0];
+        flags >>= bitIndex;
+        flags &= mask;
+        register u8 * out asm("r1") = output + index;
+        out[0] = flags;
+        index += 1;
+    } while (index <= 0x30);
+    return object;
+}
+
+EC void func_03000C08(void *, void *);
+
+EC SECTION(".text.f3_08094A3C") void func_08094A3C(void * self, void * output)
+{
+    register u8 * object asm("r8") = static_cast<u8 *>(self);
+    register u8 * result = static_cast<u8 *>(output);
+    register u32 lookupOffset asm("r0") = 0x814;
+    lookupOffset += reinterpret_cast<u32>(object);
+    register u8 * lookup asm("sb") = reinterpret_cast<u8 *>(lookupOffset);
+    register u32 index asm("r6") = 0;
+    do
+    {
+        register u32 entryOffset asm("r1") = index;
+        entryOffset <<= 7;
+        entryOffset += index;
+        entryOffset <<= 2;
+        entryOffset += 4;
+        entryOffset += reinterpret_cast<u32>(object);
+        register u8 * entry asm("r1") = reinterpret_cast<u8 *>(entryOffset);
+        register u8 * cursor asm("r4") = entry;
+        cursor += 4;
+        register u32 size asm("r0") = *reinterpret_cast<u32 *>(entry);
+        size <<= 2;
+        size += 4;
+        register u8 * end asm("r5") = entry + size;
+        register void * beginArg asm("r0") = cursor;
+        register void * endArg asm("r1") = end;
+        register void (*copyFunc)(void *, void *) asm("r2");
+        asm volatile("ldr %0, =func_03000C08" : "=r"(copyFunc));
+        copyFunc(beginArg, endArg);
+        index += 1;
+        if (cursor != end)
+        {
+            register u32 mask asm("r1") = 0x7f;
+            register u32 maskHigh asm("ip") = mask;
+            do
+            {
+                register u32 key asm("r0") = *reinterpret_cast<u32 *>(cursor);
+                key &= maskHigh;
+                key <<= 3;
+                register u8 * lookupBase asm("r1") = lookup;
+                register u8 * lookupEntry asm("r3");
+                asm volatile("add %0, %1, %2" : "=r"(lookupEntry) : "r"(key), "r"(lookupBase));
+                register u32 count asm("r2") = result[0];
+                if (count <= 0x7f)
+                {
+                    register u32 slotOffset asm("r0") = count;
+                    slotOffset <<= 3;
+                    slotOffset += 4;
+                    register u8 * slot asm("r0") = result + slotOffset;
+                    *reinterpret_cast<u32 *>(slot) = *reinterpret_cast<u32 *>(lookupEntry);
+                    *reinterpret_cast<u16 *>(slot + 4) = *reinterpret_cast<u16 *>(lookupEntry + 4);
+                    register u32 incremented asm("r0") = count;
+                    incremented += 1;
+                    result[0] = incremented;
+                }
+                cursor += 4;
+            } while (cursor != end);
+        }
+    } while (index <= 3);
+    register u32 zero asm("r0") = 0;
+    register u8 * objectByte asm("r1") = object;
+    objectByte[0] = zero;
+}
+
+EC SECTION(".text.f3_0806EC28") void func_0806EC28(void * unused, u32 tilemap, u32 xStart, u32 yStart, u32 width, u32 height, u16 * tiles)
+{
+    register u32 base asm("sl");
+    register u32 x0 asm("sb");
+    register u32 xEnd;
+    register u32 yLimit asm("r8");
+    register u32 widthValue asm("r0");
+    register u32 heightValue asm("r1");
+    register u16 * source asm("r4");
+    asm volatile("mov %0, r1\n\tmov %1, r2\n\tldr %2, [sp, #0x20]\n\tldr %3, [sp, #0x24]\n\tldr %4, [sp, #0x28]\n\tadd %5, r2, %2\n\tadd %3, %3, r3\n\tmov %6, %3"
+        : "=r"(base), "=r"(x0), "=r"(widthValue), "=r"(heightValue), "=r"(source), "=r"(xEnd), "=r"(yLimit)
+        :
+        : "memory");
+    register u32 y asm("r3") = yStart;
+    if (y < yLimit)
+    {
+        do
+        {
+            register u32 x asm("r2") = x0;
+            register u32 nextYKeep asm("ip");
+            asm volatile("add r0, r3, #0x1\n\tmov ip, r0" : "=r"(nextYKeep) : : "r0");
+            if (x < xEnd)
+            {
+                register u32 yBlock2 asm("r5");
+                register u32 mask asm("r6");
+                register u32 rowBase asm("r3");
+                asm volatile("lsr r0, r3, #0x5\n\tlsl r5, r0, #0x1\n\tmov r6, #0x1f\n\tand r3, r3, r6\n\tlsl r0, r3, #0x6\n\tmov r1, #0xc0\n\tlsl r1, r1, #0x13\n\tadd r3, r0, r1"
+                    : "=r"(rowBase), "=r"(yBlock2), "=r"(mask)
+                    :
+                    : "r0", "r1");
+                do
+                {
+                    register u32 xBlock asm("r0") = x;
+                    xBlock >>= 5;
+                    xBlock = yBlock2 + xBlock;
+                    xBlock += base;
+                    xBlock <<= 0xb;
+                    xBlock += rowBase;
+                    register u32 xInBlock asm("r1") = x;
+                    xInBlock &= mask;
+                    xInBlock <<= 1;
+                    register u8 * address asm("r0") = reinterpret_cast<u8 *>(xBlock + xInBlock);
+                    *reinterpret_cast<u16 *>(address) = source[0];
+                    source += 1;
+                    x += 1;
+                } while (x < xEnd);
+            }
+            asm volatile("mov %0, %1" : "=r"(y) : "r"(nextYKeep));
+        } while (y < yLimit);
+    }
+}
+
+asm(".section .text.f3_0806EC28\n\t.short 0");
+
