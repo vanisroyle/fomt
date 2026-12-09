@@ -1243,6 +1243,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0807D070);
         src/f3_inventory_task_helpers.o(.text.f3_0807D0B4);
         asm/code_0803EE94.o(.text.f3_after_0807D0B4);
+        src/f3_inventory_task_helpers.o(.text.f3_0807D0F4);
         src/f3_scene_helpers.o(.text.f3_0807D194);
         src/f3_inventory_task_helpers.o(.text.f3_0807D1C8);
         asm/code_0803EE94.o(.text.f3_after_0807D194);

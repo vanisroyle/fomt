@@ -14,6 +14,8 @@ EC const u32 vtable_unk_080E7BEC[];
 EC const u32 vtable_unk_080E7C08[];
 EC const u32 vtable_unk_080E7C14[];
 EC const u32 vtable_unk_080E7C20[];
+EC const u32 vtable_unk_080E5DA4[];
+EC const u32 vtable_unk_080E5C64[];
 EC void InventoryMenu_DestroyHardwareContext(void *, u32);
 EC void __4FoodUi(void *, u32);
 EC u32 GetDesc__C4Food(void *);
@@ -23,6 +25,8 @@ EC void func_0807EF00(void **, void *);
 EC void func_08081B2C(void **, void *);
 EC void func_08077490(void **, void *);
 EC void func_080790E4(void **, void *);
+EC void * __builtin_new(u32);
+EC u32 func_0807BEC8(void *);
 EC u32 TileHandle_GetTileIndex(void *, u32);
 EC u32 ResourceHandle_GetIndex(void *, u32);
 EC void __builtin_delete(void *);
@@ -201,6 +205,64 @@ EC SECTION(".text.f3_08078AE8") void func_08078AE8(void * self, u32 flags)
         (*reinterpret_cast<DestroyObject *>(vtable + 8))(child, 3);
     }
     Scene_DestroyBase(self, flags);
+}
+
+EC SECTION(".text.f3_0807D0F4") void * func_0807D0F4(void * output, void * input)
+{
+    register u8 * out asm("r8");
+    asm("mov %0, %1" : "=r"(out) : "r"(output));
+    u8 * in;
+    asm("add %0, %1, #0" : "=r"(in) : "r"(input));
+    u32 slots[5];
+    u32 index = func_0807BEC8(*reinterpret_cast<void **>(in + 4));
+    register u32 value asm("r6") = index;
+    if (value != (0 - 1))
+    {
+        u32 * first = static_cast<u32 *>(__builtin_new(16));
+        register void * owned asm("r5") = *reinterpret_cast<void **>(in + 8);
+        register u32 zero asm("r4") = 0;
+        *reinterpret_cast<u32 *>(in + 8) = zero;
+        u32 * slot1 = slots + 1;
+        register u32 * slot1copy asm("r9") = slot1;
+        register u32 flags asm("r2") = *reinterpret_cast<u32 *>(in + 16);
+        register u32 mode asm("r3") = 1;
+        first[0] = reinterpret_cast<u32>(const_cast<u32 *>(vtable_unk_080E5DA4));
+        slot1[0] = zero;
+        first[1] = reinterpret_cast<u32>(owned);
+        first[2] = flags;
+        first[3] = mode;
+        slots[0] = reinterpret_cast<u32>(first);
+        u32 * second = static_cast<u32 *>(__builtin_new(20));
+        owned = reinterpret_cast<void *>(slots[0]);
+        slots[0] = zero;
+        flags = *reinterpret_cast<u32 *>(in + 16);
+        mode = 3;
+        second[0] = reinterpret_cast<u32>(const_cast<u32 *>(vtable_unk_080E5C64));
+        slots[2] = zero;
+        second[1] = reinterpret_cast<u32>(owned);
+        second[2] = flags;
+        second[3] = mode;
+        reinterpret_cast<u8 *>(second)[16] = value;
+        slots[3] = reinterpret_cast<u32>(slot1copy);
+        slots[4] = reinterpret_cast<u32>(second);
+        slot1[0] = zero;
+        *reinterpret_cast<u32 *>(out) = reinterpret_cast<u32>(second);
+        void * temporary = reinterpret_cast<void *>(slots[0]);
+        if (temporary != 0)
+        {
+            u8 * vtable = static_cast<u8 *>(*reinterpret_cast<void **>(temporary));
+            (*reinterpret_cast<DestroyObject *>(vtable + 8))(temporary, 3);
+        }
+    }
+    else
+    {
+        register void * fallbackOwned asm("r1") = *reinterpret_cast<void **>(in + 8);
+        register u32 fallbackZero asm("r0") = 0;
+        *reinterpret_cast<u32 *>(in + 8) = fallbackZero;
+        register u8 * fallbackOut asm("r0") = out;
+        *reinterpret_cast<void **>(fallbackOut) = fallbackOwned;
+    }
+    return out;
 }
 
 #define RESOURCE_TREE_LOOKUP(section, symbol, tree_offset, end_offset, owner_offset, helper) \
