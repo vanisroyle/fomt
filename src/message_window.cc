@@ -354,6 +354,83 @@ EC SECTION(".text.message_window.08050CB0") u32 func_08050CB0(u32 first, u32 sec
     return value;
 }
 
+
+EC u8 vtable_unk_080E7878[];
+EC u8 vtable_unk_080E78A8[];
+EC u32 __umodsi3(u32, u32);
+
+struct PackedMessageCommandFields
+{
+    u32 first : 5;
+    u32 second : 10;
+    u32 third : 4;
+    u32 fourth : 4;
+    u32 unused : 9;
+};
+
+EC SECTION(".text.message_window.08050EE4") void * func_08050EE4(void * self, u32 first, u32 second, u32 third, u32 fourth)
+{
+    u8 * object = static_cast<u8 *>(self);
+    u32 zero = 0;
+    *reinterpret_cast<u32 *>(object) = zero;
+    *reinterpret_cast<u32 *>(object + 4) = zero;
+    *reinterpret_cast<u32 *>(object + 8) = reinterpret_cast<u32>(vtable_unk_080E7878);
+    PackedMessageCommandFields * packed = reinterpret_cast<PackedMessageCommandFields *>(object + 12);
+    packed->first = first;
+    packed->second = second;
+    packed->third = third;
+    {
+        register u32 mask15 asm("r1") = 15;
+        fourth &= mask15;
+        fourth <<= 3;
+    }
+    register u32 high asm("r2") = object[14];
+    register u32 masked asm("r1");
+    asm("mov %0, #0x79\n\tneg %0, %0" : "=r"(masked));
+    masked &= high;
+    masked |= fourth;
+    object[14] = masked;
+    return self;
+}
+
+EC SECTION(".text.message_window.08050F4C") u32 func_08050F4C(void * self)
+{
+    u8 value = *(static_cast<u8 *>(self) + 4);
+    register u32 result asm("r1") = value;
+    if (value != 0)
+        result = 1;
+    return result;
+}
+asm(".section .text.message_window.08050F4C\n\t.short 0");
+
+EC SECTION(".text.message_window.08050F60") void func_08050F60(void * self, void * input, u8 value)
+{
+    u8 * object = static_cast<u8 *>(self);
+    *reinterpret_cast<u8 **>(object) = vtable_unk_080E78A8;
+    *reinterpret_cast<u32 *>(object + 4) = *reinterpret_cast<u32 *>(input);
+    object[8] = value;
+}
+
+EC SECTION(".text.message_window.08050F70") u32 func_08050F70(void * self)
+{
+    return *(static_cast<u8 *>(self) + 26);
+}
+
+EC SECTION(".text.message_window.08050F74") void func_08050F74(void * self, u32 second, u32 third)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u32 row asm("r5") = second;
+    register u32 value asm("r0") = third;
+    if (value > 2)
+        value = __umodsi3(value, 3);
+    *reinterpret_cast<u16 *>(object + 22) = value;
+    value = row;
+    if (value > 27)
+        value = __umodsi3(value, 28);
+    *reinterpret_cast<u16 *>(object + 20) = value;
+    object[25] = 0;
+}
+
 EC SECTION(".text.message_window.08050D34") i32 GetMessageWindowPhase(MessageWindow * handle)
 {
     return handle->state->phase;
