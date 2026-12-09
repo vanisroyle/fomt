@@ -142,3 +142,8 @@ EC SECTION(".text.f3_080948EC") void * func_080948EC(void)
 {
     return gUnk_08100AA0;
 }
+
+EC SECTION(".text.f3_080948F8") void * func_080948F8(void * self)
+{
+    return static_cast<u8 *>(self) + 0xc;
+}

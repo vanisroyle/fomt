@@ -1539,6 +1539,7 @@ SECTIONS
         src/f3_small_helpers.o(.text.f3_080948E0);
         asm/code_0803EE94.o(.text.f3_after_080948E0);
         src/f3_small_helpers.o(.text.f3_080948EC);
+        src/f3_small_helpers.o(.text.f3_080948F8);
         asm/code_0803EE94.o(.text.f3_after_080948EC);
         src/f3_virtual_accessors.o(.text.f3_080948FC);
         src/f3_virtual_accessors.o(.text.f3_08094900);
@@ -1706,6 +1707,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_0809EE8C);
         src/g1_events.o(.text.g1_0809EEA4);
         asm/g1_npc.o(.text.g1_after_b2_0809EEA4);
+        src/g1_events.o(.text.g1_0809EEC4);
         src/g1_events.o(.text.g1_0809EED0);
         asm/g1_npc.o(.text.g1_after_b2_0809EED0);
         asm/g1_npc.o(.text.g1_after_0809EED0);
@@ -1953,7 +1955,8 @@ SECTIONS
         src/map_scene.o(.text.080AD5D8);
         src/map_scene.o(.text.080AD69C);
         src/map_scene.o(.text.080AD724);
-        asm/code_809E804.o(.text.080AD774);
+        src/map_scene.o(.text.080AD774);
+        src/map_scene.o(.text.080AD778);
         src/map_scene.o(.text.080AD77C);
         src/map_scene.o(.text.080AD8C4);
         src/map_scene.o(.text.080AD938);
@@ -1988,7 +1991,8 @@ SECTIONS
         src/map_scene.o(.text.080ADACC);
         src/map_scene.o(.text.080ADAFC);
         src/map_scene.o(.text.080ADB24);
-        asm/code_809E804.o(.text.080ADB3C);
+        src/map_scene.o(.text.080ADB3C);
+        src/map_scene.o(.text.080ADB48);
         src/map_scene.o(.text.080ADB54);
         src/map_scene.o(.text.080ADB78);
         src/map_scene.o(.text.080ADB84);

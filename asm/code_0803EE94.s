@@ -110786,8 +110786,6 @@ func_08093364: @ 0x08093364
 
 	.section .text.f3_after_080948EC, "ax", %progbits
 
-.L080948F8:
-	.byte 0x0C, 0x30, 0x70, 0x47
 
 	.section .text.f3_after_08094910, "ax", %progbits
 
