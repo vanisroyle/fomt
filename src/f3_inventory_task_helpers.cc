@@ -6,6 +6,8 @@ EC u32 CountChickens(void *) asm("CountChickens__C4Coop");
 EC void func_08075334(void *, void *, void *, void *, void *);
 EC void Dma3_Copy(void *, void *, u32);
 EC const u32 vtable_unk_080E7B68[];
+EC const u32 vtable_unk_080E7BA4[];
+EC const u32 vtable_unk_080E7BDC[];
 EC const u32 vtable_unk_080E7BEC[];
 EC const u32 vtable_unk_080E7C08[];
 EC const u32 vtable_unk_080E7C14[];
@@ -17,6 +19,8 @@ EC void func_080CABEC(void *, u32);
 EC void Scene_DestroyBase(void *, u32);
 EC void func_0807EF00(void **, void *);
 EC void func_08081B2C(void **, void *);
+EC void func_08077490(void **, void *);
+EC void func_080790E4(void **, void *);
 EC void __builtin_delete(void *);
 EC u32 gUnk_080FC024[];
 EC u32 gUnk_080FDFA4[];
@@ -131,6 +135,54 @@ EC SECTION(".text.f3_0807DE0C") void func_0807DE0C(void * self, u32 index)
 }
 
 typedef void (*DestroyObject)(void *, u32);
+
+#define SCENE_CONTAINER_DESTRUCTOR(section, symbol, vtable_symbol) \
+    EC SECTION(section) void symbol(void * self, u32 flags) \
+    { \
+        u8 * object = static_cast<u8 *>(self); \
+        *reinterpret_cast<void **>(object) = const_cast<u32 *>(vtable_symbol); \
+        void * child = *reinterpret_cast<void **>(object + 8); \
+        if (child != 0) \
+        { \
+            u8 * vtable = static_cast<u8 *>(*reinterpret_cast<void **>(child)); \
+            (*reinterpret_cast<DestroyObject *>(vtable + 8))(child, 3); \
+        } \
+        child = *reinterpret_cast<void **>(object + 4); \
+        if (child != 0) \
+        { \
+            u8 * vtable = static_cast<u8 *>(*reinterpret_cast<void **>(static_cast<u8 *>(child) + 4)); \
+            (*reinterpret_cast<DestroyObject *>(vtable + 8))(child, 3); \
+        } \
+        Scene_DestroyBase(self, flags); \
+    }
+
+SCENE_CONTAINER_DESTRUCTOR(".text.f3_08077C6C", func_08077C6C, vtable_unk_080E7BA4)
+SCENE_CONTAINER_DESTRUCTOR(".text.f3_0807B07C", func_0807B07C, vtable_unk_080E7BDC)
+
+#undef SCENE_CONTAINER_DESTRUCTOR
+
+#define MOVE_OWNED_TEMP(section, symbol, helper) \
+    EC SECTION(section) void * symbol(void * output, void * input) \
+    { \
+        void * temporary; \
+        helper(&temporary, *reinterpret_cast<void **>(static_cast<u8 *>(input) + 4)); \
+        void * extracted = temporary; \
+        if (extracted != 0) \
+        { \
+            u8 * vtable = static_cast<u8 *>(*reinterpret_cast<void **>(extracted)); \
+            (*reinterpret_cast<DestroyObject *>(vtable + 8))(extracted, 3); \
+        } \
+        u8 * in = static_cast<u8 *>(input); \
+        void * value = *reinterpret_cast<void **>(in + 8); \
+        *reinterpret_cast<void **>(in + 8) = nullptr; \
+        *reinterpret_cast<void **>(static_cast<u8 *>(output)) = value; \
+        return output; \
+    }
+
+MOVE_OWNED_TEMP(".text.f3_08077CAC", func_08077CAC, func_08077490)
+MOVE_OWNED_TEMP(".text.f3_0807B0BC", func_0807B0BC, func_080790E4)
+
+#undef MOVE_OWNED_TEMP
 
 EC SECTION(".text.f3_0807E478") void func_0807E478(void * self, u32 flags)
 {
