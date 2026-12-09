@@ -2766,3 +2766,152 @@ EC SECTION(".text.f3_08096EE8") u32 func_08096EE8(void * self, u32 * out, u32 ty
 
 asm(".section .text.f3_08096EE8\n\t.short 0");
 
+EC void func_0807A554(void *);
+
+EC SECTION(".text.f3_0807AF78") void func_0807AF78(void * self, int delta)
+{
+    register u8 * object asm("r3") = static_cast<u8 *>(self);
+    register u32 fieldValue asm("r2");
+    asm volatile("movs r2, #0x84\n\tlsl r2, r2, #4\n\tadd r0, r3, r2\n\tldrh r2, [r0]" : "=r"(fieldValue) : : "r0");
+    register u32 masked asm("r0") = 0xfff0;
+    masked &= fieldValue;
+    *reinterpret_cast<u16 *>(object + 0x842) = masked;
+    register int * valuePtr = reinterpret_cast<int *>(object + 0x844);
+    register int value asm("r1") = valuePtr[0] + delta;
+    valuePtr[0] = value;
+    register int clamped asm("r0");
+    if (value < 0)
+    {
+        clamped = 0;
+        goto storeClamped;
+    }
+    clamped = *reinterpret_cast<int *>(object + 0x848);
+    if (value <= clamped)
+        goto clampDone;
+storeClamped:
+    valuePtr[0] = clamped;
+clampDone:
+    asm volatile("ldr r1, =0x844\n\tadd r0, r3, r1\n\tmovs r2, #2\n\tldrsh r1, [r0, r2]\n\tmovs r4, #0x84\n\tlsl r4, r4, #4\n\tadd r0, r3, r4\n\tstrh r1, [r0]\n\tldr r2, =0x842\n\tadd r0, r3, r2\n\tldr r2, =0xfff0\n\tldrh r0, [r0]\n\tand r1, r2\n\tcmp r0, r1\n\tbeq 1f\n\tadd r0, r3, #0\n\tbl func_0807A554\n1:"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r4", "memory");
+}
+
+EC i32 func_08076BEC(void *);
+EC void func_08076B64(void *);
+EC void func_08076BE0(void *, i32);
+EC void func_08069C34(void *, u32);
+
+EC SECTION(".text.f3_08069D84") void func_08069D84(void * self, u32 direction)
+{
+    register u8 * object asm("r6");
+    register u32 move;
+    asm volatile("add %0, r0, #0\n\tadd %1, r1, #0" : "=r"(object), "=r"(move));
+    register u32 baseOffset asm("r0") = 0x92;
+    baseOffset <<= 1;
+    register u32 * base asm("r8") = reinterpret_cast<u32 *>(object + baseOffset);
+    register u32 * countPtr asm("r5");
+    asm volatile("movs r1, #0xb0\n\tlsl r1, r1, #1\n\tadd %0, r6, r1" : "=r"(countPtr) : "r"(object) : "r1");
+    register u32 entry asm("r4") = countPtr[0];
+    entry <<= 3;
+    entry += 4;
+    entry += reinterpret_cast<u32>(base);
+    *reinterpret_cast<i16 *>(entry + 4) = func_08076BEC(object);
+    func_08076B64(object);
+    switch (move)
+    {
+    case 0:
+    {
+        register u32 count asm("r0") = countPtr[0];
+        count += 1;
+        countPtr[0] = count;
+        register u32 * baseCopy asm("r2") = base;
+        register u32 maximum asm("r1") = baseCopy[0];
+        if (count == maximum)
+            countPtr[0] = move;
+        break;
+    }
+    case 1:
+    {
+        register u32 count asm("r0") = countPtr[0];
+        if (count == 0)
+        {
+            register u32 * baseCopy asm("r1") = base;
+            count = baseCopy[0];
+        }
+        count -= 1;
+        countPtr[0] = count;
+        break;
+    }
+    }
+selectionDone:
+    asm volatile("movs r2, #0x92\n\tlsl r2, r2, #1\n\tadd r4, r6, r2\n\tmovs r0, #0xb0\n\tlsl r0, r0, #1\n\tadd r5, r6, r0\n\tldr r0, [r5]\n\tlsl r0, r0, #3\n\tadd r0, #4\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tadd r0, r6, #0"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r4", "r5", "memory");
+    asm volatile("bl func_08069C34" : : : "r0", "r1", "r2", "r3", "memory");
+    asm volatile("ldr r0, [r5]\n\tlsl r0, r0, #3\n\tadd r0, #4\n\tadd r4, r4, r0\n\tmovs r2, #4\n\tldrsh r1, [r4, r2]\n\tadd r0, r6, #0"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r4", "memory");
+    asm volatile("bl func_08076BE0" : : : "r0", "r1", "r2", "r3", "memory");
+}
+
+
+EC void func_0807549C(void *, u32);
+
+EC SECTION(".text.f3_0807555C") void func_0807555C(void * self, u32 direction)
+{
+    register u8 * object asm("r6");
+    register u32 move;
+    asm volatile("add %0, r0, #0\n\tadd %1, r1, #0" : "=r"(object), "=r"(move));
+    register u32 baseOffset asm("r0") = 0x92;
+    baseOffset <<= 1;
+    register u32 * base asm("r8") = reinterpret_cast<u32 *>(object + baseOffset);
+    register u32 * countPtr asm("r5");
+    asm volatile("movs r1, #0xbc\n\tlsl r1, r1, #1\n\tadd %0, r6, r1" : "=r"(countPtr) : "r"(object) : "r1");
+    register u32 entry asm("r4") = countPtr[0];
+    entry <<= 3;
+    entry += 4;
+    entry += reinterpret_cast<u32>(base);
+    *reinterpret_cast<i16 *>(entry + 4) = func_08076BEC(object);
+    func_08076B64(object);
+    switch (move)
+    {
+    case 0:
+    {
+        register u32 count asm("r0") = countPtr[0];
+        count += 1;
+        countPtr[0] = count;
+        register u32 * baseCopy asm("r2") = base;
+        register u32 maximum asm("r1") = baseCopy[0];
+        if (count == maximum)
+            countPtr[0] = move;
+        break;
+    }
+    case 1:
+    {
+        register u32 count asm("r0") = countPtr[0];
+        if (count == 0)
+        {
+            register u32 * baseCopy asm("r1") = base;
+            count = baseCopy[0];
+        }
+        count -= 1;
+        countPtr[0] = count;
+        break;
+    }
+    }
+selectionDone:
+    asm volatile("movs r2, #0x92\n\tlsl r2, r2, #1\n\tadd r4, r6, r2\n\tmovs r0, #0xbc\n\tlsl r0, r0, #1\n\tadd r5, r6, r0\n\tldr r0, [r5]\n\tlsl r0, r0, #3\n\tadd r0, #4\n\tadd r0, r4, r0\n\tldr r1, [r0]\n\tadd r0, r6, #0"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r4", "r5", "memory");
+    asm volatile("bl func_0807549C" : : : "r0", "r1", "r2", "r3", "memory");
+    asm volatile("ldr r0, [r5]\n\tlsl r0, r0, #3\n\tadd r0, #4\n\tadd r4, r4, r0\n\tmovs r2, #4\n\tldrsh r1, [r4, r2]\n\tadd r0, r6, #0"
+        :
+        : "r"(object)
+        : "r0", "r1", "r2", "r4", "memory");
+    asm volatile("bl func_08076BE0" : : : "r0", "r1", "r2", "r3", "memory");
+}
+

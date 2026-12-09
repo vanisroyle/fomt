@@ -1103,6 +1103,7 @@ SECTIONS
         *(SORT_BY_NAME(.text.horse_race.*));
         *(SORT_BY_NAME(.text.f3.*));
         asm/code_0803EE94.o(.text.after_f3);
+        src/f3_batch_helpers.o(.text.f3_08069D84);
         src/f3_constructor_helpers.o(.text.f3_08069E14);
         asm/code_0803EE94.o(.text.f3_after_08069E14);
         src/f3_object_lifecycle.o(.text.f3_08069E58);
@@ -1152,6 +1153,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08075328);
         src/f3_selection_helpers.o(.text.f3_08075450);
         asm/code_0803EE94.o(.text.f3_after_08075450);
+        src/f3_batch_helpers.o(.text.f3_0807555C);
         src/f3_small_helpers.o(.text.f3_080755EC);
         asm/code_0803EE94.o(.text.f3_after_080755EC);
         src/f3_object_lifecycle.o(.text.f3_0807561C);
@@ -1201,6 +1203,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_080782C4);
         src/f3_batch_helpers.o(.text.f3_080785C8);
         asm/code_0803EE94.o(.text.f3_after_080785C8);
+        src/f3_batch_helpers.o(.text.f3_0807AF78);
         src/f3_copy_helpers.o(.text.f3_0807AFF4);
         asm/code_0803EE94.o(.text.f3_after_0807AFF4);
         src/f3_constructor_helpers.o(.text.f3_0807B038);
@@ -2051,6 +2054,8 @@ SECTIONS
         asm/code_809E804.o(.text.g3_after_080B5788);
         src/g3_chicken_festival.o(.text.g3_080B757C);
         asm/code_809E804.o(.text.g3_after_080B757C);
+        src/g3_festival_scene_init.o(.text.g3_080B87C4);
+        asm/code_809E804.o(.text.g3_after_080B87C4);
         src/g3_chicken_festival.o(.text.g3_080B8DAC);
         asm/code_809E804.o(.text.g3_after_080B8DAC);
         src/g3_festival_graphics.o(.text.g3_080B8DF4);
@@ -2306,7 +2311,12 @@ SECTIONS
         src/m4a_1.o(.text);
         src/m4a.o(.text);
         asm/code_lib_syscall.o(.text);
-        asm/code_lib_sram.o(.text);
+        src/sram_copy.o(.text.sram_080D3778);
+        src/sram_copy.o(.text.sram_080D379C);
+        src/sram_copy.o(.text.sram_080D3800);
+        src/sram_copy.o(.text.sram_080D3840);
+        src/sram_copy.o(.text.sram_080D3870);
+        src/sram_copy.o(.text.sram_080D38D4);
         *libgcc.a:_call_via_rX.o(.text);
         /* these need to be recompiled using -mthumb-interwork */
         /* *libc.a:memcmp.o(.text); */
