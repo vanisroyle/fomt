@@ -61,6 +61,7 @@ SECTIONS
     {
         src/crt0.o(.rom_header);
         asm/main.o(.text);
+        src/main.o(.text.AgbMain);
         src/hardware.o(.text.Boot_SoftResetFromKeys);
         asm/main.o(.text.after_08000240);
         src/sram_header.o(.text);
