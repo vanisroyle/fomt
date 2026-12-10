@@ -2031,6 +2031,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b5_080A4740);
         src/g1_map_resources.o(.text.g1_080A47B4);
         asm/g1_npc.o(.text.g1_after_b5_080A47B4);
+        src/g1npc_wave2.o(.text.g1_080A480C);
         src/g1_map_resources.o(.text.g1_080A4944);
         asm/g1_npc.o(.text.g1_after_b5_080A4944);
         src/g1_map_resources.o(.text.g1_080A49A0);
@@ -2055,6 +2056,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b5_080A59BC);
         src/g1_npc.o(.text.g1_080A5A9C);
         asm/g1_npc.o(.text.g1_after_080A5A9C);
+        src/g1npc_wave2.o(.text.g1_080A5AB0);
         src/g1_map_reload.o(.text.g1_080A5BD8);
         asm/g1_npc.o(.text.g1_after_b3_080A5BD8);
         src/g1_map_reload.o(.text.g1_080A5CC0);
@@ -2063,6 +2065,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b3_080A5D14);
         src/g1_map_reload.o(.text.g1_080A5DB8);
         asm/g1_npc.o(.text.g1_after_b3_080A5DB8);
+        src/g1npc_wave2.o(.text.g1_080A5DFC);
         src/g1_npc.o(.text.g1_080A5EA0);
         src/game_state_part2.o(.text.g1_080A5EB8);
         src/g1_map_tiles.o(.text.g1_080A5F78);
