@@ -1745,6 +1745,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08097114);
         src/f3_batch_helpers.o(.text.f3_080977A0);
         asm/code_0803EE94.o(.text.f3_after_080977A0);
+        src/f3_9xxx_wave3.o(.text.f3_08099000);
+        asm/code_0803EE94.o(.text.f3_after_08099000);
         src/f3_scene_helpers.o(.text.f3_0809A3E0);
         src/f3_constructor_helpers.o(.text.f3_0809A4D4);
         asm/code_0803EE94.o(.text.f3_after_0809A4D4);
