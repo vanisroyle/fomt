@@ -36740,7 +36740,7 @@ func_080BDF40: @ 0x080BDF40
 	adds r0, r5, r6
 	ldr r4, [r0]
 	adds r0, r5, #0
-	bl func_080C09D8
+	bl GetSpriteHarvestingAnimation
 	adds r1, r0, #0
 	lsls r1, r1, #0x10
 	lsrs r1, r1, #0x10
@@ -36761,7 +36761,7 @@ func_080BDF40: @ 0x080BDF40
 	adds r0, r5, r1
 	ldr r4, [r0]
 	adds r0, r5, #0
-	bl func_080C09D8
+	bl GetSpriteHarvestingAnimation
 	adds r1, r0, #0
 	lsls r1, r1, #0x10
 	lsrs r1, r1, #0x10
@@ -41325,193 +41325,6 @@ func_080BF764: @ 0x080BF764
 	pop {r0}
 	bx r0
 	.align 2, 0
-
-	.section .text.g4_after_080C0910, "ax", %progbits
-
-	thumb_func_start func_080C09D8
-func_080C09D8: @ 0x080C09D8
-	push {r4, lr}
-	adds r4, r0, #0
-	movs r1, #0xb4
-	lsls r1, r1, #3
-	adds r0, r4, r1
-	ldr r0, [r0]
-	cmp r0, #0
-	beq .L080C0A08
-	cmp r0, #3
-	beq .L080C0A80
-	ldr r2, .L080C0A00 @ =gUnk_08107FB0
-	ldr r3, .L080C0A04 @ =0x00000614
-	adds r0, r4, r3
-	ldr r1, [r0]
-	movs r0, #0x54
-	muls r0, r1, r0
-	ldrh r2, [r2, #6]
-	adds r0, r0, r2
-	b .L080C0B44
-	.align 2, 0
-.L080C0A00: .4byte gUnk_08107FB0
-.L080C0A04: .4byte 0x00000614
-.L080C0A08:
-	ldr r1, .L080C0A24 @ =0x00000612
-	adds r0, r4, r1
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq .L080C0A30
-	ldr r2, .L080C0A28 @ =gUnk_08107FB0
-	ldr r3, .L080C0A2C @ =0x00000614
-	adds r0, r4, r3
-	ldr r1, [r0]
-	movs r0, #0x54
-	muls r0, r1, r0
-	ldrh r2, [r2]
-	adds r0, r0, r2
-	b .L080C0B44
-	.align 2, 0
-.L080C0A24: .4byte 0x00000612
-.L080C0A28: .4byte gUnk_08107FB0
-.L080C0A2C: .4byte 0x00000614
-.L080C0A30:
-	ldr r1, .L080C0A4C @ =0x00000611
-	adds r0, r4, r1
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq .L080C0A58
-	ldr r2, .L080C0A50 @ =gUnk_08107FB0
-	ldr r3, .L080C0A54 @ =0x00000614
-	adds r0, r4, r3
-	ldr r1, [r0]
-	movs r0, #0x54
-	muls r0, r1, r0
-	ldrh r2, [r2, #4]
-	adds r0, r0, r2
-	b .L080C0B44
-	.align 2, 0
-.L080C0A4C: .4byte 0x00000611
-.L080C0A50: .4byte gUnk_08107FB0
-.L080C0A54: .4byte 0x00000614
-.L080C0A58:
-	ldr r2, .L080C0A74 @ =gUnk_08107FB0
-	ldr r1, .L080C0A78 @ =0x00000609
-	adds r0, r4, r1
-	ldrb r1, [r0]
-	lsls r1, r1, #2
-	ldr r3, .L080C0A7C @ =0x000005AC
-	adds r0, r4, r3
-	ldr r0, [r0]
-	adds r0, #3
-	adds r1, r1, r0
-	lsls r1, r1, #1
-	adds r1, r1, r2
-	b .L080C0B36
-	.align 2, 0
-.L080C0A74: .4byte gUnk_08107FB0
-.L080C0A78: .4byte 0x00000609
-.L080C0A7C: .4byte 0x000005AC
-.L080C0A80:
-	ldr r3, .L080C0AA0 @ =0x000005A4
-	adds r0, r4, r3
-	ldr r0, [r0]
-	cmp r0, #0
-	beq .L080C0AAC
-	cmp r0, #1
-	beq .L080C0AD0
-	ldr r2, .L080C0AA4 @ =gUnk_08107FB0
-	ldr r1, .L080C0AA8 @ =0x00000614
-	adds r0, r4, r1
-	ldr r1, [r0]
-	movs r0, #0x54
-	muls r0, r1, r0
-	ldrh r2, [r2, #6]
-	adds r0, r0, r2
-	b .L080C0B44
-	.align 2, 0
-.L080C0AA0: .4byte 0x000005A4
-.L080C0AA4: .4byte gUnk_08107FB0
-.L080C0AA8: .4byte 0x00000614
-.L080C0AAC:
-	ldr r2, .L080C0AC8 @ =gUnk_08107FB0
-	ldr r3, .L080C0ACC @ =0x00000609
-	adds r0, r4, r3
-	ldrb r1, [r0]
-	lsls r1, r1, #2
-	subs r3, #0x5d
-	adds r0, r4, r3
-	ldr r0, [r0]
-	adds r0, #3
-	adds r1, r1, r0
-	lsls r1, r1, #1
-	adds r1, r1, r2
-	b .L080C0B36
-	.align 2, 0
-.L080C0AC8: .4byte gUnk_08107FB0
-.L080C0ACC: .4byte 0x00000609
-.L080C0AD0:
-	ldr r3, .L080C0AF0 @ =0x0000060F
-	adds r1, r4, r3
-	ldrb r0, [r1]
-	cmp r0, #0
-	beq .L080C0AFC
-	movs r0, #0
-	strb r0, [r1]
-	ldr r2, .L080C0AF4 @ =gUnk_08107FB0
-	ldr r1, .L080C0AF8 @ =0x00000614
-	adds r0, r4, r1
-	ldr r1, [r0]
-	movs r0, #0x54
-	muls r0, r1, r0
-	ldrh r2, [r2, #6]
-	adds r0, r0, r2
-	b .L080C0B44
-	.align 2, 0
-.L080C0AF0: .4byte 0x0000060F
-.L080C0AF4: .4byte gUnk_08107FB0
-.L080C0AF8: .4byte 0x00000614
-.L080C0AFC:
-	ldr r2, .L080C0B18 @ =0x0000060A
-	adds r0, r4, r2
-	ldrb r0, [r0]
-	cmp r0, #0
-	beq .L080C0B24
-	ldr r2, .L080C0B1C @ =gUnk_08107FB0
-	ldr r3, .L080C0B20 @ =0x00000614
-	adds r0, r4, r3
-	ldr r1, [r0]
-	movs r0, #0x54
-	muls r0, r1, r0
-	ldrh r2, [r2]
-	adds r0, r0, r2
-	b .L080C0B44
-	.align 2, 0
-.L080C0B18: .4byte 0x0000060A
-.L080C0B1C: .4byte gUnk_08107FB0
-.L080C0B20: .4byte 0x00000614
-.L080C0B24:
-	bl rand
-	adds r1, r0, #0
-	lsls r1, r1, #0x10
-	lsrs r1, r1, #0x1f
-	ldr r0, .L080C0B50 @ =gUnk_08107FB0
-	adds r1, #1
-	lsls r1, r1, #1
-	adds r1, r1, r0
-.L080C0B36:
-	ldr r2, .L080C0B54 @ =0x00000614
-	adds r0, r4, r2
-	ldr r2, [r0]
-	movs r0, #0x54
-	muls r0, r2, r0
-	ldrh r1, [r1]
-	adds r0, r0, r1
-.L080C0B44:
-	lsls r0, r0, #0x10
-	lsrs r0, r0, #0x10
-	pop {r4}
-	pop {r1}
-	bx r1
-	.align 2, 0
-.L080C0B50: .4byte gUnk_08107FB0
-.L080C0B54: .4byte 0x00000614
 
 	.section .text.g4_after_080C0D90, "ax", %progbits
 
