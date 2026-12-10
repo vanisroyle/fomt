@@ -199,3 +199,248 @@ SpriteWateringScene::SpriteWateringScene(WateringSettings const & settings) // 0
       completed(0), settingValue(settings.value), mode(settings.mode)
 {
 }
+
+struct WateringCell
+{
+    u8 watered;
+    u8 sprouted;
+    u8 unknown_02[2];
+};
+
+struct WateringRoundSettings
+{
+    u8 stepFrames;
+    u8 count;
+    u8 endFrames;
+    u8 unknown_03;
+};
+
+struct WateringPlayState
+{
+    STRUCT_PAD(0, 0x728);
+    SpriteAnimator * canAnimator;
+    STRUCT_PAD(0x72C, 0x810);
+    WateringAudioPlayer music;
+    STRUCT_PAD(0x814, 0x818);
+    WateringAudioPlayer jingle;
+    STRUCT_PAD(0x81C, 0x820);
+    WateringAudioPlayer effect;
+    STRUCT_PAD(0x824, 0x89C);
+    u32 phase;
+    STRUCT_PAD(0x8A0, 0x8B0);
+    u32 round;
+    u8 cursorX;
+    u8 cursorY;
+    u8 cellX;
+    u8 cellY;
+    i8 stepX;
+    i8 stepY;
+    STRUCT_PAD(0x8BA, 0x8BC);
+    u32 action;
+    u32 facing;
+    u8 actionChanged;
+    u8 markerVisible;
+    STRUCT_PAD(0x8C6, 0x904);
+    WateringCell cells[25];
+    u8 buttonReleased;
+    u8 wateringBlocked;
+    STRUCT_PAD(0x96A, 0x979);
+    u8 wateringTimer;
+    u8 refillTimer;
+    STRUCT_PAD(0x97B, 0x97F);
+    u8 wateredCount;
+};
+
+EC const WateringRoundSettings gUnk_08107FE0[];
+EC u32 ReadWateringHeldKeys(void *) asm("HardwareContext_GetHeldKeys");
+EC void AudioPlayer_StartSong(void *, u32);
+EC void AudioPlayer_SetTempo(void *, u32);
+
+static inline u32 TestHeldKey(u32 mask, u32 keys)
+{
+    return mask & keys;
+}
+
+EC void UpdateSpriteWateringPlayer(WateringPlayState * scene) asm("func_080C76D4");
+
+EC SECTION(".text.g4_080C76D4") void UpdateSpriteWateringPlayer(WateringPlayState * scene) // 0x080C76D4
+{
+    u32 keys = ReadWateringHeldKeys(scene);
+
+    switch (scene->action)
+    {
+    case 4:
+        if (scene->cursorX > 0x58)
+        {
+            scene->cursorX -= 2;
+            scene->stepX -= 2;
+            if (scene->stepX == -16)
+            {
+                scene->stepX = 0;
+                scene->cellX--;
+                u8 held = TestHeldKey(0x20, keys);
+                if (!held)
+                {
+                    scene->action = held;
+                    scene->actionChanged = 1;
+                }
+            }
+            else if (scene->stepX == 0)
+            {
+                u8 held = TestHeldKey(0x20, keys);
+                if (!held)
+                {
+                    scene->action = held;
+                    scene->actionChanged = 1;
+                }
+            }
+        }
+        else if (scene->cursorX == 0x58)
+        {
+            scene->action = 0;
+            scene->actionChanged = 1;
+        }
+        break;
+    case 5:
+        if (scene->cursorX < 0x98)
+        {
+            scene->cursorX += 2;
+            scene->stepX += 2;
+            if (scene->stepX == 16)
+            {
+                scene->stepX = 0;
+                scene->cellX++;
+                u8 held = TestHeldKey(0x10, keys);
+                if (!held)
+                {
+                    scene->action = 1;
+                    scene->actionChanged = 1;
+                }
+            }
+            else if (scene->stepX == 0)
+            {
+                if (!TestHeldKey(0x10, keys))
+                {
+                    scene->action = 1;
+                    scene->actionChanged = 1;
+                }
+            }
+        }
+        else if (scene->cursorX == 0x98)
+        {
+            scene->action = 1;
+            scene->actionChanged = 1;
+        }
+        break;
+    case 6:
+        if (scene->cursorY > 0x31)
+        {
+            scene->cursorY -= 2;
+            scene->stepY -= 2;
+            if (scene->stepY == -16)
+            {
+                scene->stepY = 0;
+                scene->cellY--;
+                if (!TestHeldKey(0x40, keys))
+                {
+                    scene->action = 2;
+                    scene->actionChanged = 1;
+                }
+            }
+            else if (scene->stepY == 0)
+            {
+                if (!TestHeldKey(0x40, keys))
+                {
+                    scene->action = 2;
+                    scene->actionChanged = 1;
+                }
+            }
+        }
+        else if (scene->cursorY == 0x31)
+        {
+            scene->action = 2;
+            scene->actionChanged = 1;
+        }
+        break;
+    case 7:
+        if (scene->cursorY < 0x71)
+        {
+            scene->cursorY += 2;
+            scene->stepY += 2;
+            if (scene->stepY == 16)
+            {
+                scene->stepY = 0;
+                scene->cellY++;
+                if (!TestHeldKey(0x80, keys))
+                {
+                    scene->action = 3;
+                    scene->actionChanged = 1;
+                }
+            }
+            else if (scene->stepY == 0)
+            {
+                if (!TestHeldKey(0x80, keys))
+                {
+                    scene->action = 3;
+                    scene->actionChanged = 1;
+                }
+            }
+        }
+        else if (scene->cursorY == 0x71)
+        {
+            scene->action = 3;
+            scene->actionChanged = 1;
+        }
+        break;
+    case 8:
+    {
+        int cell = scene->cellX + scene->cellY * 5;
+        if (scene->wateringTimer == 0)
+        {
+            scene->markerVisible = 1;
+            scene->cursorY -= 10;
+        }
+        else if (scene->wateringTimer == 20)
+        {
+            scene->cells[cell].watered = 1;
+        }
+        else if (scene->wateringTimer == 50 && !scene->wateringBlocked)
+        {
+            scene->cells[cell].sprouted = 1;
+            AudioPlayer_StartSong(&scene->effect, 0x6c);
+        }
+        if (++scene->wateringTimer == 60)
+        {
+            scene->cursorY += 10;
+            scene->markerVisible = 0;
+            scene->wateringTimer = 0;
+            scene->action = scene->facing;
+            scene->actionChanged = 1;
+            if (keys & 1)
+                scene->buttonReleased = 0;
+            if (scene->wateredCount == gUnk_08107FE0[scene->round].count)
+            {
+                scene->wateredCount = 0;
+                scene->phase = 5;
+                AudioPlayer_SetTempo(&scene->music, 0x100);
+                AudioPlayer_StartSong(&scene->jingle, 0xbb);
+            }
+        }
+        break;
+    }
+    case 9:
+        if (++scene->refillTimer == 60)
+        {
+            scene->refillTimer = 0;
+            scene->action = scene->facing;
+            scene->actionChanged = 1;
+            scene->canAnimator->speed_q8 = 0x100;
+            SetSpriteAnimatorClip(scene->canAnimator, 6);
+            if (keys & 1)
+                scene->buttonReleased = 0;
+        }
+        break;
+    }
+
+    if (scene->buttonReleased) return; if (keys & 1) return; scene->buttonReleased = 1;
+}
