@@ -26497,7 +26497,7 @@ func_080B7648: @ 0x080B7648
 	bne .L080B8056
 	adds r0, r7, #0
 	mov r1, sb
-	bl func_080B9E1C
+	bl TurnFestivalChickenTowardRival
 .L080B8056:
 	adds r1, r7, #0
 	adds r1, #0x91
@@ -28985,128 +28985,6 @@ func_080B9B50: @ 0x080B9B50
 	pop {r4, r5, r6, r7}
 	pop {r0}
 	bx r0
-
-	thumb_func_start func_080B9E1C
-func_080B9E1C: @ 0x080B9E1C
-	push {r4, r5, r6, r7, lr}
-	mov r7, sl
-	mov r6, sb
-	mov r5, r8
-	push {r5, r6, r7}
-	sub sp, #4
-	mov sb, r0
-	lsls r1, r1, #0x18
-	lsrs r0, r1, #0x18
-	str r0, [sp]
-	movs r2, #0x80
-	lsls r2, r2, #0x11
-	adds r1, r1, r2
-	lsrs r1, r1, #0x18
-	mov r8, r1
-	cmp r1, #1
-	bls .L080B9E42
-	movs r0, #0
-	mov r8, r0
-.L080B9E42:
-	ldr r1, [sp]
-	lsls r4, r1, #6
-	mov r5, sb
-	adds r5, #0x74
-	adds r0, r5, r4
-	ldr r6, [r0]
-	bl rand
-	ldr r2, .L080B9E90 @ =0x0000FFFF
-	mov sl, r2
-	ands r0, r2
-	lsrs r0, r0, #8
-	mov r2, sb
-	adds r1, r2, r4
-	adds r1, #0x8e
-	adds r7, r4, #0
-	ldrb r1, [r1]
-	cmp r0, r1
-	bhs .L080B9EE6
-	bl rand
-	mov r1, sl
-	ands r0, r1
-	lsrs r4, r0, #0xf
-	mov r0, sb
-	ldr r1, [sp]
-	mov r2, r8
-	bl GetFestivalRivalRelativeDirection
-	lsls r0, r0, #0x18
-	lsrs r0, r0, #0x18
-	cmp r0, #7
-	bhi .L080B9EE6
-	lsls r0, r0, #2
-	ldr r1, .L080B9E94 @ =.L080B9E98
-	adds r0, r0, r1
-	ldr r0, [r0]
-	mov pc, r0
-	.align 2, 0
-.L080B9E90: .4byte 0x0000FFFF
-.L080B9E94: .4byte .L080B9E98
-.L080B9E98: @ jump table
-	.4byte .L080B9EB8 @ case 0
-	.4byte .L080B9EC8 @ case 1
-	.4byte .L080B9ED4 @ case 2
-	.4byte .L080B9EE0 @ case 3
-	.4byte .L080B9EBE @ case 4
-	.4byte .L080B9EC4 @ case 5
-	.4byte .L080B9ED0 @ case 6
-	.4byte .L080B9EDC @ case 7
-.L080B9EB8:
-	adds r0, r5, r7
-	ldr r6, [r0]
-	b .L080B9EE6
-.L080B9EBE:
-	cmp r4, #0
-	ble .L080B9EE6
-	b .L080B9EC8
-.L080B9EC4:
-	cmp r4, #0
-	ble .L080B9ED4
-.L080B9EC8:
-	adds r0, r5, r7
-	ldr r0, [r0]
-	adds r6, r0, #1
-	b .L080B9EE6
-.L080B9ED0:
-	cmp r4, #0
-	bgt .L080B9EE0
-.L080B9ED4:
-	adds r0, r5, r7
-	ldr r0, [r0]
-	adds r6, r0, #2
-	b .L080B9EE6
-.L080B9EDC:
-	cmp r4, #0
-	ble .L080B9EE6
-.L080B9EE0:
-	adds r0, r5, r7
-	ldr r0, [r0]
-	adds r6, r0, #3
-.L080B9EE6:
-	cmp r6, #3
-	ble .L080B9EEC
-	subs r6, #4
-.L080B9EEC:
-	adds r0, r5, r7
-	str r6, [r0]
-	mov r0, sb
-	adds r0, #0x6c
-	adds r0, r0, r7
-	movs r1, #0
-	str r1, [r0]
-	add sp, #4
-	pop {r3, r4, r5}
-	mov r8, r3
-	mov sb, r4
-	mov sl, r5
-	pop {r4, r5, r6, r7}
-	pop {r0}
-	bx r0
-	.align 2, 0
 
 	.section .text.g3_after_080B9F0C, "ax", %progbits
 
