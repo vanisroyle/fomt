@@ -47,42 +47,4 @@ EC u8 * CopySavedNpcRoster(u8 * roster, u8 const * saved)
     return roster;
 }
 
-EC u8 * RestoreSaveData(u8 *, u8 const *)
-    asm("func_080D4178") SECTION(".text.linkonce.before_animal_assignment.080D4178");
-
-EC u8 * RestoreSaveData(u8 * save, u8 const * saved)
-{
-    memcpy(save, saved, 4);
-    save[4] = (save[4] & 0xFE) | (saved[4] & 1);
-    memcpy(save + 8, saved + 8, 0xC);
-    CopyFarmSavePayload(save + 0x14, saved + 0x14);
-    CopySavedActorSlotCollections(save + 0x1AA8, saved + 0x1AA8);
-    CopySavedFarmer(save + 0x1BD8, saved + 0x1BD8);
-    CopyAnimalSaveFields(save + 0x1C70, saved + 0x1C70);
-
-    u32 & visitedCount = *reinterpret_cast<u32 *>(save + 0x1CA0);
-    visitedCount = 0;
-    u32 savedVisitedCount = *reinterpret_cast<u32 const *>(saved + 0x1CA0);
-    for (u32 index = 0; index < savedVisitedCount; ++index)
-        save[0x1CA4 + index] = saved[0x1CA4 + index];
-    visitedCount = savedVisitedCount;
-    memcpy(save + 0x1CC4, saved + 0x1CC4, 6);
-    memcpy(save + 0x1CCC, saved + 0x1CCC, 6);
-    CopySavedNpcRoster(save + 0x1CD4, saved + 0x1CD4);
-    CopySavedScriptEvents(reinterpret_cast<SavedScriptEvents *>(save + 0x214C),
-                          reinterpret_cast<SavedScriptEvents const *>(saved + 0x214C));
-
-    enum { NamedRecords = 0x21CC, FirstName = 0x14, NameStride = 0x10, NameCount = 3 };
-    memcpy(save + NamedRecords, saved + NamedRecords, FirstName);
-    for (u32 name = 0; name < NameCount; ++name)
-    {
-        u32 offset = NamedRecords + FirstName + name * NameStride;
-        strcpy(reinterpret_cast<char *>(save + offset), reinterpret_cast<char const *>(saved + offset));
-    }
-
-    memcpy(save + 0x2210, saved + 0x2210, 0x34C6 - 0x2210);
-    memcpy(save + 0x34C8, saved + 0x34C8, 0x34F4 - 0x34C8);
-    return save;
-}
-
 #endif
