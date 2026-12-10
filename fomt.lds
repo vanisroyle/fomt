@@ -2137,7 +2137,7 @@ SECTIONS
         src/map_updates.o(.text.080AAF3C);
         src/map_scene.o(.text.080AAF9C);
         src/map_scene.o(.text.080AAFB8);
-        asm/code_809E804.o(.text.080AAFC8);
+        src/g_a_wave4.o(.text.080AAFC8);
         src/map_scene.o(.text.080AB2E4);
         src/map_scene.o(.text.080AB380);
         src/g_a_wave2.o(.text.080AB410);
