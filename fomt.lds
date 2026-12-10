@@ -2258,7 +2258,7 @@ SECTIONS
         src/g3_chicken_festival.o(.text.g3_080B45F0);
         asm/code_809E804.o(.text.g3_after_080B45F0);
         src/g3_chicken_festival.o(.text.g3_080B5318);
-        asm/code_809E804.o(.text.g3_after_080B5318);
+        src/g_high_wave1.o(.text.g3_080B55D0);
         src/g3_chicken_festival.o(.text.g3_080B5788);
         asm/code_809E804.o(.text.g3_after_080B5788);
         src/g3_chicken_festival.o(.text.g3_080B757C);
@@ -2350,7 +2350,7 @@ SECTIONS
         src/g4_harvesting_scene.o(.text.g4_080BF2EC);
         asm/code_809E804.o(.text.g4_after_080BF2EC);
         src/g4_minigame_input.o(.text.g4_080C0910);
-        asm/code_809E804.o(.text.g4_after_080C0910);
+        src/g_high_wave1.o(.text.g4_080C09D8);
         src/g4_minigame_results.o(.text.g4_080C0B58);
         src/g4_minigame_input.o(.text.g4_080C0B70);
         src/g4_minigame_input.o(.text.g4_080C0B94);
@@ -2369,6 +2369,8 @@ SECTIONS
         asm/code_809E804.o(.text.g4_after_080C3B18);
         src/g4_watering_scene.o(.text.g4_080C3C18);
         asm/code_809E804.o(.text.g4_after_080C3C18);
+        src/g_high_wave1.o(.text.g4_080C516C);
+        asm/code_809E804.o(.text.g4_after_080C516C);
         src/g4_watering_scene.o(.text.g4_080C5648);
         asm/code_809E804.o(.text.g4_after_080C5648);
         src/g4_minigame_results.o(.text.g4_080C7B38);
