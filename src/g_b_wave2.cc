@@ -1,5 +1,6 @@
 // Chicken festival and Harvest Sprite minigame helpers (0x080B5000-0x080BFFFF).
 #include "prelude.h"
+#include <new>
 #include <string.h>
 
 EC int rand();
@@ -332,5 +333,219 @@ EC SECTION(".text.gb_080BF0EC") void RunSpriteHarvestingTargetMessage(SpriteHarv
             CloseMessageWindow(scene->messageWindow);
         }
         func_080BDF40(scene);
+    }
+}
+
+struct SpriteHarvestingTimerScene;
+#include "dma_queue.hh"
+#include <stdlib.h>
+
+struct MinigameTimerTileSize
+{
+    u16 width, height;
+    MinigameTimerTileSize(u16 w, u16 h) : width(w), height(h) {}
+};
+
+struct MinigameTimerTileHandle;
+EC u32 TileHandle_GetTileIndex(MinigameTimerTileHandle *, u32);
+
+struct MinigameTimerTileHandle
+{
+    u32 metadata;
+    u32 handle;
+
+    u32 GetTileIndex() { return TileHandle_GetTileIndex(this, handle); }
+};
+
+EC void AudioPlayer_SetTempo(void *, u16);
+EC void FillMessageTiles(MinigameTimerTileSize, void *, u32);
+EC void DrawMessageTileStringWithColors(MinigameTimerTileSize, void *, u32, u32, char const *, u32, u32);
+EC u32 TileHandle_GetTileIndex(MinigameTimerTileHandle *, u32);
+EC void * func_080D3BC0(u32);
+
+template <class T> inline T const & MinigameMax(T const & a, T const & b)
+{
+    return a < b ? b : a;
+}
+
+template <class T> inline void MinigameConstruct(T * p, T const & value)
+{
+    new (p) T(value);
+}
+
+template <class T> inline void MinigameDestroyOne(T * p)
+{
+    p->~T();
+}
+
+template <class T> inline void MinigameDestroyRange(T * first, T * last)
+{
+    for (; first != last; ++first)
+        MinigameDestroyOne(first);
+}
+
+template <class T> inline void MinigameDestroy(T * first, T * last)
+{
+    MinigameDestroyRange(first, last);
+}
+
+template <class T> inline T * MinigameUninitializedCopy(T * first, T * last, T * result)
+{
+    T * cur = result;
+    for (; first != last; ++first, ++cur)
+        MinigameConstruct(cur, *first);
+    return cur;
+}
+
+template <class T> inline T * MinigameUninitializedFill(T * first, u32 n, T const & value)
+{
+    T * cur = first;
+    for (; n > 0; --n, ++cur)
+        MinigameConstruct(cur, value);
+    return cur;
+}
+
+inline void * MinigameAllocateBytes(u32 bytes)
+{
+    void * result = malloc(bytes);
+    if (result == 0)
+        result = func_080D3BC0(bytes);
+    return result;
+}
+
+template <class T> struct MinigameVector
+{
+    T * start;
+    T * finish;
+    u32 allocator;
+    T * endOfStorage;
+
+    u32 size() const { return finish - start; }
+
+    static T * Allocate(u32 n) { return n != 0 ? static_cast<T *>(MinigameAllocateBytes(n * sizeof(T))) : 0; }
+
+    void InsertOverflow(T * position, T const & value, u32 fillLength)
+    {
+        u32 const oldSize = size();
+        u32 const length = oldSize + MinigameMax(oldSize, fillLength);
+        T * newStart = Allocate(length);
+        T * newFinish = newStart;
+        newFinish = MinigameUninitializedCopy(start, position, newStart);
+        if (fillLength == 1)
+        {
+            MinigameConstruct(newFinish, value);
+            ++newFinish;
+        }
+        else
+            newFinish = MinigameUninitializedFill(newFinish, fillLength, value);
+        Clear();
+        Set(newStart, newFinish, newStart + length);
+    }
+
+    static void Deallocate(T * p)
+    {
+        if (p != 0)
+            free(p);
+    }
+
+    void Clear()
+    {
+        MinigameDestroy(start, finish);
+        Deallocate(start);
+    }
+
+    void Set(T * newStart, T * newFinish, T * newEnd)
+    {
+        start = newStart;
+        finish = newFinish;
+        endOfStorage = newEnd;
+    }
+
+    void push_back(T const & value)
+    {
+        if (finish != endOfStorage)
+        {
+            MinigameConstruct(finish, value);
+            ++finish;
+        }
+        else
+            InsertOverflow(finish, value, 1);
+    }
+};
+
+struct MinigameDmaCommand
+{
+    u32 isFill;
+    void const * source;
+    void * destination;
+    u32 control;
+
+    MinigameDmaCommand(void const * source, void * destination, u32 bytes) asm("DmaCommand_InitializeCopy");
+};
+
+EC MinigameVector<MinigameDmaCommand> * HardwareContext_GetDmaQueue(SpriteHarvestingTimerScene *);
+
+static inline u32 MinigameTimerTileBytes(u8 width, u8 height)
+{
+    return width * height * 32;
+}
+
+static inline void QueueMinigameObjTiles(MinigameVector<MinigameDmaCommand> * queue, void const * source, u32 tile, u32 bytes)
+{
+    queue->push_back(MinigameDmaCommand(source, reinterpret_cast<u8 *>(0x06010000) + tile * 32, bytes));
+}
+
+static inline void DrawMinigameTimerText(void * tiles, char const * text, u8 foreground, u8 background)
+{
+    DrawMessageTileStringWithColors(MinigameTimerTileSize(4, 2), tiles, 0, 0, text, foreground, background);
+}
+struct SpriteHarvestingTimerScene
+{
+    STRUCT_PAD(0, 0xC);
+    u8 timerTiles[0x56c];
+    u8 music[8];
+    u8 effects[0x20];
+    u32 phase;
+    STRUCT_PAD(0x5A4, 0x5AC);
+    u32 unknown_5AC;
+    MinigameTimerTileHandle timerSprite;
+    STRUCT_PAD(0x5B8, 0x5FD);
+    u8 roundTimer;
+};
+
+EC void AudioPlayer_StartSong(void *, u32);
+EC char const gUnk_08107DB8[];
+
+EC SECTION(".text.gb_080BE728") void UpdateSpriteHarvestingTimer(SpriteHarvestingTimerScene * scene, u32 frame) // 0x080BE728
+{
+    if (frame != 60)
+        return;
+
+    char text[4];
+    if (--scene->roundTimer == 9)
+        AudioPlayer_SetTempo(scene->music, 0x180);
+    FormatMessageInteger(scene->roundTimer, text, 0);
+    if (scene->roundTimer < 10)
+    {
+        char padding[2];
+        memcpy(padding, gUnk_08107DB8, 2);
+        text[1] = text[0];
+        text[0] = '0';
+    }
+
+    FillMessageTiles(MinigameTimerTileSize(4, 2), scene->timerTiles, 0);
+    if (scene->roundTimer >= 10)
+        DrawMinigameTimerText(scene->timerTiles, text, 0, 1);
+    else
+        DrawMinigameTimerText(scene->timerTiles, text, 0, 3);
+
+    QueueMinigameObjTiles(HardwareContext_GetDmaQueue(scene), scene->timerTiles, scene->timerSprite.GetTileIndex(), MinigameTimerTileBytes(4, 2));
+
+    if (scene->roundTimer == 0)
+    {
+        scene->phase = 4;
+        scene->unknown_5AC = 0;
+        AudioPlayer_SetTempo(scene->music, 0x100);
+        AudioPlayer_StartSong(scene->effects, 0xBB);
     }
 }
