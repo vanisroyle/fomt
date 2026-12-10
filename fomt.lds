@@ -1170,6 +1170,8 @@ SECTIONS
         src/f3_state_helpers.o(.text.f3_0806D948);
         src/f3_inventory_task_helpers.o(.text.f3_0806D984);
         asm/code_0803EE94.o(.text.f3_after_0806D948);
+        src/f3_early_wave4.o(.text.f3_0806D990);
+        asm/code_0803EE94.o(.text.f3_after_0806D990);
         src/f3_mid_wave1.o(.text.f3_0806DD9C);
         src/f3_mid_wave1.o(.text.f3_0806DEC0);
         src/f3_early_wave3.o(.text.f3_0806E02C);
