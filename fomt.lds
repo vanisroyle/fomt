@@ -1404,6 +1404,7 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_08083A7C);
         src/f3_object_lifecycle.o(.text.f3_08083AEC);
         asm/code_0803EE94.o(.text.f3_after_08083AEC);
+        src/f3_high_wave1.o(.text.f3_08083B2C);
         src/f3_batch_helpers.o(.text.f3_08083BD4);
         asm/code_0803EE94.o(.text.f3_after_08083BD4);
         src/f3_menu_wrappers.o(.text.f3_08083C50);
@@ -1457,6 +1458,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0808BC14);
         src/f3_batch_helpers.o(.text.f3_0808BCD0);
         asm/code_0803EE94.o(.text.f3_after_0808BCD0);
+        src/f3_high_wave1.o(.text.f3_0808BF8C);
+        asm/code_0803EE94.o(.text.f3_after_0808BF8C);
         src/f3_object_lifecycle.o(.text.f3_0808C56C);
         asm/code_0803EE94.o(.text.f3_after_0808C56C);
         src/f3_object_lifecycle.o(.text.f3_0808C59C);
@@ -1507,6 +1510,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08090F58);
         src/f3_batch_helpers.o(.text.f3_08090FCC);
         asm/code_0803EE94.o(.text.f3_after_08090FCC);
+        src/f3_high_wave1.o(.text.f3_08091280);
         src/f3_small_wrappers.o(.text.f3_080913B0);
         asm/code_0803EE94.o(.text.f3_after_080913B0);
         src/f3_menu_logic_helpers.o(.text.f3_080913DC);
@@ -1527,6 +1531,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08092690);
         src/f3_batch_helpers.o(.text.f3_080926A4);
         asm/code_0803EE94.o(.text.f3_after_080926A4);
+        src/f3_high_wave1.o(.text.f3_08092940);
+        asm/code_0803EE94.o(.text.f3_after_08092940);
         src/f3_batch_helpers.o(.text.f3_08092CD0);
         asm/code_0803EE94.o(.text.f3_after_08092CD0);
         src/f3_object_lifecycle.o(.text.f3_080931B0);
@@ -1733,6 +1739,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0809A518);
         src/f3_misc_wrappers.o(.text.f3_0809A558);
         asm/code_0803EE94.o(.text.f3_after_0809A558);
+        src/f3_high_wave1.o(.text.f3_0809A8AC);
         src/f3_text_copy_helpers.o(.text.f3_0809A970);
         asm/code_0803EE94.o(.text.f3_after_0809A970);
         src/f3_text_copy_helpers.o(.text.f3_0809A9C0);
