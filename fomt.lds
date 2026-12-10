@@ -1904,6 +1904,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_0809EED0);
         src/g1_schedule_extra.o(.text.g1_0809FE3C);
         asm/g1_npc.o(.text.g1_after_b4_0809FE3C);
+        src/g1npc_wave3.o(.text.g1_0809FE74);
         src/g1_roster.o(.text.g1_080A0030);
         asm/g1_npc.o(.text.g1_after_b3_080A0030);
         src/g1_roster.o(.text.g1_080A01F8);
