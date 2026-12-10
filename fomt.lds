@@ -214,6 +214,7 @@ SECTIONS
         src/hardware.o(.text.TileHeapOwner_Copy);
         src/hardware.o(.text.TileHeapOwner_Destroy);
         asm/hardware.o(.text.after_080079E8);
+        src/boot_wave1.o(.text.TileHeap_ReserveRange);
         src/hardware.o(.text.TileHandle_Allocate);
         asm/hardware.o(.text.after_08007B54);
         src/hardware.o(.text.TileHandle_Release);
