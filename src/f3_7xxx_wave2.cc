@@ -211,3 +211,81 @@ EC SECTION(".text.f3_080756D0") void func_080756D0(Wave2HandleCacheOwner * self,
     if (flags & 1)
         delete self;
 }
+
+EC void func_08075BC8(void *, i32, i32);
+
+struct Wave2DisplayRegisters
+{
+    STRUCT_PAD(0x00, 0x16);
+    u16 bg1VerticalOffset;
+
+    void StoreBg1VerticalOffset(u16 const & value) { bg1VerticalOffset = value; }
+    void SetBg1VerticalOffset(u16 value) { StoreBg1VerticalOffset(value); }
+};
+
+struct Wave2ScrollLayer
+{
+    STRUCT_PAD(0x00, 0x06);
+    i16 appliedOffset;
+    u16 offset;
+    i16 drawnScroll;
+    i16 scroll;
+    i16 height;
+    STRUCT_PAD(0x10, 0x14);
+    Wave2DisplayRegisters * display;
+
+    void SetVerticalOffset(u32 value)
+    {
+        if (display != nullptr)
+            display->SetBg1VerticalOffset(value);
+        else
+            *(volatile u16 *) 0x04000016 = value;
+    }
+};
+
+EC SECTION(".text.f3_08075C88") void func_08075C88(Wave2ScrollLayer * layer, i16 y)
+{
+    if (y + 160 > layer->height)
+    {
+        layer->offset = 96;
+        return;
+    }
+    layer->offset = y % 256;
+    if ((i16) layer->offset != layer->appliedOffset)
+    {
+        layer->SetVerticalOffset(layer->offset);
+        layer->appliedOffset = layer->offset;
+    }
+    if (y - 48 <= 0 || layer->height <= 256)
+        layer->scroll = 0;
+    else if (y + 208 >= layer->height)
+        layer->scroll = layer->height - 256;
+    else
+        layer->scroll = y - 48;
+    if (layer->scroll == layer->drawnScroll)
+        return;
+    i32 first = 0;
+    i32 last = 0;
+    if (layer->drawnScroll < 0)
+    {
+        first = layer->scroll / 8;
+        last = (layer->scroll + 256) / 8;
+    }
+    else if (layer->scroll > layer->drawnScroll)
+    {
+        if (layer->scroll - layer->drawnScroll > 7)
+        {
+            first = (layer->drawnScroll + 256) / 8;
+            last = (layer->scroll + 256) / 8;
+        }
+    }
+    else if (layer->drawnScroll > layer->scroll)
+    {
+        if (layer->drawnScroll - layer->scroll > 7)
+        {
+            first = layer->scroll / 8;
+            last = layer->drawnScroll / 8;
+        }
+    }
+    func_08075BC8(layer, first, last);
+}
