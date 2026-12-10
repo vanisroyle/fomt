@@ -3,6 +3,8 @@
 #include "horse.hh"
 #include "chicken.hh"
 #include "barn_animal.hh"
+#include "cow.hh"
+#include "sheep.hh"
 
 #define ENTITY_CODE(address) SECTION(".text.entities_part1." #address)
 // The vtables in asm/vtables.s still refer to these routines by address.
@@ -391,4 +393,231 @@ EC Box ChickenEntity_GetCollisionBox(ChickenEntity const * self)
     i32 const x = self->x_q16 >> 16;
     i32 const y = self->y_q16 >> 16;
     return Box(x, y, 14, 9);
+}
+
+struct CowEntity : AActorEntity
+{
+    CowEntity();
+    u32 sound_flags;
+    Cow * animal;
+    u8 state;
+};
+
+EC u32 CowEntity_GetAnimationState(CowEntity * self);
+EC void CowEntity_SetAnimationState(CowEntity * self, u32 state, u32 facing);
+
+EC bool CowEntity_CanBeCarried(CowEntity * self) ENTITY_CALLBACK(08023544);
+EC bool CowEntity_CanBeCarried(CowEntity * self)
+{
+    return true;
+}
+
+EC bool CowEntity_CanBeMadePregnant(CowEntity * self) ENTITY_CALLBACK(08023548);
+EC bool CowEntity_CanBeMadePregnant(CowEntity * self)
+{
+    bool result = false;
+    if (!self->animal->IsPregnant())
+        result = -(i32)self->animal->CanBeMadePregnant() < 0;
+    return result;
+}
+
+EC bool CowEntity_CanBeBrushed(CowEntity * self) ENTITY_CALLBACK(08023570);
+EC bool CowEntity_CanBeBrushed(CowEntity * self)
+{
+    return !self->animal->HasBeenBrushedToday();
+}
+
+EC bool CowEntity_CanBeMilked(CowEntity * self) ENTITY_CALLBACK(08023580);
+EC bool CowEntity_CanBeMilked(CowEntity * self)
+{
+    return self->animal->CanBeMilked();
+}
+
+EC bool CowEntity_IsSick(CowEntity * self) ENTITY_CALLBACK(0802358C);
+EC bool CowEntity_IsSick(CowEntity * self)
+{
+    return self->animal->IsSick();
+}
+
+EC bool CowEntity_IsHealthyOutdoors(CowEntity * self) ENTITY_CALLBACK(08023598);
+EC bool CowEntity_IsHealthyOutdoors(CowEntity * self)
+{
+    bool result = false;
+    if (self->location_map == 2 && !self->animal->IsSick() && !self->animal->IsUnhappy())
+        result = true;
+    return result;
+}
+
+EC void CowEntity_Startle(CowEntity * self) ENTITY_CALLBACK(080235C8);
+EC void CowEntity_Startle(CowEntity * self)
+{
+    if (!self->animal->IsPregnant())
+    {
+        AnimalReactionTimer timer;
+        timer.time = RollEntityMovementRandom(120) + 240;
+        timer.duration = 60;
+        timer.repeat = false;
+        timer.unused = 0;
+        self->animal->method_0809B94C(reinterpret_cast<UnkBarnAnimal2C const *>(&timer));
+        CowEntity_SetAnimationState(self, CowEntity_GetAnimationState(self), self->facing);
+    }
+    self->animal->SubtractAffection(10);
+    self->animal->SetUnhappy();
+    func_08032384(self, 0, 0);
+    AEntity_PlayAnimationSound(self, 162);
+}
+
+EC void CowEntity_StartPregnancy(CowEntity * self) ENTITY_CALLBACK(08023658);
+EC void CowEntity_StartPregnancy(CowEntity * self)
+{
+    self->animal->StartPregnancy();
+}
+
+EC void CowEntity_Brush(CowEntity * self) ENTITY_CALLBACK(08023664);
+EC void CowEntity_Brush(CowEntity * self)
+{
+    if (!self->animal->HasBeenBrushedToday())
+    {
+        self->animal->AddAffection(1);
+        self->animal->SetBrushed();
+    }
+    if (self->animal->IsUnhappy() && RollEntityMovementRandom(100) < 30)
+        self->animal->ResetUnhappy();
+    if (!self->animal->IsSick())
+    {
+        func_08032384(self, 1, 0);
+        AEntity_PlayAnimationSound(self, 161);
+    }
+}
+
+EC Livestock::ProductRank CowEntity_CollectProduct(CowEntity * self) ENTITY_CALLBACK(080236C4);
+EC Livestock::ProductRank CowEntity_CollectProduct(CowEntity * self)
+{
+    func_08032384(self, 1, 0);
+    AEntity_PlayAnimationSound(self, 161);
+    return self->animal->ConsumeProduct();
+}
+
+EC void CowEntity_Cure(CowEntity * self) ENTITY_CALLBACK(080236E4);
+EC void CowEntity_Cure(CowEntity * self)
+{
+    self->animal->ResetSick();
+    if (self->animal->IsUnhappy())
+        self->animal->ResetUnhappy();
+}
+
+struct SheepEntity : AActorEntity
+{
+    SheepEntity();
+    u32 sound_flags;
+    Sheep * animal;
+    u8 state;
+};
+
+EC u32 SheepEntity_GetAnimationState(SheepEntity * self);
+EC void SheepEntity_SetAnimationState(SheepEntity * self, u32 state, u32 facing);
+EC u32 SheepEntity_GetStateAnimation(SheepEntity * self, u32 state);
+
+EC bool SheepEntity_CanBeCarried(SheepEntity * self) ENTITY_CALLBACK(080241F8);
+EC bool SheepEntity_CanBeCarried(SheepEntity * self)
+{
+    return true;
+}
+
+EC bool SheepEntity_CanBeMadePregnant(SheepEntity * self) ENTITY_CALLBACK(080241FC);
+EC bool SheepEntity_CanBeMadePregnant(SheepEntity * self)
+{
+    bool result = false;
+    if (!self->animal->IsPregnant())
+        result = -(i32)self->animal->CanBeMadePregnant() < 0;
+    return result;
+}
+
+EC bool SheepEntity_CanBeBrushed(SheepEntity * self) ENTITY_CALLBACK(08024224);
+EC bool SheepEntity_CanBeBrushed(SheepEntity * self)
+{
+    return !self->animal->HasBeenBrushedToday();
+}
+
+EC bool SheepEntity_CanBeSheared(SheepEntity * self) ENTITY_CALLBACK(08024234);
+EC bool SheepEntity_CanBeSheared(SheepEntity * self)
+{
+    return self->animal->CanBeSheared();
+}
+
+EC bool SheepEntity_IsSick(SheepEntity * self) ENTITY_CALLBACK(08024240);
+EC bool SheepEntity_IsSick(SheepEntity * self)
+{
+    return self->animal->IsSick();
+}
+
+EC bool SheepEntity_IsHealthyOutdoors(SheepEntity * self) ENTITY_CALLBACK(0802424C);
+EC bool SheepEntity_IsHealthyOutdoors(SheepEntity * self)
+{
+    bool result = false;
+    if (self->location_map == 2 && !self->animal->IsSick() && !self->animal->IsUnhappy())
+        result = true;
+    return result;
+}
+
+EC void SheepEntity_Startle(SheepEntity * self) ENTITY_CALLBACK(0802427C);
+EC void SheepEntity_Startle(SheepEntity * self)
+{
+    if (!self->animal->IsPregnant())
+    {
+        AnimalReactionTimer timer;
+        timer.time = RollEntityMovementRandom(120) + 240;
+        timer.duration = 60;
+        timer.repeat = false;
+        timer.unused = 0;
+        self->animal->method_0809B94C(reinterpret_cast<UnkBarnAnimal2C const *>(&timer));
+        SheepEntity_SetAnimationState(self, SheepEntity_GetAnimationState(self), self->facing);
+    }
+    self->animal->SubtractAffection(10);
+    self->animal->SetUnhappy();
+    func_08032384(self, 0, 0);
+    AEntity_PlayAnimationSound(self, 164);
+}
+
+EC void SheepEntity_StartPregnancy(SheepEntity * self) ENTITY_CALLBACK(0802430C);
+EC void SheepEntity_StartPregnancy(SheepEntity * self)
+{
+    self->animal->StartPregnancy();
+}
+
+EC void SheepEntity_Brush(SheepEntity * self) ENTITY_CALLBACK(08024318);
+EC void SheepEntity_Brush(SheepEntity * self)
+{
+    if (!self->animal->HasBeenBrushedToday())
+    {
+        self->animal->AddAffection(1);
+        self->animal->SetBrushed();
+    }
+    if (self->animal->IsUnhappy() && RollEntityMovementRandom(100) < 30)
+        self->animal->ResetUnhappy();
+    if (!self->animal->IsSick())
+    {
+        func_08032384(self, 1, 0);
+        AEntity_PlayAnimationSound(self, 163);
+    }
+}
+
+EC Livestock::ProductRank SheepEntity_CollectProduct(SheepEntity * self) ENTITY_CALLBACK(08024378);
+EC Livestock::ProductRank SheepEntity_CollectProduct(SheepEntity * self)
+{
+    func_08032384(self, 1, 0);
+    AEntity_PlayAnimationSound(self, 163);
+    Livestock::ProductRank const rank = self->animal->ConsumeProduct();
+    u32 const anim = SheepEntity_GetStateAnimation(self, self->state);
+    if (self->anim_id != anim)
+        self->SetAnim(anim);
+    return rank;
+}
+
+EC void SheepEntity_Cure(SheepEntity * self) ENTITY_CALLBACK(080243B8);
+EC void SheepEntity_Cure(SheepEntity * self)
+{
+    self->animal->ResetSick();
+    if (self->animal->IsUnhappy())
+        self->animal->ResetUnhappy();
 }
