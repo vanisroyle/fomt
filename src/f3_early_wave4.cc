@@ -136,3 +136,105 @@ EC SECTION(".text.f3_0806D990") CalendarMenu * func_0806D990(CalendarMenu * self
     self->unk44 = 0;
     return self;
 }
+
+#include "sprite_animation.hh"
+
+inline void WriteDisplayReg(u16 & reg, u16 const & value) { reg = value; }
+
+struct ScrollDisplay
+{
+    STRUCT_PAD(0x00, 0x14);
+    u16 bg1Hofs;
+    u16 bg1Vofs;
+    u16 bg2Hofs;
+    u16 bg2Vofs;
+    u16 bg3Hofs;
+    u16 bg3Vofs;
+    void Setbg1Hofs(u16 value) { WriteDisplayReg(bg1Hofs, value); }
+    void Setbg1Vofs(u16 value) { WriteDisplayReg(bg1Vofs, value); }
+    void Setbg2Hofs(u16 value) { WriteDisplayReg(bg2Hofs, value); }
+    void Setbg2Vofs(u16 value) { WriteDisplayReg(bg2Vofs, value); }
+    void Setbg3Hofs(u16 value) { WriteDisplayReg(bg3Hofs, value); }
+    void Setbg3Vofs(u16 value) { WriteDisplayReg(bg3Vofs, value); }
+};
+
+struct ScrollFrameSource
+{
+    virtual ~ScrollFrameSource();
+    virtual SpriteAnimationClip GetClip(u32 clip_id) const;
+    virtual SpriteFrameView GetFrame(u32 frame_id) const;
+};
+
+struct ScrollArrowClip
+{
+    SpriteKeyframe const * keyframes;
+    u16 length;
+
+    SpriteKeyframe const & operator[](u32 index) const { return keyframes[index]; }
+};
+
+struct ScrollArrow
+{
+    ScrollFrameSource const * source;
+    ScrollArrowClip clip;
+    u16 keyframe;
+    u16 timing[3];
+
+    SpriteFrameView GetFrame() const { return source->GetFrame(clip[keyframe].frame); }
+};
+
+struct ScrollScene
+{
+    STRUCT_PAD(0x00, 0x10);
+    i32 scrollY;
+    i32 scrollX;
+    u32 renderer;
+    STRUCT_PAD(0x1c, 0x50);
+    ScrollArrow up;
+    ScrollArrow down;
+    ScrollArrow right;
+    ScrollArrow left;
+};
+
+EC ScrollDisplay * HardwareContext_GetDisplayRegisters(ScrollScene *);
+EC void * HardwareContext_GetOamBuffer(ScrollScene *);
+EC u32 func_0805E8F0(ScrollArrow *);
+EC void func_08075AE8(u32 *, void *, SpriteFrameView const &, i32, i32);
+
+EC SECTION(".text.f3_0806EFC0") void func_0806EFC0(ScrollScene * self, i32 dx, i32 dy)
+{
+    i32 y = self->scrollY + dy;
+    if (y < 0)
+        y = 0;
+    else if (y > 0xc000)
+        y = 0xc000;
+    i32 x = self->scrollX + dx;
+    if (x < 0)
+        x = 0;
+    else if (x > 0x11000)
+        x = 0x11000;
+    ScrollDisplay * display = HardwareContext_GetDisplayRegisters(self);
+    u16 vofs = y / 256;
+    u16 hofs = x / 256;
+    display->Setbg3Vofs(vofs);
+    display->Setbg2Vofs(vofs);
+    display->Setbg1Vofs(vofs);
+    display->Setbg3Hofs(hofs);
+    display->Setbg2Hofs(hofs);
+    display->Setbg1Hofs(hofs);
+    func_0805E8F0(&self->up);
+    func_0805E8F0(&self->down);
+    func_0805E8F0(&self->right);
+    func_0805E8F0(&self->left);
+    void * oam = HardwareContext_GetOamBuffer(self);
+    if (y > 0)
+        func_08075AE8(&self->renderer, oam, self->up.GetFrame(), 0x74, 0);
+    if (y < 0xc000)
+        func_08075AE8(&self->renderer, oam, self->down.GetFrame(), 0x74, 0x98);
+    if (x < 0x11000)
+        func_08075AE8(&self->renderer, oam, self->right.GetFrame(), 0xe8, 0x4c);
+    if (x > 0)
+        func_08075AE8(&self->renderer, oam, self->left.GetFrame(), 0, 0x4c);
+    self->scrollY = y;
+    self->scrollX = x;
+}
