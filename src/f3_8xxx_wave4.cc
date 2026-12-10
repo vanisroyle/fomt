@@ -244,8 +244,95 @@ enum
     F3_WAVE4_ICON_WRAPPED = 0x160,
 };
 
-// Fills the rucksack slots and the held-item slot with their animated icons.
-EC SECTION(".text.f3_08088318") void func_08088318(F3StoreMenuScene * self, u32 count) // 0x08088318
+// Two menus fill the rucksack slots and the held-item slot with their animated icons the same way.
+#define F3_STORE_MENU_SHOW_ICONS(NAME, SEC) \
+EC SECTION(SEC) void NAME(F3StoreMenuScene * self, u32 count) \
+{ \
+    for (u32 i = 0; i < count; i++) \
+    { \
+        RucksackItem item = self->rucksack->GetItemAt(i); \
+        if (item.IsEmpty()) \
+            continue; \
+        u16 icon = 0; \
+        switch (item.GetKind()) \
+        { \
+            case RucksackItem::KIND_FOOD: \
+                icon = item.GetFood().GetIconId(); \
+                break; \
+            case RucksackItem::KIND_ARTICLE: \
+                icon = item.GetArticle().GetIconId(); \
+                break; \
+        } \
+        if (item.IsWrapped()) \
+            icon = F3_WAVE4_ICON_WRAPPED; \
+        InventoryMenu_SetAnimatedSlotEntry(self->slotMenu, i, gUnk_086678A0, icon, 1); \
+    } \
+    if (func_0800F190(self->heldItem)) \
+        return; \
+    u16 icon; \
+    switch (func_0800F204(self->heldItem)) \
+    { \
+        case HeldItem::KIND_FOOD: \
+        { \
+            icon = func_0800F20C(self->heldItem).GetIconId(); \
+            if (func_0800F294(self->heldItem).IsWrapped()) \
+                icon = F3_WAVE4_ICON_WRAPPED; \
+            InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_086678A0, icon, 1); \
+            break; \
+        } \
+        case HeldItem::KIND_ARTICLE: \
+        { \
+            icon = func_0800F258(self->heldItem).GetIconId(); \
+            if (func_0800F294(self->heldItem).IsWrapped()) \
+                icon = F3_WAVE4_ICON_WRAPPED; \
+            InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_086678A0, icon, 1); \
+            break; \
+        } \
+        case HeldItem::KIND_2: \
+            if (self->saveData->GetDog()->GetGrowthStage() == 0) \
+                InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x3da, 1); \
+            else \
+                InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x374, 1); \
+            break; \
+        case HeldItem::KIND_3: \
+        { \
+            int index = func_0800F344(self->heldItem); \
+            Chicken * chicken = self->saveData->GetCoop()->GetChicken(index); \
+            if (chicken == nullptr) \
+                break; \
+            if (chicken->GetGrowthStage() == 0) \
+                InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x73d, 1); \
+            else \
+                InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x734, 1); \
+            break; \
+        } \
+        case HeldItem::KIND_4: \
+            InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_086678A0, 0x35, 1); \
+            break; \
+        case HeldItem::KIND_5: \
+            break; \
+    } \
+}
+
+F3_STORE_MENU_SHOW_ICONS(func_08088318, ".text.f3_08088318") // 0x08088318
+F3_STORE_MENU_SHOW_ICONS(func_0808C664, ".text.f3_0808C664") // 0x0808C664
+
+EC void InventoryMenu_SetAnimatedResourceSlotEntry(void *, u32, void *, u32, u32);
+EC void InventoryMenu_SetAnimatedResourceSpecialSlotEntry(void *, void *, u32, u32);
+
+struct F3ResourceMenuScene
+{
+    STRUCT_PAD(0x000, 0x008);
+    F3StoreSaveData * saveData;
+    STRUCT_PAD(0x00C, 0x07C);
+    void * slotMenu;
+    STRUCT_PAD(0x080, 0x100);
+    HeldItem * heldItem;
+    Rucksack * rucksack;
+};
+
+// Fills the rucksack slots and the held-item slot with their animated resource icons.
+EC SECTION(".text.f3_0808BDA0") void func_0808BDA0(F3ResourceMenuScene * self, u32 count) // 0x0808BDA0
 {
     for (u32 i = 0; i < count; i++)
     {
@@ -264,7 +351,7 @@ EC SECTION(".text.f3_08088318") void func_08088318(F3StoreMenuScene * self, u32 
         }
         if (item.IsWrapped())
             icon = F3_WAVE4_ICON_WRAPPED;
-        InventoryMenu_SetAnimatedSlotEntry(self->slotMenu, i, gUnk_086678A0, icon, 1);
+        InventoryMenu_SetAnimatedResourceSlotEntry(self->slotMenu, i, gUnk_086678A0, icon, 1);
     }
     if (func_0800F190(self->heldItem))
         return;
@@ -275,7 +362,7 @@ EC SECTION(".text.f3_08088318") void func_08088318(F3StoreMenuScene * self, u32 
             u16 icon = func_0800F20C(self->heldItem).GetIconId();
             if (func_0800F294(self->heldItem).IsWrapped())
                 icon = F3_WAVE4_ICON_WRAPPED;
-            InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_086678A0, icon, 1);
+            InventoryMenu_SetAnimatedResourceSpecialSlotEntry(self->slotMenu, gUnk_086678A0, icon, 1);
             break;
         }
         case HeldItem::KIND_ARTICLE:
@@ -283,14 +370,14 @@ EC SECTION(".text.f3_08088318") void func_08088318(F3StoreMenuScene * self, u32 
             u16 icon = func_0800F258(self->heldItem).GetIconId();
             if (func_0800F294(self->heldItem).IsWrapped())
                 icon = F3_WAVE4_ICON_WRAPPED;
-            InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_086678A0, icon, 1);
+            InventoryMenu_SetAnimatedResourceSpecialSlotEntry(self->slotMenu, gUnk_086678A0, icon, 1);
             break;
         }
         case HeldItem::KIND_2:
             if (self->saveData->GetDog()->GetGrowthStage() == 0)
-                InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x3da, 1);
+                InventoryMenu_SetAnimatedResourceSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x3da, 1);
             else
-                InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x374, 1);
+                InventoryMenu_SetAnimatedResourceSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x374, 1);
             break;
         case HeldItem::KIND_3:
         {
@@ -299,15 +386,109 @@ EC SECTION(".text.f3_08088318") void func_08088318(F3StoreMenuScene * self, u32 
             if (chicken == nullptr)
                 break;
             if (chicken->GetGrowthStage() == 0)
-                InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x73d, 1);
+                InventoryMenu_SetAnimatedResourceSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x73d, 1);
             else
-                InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x734, 1);
+                InventoryMenu_SetAnimatedResourceSpecialSlotEntry(self->slotMenu, gUnk_0858BA28, 0x734, 1);
             break;
         }
         case HeldItem::KIND_4:
-            InventoryMenu_SetAnimatedSpecialSlotEntry(self->slotMenu, gUnk_086678A0, 0x35, 1);
+            InventoryMenu_SetAnimatedResourceSpecialSlotEntry(self->slotMenu, gUnk_086678A0, 0x35, 1);
             break;
         case HeldItem::KIND_5:
             break;
+    }
+}
+
+struct ShelfUi;
+
+EC ArticleStack const * GetArticleStackAt__5ShelfUi(ShelfUi *, u32);
+EC char const gUnk_08100120[];
+EC char const gUnk_08100124[];
+
+struct F3ShelfPager
+{
+    u8 pad00[0xBC];
+    u32 page;
+};
+
+struct F3ShelfMenu
+{
+    u8 pad00[0x0C];
+    u8 audio[0x6C];
+    void * leftPanel;
+    void * rightPanel;
+    u8 messageWindow[0x14];
+    F3ShelfPager * pager;
+    u8 pad98[0x64];
+    HeldItem * heldItem;
+    RucksackUi * rucksack;
+    ShelfUi * shelf;
+    u32 promptState;
+
+    void Refuse()
+    {
+        SetMessageWindowTextOptions(messageWindow, gUnk_08117ADC, 0, 0);
+        promptState = 4;
+        AudioPlayer_StartSong(audio, 0xC7);
+    }
+
+    void AskToConfirm()
+    {
+        ConfigureMessageWindowPromptChoices(messageWindow, gUnk_08117ABC, gUnk_08100120, gUnk_08100124, 0, 0, 0);
+        promptState = 3;
+    }
+};
+
+// Asks to confirm moving the chosen slot between the rucksack and the shelf, or refuses for
+// articles that cannot be given up.
+EC SECTION(".text.f3_0808E444") void func_0808E444(F3ShelfMenu * menu, int index) // 0x0808E444
+{
+    if (index == 0)
+    {
+        if (!func_0800F190(menu->heldItem))
+        {
+            switch (func_0800F204(menu->heldItem))
+            {
+            case HeldItem::KIND_FOOD:
+                menu->AskToConfirm();
+                break;
+            case HeldItem::KIND_ARTICLE:
+                if (!func_0800F258(menu->heldItem).CanBeDiscarded())
+                    menu->Refuse();
+                else
+                    menu->AskToConfirm();
+                break;
+            default:
+                menu->Refuse();
+                break;
+            }
+        }
+    }
+    else if (index <= 8)
+    {
+        if (!GetLeftInventoryUiEntry(menu->leftPanel, GetInventoryGridCellIndex(menu, index, 0))->IsBlank())
+        {
+            RucksackItem item = *GetItemAt__8RucksackUi(menu->rucksack, GetInventoryGridCellIndex(menu, index, 0));
+            if (item.GetKind() == RucksackItem::KIND_ARTICLE)
+            {
+                if (!item.GetArticle().CanBeDiscarded())
+                    menu->Refuse();
+                else
+                    menu->AskToConfirm();
+            }
+            else
+                menu->AskToConfirm();
+        }
+    }
+    else
+    {
+        ArticleStack stack = *GetArticleStackAt__5ShelfUi(menu->shelf, GetInventoryGridCellIndex(menu, index, menu->pager->page));
+        if (!GetRightInventoryUiEntry(menu->rightPanel, GetInventoryGridCellIndex(menu, index, 0))->IsBlank())
+        {
+            if (!stack.GetArticle().CanBeDiscarded())
+                menu->Refuse();
+            else
+                menu->AskToConfirm();
+        }
     }
 }
