@@ -1179,6 +1179,8 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_0806E164);
         src/f3_menu_logic_helpers.o(.text.f3_0806E1E8);
         asm/code_0803EE94.o(.text.f3_after_0806E1E8);
+        src/f3_graphics_init_0806E234.o(.text.f3_0806E234);
+        asm/code_0803EE94.o(.text.f3_after_0806E234);
         src/f3_early_wave2.o(.text.f3_0806E43C);
         asm/code_0803EE94.o(.text.f3_after_0806E43C);
         src/f3_batch_helpers.o(.text.f3_0806E78C);
