@@ -1207,6 +1207,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08070140);
         src/f3_object_lifecycle.o(.text.f3_080709D8);
         asm/code_0803EE94.o(.text.f3_after_080709D8);
+        src/f3_scroll_scene_runner.o(.text.f3_08070A08);
         src/f3_constructor_helpers.o(.text.f3_08070B70);
         src/f3_batch_helpers.o(.text.f3_08070C24);
         asm/code_0803EE94.o(.text.f3_after_08070C24);
