@@ -1,5 +1,6 @@
 // Harvest Sprite watering minigame scene loop (0x080C0000-0x080C7F58).
 #include "prelude.h"
+#include <new>
 
 struct SpriteWateringRunFade
 {
@@ -268,4 +269,219 @@ EC SECTION(".text.g4_080C12C4") SpriteWateringRunResult ** RunSpriteWateringScen
         pending->methods[2](pending, 3);
     }
     return frame.result;
+}
+
+#include "dma_queue.hh"
+#include <stdlib.h>
+#include <string.h>
+
+struct WateringTimerTileSize
+{
+    u16 width, height;
+    WateringTimerTileSize(u16 w, u16 h) : width(w), height(h) {}
+};
+
+struct WateringTimerTileHandle;
+EC u32 TileHandle_GetTileIndex(WateringTimerTileHandle *, u32);
+
+struct WateringTimerTileHandle
+{
+    u32 metadata;
+    u32 handle;
+
+    u32 GetTileIndex() { return TileHandle_GetTileIndex(this, handle); }
+};
+
+struct SpriteWateringTimerScene
+{
+    STRUCT_PAD(0, 0xC);
+    u8 timerTiles[0x804];
+    u8 music[8];
+    u8 effects[0x24];
+    WateringTimerTileHandle timerSprite;
+    STRUCT_PAD(0x844, 0x89C);
+    u32 phase;
+    STRUCT_PAD(0x8A0, 0x97B);
+    u8 roundTimer;
+    STRUCT_PAD(0x97C, 0x97F);
+    u8 timerVisible;
+};
+
+EC void AudioPlayer_SetTempo(void *, u16);
+EC void FormatMessageInteger(i32, char *, u32);
+EC void FillMessageTiles(WateringTimerTileSize, void *, u32);
+EC void DrawMessageTileStringWithColors(WateringTimerTileSize, void *, u32, u32, char const *, u32, u32);
+EC u32 TileHandle_GetTileIndex(WateringTimerTileHandle *, u32);
+EC void * func_080D3BC0(u32);
+EC char const gUnk_08108000[];
+
+template <class T> inline T const & WateringMax(T const & a, T const & b)
+{
+    return a < b ? b : a;
+}
+
+template <class T> inline void WateringConstruct(T * p, T const & value)
+{
+    new (p) T(value);
+}
+
+template <class T> inline void WateringDestroyOne(T * p)
+{
+    p->~T();
+}
+
+template <class T> inline void WateringDestroyRange(T * first, T * last)
+{
+    for (; first != last; ++first)
+        WateringDestroyOne(first);
+}
+
+template <class T> inline void WateringDestroy(T * first, T * last)
+{
+    WateringDestroyRange(first, last);
+}
+
+template <class T> inline T * WateringUninitializedCopy(T * first, T * last, T * result)
+{
+    T * cur = result;
+    for (; first != last; ++first, ++cur)
+        WateringConstruct(cur, *first);
+    return cur;
+}
+
+template <class T> inline T * WateringUninitializedFill(T * first, u32 n, T const & value)
+{
+    T * cur = first;
+    for (; n > 0; --n, ++cur)
+        WateringConstruct(cur, value);
+    return cur;
+}
+
+inline void * WateringAllocateBytes(u32 bytes)
+{
+    void * result = malloc(bytes);
+    if (result == 0)
+        result = func_080D3BC0(bytes);
+    return result;
+}
+
+template <class T> struct WateringVector
+{
+    T * start;
+    T * finish;
+    u32 allocator;
+    T * endOfStorage;
+
+    u32 size() const { return finish - start; }
+
+    static T * Allocate(u32 n) { return n != 0 ? static_cast<T *>(WateringAllocateBytes(n * sizeof(T))) : 0; }
+
+    void InsertOverflow(T * position, T const & value, u32 fillLength)
+    {
+        u32 const oldSize = size();
+        u32 const length = oldSize + WateringMax(oldSize, fillLength);
+        T * newStart = Allocate(length);
+        T * newFinish = newStart;
+        newFinish = WateringUninitializedCopy(start, position, newStart);
+        if (fillLength == 1)
+        {
+            WateringConstruct(newFinish, value);
+            ++newFinish;
+        }
+        else
+            newFinish = WateringUninitializedFill(newFinish, fillLength, value);
+        Clear();
+        Set(newStart, newFinish, newStart + length);
+    }
+
+    static void Deallocate(T * p)
+    {
+        if (p != 0)
+            free(p);
+    }
+
+    void Clear()
+    {
+        WateringDestroy(start, finish);
+        Deallocate(start);
+    }
+
+    void Set(T * newStart, T * newFinish, T * newEnd)
+    {
+        start = newStart;
+        finish = newFinish;
+        endOfStorage = newEnd;
+    }
+
+    void push_back(T const & value)
+    {
+        if (finish != endOfStorage)
+        {
+            WateringConstruct(finish, value);
+            ++finish;
+        }
+        else
+            InsertOverflow(finish, value, 1);
+    }
+};
+
+struct WateringDmaCommand
+{
+    u32 isFill;
+    void const * source;
+    void * destination;
+    u32 control;
+
+    WateringDmaCommand(void const * source, void * destination, u32 bytes) asm("DmaCommand_InitializeCopy");
+};
+
+EC WateringVector<WateringDmaCommand> * HardwareContext_GetDmaQueue(SpriteWateringTimerScene *);
+
+static inline u32 WateringTimerTileBytes(u8 width, u8 height)
+{
+    return width * height * 32;
+}
+
+static inline void QueueWateringObjTiles(WateringVector<WateringDmaCommand> * queue, void const * source, u32 tile, u32 bytes)
+{
+    queue->push_back(WateringDmaCommand(source, reinterpret_cast<u8 *>(0x06010000) + tile * 32, bytes));
+}
+
+static inline void DrawWateringTimerText(void * tiles, char const * text, u8 foreground, u8 background)
+{
+    DrawMessageTileStringWithColors(WateringTimerTileSize(4, 2), tiles, 0, 0, text, foreground, background);
+}
+
+EC SECTION(".text.g4_080C38E4") void UpdateSpriteWateringTimer(SpriteWateringTimerScene * scene, u32 frame) // 0x080C38E4
+{
+    if (frame != 60)
+        return;
+
+    char text[4];
+    if (--scene->roundTimer == 9)
+        AudioPlayer_SetTempo(scene->music, 0x180);
+    FormatMessageInteger(scene->roundTimer, text, 0);
+    if (scene->roundTimer < 10)
+    {
+        char padding[2];
+        memcpy(padding, gUnk_08108000, 2);
+        text[1] = text[0];
+        text[0] = '0';
+    }
+
+    FillMessageTiles(WateringTimerTileSize(4, 2), scene->timerTiles, 0);
+    if (scene->roundTimer >= 10)
+        DrawWateringTimerText(scene->timerTiles, text, 0, 1);
+    else
+        DrawWateringTimerText(scene->timerTiles, text, 0, 3);
+
+    QueueWateringObjTiles(HardwareContext_GetDmaQueue(scene), scene->timerTiles, scene->timerSprite.GetTileIndex(), WateringTimerTileBytes(4, 2));
+
+    if (scene->roundTimer == 0)
+    {
+        scene->timerVisible = 0;
+        scene->phase = 5;
+        AudioPlayer_SetTempo(scene->music, 0x100);
+        AudioPlayer_StartSong(scene->effects, 0xBB);
+    }
 }
