@@ -2573,6 +2573,8 @@ SECTIONS
         asm/code_080D0C68.o(.text.g5_after_080D0CD4);
         src/g5_font.o(.text.g5_080D0D28);
         asm/code_080D0C68.o(.text.g5_after_080D0D28);
+        src/g5_dma.o(.text.g5_080D0EBC);
+        asm/code_080D0C68.o(.text.g5_after_080D0EBC);
         src/g5_irq.o(.text.g5_080D100C);
         asm/code_080D102C.o(.text);
         src/g5_random.o(.text.g5_rand);

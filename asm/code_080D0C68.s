@@ -214,10 +214,8 @@ Font_DecodeGlyph: @ 0x080D0D28
 	.endif
 
 .section .text.g5_after_080D0D28, "ax"
-	thumb_func_start Dma_ExecuteTransfer
-Dma_ExecuteTransfer: @ 0x080D0EBC
-	stm r3!, {r0, r1, r2}
-	bx lr
+	.section .text.g5_after_080D0EBC, "ax"
+	.thumb
 
     .global func_080D0EC0
 func_080D0EC0:
