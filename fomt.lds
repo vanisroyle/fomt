@@ -2021,6 +2021,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b5_080A4740);
         src/g1_map_resources.o(.text.g1_080A47B4);
         asm/g1_npc.o(.text.g1_after_b5_080A47B4);
+        src/g1npc_wave2.o(.text.g1_080A480C);
         src/g1_map_resources.o(.text.g1_080A4944);
         asm/g1_npc.o(.text.g1_after_b5_080A4944);
         src/g1_map_resources.o(.text.g1_080A49A0);

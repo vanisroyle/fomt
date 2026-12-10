@@ -201,3 +201,39 @@ EC SECTION(".text.g1_080A5AB0") void func_080A5AB0(G1MapState *, MapAnimationDat
     u32 bytes = tiles * 32;
     queue->push_back(MapQueueDmaCommand(source, reinterpret_cast<u8 *>(0x06000000) + tile_index * 32, bytes));
 }
+
+struct MapSpriteTileHandle;
+EC u32 TileHandle_GetTileIndex(MapSpriteTileHandle *, u32);
+
+struct MapSpriteTileHandle
+{
+    u32 metadata;
+    u32 handle;
+
+    u32 GetTileIndex() { return TileHandle_GetTileIndex(this, handle); }
+};
+
+struct MapSpriteTileOwner
+{
+    u32 reserved;
+    MapSpriteTileHandle tiles;
+};
+
+struct MapSpritePixels
+{
+    void const * pixels;
+    u16 bytes;
+
+};
+
+// Queues an object's pixels for copying to its allocated OBJ tiles.
+EC SECTION(".text.g1_080A480C") void func_080A480C(MapSpriteTileOwner * self, MapQueueVector<MapQueueDmaCommand> * queue,
+    MapSpritePixels const * source) // 0x080A480C
+{
+    void const * pixels = source->pixels;
+    u32 bytes = 0;
+    if (pixels != nullptr)
+        bytes = source->bytes;
+    if (bytes != 0)
+        queue->push_back(MapQueueDmaCommand(pixels, reinterpret_cast<u8 *>(0x06010000) + self->tiles.GetTileIndex() * 32, bytes));
+}
