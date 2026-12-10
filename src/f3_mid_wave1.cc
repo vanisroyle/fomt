@@ -17,6 +17,8 @@ EC void CloseMessageWindow(void *);
 EC i32 GetMessageWindowSelection(void *);
 EC void ConfigureMessageWindowPromptChoices(void *, char const *, char const *, char const *, u32, u32, u32);
 EC const char gUnk_080FBD18[], gUnk_080FBD28[], gUnk_080FBD2C[];
+EC char const * GetFarmerName(void const *);
+EC char const * GetFarmName(void const *) asm("GetName__C4Farm");
 EC u32 ReadCalendarSeason(void const *) asm("func_0800E324");
 EC void Unpack(void const *, void *);
 EC void Dma3_Copy(void const *, void *, u32);
@@ -284,4 +286,63 @@ EC SECTION(".text.f3_08077EC0") void func_08077EC0(TownMapScene * scene)
         func_08077E64(scene, 29, 14, 5, 2, 2, winter ? gUnk_0875A438 : gUnk_08757C0C);
     if (SaveProgress_GetFlagC(scene->game))
         func_08077E64(scene, 29, 27, 6, 3, 3, winter ? gUnk_0875A424 : gUnk_08757BF8);
+}
+
+struct MessageFormatter
+{
+    u8 padding0[8];
+    u8 * game;
+};
+
+EC SECTION(".text.f3_0807A708") void func_0807A708(MessageFormatter * self, char const * source, char * destination)
+{
+    i32 count = 0;
+    char code[3];
+
+    code[0] = source[0];
+    code[1] = source[1];
+    while (code[0] != 0)
+    {
+        if (code[0] == '<')
+        {
+            if ((u8) (code[1] - '0') <= 9) source += 5;
+            else if (code[1] == 'p')
+            {
+                for (i32 i = 0; i <= 12 && GetFarmerName(self->game + 0x1bd8)[i] != 0; i++)
+                    *destination++ = GetFarmerName(self->game + 0x1bd8)[i];
+                source += 3;
+            }
+            else if (code[1] == 'f')
+            {
+                for (i32 i = 0; i <= 12 && GetFarmName(self->game + 0x14)[i] != 0; i++)
+                    *destination++ = GetFarmName(self->game + 0x14)[i];
+                source += 3;
+            }
+            else if (code[1] == 'c')
+            {
+                code[2] = source[2];
+                char const * name = 0;
+                if (code[2] == 'p') name = (char const *) (self->game + 0x21f0);
+                else if (code[2] == 'f') name = (char const *) (self->game + 0x21e0);
+                else if (code[2] == 's') name = (char const *) (self->game + 0x2200);
+                if (name != 0)
+                {
+                    for (i32 i = 0; i <= 0x10 && name[i] != 0; i++) *destination++ = name[i];
+                }
+                source += 4;
+            }
+        }
+        else
+        {
+            destination[0] = code[0];
+            destination[1] = code[1];
+            destination += 2;
+            source += 2;
+        }
+        count++;
+        if (count > 13) break;
+        code[0] = source[0];
+        code[1] = source[1];
+    }
+    *destination = 0;
 }
