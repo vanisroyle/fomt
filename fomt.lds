@@ -2396,7 +2396,8 @@ SECTIONS
         src/g_c_wave3.o(.text.g4_080C5378);
         src/g4_watering_scene.o(.text.g4_080C5648);
         src/g_c_wave3.o(.text.g4_080C5710);
-        asm/code_809E804.o(.text.g4_after_080C5710);
+        src/g_c_wave3.o(.text.g4_080C5A6C);
+        asm/code_809E804.o(.text.g4_after_080C5A6C);
         src/g4_minigame_results.o(.text.g4_080C7B38);
         src/g4_minigame_results.o(.text.g4_080C7B64);
         asm/code_809E804.o(.text.g4_after_080C7B64);

@@ -361,18 +361,45 @@ struct PlayTileHandle
 
 struct WateringPlayScene
 {
-    STRUCT_PAD(0, 0x524);
+    STRUCT_PAD(0, 0xC);
+    u8 timerTiles[0x514];
+    SpriteAnimationSource const * resultCursorSource;
     SpriteAnimationSource const * cursorSource;
-    STRUCT_PAD(0x528, 0x550);
+    STRUCT_PAD(0x528, 0x544);
+    WateringFade * fade;
+    STRUCT_PAD(0x548, 0x550);
     SmartPtr<PlayCursorAnimator> cursor;
     STRUCT_PAD(0x554, 0x558);
     PlayCursorFrame cursorFrame;
-    STRUCT_PAD(0x578, 0x844);
+    STRUCT_PAD(0x578, 0x5A0);
+    SpriteAnimator * unknown_5A0;
+    STRUCT_PAD(0x5A4, 0x5F0);
+    SpriteAnimator * unknown_5F0;
+    STRUCT_PAD(0x5F4, 0x728);
+    SpriteAnimator * unknown_728;
+    STRUCT_PAD(0x72C, 0x83C);
+    PlayTileHandle timerSprite;
     PlayTileHandle cursorTiles;
     STRUCT_PAD(0x84C, 0x89C);
     i32 phase;
     STRUCT_PAD(0x8A0, 0x8A4);
     i32 paused;
+    STRUCT_PAD(0x8A8, 0x8AC);
+    i32 round;
+    STRUCT_PAD(0x8B0, 0x8BC);
+    u32 unknown_8BC;
+    STRUCT_PAD(0x8C0, 0x8C4);
+    u8 unknown_8C4;
+    u8 markerVisible;
+    STRUCT_PAD(0x8C6, 0x969);
+    u8 unknown_969;
+    STRUCT_PAD(0x96A, 0x96E);
+    u8 totalScore;
+    u8 roundScore;
+    STRUCT_PAD(0x970, 0x979);
+    u8 unknown_979;
+    u8 unknown_97A;
+    u8 roundTimer;
 };
 
 EC PlayVector<PlayDmaCommand> * HardwareContext_GetDmaQueue(WateringPlayScene *);
@@ -437,5 +464,122 @@ EC SECTION(".text.g4_080C5710") void RunSpriteWateringPlay(WateringPlayScene * s
             break;
         }
         func_080C2D54(scene);
+    }
+}
+
+struct PlayTileSize
+{
+    u16 width, height;
+    PlayTileSize(u16 w, u16 h) : width(w), height(h) {}
+};
+
+EC void DisplayFade_StartIn(void *, i16, u32, u32);
+EC void FormatMessageInteger(i32, char *, u32);
+EC void FillMessageTiles(PlayTileSize, void *, u32);
+EC void DrawMessageTileStringWithColors(PlayTileSize, void *, u32, u32, char const *, u32, u32);
+
+static inline u32 PlayTimerTileBytes(u8 width, u8 height)
+{
+    return width * height * 32;
+}
+
+static inline void DrawPlayTimerText(void * tiles, char const * text, u8 foreground, u8 background)
+{
+    DrawMessageTileStringWithColors(PlayTileSize(4, 2), tiles, 0, 0, text, foreground, background);
+}
+
+static inline void ClearPlayByte(u8 & value)
+{
+    value = 0;
+}
+
+static inline void StartPlayFadeOut(WateringFade * fade, i16 color)
+{
+    DisplayFade_StartOut(fade->fade, color, 1, 1);
+}
+
+static inline void StartPlayFadeIn(WateringFade * fade, i16 color)
+{
+    DisplayFade_StartIn(fade->fade, color, 1, 1);
+}
+
+static inline void SetPlayAnimatorSpeed(SpriteAnimator * animator, u16 speed)
+{
+    animator->speed_q8 = speed;
+}
+
+EC void RunSpriteWateringRoundResult(WateringPlayScene * scene) asm("func_080C5A6C");
+
+EC SECTION(".text.g4_080C5A6C") void RunSpriteWateringRoundResult(WateringPlayScene * scene) // 0x080C5A6C
+{
+    char text[4];
+    int timer = 0;
+
+    scene->unknown_5F0->speed_q8 = timer;
+    scene->unknown_5A0->speed_q8 = timer;
+    scene->unknown_728->speed_q8 = 0x100;
+    SetSpriteAnimatorClip(scene->unknown_728, 6);
+    scene->markerVisible = 0;
+    scene->unknown_8BC = 3;
+    scene->unknown_8C4 = 1;
+
+    func_080C2D54(scene);
+    while (scene->phase == 5)
+    {
+        HardwareContext_CommitFrame(scene);
+        if (scene->round <= 1)
+        {
+            if (timer == 180)
+            {
+                scene->round++;
+                scene->phase = 2;
+                ClearPlayByte(scene->unknown_969);
+                scene->cursor = static_cast<PlayCursorAnimator *>(InitSpriteAnimator((SpriteAnimator *) operator new(sizeof(SpriteAnimator)), scene->resultCursorSource, 0, 0x100));
+                SetSpriteAnimatorClip(scene->cursor.Get(), 0);
+                scene->cursorFrame = scene->cursor->GetFrame();
+                QueuePlayObjTiles(HardwareContext_GetDmaQueue(scene), PlaySliceData(scene->cursorFrame.tile_bytes), scene->cursorTiles.GetTileIndex(), PlaySliceLength(scene->cursorFrame.tile_bytes));
+                QueuePlayPalette(HardwareContext_GetDmaQueue(scene), PlaySliceData(scene->cursorFrame.palette_bytes), PlaySliceLength(scene->cursorFrame.palette_bytes));
+                scene->totalScore += scene->roundScore;
+                ClearPlayByte(scene->roundScore);
+                ClearPlayByte(scene->unknown_979);
+                ClearPlayByte(scene->unknown_97A);
+                ClearPlayByte(scene->markerVisible);
+            }
+            timer++;
+        }
+        else
+        {
+            scene->phase = 6;
+            scene->totalScore += scene->roundScore;
+        }
+        func_080C2D54(scene);
+    }
+
+    if (scene->phase == 2)
+    {
+        if (!scene->fade->Busy())
+        {
+            StartPlayFadeOut(scene->fade, 0x889);
+            WateringTasks * tasks = HardwareContext_GetFrameTasks(scene);
+            tasks->methods->enqueue(tasks, scene->fade);
+        }
+        while (scene->fade->Busy())
+        {
+            HardwareContext_CommitFrame(scene);
+            func_080C2D54(scene);
+        }
+        StartPlayFadeIn(scene->fade, 0x889);
+        WateringTasks * tasks = HardwareContext_GetFrameTasks(scene);
+        tasks->methods->enqueue(tasks, scene->fade);
+
+        SetPlayAnimatorSpeed(scene->unknown_5F0, 0x100);
+        SetPlayAnimatorSpeed(scene->unknown_5A0, 0x100);
+        SetPlayAnimatorSpeed(scene->unknown_728, 0x100);
+        scene->roundTimer = 25;
+
+        FormatMessageInteger(25, text, 0);
+        FillMessageTiles(PlayTileSize(4, 2), scene->timerTiles, 0);
+        DrawPlayTimerText(scene->timerTiles, text, 0, 1);
+        QueuePlayObjTiles(HardwareContext_GetDmaQueue(scene), scene->timerTiles, scene->timerSprite.GetTileIndex(), PlayTimerTileBytes(4, 2));
     }
 }
