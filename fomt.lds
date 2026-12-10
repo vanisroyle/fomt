@@ -2245,7 +2245,7 @@ SECTIONS
         src/message_script.o(.text.080ADD74);
         src/message_script.o(.text.080ADD78);
         src/message_script.o(.text.080ADF40);
-        asm/code_809E804.o(.text.080ADF6C);
+        src/g_a_wave5.o(.text.080ADF6C);
         src/chicken_feeding.o(.text.080AE4D8);
         src/chicken_feeding.o(.text.080AE4E4);
         src/chicken_feeding.o(.text.080AE6C0);
