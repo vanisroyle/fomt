@@ -30,7 +30,9 @@ EC void func_03000C2C(Wave3Colors *, Wave3Colors const *, Wave3Colors const *, W
 
 struct Wave3MapData
 {
-    u8 pad_00[0x24];
+    u8 pad_00[0x20];
+    u16 width;
+    u8 pad_22[2];
     u8 indoor;
 };
 
@@ -158,4 +160,171 @@ EC SECTION(".text.080AA270") void func_080AA270(Wave3MapScene * self, Wave3Phase
             break;
         }
     }
+}
+
+struct Wave3TileEntry
+{
+    u16 firstTile;
+    u8 palette;
+
+    Wave3TileEntry()
+    {
+        firstTile = 0xffff;
+        palette = 0xff;
+    }
+};
+struct Wave3TileCache;
+EC Wave3TileEntry GetOrAllocateMapTileCacheEntry(Wave3TileCache & cache, int key);
+
+struct Wave3TileFlags
+{
+    u8 dirty : 1;
+    u16 fixed : 1 __attribute__((aligned(2)));
+    u16 attribute : 15;
+};
+
+struct Wave3TileUpdate
+{
+    u32 kind;
+    u32 mapId;
+    i16 x;
+    i16 y;
+};
+
+struct Wave3TilePos
+{
+    i16 x;
+    i16 y;
+
+    Wave3TilePos(i32 tileX, i32 tileY)
+    {
+        x = tileX;
+        y = tileY;
+    }
+};
+
+static inline u16 const * Wave3Row(u16 const * tiles, u32 offset)
+{
+    return &tiles[offset];
+}
+
+struct Wave3TileMap
+{
+    u32 id;
+    i32 map;
+    u8 pad_08[0xc];
+    u16 * tiles;
+    u8 pad_18[0x11];
+    u8 tilesDirty;
+    u8 pad_2a[2];
+    Wave3TileFlags * flags;
+    u8 pad_30[0x6c];
+    u8 cache[4];
+    u16 & Tile(i32 index) { return tiles[index]; }
+};
+
+EC u16 const gUnk_086DCC88[], gUnk_086DDDEC[], gUnk_086DC57C[], gUnk_086DD6E0[], gUnk_086EACDC[], gUnk_086EAD84[];
+EC u16 const gUnk_086DD690[], gUnk_086DE7F4[], gUnk_086EAD64[], gUnk_086EAD8C[], gUnk_086DC54C[], gUnk_086DD6B0[];
+
+// Stamps a field/object graphic into the map tile buffer and marks the touched tiles dirty.
+EC SECTION(".text.080AA9C8") void func_080AA9C8(Wave3TileMap * self, Wave3TileUpdate * update)
+{
+    if (update->mapId != self->id)
+        return;
+    Wave3TileEntry entry;
+    bool fixed = false;
+    u16 const * source = 0;
+    u32 width = 0;
+    u32 height = 0;
+    u32 attribute = 0;
+    switch (update->kind)
+    {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8:
+    case 9: case 10: case 11: case 12: case 13: case 14: case 15: case 16: case 17:
+        entry = GetOrAllocateMapTileCacheEntry(*(Wave3TileCache *)self->cache, update->kind);
+        break;
+    case 19:
+        fixed = true;
+        switch (self->map)
+        {
+        case 14: source = gUnk_086DCC88; break;
+        case 15: source = gUnk_086DDDEC; break;
+        default: return;
+        }
+        width = 4;
+        height = 4;
+        attribute = 0x3cb;
+        break;
+    case 18:
+        fixed = true;
+        switch (self->map)
+        {
+        case 14: source = gUnk_086DC57C; break;
+        case 15: source = gUnk_086DD6E0; break;
+        case 12: source = gUnk_086EACDC; break;
+        case 13: source = gUnk_086EAD84; break;
+        default: return;
+        }
+        width = 2;
+        height = 2;
+        break;
+    case 21:
+        fixed = true;
+        switch (self->map)
+        {
+        case 14: source = gUnk_086DD690; break;
+        case 15: source = gUnk_086DE7F4; break;
+        case 12: source = gUnk_086EAD64; break;
+        case 13: source = gUnk_086EAD8C; break;
+        default: return;
+        }
+        width = 4;
+        height = 4;
+        attribute = 0x3cc;
+        break;
+    case 20:
+        fixed = true;
+        switch (self->map)
+        {
+        case 14: source = gUnk_086DC54C; break;
+        case 15: source = gUnk_086DD6B0; break;
+        default: return;
+        }
+        width = 6;
+        height = 4;
+        attribute = 0x3c9;
+        break;
+    }
+    u32 stride = GetMapData(reinterpret_cast<void *>(self->map))->width;
+    Wave3TilePos pos(update->x / 8, update->y / 8);
+    if (fixed)
+    {
+        if (source != 0)
+        {
+            for (u32 row = 0; row < height; row++)
+            {
+                for (u32 col = 0; col < width; col++)
+                {
+                    i32 index = pos.x + col + (pos.y + row) * stride;
+                    self->Tile(index) = Wave3Row(source, width * row)[col];
+                    self->flags[index].dirty = 1;
+                    self->flags[index].attribute = attribute;
+                }
+            }
+        }
+    }
+    else
+    {
+        for (u32 row = 0; row < 2; row++)
+        {
+            for (u32 col = 0; col < 2; col++)
+            {
+                i32 index = pos.x + col + (pos.y + row) * stride;
+                self->Tile(index) = (entry.firstTile + col + row * 2) | ((entry.palette + 1) << 12);
+                self->flags[index].dirty = 1;
+                self->flags[index].attribute = attribute;
+            }
+        }
+    }
+    self->tilesDirty = 1;
 }
