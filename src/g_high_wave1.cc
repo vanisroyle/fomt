@@ -1,5 +1,6 @@
 // Festival and Harvest Sprite minigame helpers (0x080B5000-0x080C7F58).
 #include "prelude.h"
+#include <string.h>
 
 EC int rand();
 EC const u16 gUnk_08107FB0[];
@@ -146,4 +147,130 @@ EC SECTION(".text.g3_080B55D0") void LoadFestivalInstructionScreen(u8 * scene) /
     void * vblankTasks = HardwareContext_GetVBlankTasks(scene);
     void * messageState = scene + 0x708;
     UpdateMessageWindow(window, input, oam, registers, frameTasks, vblankTasks, messageState);
+}
+
+EC void FormatMessageInteger(i32, char *, u32);
+EC void ClearMessageWindowPortrait(void *);
+EC i32 GetMessageWindowPhase(void *);
+EC void OpenMessageWindow(void *);
+EC void CloseMessageWindow(void *);
+EC void SetMessageWindowText(void *, char const *);
+EC void EnableMessageWindowInstantText(void *);
+EC void DisableMessageWindowInstantText(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void func_080C2D54(void *);
+EC const char gUnk_08108218[];
+EC const char gUnk_08108220[];
+EC const char gUnk_08108230[];
+
+struct SpriteWateringCell
+{
+    u8 active;
+    u8 watered;
+    u8 unknown_02[2];
+};
+
+struct SpriteWateringScene
+{
+    u8 unknown_000[0x51c];
+    void * messageWindow;
+    u8 unknown_520[0x814 - 0x520];
+    u8 messageAudio[0x89c - 0x814];
+    i32 phase;
+    u8 unknown_8a0[0x904 - 0x8a0];
+    SpriteWateringCell cells[25];
+    u8 unknown_968[0x97c - 0x968];
+    u8 target;
+};
+
+static inline void CopyMessagePrefix(char * text, char const * prefix)
+{
+    *reinterpret_cast<volatile u32 *>(text) = *reinterpret_cast<u32 const *>(prefix);
+    reinterpret_cast<volatile u16 *>(text)[2] = reinterpret_cast<u16 const *>(prefix)[2];
+}
+
+EC SECTION(".text.g4_080C516C") void RunSpriteWateringTargetMessage(SpriteWateringScene * scene) // 0x080C516C
+{
+    char number[4];
+    char prefix[8];
+    char leadingText[16];
+    char trailingText[12];
+    char text[36];
+    u16 setting;
+
+    FormatMessageInteger(scene->target, number, 0);
+    memcpy(prefix, gUnk_08108218, 6);
+    memcpy(leadingText, gUnk_08108220, 15);
+    memcpy(trailingText, gUnk_08108230, 10);
+    CopyMessagePrefix(text, gUnk_08108218);
+    CopyMessagePrefix(text, gUnk_08108218);
+    strcat(text, gUnk_08108220);
+    strcat(text, number);
+    strcat(text, gUnk_08108230);
+
+    i32 visibleFrames = 0;
+    for (i32 i = 0; i < 25; i++)
+    {
+        scene->cells[i].active = 0;
+        scene->cells[i].watered = 0;
+    }
+    u32 needsOpening = 1;
+    HardwareContext_GetDisplayRegisters(scene)->control = StoreDisplaySetting(&setting, &setting, 0x1740);
+    ClearMessageWindowPortrait(scene->messageWindow);
+    {
+        void * window = scene->messageWindow;
+        void * input = HardwareContext_GetState(scene);
+        void * oam = HardwareContext_GetOamBuffer(scene);
+        void * registers = HardwareContext_GetDisplayRegisters(scene);
+        void * frameTasks = HardwareContext_GetFrameTasks(scene);
+        void * vblankTasks = HardwareContext_GetVBlankTasks(scene);
+        void * messageAudio = scene->messageAudio;
+        UpdateMessageWindow(window, input, oam, registers, frameTasks, vblankTasks, messageAudio);
+    }
+    for (;;)
+    {
+        func_080C2D54(scene);
+        if (scene->phase != 1)
+            break;
+        HardwareContext_CommitFrame(scene);
+        // agbcc materializes this field offset in r2 rather than r0.
+        register u32 windowOffset asm("r2") = offsetof(SpriteWateringScene, messageWindow);
+        asm ("" : "+l" (windowOffset));
+        void ** current = reinterpret_cast<void **>(reinterpret_cast<u8 *>(scene) + windowOffset);
+        i32 previousPhase = GetMessageWindowPhase(*current);
+        void * window = *current;
+        void * input = HardwareContext_GetState(scene);
+        void * oam = HardwareContext_GetOamBuffer(scene);
+        void * registers = HardwareContext_GetDisplayRegisters(scene);
+        void * frameTasks = HardwareContext_GetFrameTasks(scene);
+        void * vblankTasks = HardwareContext_GetVBlankTasks(scene);
+        void * messageAudio = scene->messageAudio;
+        switch (UpdateMessageWindow(window, input, oam, registers, frameTasks, vblankTasks, messageAudio))
+        {
+        case 0:
+            if (needsOpening == 0)
+                scene->phase = 2;
+            else
+                OpenMessageWindow(scene->messageWindow);
+            break;
+        case 3:
+            if (previousPhase == 1)
+            {
+                SetMessageWindowText(scene->messageWindow, text);
+                DisableMessageWindowInstantText(scene->messageWindow);
+                needsOpening = 0;
+            }
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+        case 6:
+            if (++visibleFrames > 120)
+            {
+                EnableMessageWindowInstantText(scene->messageWindow);
+                CloseMessageWindow(scene->messageWindow);
+            }
+            break;
+        }
+    }
 }
