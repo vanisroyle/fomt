@@ -1,5 +1,10 @@
 #include "prelude.h"
 #include "sprite_rendering.hh"
+#include "farm_house.hh"
+#include "held_item.hh"
+#include "item.hh"
+#include "rucksack.hh"
+#include "rucksack_item.hh"
 
 EC void func_0809A3E0(void *);
 EC u32 TileHandle_GetTileIndex(void *, u32);
@@ -89,4 +94,93 @@ EC SECTION(".text.f3_08099000") void func_08099000(F3StorageScene * self, u8 dra
             }
         }
     }
+}
+
+struct F3CookingResult
+{
+    u16 dish;
+    u16 staminaBonus;
+    i8 fatigueBonus;
+    STRUCT_PAD(0x05, 0x14);
+};
+
+struct F3CookingState
+{
+    FarmHouse * GetFarmHouse() { return reinterpret_cast<FarmHouse *>(reinterpret_cast<u8 *>(this) + 0x1f4); }
+    HeldItem * GetHeldItem() { return reinterpret_cast<HeldItem *>(reinterpret_cast<u8 *>(this) + 0x1c2c); }
+    Rucksack * GetRucksack() { return reinterpret_cast<Rucksack *>(reinterpret_cast<u8 *>(this) + 0x1c38); }
+};
+
+struct F3CookingScene
+{
+    STRUCT_PAD(0x0000, 0x008C);
+    F3CookingState * state;
+    STRUCT_PAD(0x0090, 0x0348);
+    u16 dish;
+    STRUCT_PAD(0x034A, 0x2BB0);
+    RucksackItem ingredients[8];
+    STRUCT_PAD(0x2BD0, 0x33D2);
+    u8 inputState;
+    STRUCT_PAD(0x33D3, 0x33D4);
+    u16 message;
+    STRUCT_PAD(0x33D6, 0x33DC);
+    u16 lastDish;
+};
+
+EC u16 func_080977A0(F3CookingScene *, u16 *, F3CookingResult *);
+EC i16 func_08096FB4(F3CookingScene *, RucksackItem const *);
+EC i16 func_08097800(F3CookingScene *, F3CookingResult *);
+EC void func_0800F3B0(HeldItem *, Food);
+EC void func_0800F3E8(HeldItem *, Article);
+
+EC SECTION(".text.f3_080975F4") i16 func_080975F4(F3CookingScene * self)
+{
+    F3CookingResult result;
+    self->dish = func_080977A0(self, &self->dish, &result);
+    Fridge * fridge = self->state->GetFarmHouse()->GetFridge();
+    int none = -1;
+    for (int i = 0; i < 8; i++)
+    {
+        RucksackItem * ingredient = &self->ingredients[i];
+        if (ingredient->IsEmpty())
+            continue;
+        int slot = func_08096FB4(self, ingredient);
+        if (slot == none)
+            continue;
+        if (slot < 8)
+            self->state->GetRucksack()->GetItemAt(slot) = RucksackItem();
+        else
+            fridge->GetFoodStackAt(slot - 8)->SubtractAmount(1);
+    }
+    if (self->dish < 0xac)
+    {
+        Food food(self->dish - 1);
+        food.AddBonuses(result.staminaBonus, result.fatigueBonus);
+        func_0800F3B0(self->state->GetHeldItem(), food);
+    }
+    else
+    {
+        Article article(self->dish - 0xac);
+        func_0800F3E8(self->state->GetHeldItem(), article);
+    }
+    i16 outcome = func_08097800(self, &result);
+    if (outcome != 0)
+        self->lastDish = self->dish;
+    switch (outcome)
+    {
+        case 0:
+            self->message = 3;
+            break;
+        case 1:
+            self->message = 4;
+            break;
+        case 2:
+            self->message = 5;
+            break;
+        case 3:
+            self->message = 6;
+            break;
+    }
+    self->inputState = 0;
+    return outcome;
 }
