@@ -45,30 +45,26 @@ All active work has stopped to preserve quota.
 
 ## To-Do (Next Steps on the Cheaper Plan)
 
-### 1. Remaining Assembly Files on `main` (616 functions total)
-| File | Remaining Asm Funcs | Lines | Notes |
-|---|---:|---:|---|
-| `asm/code_0803EE94.s` | 425 | 132,211 | Largest remaining block: F1 script dispatchers (8 giant switch routines) and untouched ranges F4–F8 |
-| `asm/code_809E804.s` | 91 | 57,423 | Mostly untouched range G4 (~54 funcs) plus remaining G2/G3 routines |
-| `asm/code_linkonce.s` | 20 | 18,209 | Readable `NONMATCHING` C++ already merged (#328, #333); asm kept only for byte-matching |
-| `asm/code_080D102C.s` | 20 | 703 | `Unpack` custom-ABI helpers (best kept in asm) |
-| `asm/g1_npc.s` | 14 | 7,809 | Remaining G1 functions (near-miss notes in `files/fomt-decomp/g1_parked.md`) |
-| `asm/code_entities.s` | 7 | 6,020 | Remaining D2 routines (near-miss notes in `files/fomt-decomp/d2_f0ec_notes.md`) |
-| `asm/code_libc_string.s` | 7 | 371 | Standard libc stubs (usually relinked from agbcc libc) |
-| `asm/code_lib_syscall.s` | 6 | 43 | GBA BIOS syscall stubs (keep as asm) |
-| `asm/code_lib_sram.s` | 6 | 223 | SRAM library stubs |
-| `asm/code_080D0C68.s` | 6 | 428 | Low-level G5/rand helpers |
-| `asm/new_game.s` | 3 | 2,086 | 3 remaining piece B routines |
-| `asm/code_entities_part1.s` | 3 | 5,293 | 3 parked large D1 routines (dog update, sliding, farmer update; seeds in `files/fomt-decomp/d1_seeds/`) |
-| `asm/intro_scene.s` | 2 | 3,359 | 2 remaining piece B routines |
-| `asm/hardware.s` | 2 | 645 | 2 remaining boot/hardware routines |
-| `asm/game_state.s` | 1 | 2,175 | `GameStateMapScene_Draw` (readable `NONMATCHING` C++ already merged in #289) |
-| `asm/sram_proxy_2.s` | 1 | 49 | 1 boot/system stub |
-| `asm/more_items.s` | 1 | 34 | 1 boot/system stub |
-| `asm/main.s` | 1 | 78 | 1 boot/system stub |
+### 1. Remaining Assembly Files on PR #334 branch (139 labeled functions total)
+| File | Remaining Asm Funcs | Notes |
+|---|---:|---|
+| `asm/code_0803EE94.s` | 88 | F1 script dispatchers plus F3-F9 menu/scene routines; all are 650+ bytes now (small ones done) |
+| `asm/code_809E804.s` | 27 | G4 plus remaining G2/G3 routines; includes giant func_080C608C (2,572 insn lines) |
+| `asm/g1_npc.s` | 7 | Remaining G1 functions (near-miss notes in `files/fomt-decomp/g1_parked.md`) |
+| `asm/code_linkonce.s` | 5 | 5 large template/inlined routines (1.2K-8.9K bytes each); readable NONMATCHING C++ merged |
+| `asm/code_entities.s` | 1 | func_0802F0EC (notes in `files/fomt-decomp/d2_f0ec_notes.md`) |
+| `asm/code_entities_part1.s` | 1 | 1 parked large D1 routine (seeds in `files/fomt-decomp/d1_seeds/`) |
+| `asm/intro_scene.s` | 2 | 2 remaining piece B routines |
+| `asm/new_game.s` | 2 | 2 remaining piece B routines |
+| `asm/code_080D102C.s` | 6 | `Unpack` custom-ABI helpers (intentionally kept in asm) |
+
+Progress on PR #334 so far: 380+ routines decompiled with byte-exact matching (`make compare` -> `fomt.gba: OK`, `NONMATCHING=1` links). Recent exact-match techniques are documented in the session memory notes: gcc2 literal-pool placement is control-flow-driven (pools dump at barriers after unconditional jumps), malloc/free null-check elimination requires inline asm, and straight-line constructors hit register-allocation noise walls.
+
+### 2. Parallel workflow status
+- Organization ACU quota exhausted (HTTP 403 on child-session creation since wave 5). Parallel waves resume when quota is replenished; wave 5 has 13 suspended sessions plus wave 6 units ready to recreate. Manual decompilation continues meanwhile on PR #334.
 
 ### 2. One Open PR Left on GitHub
-- https://github.com/vanisroyle/fomt/pull/158 (`Decompile G2 batch 24: RunChickenFeedingScene`, `0x080AE4E4`): Byte-matching G2 routine with clean Devin Review, but its branch (`devin/1795098451-g2-batch28`) has merge conflicts with `main`. Rebase onto `main`, re-run `make compare`, and merge.
+- PR #158 merged. Current work: PR #334 (open, do not merge yet) accumulates byte-exact decompilation.
 
 ### 3. Readable Build (`NONMATCHING=1`) Runtime Polish
 - Fix corrupted farm and dialogue-window backgrounds in the `NONMATCHING=1` build (stale absolute graphics/tile/palette pointers in mGBA).
@@ -89,6 +85,6 @@ All active work has stopped to preserve quota.
 - **Readable build:** `make NONMATCHING=1` -> outputs `fomt-nonmatching.gba`.
 - **Vietnamese font build:** `make VIETNAMESE_FONT=1`.
 - **Recommended next decomp order:**
-  1. Rebase and merge https://github.com/vanisroyle/fomt/pull/158.
+  1. Continue exact-match decompilation on PR #334 (parallel waves when quota returns, manual otherwise).
   2. Fix `NONMATCHING=1` background corruption in mGBA.
-  3. Tackle untouched ranges in `asm/code_0803EE94.s` (F4–F8, then F1 script dispatchers) and `asm/code_809E804.s` (G4).
+  3. Remaining hard routines: bitfield-heavy calendar/state machines (func_08045638 analysis in progress) and straight-line constructors (func_08078E40 shelved: pure allocation noise).
