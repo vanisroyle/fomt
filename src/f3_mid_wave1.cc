@@ -4,6 +4,8 @@
 EC void * malloc(u32);
 EC void free(void *);
 EC void * func_080D3BC0(u32);
+EC u32 HardwareContext_GetRepeatedKeys(void *);
+EC void AudioPlayer_StartSong(void *, u32);
 EC void * HardwareContext_GetState(void *);
 EC void * HardwareContext_GetOamBuffer(void *);
 EC void * HardwareContext_GetDisplayRegisters(void *);
@@ -158,5 +160,89 @@ EC SECTION(".text.f3_0806DD9C") void func_0806DD9C(PromptScene * scene)
     case 5:
     case 6:
         break;
+    }
+}
+
+struct NameEntryScene
+{
+    u8 padding0[0x14];
+    u8 audio[0x24];
+    i8 column;
+    i8 row;
+};
+
+EC SECTION(".text.f3_0806DEC0") void func_0806DEC0(NameEntryScene * scene)
+{
+    u32 keys = HardwareContext_GetRepeatedKeys(scene);
+    if (keys & 0x40)
+    {
+        if (scene->row != 0)
+        {
+            AudioPlayer_StartSong(scene->audio, 0xcb);
+            if (scene->row > 1) scene->row--;
+            else if (scene->row == 1)
+            {
+                if (scene->column > 3) scene->row = 4;
+                else scene->row = 5;
+            }
+        }
+    }
+    else if (keys & 0x80)
+    {
+        if (scene->row != 0)
+        {
+            AudioPlayer_StartSong(scene->audio, 0xcb);
+            scene->row++;
+            if (scene->row == 6 || (scene->row == 5 && scene->column > 3)) scene->row = 1;
+        }
+    }
+    else if (keys & 0x20)
+    {
+        AudioPlayer_StartSong(scene->audio, 0xcb);
+        if (scene->row == 0)
+        {
+            scene->column -= 4;
+            if (scene->column < 0) scene->column = 12;
+        }
+        else
+        {
+            scene->column -= 2;
+            if (scene->column < 0)
+            {
+                scene->row--;
+                if (scene->row <= 0)
+                {
+                    scene->row = 5;
+                    scene->column = 3;
+                }
+                else scene->column = 13;
+            }
+        }
+    }
+    else if (keys & 0x10)
+    {
+        AudioPlayer_StartSong(scene->audio, 0xcb);
+        if (scene->row == 0)
+        {
+            scene->column += 4;
+            if (scene->column > 12) scene->column = 0;
+        }
+        else
+        {
+            scene->column += 2;
+            if (scene->row == 5)
+            {
+                if (scene->column > 3)
+                {
+                    scene->row = 1;
+                    scene->column = 1;
+                }
+            }
+            else if (scene->column > 13)
+            {
+                scene->row++;
+                scene->column = 1;
+            }
+        }
     }
 }
