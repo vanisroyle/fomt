@@ -1994,6 +1994,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b15_080A3CF4);
         src/g1_map_region.o(.text.g1_080A3E90);
         asm/g1_npc.o(.text.g1_after_b5_080A3E90);
+        src/g1npc_wave1.o(.text.g1_080A45A8);
         src/g1_map_reload.o(.text.g1_080A4650);
         asm/g1_npc.o(.text.g1_after_b3_080A4650);
         src/g1_map.o(.text.g1_080A4698);
