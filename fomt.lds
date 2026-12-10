@@ -1268,7 +1268,8 @@ SECTIONS
         src/f3_scene_helpers.o(.text.f3_08077E34);
         asm/code_0803EE94.o(.text.f3_after_08077E34);
         src/f3_copy_helpers.o(.text.f3_08077E64);
-        asm/code_0803EE94.o(.text.f3_after_08077E64);
+        src/f3_mid_wave1.o(.text.f3_08077EC0);
+        asm/code_0803EE94.o(.text.f3_after_08077EC0);
         src/f3_logic_helpers.o(.text.f3_080782C4);
         asm/code_0803EE94.o(.text.f3_after_080782C4);
         src/f3_batch_helpers.o(.text.f3_080785C8);

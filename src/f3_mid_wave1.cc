@@ -17,6 +17,17 @@ EC void CloseMessageWindow(void *);
 EC i32 GetMessageWindowSelection(void *);
 EC void ConfigureMessageWindowPromptChoices(void *, char const *, char const *, char const *, u32, u32, u32);
 EC const char gUnk_080FBD18[], gUnk_080FBD28[], gUnk_080FBD2C[];
+EC u32 ReadCalendarSeason(void const *) asm("func_0800E324");
+EC void Unpack(void const *, void *);
+EC void Dma3_Copy(void const *, void *, u32);
+EC void func_08077E34(void *, u32, u16 const *);
+EC void func_08077E64(void *, u32, u32, u32, u32, u32, u16 const *);
+EC bool SaveProgress_GetFlagA(void *);
+EC bool SaveProgress_GetFlagB(void *);
+EC bool SaveProgress_GetFlagC(void *);
+EC const u8 gUnk_08755848[], gUnk_0875822C[];
+EC const u16 gUnk_08757AE0[], gUnk_0875A358[], gUnk_08755230[], gUnk_08757C14[], gUnk_0875553C[], gUnk_08757F20[];
+EC const u16 gUnk_08757BD8[], gUnk_08757BAC[], gUnk_08757BCC[], gUnk_0875A418[], gUnk_08757BA0[], gUnk_0875A438[], gUnk_08757C0C[], gUnk_0875A424[], gUnk_08757BF8[];
 
 template <class T> inline const T & Max(const T & a, const T & b) { return a < b ? b : a; }
 template <class T> inline void Construct(T * p, const T & v) { new (p) T(v); }
@@ -245,4 +256,32 @@ EC SECTION(".text.f3_0806DEC0") void func_0806DEC0(NameEntryScene * scene)
             }
         }
     }
+}
+
+struct TownMapScene
+{
+    u8 padding0[8];
+    u8 * game;
+};
+
+EC SECTION(".text.f3_08077EC0") void func_08077EC0(TownMapScene * scene)
+{
+    u32 season = ReadCalendarSeason(scene->game + 0x10);
+    bool winter = season == 3;
+
+    Unpack(winter ? gUnk_0875822C : gUnk_08755848, (void *) 0x06000000);
+    Dma3_Copy(winter ? gUnk_0875A358 : gUnk_08757AE0, (void *) 0x05000020, 0xc0);
+    func_08077E34(scene, 30, winter ? gUnk_08757C14 : gUnk_08755230);
+    func_08077E34(scene, 29, winter ? gUnk_08757F20 : gUnk_0875553C);
+
+    if (season == 0) func_08077E64(scene, 30, 10, 10, 5, 3, gUnk_08757BD8);
+    else if (season == 2) func_08077E64(scene, 30, 10, 10, 5, 3, gUnk_08757BAC);
+    if (season == 1) func_08077E64(scene, 29, 24, 7, 3, 2, gUnk_08757BCC);
+
+    if (SaveProgress_GetFlagA(scene->game))
+        func_08077E64(scene, 29, 0, 5, 3, 2, winter ? gUnk_0875A418 : gUnk_08757BA0);
+    if (SaveProgress_GetFlagB(scene->game))
+        func_08077E64(scene, 29, 14, 5, 2, 2, winter ? gUnk_0875A438 : gUnk_08757C0C);
+    if (SaveProgress_GetFlagC(scene->game))
+        func_08077E64(scene, 29, 27, 6, 3, 3, winter ? gUnk_0875A424 : gUnk_08757BF8);
 }
