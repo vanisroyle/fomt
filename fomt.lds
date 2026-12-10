@@ -2392,6 +2392,7 @@ SECTIONS
         src/g4_minigame_results.o(.text.g4_080C0D74);
         src/g4_minigame_wrappers.o(.text.g4_080C0D90);
         asm/code_809E804.o(.text.g4_after_080C0D90);
+        src/g_c_wave4.o(.text.g4_080C0DCC);
         src/g4_minigame_results.o(.text.g4_080C12B8);
         asm/code_809E804.o(.text.g4_after_080C12B8);
         src/g_c_wave2.o(.text.g4_080C12C4);

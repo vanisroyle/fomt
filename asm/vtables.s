@@ -3040,6 +3040,8 @@ vtable_unk_080E8544:
 	.4byte RunSpriteHarvestingWrapper
 
 	.global vtable_unk_080E8554
+	.global __vt_19SpriteWateringScene
+__vt_19SpriteWateringScene:
 vtable_unk_080E8554:
 	.incbin "baserom.gba", 0xE8554, 0x8
 	.4byte DestroyResourcePack12Scene
