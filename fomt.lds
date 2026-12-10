@@ -2379,10 +2379,12 @@ SECTIONS
         asm/code_809E804.o(.text.g4_after_080C0D90);
         src/g4_minigame_results.o(.text.g4_080C12B8);
         asm/code_809E804.o(.text.g4_after_080C12B8);
+        src/g_c_wave2.o(.text.g4_080C12C4);
         src/g4_minigame_results.o(.text.g4_080C14BC);
         src/g4_watering_scene.o(.text.g4_080C14C8);
         src/g4_watering_scene.o(.text.g4_080C160C);
         asm/code_809E804.o(.text.g4_after_080C160C);
+        src/g_c_wave2.o(.text.g4_080C38E4);
         src/g4_watering_scene.o(.text.g4_080C3B18);
         asm/code_809E804.o(.text.g4_after_080C3B18);
         src/g4_watering_scene.o(.text.g4_080C3C18);
