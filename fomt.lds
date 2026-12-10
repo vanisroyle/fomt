@@ -2053,6 +2053,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b3_080A5D14);
         src/g1_map_reload.o(.text.g1_080A5DB8);
         asm/g1_npc.o(.text.g1_after_b3_080A5DB8);
+        src/g1npc_wave2.o(.text.g1_080A5DFC);
         src/g1_npc.o(.text.g1_080A5EA0);
         src/game_state_part2.o(.text.g1_080A5EB8);
         src/g1_map_tiles.o(.text.g1_080A5F78);
