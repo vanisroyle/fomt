@@ -1,5 +1,6 @@
 // Chicken festival and Harvest Sprite minigame helpers (0x080B5000-0x080BFFFF).
 #include "prelude.h"
+#include <string.h>
 
 EC int rand();
 
@@ -18,7 +19,21 @@ struct FestivalChicken
     u16 y;
     u8 affection;
     u8 speed;
-    u8 unknown_24[0x1c];
+    u8 unknown_24;
+    u8 unknown_25;
+    u8 cheerCooldown;
+    u8 unknown_27;
+    u8 unknown_28;
+    u8 unknown_29;
+    u16 displayY;
+    u8 cheerRequested;
+    u8 animationDirty;
+    u8 unknown_2E;
+    u8 movementBias;
+    u8 canCheer;
+    u8 unknown_31;
+    u8 unknown_32[13];
+    u8 unknown_3F;
 };
 
 struct ChickenFestivalCombat
@@ -78,4 +93,244 @@ EC SECTION(".text.gb_080B9E1C") void TurnFestivalChickenTowardRival(ChickenFesti
         facing -= 4;
     state->chickens[chicken].facing = facing;
     state->chickens[chicken].action = 0;
+}
+
+static inline u16 DisplaySetting(u16 const & value)
+{
+    return value;
+}
+
+struct FestivalDisplayRegisters
+{
+    u16 control;
+    u8 unknown_02[6];
+    u16 backgroundControl[4];
+    u16 scroll[4][2];
+};
+
+EC FestivalDisplayRegisters * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetState(void *);
+EC void * HardwareContext_GetOamBuffer(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void * HardwareContext_GetVBlankTasks(void *);
+EC void HardwareContext_CommitFrame(void *);
+EC void HardwareContext_UpdateKeys(void *);
+EC i32 UpdateMessageWindow(void *, void *, void *, void *, void *, void *, void *);
+EC void FormatMessageInteger(i32, char *, u32);
+EC void ClearMessageWindowPortrait(void *);
+EC i32 GetMessageWindowPhase(void *);
+EC void OpenMessageWindow(void *);
+EC void CloseMessageWindow(void *);
+EC void SetMessageWindowText(void *, char const *);
+EC void EnableMessageWindowInstantText(void *);
+EC void DisableMessageWindowInstantText(void *);
+
+struct ChickenFestivalRound
+{
+    u8 unknown_000[0x6c];
+    FestivalChicken chickens[2];
+    u8 unknown_0EC[0xb18 - 0xec];
+    i32 round;
+    u8 unknown_B1C[0xb2c - 0xb1c];
+    u8 rematch;
+    u8 playerAffection;
+    u8 unknown_B2E[0xb3a - 0xb2e];
+    u8 unknown_B3A;
+    u8 unknown_B3B[5];
+    u32 unknown_B40;
+    u32 unknown_B44;
+    u8 unknown_B48[8];
+    u32 unknown_B50;
+    u8 unknown_B54[7];
+    u8 unknown_B5B;
+    u8 unknown_B5C[2];
+    u8 chickenSpeed;
+};
+
+EC void CreateFestivalChickenSprites(ChickenFestivalRound * state, u32 chicken);
+
+EC SECTION(".text.gb_080B8578") void ResetChickenFestivalRound(ChickenFestivalRound * state) // 0x080B8578
+{
+    u16 setting;
+
+    HardwareContext_GetDisplayRegisters(state)->control = DisplaySetting(setting = 0x1e40);
+    HardwareContext_GetDisplayRegisters(state)->backgroundControl[1] = DisplaySetting(setting = 0x1f45);
+    HardwareContext_GetDisplayRegisters(state)->backgroundControl[2] = DisplaySetting(setting = 0x1e43);
+    HardwareContext_GetDisplayRegisters(state)->backgroundControl[3] = DisplaySetting(setting = 0x1d46);
+    for (u8 i = 0; i < 2; i++)
+    {
+        state->chickens[i].cheerRequested = 0;
+        state->chickens[i].actionFrames = 0;
+        state->chickens[i].unknown_1D = 0;
+        state->chickens[i].animationDirty = 0;
+        state->chickens[i].unknown_2E = 0;
+        state->chickens[i].x = 0x7800;
+        state->chickens[i].y = 0x3a00 + i * 0x1800;
+        state->chickens[i].speed = state->chickenSpeed;
+        state->chickens[i].movementBias = 0;
+        state->chickens[i].action = 2;
+        state->chickens[i].previousAction = 2;
+        state->chickens[i].unknown_31 = 1;
+        state->chickens[i].movementDecision = 3;
+        state->chickens[i].reaction = 0;
+        state->chickens[i].unknown_24 = 0;
+        state->chickens[i].canCheer = 1;
+        state->chickens[i].unknown_25 = 0;
+        state->chickens[i].cheerCooldown = 0;
+        state->chickens[i].unknown_27 = state->unknown_B5B;
+        state->chickens[i].unknown_28 = 2;
+        state->chickens[i].unknown_29 = 1;
+        state->chickens[i].unknown_3F = 0;
+    }
+    state->chickens[0].facing = 2;
+    state->chickens[0].previousFacing = 3;
+    state->chickens[1].facing = 0;
+    state->chickens[1].previousFacing = 1;
+    CreateFestivalChickenSprites(state, 0);
+    CreateFestivalChickenSprites(state, 1);
+    state->unknown_B40 = state->unknown_B44 = 1;
+    state->unknown_B50 = 0;
+    switch (state->round)
+    {
+    case 0:
+        if (state->rematch == 0)
+        {
+            u32 range = 0x56;
+            state->chickens[1].affection = (range * (rand() & 0xffff)) >> 16;
+        }
+        else
+        {
+            u32 range = 0x80;
+            state->chickens[1].affection = (range * (rand() & 0xffff)) >> 16;
+        }
+        break;
+    case 1:
+        if (state->rematch == 0)
+        {
+            u32 range = 0xab;
+            state->chickens[1].affection = (range * (rand() & 0xffff)) >> 16;
+        }
+        else
+        {
+            u32 range = 0x100;
+            state->chickens[1].affection = (range * (rand() & 0xffff)) >> 16;
+        }
+        break;
+    case 2:
+        if (state->rematch == 0)
+        {
+            u32 range = 0x100;
+            state->chickens[1].affection = (range * (rand() & 0xffff)) >> 16;
+        }
+        else
+        {
+            u32 range = 0x55;
+            u32 roll = range * (rand() & 0xffff);
+            u8 * affection = &state->chickens[1].affection;
+            *affection = (roll >> 16) + 0xab;
+        }
+        break;
+    }
+    state->chickens[0].affection = state->playerAffection;
+    state->unknown_B3A = 0;
+}
+
+struct SpriteHarvestingMessageScene
+{
+    u8 unknown_000[0x418];
+    void * messageWindow;
+    u8 unknown_41C[0x57c - 0x41c];
+    u8 messageAudio[0x5a0 - 0x57c];
+    i32 phase;
+    u8 unknown_5A4[0x600 - 0x5a4];
+    u8 target;
+};
+
+EC void func_080BDF40(SpriteHarvestingMessageScene *);
+EC const char gUnk_08107F60[];
+EC const char gUnk_08107F68[];
+EC const char gUnk_08107F78[];
+
+static inline void CopyMessagePrefix(char * text, char const * prefix)
+{
+    *reinterpret_cast<volatile u32 *>(text) = *reinterpret_cast<u32 const *>(prefix);
+    reinterpret_cast<volatile u16 *>(text)[2] = reinterpret_cast<u16 const *>(prefix)[2];
+}
+
+EC SECTION(".text.gb_080BF0EC") void RunSpriteHarvestingTargetMessage(SpriteHarvestingMessageScene * scene) // 0x080BF0EC
+{
+    char number[4];
+    char prefix[8];
+    char leadingText[16];
+    char trailingText[12];
+    char text[36];
+    u16 setting;
+
+    FormatMessageInteger(scene->target, number, 0);
+    memcpy(prefix, gUnk_08107F60, 6);
+    memcpy(leadingText, gUnk_08107F68, 15);
+    memcpy(trailingText, gUnk_08107F78, 10);
+    CopyMessagePrefix(text, gUnk_08107F60);
+    CopyMessagePrefix(text, gUnk_08107F60);
+    strcat(text, gUnk_08107F68);
+    strcat(text, number);
+    strcat(text, gUnk_08107F78);
+
+    u32 needsOpening = 1;
+    i32 visibleFrames = 0;
+    HardwareContext_GetDisplayRegisters(scene)->control = DisplaySetting(setting = 0x1740);
+    ClearMessageWindowPortrait(scene->messageWindow);
+    {
+        void * window = scene->messageWindow;
+        void * input = HardwareContext_GetState(scene);
+        void * oam = HardwareContext_GetOamBuffer(scene);
+        void * registers = HardwareContext_GetDisplayRegisters(scene);
+        void * frameTasks = HardwareContext_GetFrameTasks(scene);
+        void * vblankTasks = HardwareContext_GetVBlankTasks(scene);
+        void * messageAudio = scene->messageAudio;
+        UpdateMessageWindow(window, input, oam, registers, frameTasks, vblankTasks, messageAudio);
+    }
+    func_080BDF40(scene);
+    while (scene->phase == 1)
+    {
+        HardwareContext_CommitFrame(scene);
+        HardwareContext_UpdateKeys(scene);
+        i32 previousPhase = GetMessageWindowPhase(scene->messageWindow);
+        void * window = scene->messageWindow;
+        void * input = HardwareContext_GetState(scene);
+        void * oam = HardwareContext_GetOamBuffer(scene);
+        void * registers = HardwareContext_GetDisplayRegisters(scene);
+        void * frameTasks = HardwareContext_GetFrameTasks(scene);
+        void * vblankTasks = HardwareContext_GetVBlankTasks(scene);
+        void * messageAudio = scene->messageAudio;
+        switch (UpdateMessageWindow(window, input, oam, registers, frameTasks, vblankTasks, messageAudio))
+        {
+        case 0:
+            if (needsOpening == 0)
+                scene->phase = 2;
+            else
+                OpenMessageWindow(scene->messageWindow);
+            break;
+        case 3:
+            if (previousPhase == 1)
+            {
+                SetMessageWindowText(scene->messageWindow, text);
+                DisableMessageWindowInstantText(scene->messageWindow);
+                needsOpening = 0;
+            }
+            break;
+        case 1:
+        case 2:
+        case 4:
+        case 5:
+        case 6:
+            break;
+        }
+        if (needsOpening == 0 && ++visibleFrames > 120)
+        {
+            EnableMessageWindowInstantText(scene->messageWindow);
+            CloseMessageWindow(scene->messageWindow);
+        }
+        func_080BDF40(scene);
+    }
 }
