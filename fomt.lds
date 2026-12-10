@@ -1458,6 +1458,8 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_08085584);
         src/f3_menu_wrappers.o(.text.f3_0808562C);
         asm/code_0803EE94.o(.text.f3_after_0808562C);
+        src/f3_icon_menu_08085640.o(.text.f3_08085640);
+        asm/code_0803EE94.o(.text.f3_after_08085640);
         src/f3_small_wrappers.o(.text.f3_08085EC4);
         asm/code_0803EE94.o(.text.f3_after_08085EC4);
         src/f3_misc_wrappers.o(.text.f3_08085EEC);
