@@ -2443,6 +2443,7 @@ SECTIONS
         src/g4_minigame_results.o(.text.g4_080C7F00);
         src/g4_minigame_wrappers.o(.text.g4_080C7F1C);
         asm/code_809E804.o(.text.g4_after_080C7F1C);
+        src/g_c_wave5.o(.text.g4_080C7F58);
         src/g5_teardown.o(.text.g5_080C8360);
         src/g5_panels.o(.text.g5_080C8550);
         src/g5_inventory_display.o(.text.g5_080C85A0);

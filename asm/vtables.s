@@ -3052,6 +3052,8 @@ vtable_unk_080E8560:
 	.4byte DestroySpriteWateringWrapper
 	.4byte RunSpriteWateringWrapper
 
+	.global __vt_20InventoryMenuContext
+__vt_20InventoryMenuContext:
 	.global vtable_unk_080E8570
 vtable_unk_080E8570:
 	.incbin "baserom.gba", 0xE8570, 0x8
