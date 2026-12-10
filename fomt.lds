@@ -2355,6 +2355,7 @@ SECTIONS
         src/g3_minigame_scenes.o(.text.g3_080BC938);
         asm/code_809E804.o(.text.g3_after_080BC938);
         src/g3_state.o(.text.g3_080BCCD4);
+        src/g_b_wave3.o(.text.g_b3_080BCCE0);
         asm/code_809E804.o(.text.g3_after_080BCCD4);
         src/g3_state.o(.text.g3_080BCEBC);
         asm/code_809E804.o(.text.g3_after_080BCEBC);
