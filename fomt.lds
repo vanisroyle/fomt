@@ -2583,6 +2583,8 @@ SECTIONS
         *(SORT_BY_NAME(.text.linkonce.before_animal_assignment.080D3*));
         *(SORT_BY_NAME(.text.linkonce.before_animal_assignment.080D4[01]*));
         *(.gnu.linkonce.t.__as__8SaveDataRC8SaveData);
+        *(SORT_BY_NAME(.text.linkonce.before_animal_assignment.080D44*));
+        *(.gnu.linkonce.t.__as__14SavedNpcRosterRC14SavedNpcRoster);
         *(SORT_BY_NAME(.text.linkonce.before_animal_assignment.*));
         *(.gnu.linkonce.t.__as__6AnimalRC6Animal);
         *(SORT_BY_NAME(.text.linkonce.after_animal_assignment.*));
