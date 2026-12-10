@@ -1183,6 +1183,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0806E43C);
         src/f3_batch_helpers.o(.text.f3_0806E78C);
         asm/code_0803EE94.o(.text.f3_after_0806E78C);
+        src/f3_early_wave4.o(.text.f3_0806E7E0);
         src/f3_nested_object_helpers.o(.text.f3_0806E9D8);
         asm/code_0803EE94.o(.text.f3_after_0806E9D8);
         src/f3_object_lifecycle.o(.text.f3_0806EA00);

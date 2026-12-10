@@ -25,6 +25,8 @@ struct TileAllocation
     u32 handle;
     inline void InitTiles(u32 count);
     inline void InitPalette();
+    inline u32 PaletteIndex();
+    inline u32 TileIndex();
 };
 struct PACKED CalendarDate
 {
@@ -68,6 +70,29 @@ inline void TileAllocation::InitPalette()
     handle = ResourceHandle_Allocate(this);
 }
 
+struct CalendarCursorSprite
+{
+    union
+    {
+        u32 attributes;
+        struct
+        {
+            u16 attr0;
+            u16 x : 9;
+        } position;
+    };
+    u16 tile;
+    u16 value;
+};
+// Labels are 8-byte records starting at a 2-byte-aligned offset; agbcc pads
+// nested structs to 4 bytes, so the first record is spelled out in place.
+#define CALENDAR_LABEL_FIELDS(name) \
+    i16 name##X; \
+    u8 name##Y; \
+    i16 name##Tile; \
+    u16 name##Priority;
+enum { CALENDAR_LABEL_SIZE = 8 };
+
 struct CalendarMenu
 {
     u32 hardware;
@@ -83,9 +108,13 @@ struct CalendarMenu
     i8 column;
     i8 row;
     u8 unk3a;
-    u8 pad3b[9];
+    u8 pad3b;
+    CalendarCursorSprite cursor;
     u8 unk44;
-    u8 pad45[0x448 - 0x45];
+    u8 pad45;
+    CALENDAR_LABEL_FIELDS(firstLabel)
+    u8 otherLabels[0x7f * 8];
+    i16 labelCount;
     CalendarDate date;
     i8 selected;
     i8 number;
@@ -237,4 +266,90 @@ EC SECTION(".text.f3_0806EFC0") void func_0806EFC0(ScrollScene * self, i32 dx, i
         func_08075AE8(&self->renderer, oam, self->left.GetFrame(), 0, 0x4c);
     self->scrollY = y;
     self->scrollX = x;
+}
+
+struct CalendarOamSprite
+{
+    u32 y : 8;
+    u32 affineMode : 2;
+    u32 objectMode : 2;
+    u32 mosaic : 1;
+    u32 bpp : 1;
+    u32 shape : 2;
+    u32 x : 9;
+    u32 matrix : 3;
+    u32 hflip : 1;
+    u32 vflip : 1;
+    u32 size : 2;
+    u32 tile : 10;
+    u32 priority : 2;
+    u32 palette : 4;
+    u32 unused : 16;
+};
+
+struct CalendarOamBuffer
+{
+    u8 count;
+    CalendarCursorSprite * Slot(u32 index) { return reinterpret_cast<CalendarCursorSprite *>(reinterpret_cast<u8 *>(this) + (index * 8 + 4)); }
+};
+// slotRegister pins the destination pointer to the register agbcc originally chose.
+#define CALENDAR_PUSH_SPRITE(buffer, attributesValue, tileValue, slotRegister) \
+    do \
+    { \
+        CalendarOamBuffer * oam = (buffer); \
+        u32 index = oam->count; \
+        if (index <= 0x7f) \
+        { \
+            register CalendarCursorSprite * slot asm(slotRegister) = oam->Slot(index); \
+            slot->attributes = (attributesValue); \
+            slot->tile = (tileValue); \
+            oam->count = index + 1; \
+        } \
+    } while (0)
+
+EC u32 ResourceHandle_GetIndex(TileAllocation *, u32);
+EC u32 TileHandle_GetTileIndex(TileAllocation *, u32);
+inline u32 TileAllocation::PaletteIndex() { return ResourceHandle_GetIndex(this, handle); }
+inline u32 TileAllocation::TileIndex() { return TileHandle_GetTileIndex(this, handle); }
+EC CalendarOamBuffer * CalendarMenu_GetOamBuffer(CalendarMenu *) asm("HardwareContext_GetOamBuffer");
+
+template <typename T> inline T & LabelField(T & first, i32 offset)
+{
+    return *reinterpret_cast<T *>(reinterpret_cast<u8 *>(&first) + offset);
+}
+
+EC SECTION(".text.f3_0806E7E0") void func_0806E7E0(CalendarMenu * self)
+{
+    CalendarOamSprite sprite;
+    sprite.affineMode = 0;
+    sprite.objectMode = 0;
+    sprite.bpp = 0;
+    sprite.shape = 2;
+    sprite.matrix = 0;
+    sprite.hflip = 0;
+    sprite.vflip = 0;
+    sprite.size = 0;
+    sprite.palette = (u16) self->palette0.PaletteIndex();
+    sprite.unused = 0;
+    sprite.mosaic = 1;
+    for (i32 i = self->labelCount - 1; i >= 0; i--)
+    {
+        i32 label = i * CALENDAR_LABEL_SIZE;
+        sprite.priority = LabelField(self->firstLabelPriority, label);
+        sprite.x = LabelField(self->firstLabelX, label);
+        sprite.y = LabelField(self->firstLabelY, label);
+        sprite.tile = (u16) (self->tiles0.TileIndex() + LabelField(self->firstLabelTile, label) * 2);
+        CALENDAR_PUSH_SPRITE(CalendarMenu_GetOamBuffer(self), *reinterpret_cast<u32 *>(&sprite), reinterpret_cast<u16 *>(&sprite)[2], "r1");
+    }
+    if (self->unk44)
+    {
+        CALENDAR_PUSH_SPRITE(CalendarMenu_GetOamBuffer(self), self->cursor.attributes, self->cursor.tile, "r0");
+        if (self->row == 0)
+        {
+            self->cursor.position.x = (self->column * 16 + 0x10);
+            CALENDAR_PUSH_SPRITE(CalendarMenu_GetOamBuffer(self), self->cursor.attributes, self->cursor.tile, "r0");
+            self->cursor.position.x = (self->column * 16 + 0x20);
+            CALENDAR_PUSH_SPRITE(CalendarMenu_GetOamBuffer(self), self->cursor.attributes, self->cursor.tile, "r0");
+        }
+    }
 }
