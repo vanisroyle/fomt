@@ -442,5 +442,9 @@ EC SECTION(".text.g4_080C76D4") void UpdateSpriteWateringPlayer(WateringPlayStat
         break;
     }
 
-    if (scene->buttonReleased) return; if (keys & 1) return; scene->buttonReleased = 1;
+    if (scene->buttonReleased)
+        return;
+    if (keys & 1)
+        return;
+    scene->buttonReleased = 1;
 }
