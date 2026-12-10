@@ -4,6 +4,17 @@
 EC void * malloc(u32);
 EC void free(void *);
 EC void * func_080D3BC0(u32);
+EC void * HardwareContext_GetState(void *);
+EC void * HardwareContext_GetOamBuffer(void *);
+EC void * HardwareContext_GetDisplayRegisters(void *);
+EC void * HardwareContext_GetFrameTasks(void *);
+EC void * HardwareContext_GetVBlankTasks(void *);
+EC u32 UpdateMessageWindow(void *, void *, void *, void *, void *, void *, void *);
+EC void OpenMessageWindow(void *);
+EC void CloseMessageWindow(void *);
+EC i32 GetMessageWindowSelection(void *);
+EC void ConfigureMessageWindowPromptChoices(void *, char const *, char const *, char const *, u32, u32, u32);
+EC const char gUnk_080FBD18[], gUnk_080FBD28[], gUnk_080FBD2C[];
 
 template <class T> inline const T & Max(const T & a, const T & b) { return a < b ? b : a; }
 template <class T> inline void Construct(T * p, const T & v) { new (p) T(v); }
@@ -90,4 +101,62 @@ EC SECTION(".text.f3_08075334") void func_08075334(u8 * self, u32 a, u16 kind, u
     e.b = b;
     e.c = c;
     ((Vector<Entry> *) (self + 0x594))->push_back(e);
+}
+
+struct PromptScene
+{
+    u8 padding0[0xc];
+    void * message;
+    u8 messageState[0x44e - 0x10];
+    i16 phase;
+    i16 declined;
+};
+
+EC SECTION(".text.f3_0806DD9C") void func_0806DD9C(PromptScene * scene)
+{
+    void * message = scene->message;
+    void * input = HardwareContext_GetState(scene);
+    void * oam = HardwareContext_GetOamBuffer(scene);
+    void * display = HardwareContext_GetDisplayRegisters(scene);
+    void * frames = HardwareContext_GetFrameTasks(scene);
+    void * vblank = HardwareContext_GetVBlankTasks(scene);
+    register void * messageState asm("r1") = scene->messageState;
+    asm ("" : "+r" (messageState) : "r" (frames), "r" (vblank));
+    switch (UpdateMessageWindow(message, input, oam, display, frames, vblank, messageState))
+    {
+    case 0:
+        if (scene->phase == 0)
+        {
+            OpenMessageWindow(scene->message);
+            scene->phase = 3;
+        }
+        else scene->phase = 2;
+        break;
+    case 3:
+        if (scene->phase == 5)
+        {
+            CloseMessageWindow(scene->message);
+            scene->phase = 1;
+        }
+        else if (scene->phase == 4)
+        {
+            i32 choice = GetMessageWindowSelection(scene->message);
+            scene->phase = 5;
+            if (choice == 1) scene->declined = 0;
+            else if (choice == 2) scene->declined = 1;
+        }
+        else if (scene->phase == 3)
+        {
+            scene->phase = 5;
+            ConfigureMessageWindowPromptChoices(scene->message, gUnk_080FBD18, gUnk_080FBD28, gUnk_080FBD2C, 0, 0, 0);
+            scene->phase = 4;
+        }
+        break;
+    case 1:
+    case 2:
+    case 4:
+    case 5:
+    case 6:
+        break;
+    }
 }
