@@ -2117,6 +2117,7 @@ SECTIONS
         src/g1_npc.o(.text.g1_080A6640);
         asm/g1_npc.o(.text.g1_after_080A6640);
         asm/code_809E804.o(.text);
+        src/g_a_wave3.o(.text.080AA270);
         src/g1_map_buffers.o(.text.080AA540);
         src/game_state_part2.o(.text.080AA6D0);
         src/map_updates.o(.text.080AA850);
@@ -2124,7 +2125,7 @@ SECTIONS
         src/map_updates.o(.text.080AA8BC);
         src/map_updates.o(.text.080AA8DC);
         src/map_updates.o(.text.080AA8F0);
-        asm/code_809E804.o(.text.080AA9C8);
+        src/g_a_wave3.o(.text.080AA9C8);
         src/map_updates.o(.text.080AACB8);
         src/map_updates.o(.text.080AAE14);
         src/map_updates.o(.text.080AAE44);
