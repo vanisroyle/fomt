@@ -2013,6 +2013,8 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b4_080A1FC4);
         src/g1_calendar_message.o(.text.g1_080A2940);
         asm/g1_npc.o(.text.g1_after_b18_080A2940);
+        src/g1npc_wave4.o(.text.g1_080A303C);
+        src/g1npc_wave4.o(.text.g1_080A32A4);
         src/g1_calendar_numbers.o(.text.g1_080A3588);
         asm/g1_npc.o(.text.g1_after_b9_080A3588);
         src/g1_calendar_numbers.o(.text.g1_080A3618);
