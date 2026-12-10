@@ -55,6 +55,7 @@ struct GlyphTileOwner
         TileHandle_Release(this, handle);
         TileHeapOwner_Destroy(this, 2);
     }
+    bool IsValid() const { return handle != 0; }
     GlyphTileOwner & operator=(const GlyphTileOwner & source)
     {
         if (&source != this)
@@ -128,4 +129,96 @@ MessageTextCursor::MessageTextCursor(void * fontPalette, void * tilePool)
         }
     }
     changed = 1;
+}
+
+struct SpriteBits
+{
+    i32 y : 8;
+    u32 affine_mode : 2;
+    u32 object_mode : 2;
+    u32 mosaic : 1;
+    u32 color_mode : 1;
+    u32 shape : 2;
+    i32 x : 9;
+    u32 affine_index_low : 3;
+    u32 horizontal_flip : 1;
+    u32 vertical_flip : 1;
+    u32 size : 2;
+    u32 tile : 10;
+    u32 priority : 2;
+    u32 palette : 4;
+    i16 affine_parameter;
+};
+
+EC u32 TileHandle_GetTileIndex(void *, u32);
+
+struct SpriteList
+{
+    u8 count;
+    u8 padding[3];
+    SpriteBits sprites[128];
+
+    void Append(SpriteBits const & sprite)
+    {
+        u32 index = count;
+        if (index < 128)
+        {
+            SpriteBits * destination = &sprites[index];
+            *reinterpret_cast<u32 *>(destination) = *reinterpret_cast<u32 const *>(&sprite);
+            *(reinterpret_cast<u16 *>(destination) + 2) = *(reinterpret_cast<u16 const *>(&sprite) + 2);
+            count = index + 1;
+        }
+    }
+};
+
+union SpriteWord
+{
+    u64 value;
+    SpriteBits bits;
+};
+
+static inline SpriteWord MakeGlyphSprite(GlyphTile & glyph)
+{
+    SpriteWord base;
+    base.value = 0;
+    base.bits.mosaic = 1;
+    base.bits.shape = 1;
+    base.bits.size = 2;
+    if (glyph.tiles.IsValid())
+        base.bits.tile = static_cast<u16>(TileHandle_GetTileIndex(&glyph.tiles, glyph.tiles.handle));
+    else
+        base.bits.affine_mode = 2;
+    return base;
+}
+
+struct PaletteOwner
+{
+    u32 registry;
+    u32 handle;
+};
+
+EC i32 ResourceHandle_GetIndex(void *, u32);
+
+EC SECTION(".text.message_window.08050FA0") void DrawMessageTextCursorRows(MessageTextCursor * cursor, SpriteList * oam)
+{
+    PaletteOwner * paletteOwner = static_cast<PaletteOwner *>(cursor->fontPalette);
+    i32 palette = ResourceHandle_GetIndex(paletteOwner, paletteOwner->handle);
+    if (palette < 0)
+        return;
+    for (int row = 0, y = 107; row <= 2; ++row, y += 17)
+    {
+        int physicalRow = row + cursor->firstRow;
+        if (physicalRow > 2)
+            physicalRow -= 3;
+        GlyphTile * glyphs = (*reinterpret_cast<GlyphRow **>(reinterpret_cast<u8 *>(cursor) + physicalRow * 4 + 8))->tiles;
+        for (int column = 0, x = 8; column <= 6; ++column, x += 32)
+        {
+            SpriteWord sprite = MakeGlyphSprite(glyphs[column]);
+            sprite.bits.y = y;
+            SpriteBits * placed = &sprite.bits;
+            placed->x = x;
+            placed->palette = palette;
+            oam->Append(sprite.bits);
+        }
+    }
 }
