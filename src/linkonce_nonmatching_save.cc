@@ -31,20 +31,4 @@ EC SavedScriptEvents * CopySavedScriptEvents(SavedScriptEvents * events, SavedSc
     return events;
 }
 
-EC u8 * CopySavedNpcRoster(u8 *, u8 const *)
-    asm("func_080D60B0") SECTION(".text.linkonce.before_animal_assignment.080D60B0");
-
-EC u8 * CopySavedNpcRoster(u8 * roster, u8 const * saved)
-{
-    memcpy(roster, saved, 3);
-    roster[3] = (roster[3] & 0xE0) | (saved[3] & 0x1F);
-    memcpy(roster + 4, saved + 4, 0x14);
-    strcpy(reinterpret_cast<char *>(roster + 0x18), reinterpret_cast<char const *>(saved + 0x18));
-    roster[0x28] = saved[0x28];
-    roster[0x29] = saved[0x29];
-    roster[0x2A] = (roster[0x2A] & 0xFE) | (saved[0x2A] & 1);
-    memcpy(roster + 0x2C, saved + 0x2C, 0x475 - 0x2C);
-    return roster;
-}
-
 #endif
