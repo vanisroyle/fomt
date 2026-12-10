@@ -54,7 +54,7 @@ EC void * InitializeSpriteHarvestingScene(void *, void const *);
 EC void * func_080C0DCC(void *, void const *);
 EC void Scene_DestroyBase(void *, u32);
 EC SpriteSceneResult func_080BCCE0(void *);
-EC SpriteSceneResult func_080C12C4(void *);
+EC SpriteSceneResult RunSpriteWateringScene(void *);
 
 EC SECTION(".text.g4_080C0D1C") MinigameWrapper * CreateSpriteHarvestingWrapper(
     MinigameWrapper * self, void const * settings) // 0x080C0D1C
@@ -98,6 +98,6 @@ EC SECTION(".text.g4_080C7EA8") void DestroySpriteWateringWrapper(MinigameWrappe
 
 EC SECTION(".text.g4_080C7F1C") SpriteSceneResult RunSpriteWateringWrapper(MinigameWrapper * self) // 0x080C7F1C
 {
-    SpriteSceneResult result = func_080C12C4(self->state);
+    SpriteSceneResult result = RunSpriteWateringScene(self->state);
     return result.Move();
 }
