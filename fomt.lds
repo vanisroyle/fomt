@@ -1272,6 +1272,7 @@ SECTIONS
         src/f3_inventory_task_helpers.o(.text.f3_080773E4);
         src/f3_batch_helpers.o(.text.f3_080773E8);
         asm/code_0803EE94.o(.text.f3_after_080773E8);
+        src/f3_graphics_init_08077810.o(.text.f3_08077810);
         src/f3_batch_helpers.o(.text.f3_080779B4);
         asm/code_0803EE94.o(.text.f3_after_080779B4);
         src/f3_scene_helpers.o(.text.f3_08077C40);
