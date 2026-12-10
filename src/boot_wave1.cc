@@ -1,6 +1,31 @@
 #include "prelude.h"
 
-struct AllocationTree { u8 storage[0xFC]; };
+template<u32 Depth> struct AllocationTreeNode
+{
+    AllocationTreeNode() : full(0), empty(1) {}
+    u8 full;
+    u8 empty;
+    u16 alignment_padding;
+    AllocationTreeNode<Depth - 1> children[2];
+};
+
+template<> struct AllocationTreeNode<0>
+{
+    AllocationTreeNode() : bits(0) {}
+    u32 bits;
+};
+
+struct AllocationTree
+{
+    AllocationTree() SECTION(".text.AllocationTree_Construct");
+    u8 full;
+    u8 empty;
+    u16 alignment_padding;
+    AllocationTreeNode<4> children[2];
+};
+
+// 0x080080F4: out-of-line constructor for an empty 1024-tile allocation tree.
+AllocationTree::AllocationTree() : full(0), empty(1) {}
 
 EC void AllocationTree_MarkRangeFull(AllocationTree * self, u32 start, u32 count);
 EC void AllocationTree_MarkRangeEmpty(AllocationTree * self, u32 start, u32 count);

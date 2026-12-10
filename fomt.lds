@@ -242,6 +242,8 @@ SECTIONS
         src/hardware.o(.text.AllocationTree_GetEmptyFlag);
         src/hardware.o(.text.AllocationTree_GetFullFlag);
         asm/hardware.o(.text.after_080080A0);
+        src/boot_wave1.o(.text.AllocationTree_Construct);
+        asm/hardware.o(.text.after_08008190);
         src/hardware.o(.text.TilePool_Initialize);
         asm/hardware.o(.text.after_0800835C);
         src/hardware.o(.text.TilePool_Destroy);
