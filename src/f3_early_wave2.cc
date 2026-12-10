@@ -82,3 +82,72 @@ EC SECTION(".text.f3_0806EB70") void func_0806EB70(void * self, u32 base, void c
         }
     }
 }
+
+EC void Dma3_Copy(void const *, void *, u32);
+EC void Dma3_Fill(u32, void *, u32);
+EC u32 TileHandle_GetTileIndex(void *, u32);
+EC u32 ResourceHandle_GetIndex(void *, u32);
+EC u16 const * const gUnk_080F9F78;
+
+struct TileHandle
+{
+    u32 registry;
+    u32 handle;
+    u32 Index() { return TileHandle_GetTileIndex(this, handle); }
+};
+
+struct PaletteHandle
+{
+    u32 registry;
+    u32 handle;
+    u32 Index() { return ResourceHandle_GetIndex(this, handle); }
+};
+
+struct CursorSpriteBits
+{
+    u32 y : 8;
+    u32 affine_mode : 2;
+    u32 object_mode : 2;
+    u32 mosaic : 1;
+    u32 colors : 1;
+    u32 shape : 2;
+    u32 x : 9;
+    u32 matrix : 5;
+    u32 size : 2;
+    u16 tile : 10;
+    u16 priority : 2;
+    u16 palette : 4;
+    i16 affine_parameter;
+};
+
+struct NameCursorScene
+{
+    u8 padding0[0x28];
+    TileHandle tiles;
+    PaletteHandle palette;
+    i8 column;
+    i8 row;
+    u8 padding3A[2];
+    CursorSpriteBits sprite;
+};
+
+EC SECTION(".text.f3_0806E43C") void func_0806E43C(NameCursorScene * scene)
+{
+    u16 const * colors = gUnk_080F9F78;
+    Dma3_Copy(colors, (void *) (0x05000200 + scene->palette.Index() * 32), 0x20);
+    *(u16 *) (0x0500020e + scene->palette.Index() * 32) = 0x27f;
+    Dma3_Fill(0, &scene->sprite, 8);
+    scene->sprite.size = 1;
+    scene->sprite.shape = 0;
+    scene->sprite.object_mode = 1;
+    scene->sprite.tile = scene->tiles.Index();
+    scene->sprite.palette = scene->palette.Index();
+    scene->sprite.priority = 3;
+    for (i32 tile = 0; tile <= 7; tile++)
+    {
+        for (i32 row = 0; row <= 7; row++)
+            *(u32 *) (0x06010000 + (scene->tiles.Index() + tile) * 32 + row * 4) = 0x77777777;
+    }
+    scene->sprite.x = scene->column * 16;
+    scene->sprite.y = 0x28;
+}
