@@ -1300,6 +1300,8 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08078AE8);
         src/f3_graphics_init_08079860.o(.text.f3_08079860);
         asm/code_0803EE94.o(.text.f3_after_08079860);
+        src/f3_menu_message_dma_08079DC0.o(.text.f3_08079DC0);
+        asm/code_0803EE94.o(.text.f3_after_08079DC0);
         src/f3_7xxx_wave4.o(.text.f3_0807A2AC);
         asm/code_0803EE94.o(.text.f3_after_0807A2AC);
         src/f3_mid_wave1.o(.text.f3_0807A708);
