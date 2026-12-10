@@ -3003,7 +3003,9 @@ vtable_unk_080E8440:
 	.incbin "baserom.gba", 0xE844C, 0xB4
 
 	.global vtable_unk_080E8500
+	.global __vt_27ChickenFeedingMinigameScene
 vtable_unk_080E8500:
+__vt_27ChickenFeedingMinigameScene:
 	.incbin "baserom.gba", 0xE8500, 0x8
 	.4byte DestroyResourcePack11Scene
 
