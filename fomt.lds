@@ -128,6 +128,7 @@ SECTIONS
         asm/new_game.o(.text.after_080040A0);
         src/new_game.o(.text.func_080041DC);
         asm/new_game.o(.text.after_080041DC);
+        src/boot_wave3.o(.text.func_08004570);
         src/new_game.o(.text.func_08004B58);
         asm/new_game.o(.text.after_08004B58);
         src/new_game.o(.text.func_08004B94);
