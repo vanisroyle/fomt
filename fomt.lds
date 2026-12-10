@@ -1412,6 +1412,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08082250);
         src/f3_8xxx_wave3.o(.text.f3_08082264);
         asm/code_0803EE94.o(.text.f3_after_08082264);
+        src/f3_8xxx_wave4.o(.text.f3_08082A9C);
         src/f3_batch_helpers.o(.text.f3_08082C14);
         asm/code_0803EE94.o(.text.f3_after_08082C14);
         src/f3_batch_helpers.o(.text.f3_08082C74);
