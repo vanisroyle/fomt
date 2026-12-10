@@ -126,56 +126,6 @@ static inline void UpdateAnimationRedraw(NpcActivitySprite * sprite)
         sprite->redraw = 1;
 }
 
-EC void UpdateSwayingActivitySprite(SwayingActivitySprite *)
-    asm("func_080DDC78") SECTION(".text.linkonce.after_npc_wrappers.080DDC78");
-
-EC void UpdateSwayingActivitySprite(SwayingActivitySprite * sprite)
-{
-    enum { StartMotion, Sway, Rest };
-    ActivityMotion & motion = sprite->motion;
-    switch (motion.phase)
-    {
-    case StartMotion:
-        motion.phase = ((rand() >> 8) & 1) + 1;
-        if (motion.phase == Sway)
-        {
-            motion.timer = (RollEntityMovementRandom(4) + 1) << 8;
-            sprite->angle = ((rand() >> 8) & 1) << 11;
-        }
-        else
-            motion.timer = RollEntityMovementRandom(2) * 60 + 180;
-        sprite->angleStep = RollEntityMovementRandom(2) * 4 + 12;
-        break;
-    case Sway:
-    {
-        u32 halfCycle = sprite->angle & 0xFF0;
-        if (halfCycle == 0)
-            SetSpriteAnimation(sprite, 0x205);
-        else if (halfCycle == 0x800)
-            SetSpriteAnimation(sprite, 0x204);
-
-        u32 angleIndex = sprite->angle >> 4;
-        i16 sine = GetSideEntitySine(sprite, angleIndex & 0xFF);
-        i16 cosine = GetSideEntityCosine(sprite, (angleIndex * 2) & 0xFF);
-        sprite->angle += sprite->angleStep;
-        motion.fixedX += sine * 64;
-        motion.fixedY += cosine * 64;
-        motion.x = motion.fixedX >> 16;
-        motion.y = motion.fixedY >> 16;
-        if (sprite->height <= 0x7FFFF)
-            sprite->height += 0x2000;
-        break;
-    }
-    case Rest:
-        if (sprite->height > 0)
-            sprite->height -= 0x2000;
-        break;
-    }
-    if (--motion.timer < 0)
-        motion.phase = StartMotion;
-    UpdateAnimationRedraw(sprite);
-}
-
 EC void const * const vtable_unk_080E759C[], * const vtable_unk_080E75B4[], * const vtable_unk_080E75CC[];
 EC void const * const vtable_unk_080E75E4[], * const vtable_unk_080E75FC[], * const vtable_unk_080E7614[];
 EC void const * const vtable_unk_080E762C[], * const vtable_unk_080E7644[], * const vtable_unk_080E765C[];

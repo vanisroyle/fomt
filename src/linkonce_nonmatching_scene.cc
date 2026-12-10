@@ -61,35 +61,6 @@ EC void SetEntityLocation(ScriptActor *, u32, i32, i32) asm("SetLocation__7AEnti
 EC void AdvanceNpcScheduleDailyCounter(G1NpcSchedule *);
 EC bool RecordHighestMineFloor(Farmer &, u32) asm("func_0800EECC");
 
-EC void MoveScriptActorAndUpdateFarmState(ScriptActorRuntime *, i32, u32, i32, i32, u8)
-    asm("func_080D7F9C") SECTION(".text.linkonce.before_npc_wrappers.080D7F9C");
-
-EC void MoveScriptActorAndUpdateFarmState(ScriptActorRuntime * runtime, i32 actorId, u32 map, i32 x, i32 y, u8 facing)
-{
-    ScriptActor * actor = runtime->actors->methods->findActor(runtime->actors, actorId);
-    if (actor)
-    {
-        Location location(map, x, y);
-        if (actorId <= 0x49)
-            SetActorLocation(actor, ActorLocation(location, facing));
-        else
-            SetEntityLocation(actor, location.GetMap(), location.GetX(), location.GetY());
-        actor->methods->refresh(actor);
-    }
-
-    if (actorId != 0)
-        return;
-    if (map == 0x19)
-        AdvanceNpcScheduleDailyCounter(reinterpret_cast<G1NpcSchedule *>(runtime->saveData + 0x1CD4));
-    u32 mineFloor = 0;
-    if (map - 0x35 <= 0xFE)
-        mineFloor = map - 0x34;
-    else if (map - 0x135 <= 0xFE)
-        mineFloor = map - 0x134;
-    if (mineFloor != 0)
-        RecordHighestMineFloor(*reinterpret_cast<Farmer *>(runtime->saveData + 0x1BD8), mineFloor);
-}
-
 EC void * __builtin_new(size_t);
 
 struct HardwareContext;
