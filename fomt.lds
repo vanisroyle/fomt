@@ -2277,6 +2277,7 @@ SECTIONS
         asm/code_809E804.o(.text.g3_after_080B5788);
         src/g3_chicken_festival.o(.text.g3_080B757C);
         asm/code_809E804.o(.text.g3_after_080B757C);
+        src/g_b_wave2.o(.text.gb_080B8578);
         src/g3_festival_scene_init.o(.text.g3_080B87C4);
         asm/code_809E804.o(.text.g3_after_080B87C4);
         src/g3_chicken_festival.o(.text.g3_080B8DAC);
@@ -2303,6 +2304,7 @@ SECTIONS
         asm/code_809E804.o(.text.g3_after_080B9844);
         src/g3_chicken_festival.o(.text.g3_080B9AC0);
         asm/code_809E804.o(.text.g3_after_080B9AC0);
+        src/g_b_wave2.o(.text.gb_080B9E1C);
         src/g3_chicken_festival.o(.text.g3_080B9F0C);
         asm/code_809E804.o(.text.g3_after_080B9F0C);
         src/g3_chicken_festival.o(.text.g3_080B9F38);
@@ -2357,10 +2359,12 @@ SECTIONS
         asm/code_809E804.o(.text.g3_after_080BCEC8);
         src/g4_harvesting_scene.o(.text.g4_080BCFAC);
         asm/code_809E804.o(.text.g3_after_080BCFAC);
+        src/g_b_wave2.o(.text.gb_080BE728);
         src/g4_harvesting_scene.o(.text.g4_080BE954);
         asm/code_809E804.o(.text.g3_after_080BE954);
         src/g4_harvesting_scene.o(.text.g4_080BEA34);
         asm/code_809E804.o(.text.g3_after_080BEA34);
+        src/g_b_wave2.o(.text.gb_080BF0EC);
         src/g4_harvesting_scene.o(.text.g4_080BF2EC);
         asm/code_809E804.o(.text.g4_after_080BF2EC);
         src/g4_minigame_input.o(.text.g4_080C0910);
