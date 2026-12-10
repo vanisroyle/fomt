@@ -1,5 +1,10 @@
 // Harvest Sprite watering minigame phases (0x080C0000-0x080C7F58).
 #include "prelude.h"
+#include "sprite_animation.hh"
+#include "smart_ptr.hh"
+#include <new>
+#include <stdlib.h>
+#include <string.h>
 
 struct WateringCellFlag
 {
@@ -192,6 +197,243 @@ EC SECTION(".text.g4_080C5378") void RunSpriteWateringSequenceDemo(WateringScene
                 scene->step = 0;
                 scene->phase = 3;
             }
+            break;
+        }
+        func_080C2D54(scene);
+    }
+}
+
+EC void * func_080D3BC0(u32);
+
+template <class T> inline T const & PlayMax(T const & a, T const & b)
+{
+    return a < b ? b : a;
+}
+
+template <class T> inline void PlayConstruct(T * p, T const & value)
+{
+    new (p) T(value);
+}
+
+template <class T> inline void PlayDestroyOne(T * p)
+{
+    p->~T();
+}
+
+template <class T> inline void PlayDestroyRange(T * first, T * last)
+{
+    for (; first != last; ++first)
+        PlayDestroyOne(first);
+}
+
+template <class T> inline void PlayDestroy(T * first, T * last)
+{
+    PlayDestroyRange(first, last);
+}
+
+template <class T> inline T * PlayUninitializedCopy(T * first, T * last, T * result)
+{
+    T * cur = result;
+    for (; first != last; ++first, ++cur)
+        PlayConstruct(cur, *first);
+    return cur;
+}
+
+template <class T> inline T * PlayUninitializedFill(T * first, u32 n, T const & value)
+{
+    T * cur = first;
+    for (; n > 0; --n, ++cur)
+        PlayConstruct(cur, value);
+    return cur;
+}
+
+inline void * PlayAllocateBytes(u32 bytes)
+{
+    void * result = malloc(bytes);
+    if (result == 0)
+        result = func_080D3BC0(bytes);
+    return result;
+}
+
+template <class T> struct PlayVector
+{
+    T * start;
+    T * finish;
+    u32 allocator;
+    T * endOfStorage;
+
+    u32 size() const { return finish - start; }
+
+    static T * Allocate(u32 n) { return n != 0 ? static_cast<T *>(PlayAllocateBytes(n * sizeof(T))) : 0; }
+
+    void InsertOverflow(T * position, T const & value, u32 fillLength)
+    {
+        u32 const oldSize = size();
+        u32 const length = oldSize + PlayMax(oldSize, fillLength);
+        T * newStart = Allocate(length);
+        T * newFinish = newStart;
+        newFinish = PlayUninitializedCopy(start, position, newStart);
+        if (fillLength == 1)
+        {
+            PlayConstruct(newFinish, value);
+            ++newFinish;
+        }
+        else
+            newFinish = PlayUninitializedFill(newFinish, fillLength, value);
+        Clear();
+        Set(newStart, newFinish, newStart + length);
+    }
+
+    static void Deallocate(T * p)
+    {
+        if (p != 0)
+            free(p);
+    }
+
+    void Clear()
+    {
+        PlayDestroy(start, finish);
+        Deallocate(start);
+    }
+
+    void Set(T * newStart, T * newFinish, T * newEnd)
+    {
+        start = newStart;
+        finish = newFinish;
+        endOfStorage = newEnd;
+    }
+
+    void push_back(T const & value)
+    {
+        if (finish != endOfStorage)
+        {
+            PlayConstruct(finish, value);
+            ++finish;
+        }
+        else
+            InsertOverflow(finish, value, 1);
+    }
+};
+
+struct PlayDmaCommand
+{
+    u32 isFill;
+    void const * source;
+    void * destination;
+    u32 control;
+
+    PlayDmaCommand(void const * source, void * destination, u32 bytes) asm("DmaCommand_InitializeCopy");
+};
+
+struct PlayCursorFrame : SpriteFrameView
+{
+    PlayCursorFrame() {}
+    PlayCursorFrame(PlayCursorFrame const & other)
+    {
+        memcpy(this, &other, sizeof(*this));
+    }
+};
+
+struct PlayCursorSource : SpriteAnimationSource
+{
+    virtual PlayCursorFrame GetFrame(u32 frame_id) const;
+};
+
+struct PlayCursorAnimator : SpriteAnimator
+{
+    SpriteKeyframe const & GetKeyframe(u32 index) const { return clip.keyframes[index]; }
+    PlayCursorFrame GetFrame() const
+    {
+        return static_cast<PlayCursorSource const *>(source)->GetFrame(GetKeyframe(keyframe).frame);
+    }
+};
+
+struct PlayTileHandle;
+EC u32 TileHandle_GetTileIndex(PlayTileHandle *, u32);
+
+struct PlayTileHandle
+{
+    u32 metadata;
+    u32 handle;
+
+    u32 GetTileIndex() { return TileHandle_GetTileIndex(this, handle); }
+};
+
+struct WateringPlayScene
+{
+    STRUCT_PAD(0, 0x524);
+    SpriteAnimationSource const * cursorSource;
+    STRUCT_PAD(0x528, 0x550);
+    SmartPtr<PlayCursorAnimator> cursor;
+    STRUCT_PAD(0x554, 0x558);
+    PlayCursorFrame cursorFrame;
+    STRUCT_PAD(0x578, 0x844);
+    PlayTileHandle cursorTiles;
+    STRUCT_PAD(0x84C, 0x89C);
+    i32 phase;
+    STRUCT_PAD(0x8A0, 0x8A4);
+    i32 paused;
+};
+
+EC PlayVector<PlayDmaCommand> * HardwareContext_GetDmaQueue(WateringPlayScene *);
+EC void HardwareContext_UpdateKeys(WateringPlayScene *);
+EC void func_080C76D4(WateringPlayScene *);
+EC void UpdateSpriteWateringActionInput(WateringPlayScene *);
+EC void UpdateSpriteWateringDirectionInput(WateringPlayScene *);
+EC void ToggleSpriteWateringPause(WateringPlayScene *);
+EC void UpdateSpriteWateringTimer(WateringPlayScene *, u32);
+
+template <class T> static inline u32 PlaySliceLength(SpriteFrameSlice<T> const & slice)
+{
+    return slice.data != nullptr ? slice.length : 0;
+}
+
+template <class T> static inline T const * PlaySliceData(SpriteFrameSlice<T> const & slice)
+{
+    return slice.data;
+}
+
+static inline void QueuePlayObjTiles(PlayVector<PlayDmaCommand> * queue, void const * source, u32 tile, u32 bytes)
+{
+    queue->push_back(PlayDmaCommand(source, reinterpret_cast<u8 *>(0x06010000) + tile * 32, bytes));
+}
+
+static inline void QueuePlayPalette(PlayVector<PlayDmaCommand> * queue, void const * source, u32 bytes)
+{
+    queue->push_back(PlayDmaCommand(source, reinterpret_cast<u8 *>(0x05000260), bytes));
+}
+
+EC void RunSpriteWateringPlay(WateringPlayScene * scene) asm("func_080C5710");
+
+EC SECTION(".text.g4_080C5710") void RunSpriteWateringPlay(WateringPlayScene * scene) // 0x080C5710
+{
+    int frame = 0;
+
+    scene->cursor = static_cast<PlayCursorAnimator *>(InitSpriteAnimator((SpriteAnimator *) operator new(sizeof(SpriteAnimator)), scene->cursorSource, 0, 0x100));
+    SetSpriteAnimatorClip(scene->cursor.Get(), 0);
+    scene->cursorFrame = scene->cursor->GetFrame();
+    QueuePlayObjTiles(HardwareContext_GetDmaQueue(scene), PlaySliceData(scene->cursorFrame.tile_bytes), scene->cursorTiles.GetTileIndex(), PlaySliceLength(scene->cursorFrame.tile_bytes));
+    QueuePlayPalette(HardwareContext_GetDmaQueue(scene), PlaySliceData(scene->cursorFrame.palette_bytes), PlaySliceLength(scene->cursorFrame.palette_bytes));
+
+    func_080C2D54(scene);
+    while (scene->phase == 4)
+    {
+        HardwareContext_CommitFrame(scene);
+        HardwareContext_UpdateKeys(scene);
+        switch (scene->paused)
+        {
+        case 0:
+            UpdateSpriteWateringActionInput(scene);
+            UpdateSpriteWateringDirectionInput(scene);
+            func_080C76D4(scene);
+            ToggleSpriteWateringPause(scene);
+            frame++;
+            UpdateSpriteWateringTimer(scene, frame);
+            if (frame == 60)
+                frame = 0;
+            break;
+        case 1:
+            ToggleSpriteWateringPause(scene);
             break;
         }
         func_080C2D54(scene);
