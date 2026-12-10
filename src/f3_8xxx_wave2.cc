@@ -103,3 +103,109 @@ F3Wave2SceneFactoryOwner F3SceneStep080881EC_Finish(F3SceneStep080881EC * self)
     }
     return self->next;
 }
+
+#include "item.hh"
+#include "rucksack_item.hh"
+#include "held_item.hh"
+
+struct F3Wave2UiEntry
+{
+    u32 unk00;
+    u32 tile;
+    u32 palette;
+
+    bool IsBlank() const { return tile == 0 || palette == 0; }
+};
+
+struct RucksackUi;
+
+EC F3Wave2UiEntry * GetLeftInventorySpecialUiEntry(void *);
+EC F3Wave2UiEntry * GetLeftInventoryUiEntry(void *, u32);
+EC F3Wave2UiEntry * GetRightInventoryUiEntry(void *, u32);
+EC int GetInventoryGridCellIndex(void *, int, int);
+EC Article func_0800F258(HeldItem const *);
+EC RucksackItem const * GetItemAt__8RucksackUi(RucksackUi *, u32);
+EC void ConfigureMessageWindowPromptChoices(void *, char const *, char const *, char const *, u32, u32, u32);
+EC void SetMessageWindowTextOptions(void *, char const *, u32, u32);
+EC void AudioPlayer_StartSong(void *, u32);
+EC char const * const gUnk_08117ABC;
+EC char const * const gUnk_08117ADC;
+EC char const gUnk_081000A8[];
+EC char const gUnk_081000AC[];
+
+struct F3DiscardMenu
+{
+    u8 pad00[0x0C];
+    u8 audio[0x6C];
+    void * leftPanel;
+    void * rightPanel;
+    u8 messageWindow[0x80];
+    HeldItem * heldItem;
+    RucksackUi * rucksack;
+    u32 promptState;
+};
+
+static inline void F3DiscardMenu_Refuse(F3DiscardMenu * menu)
+{
+    SetMessageWindowTextOptions(menu->messageWindow, gUnk_08117ADC, 0, 0);
+    menu->promptState = 2;
+    AudioPlayer_StartSong(menu->audio, 0xC7);
+}
+
+static inline void F3DiscardMenu_AskToConfirm(F3DiscardMenu * menu)
+{
+    ConfigureMessageWindowPromptChoices(menu->messageWindow, gUnk_08117ABC, gUnk_081000A8, gUnk_081000AC, 0, 0, 0);
+    menu->promptState = 1;
+}
+
+// Asks to confirm discarding the chosen slot, or refuses for tools and key items.
+EC SECTION(".text.f3_0808BA60") void func_0808BA60(F3DiscardMenu * menu, int index)
+{
+    if (index <= 8)
+    {
+        F3Wave2UiEntry * entry;
+        if (index == 0)
+            entry = GetLeftInventorySpecialUiEntry(menu->leftPanel);
+        else
+            entry = GetLeftInventoryUiEntry(menu->leftPanel, GetInventoryGridCellIndex(menu, index, 0));
+        if (!entry->IsBlank())
+            F3DiscardMenu_Refuse(menu);
+    }
+    else if (index == 9)
+    {
+        if (!func_0800F190(menu->heldItem))
+        {
+            switch (func_0800F204(menu->heldItem))
+            {
+            case HeldItem::KIND_FOOD:
+                F3DiscardMenu_AskToConfirm(menu);
+                break;
+            case HeldItem::KIND_ARTICLE:
+                if (!func_0800F258(menu->heldItem).CanBeDiscarded())
+                    F3DiscardMenu_Refuse(menu);
+                else
+                    F3DiscardMenu_AskToConfirm(menu);
+                break;
+            default:
+                F3DiscardMenu_Refuse(menu);
+                break;
+            }
+        }
+    }
+    else
+    {
+        if (!GetRightInventoryUiEntry(menu->rightPanel, GetInventoryGridCellIndex(menu, index, 0))->IsBlank())
+        {
+            RucksackItem item = *GetItemAt__8RucksackUi(menu->rucksack, GetInventoryGridCellIndex(menu, index, 0));
+            if (item.GetKind() == RucksackItem::KIND_ARTICLE)
+            {
+                if (!item.GetArticle().CanBeDiscarded())
+                    F3DiscardMenu_Refuse(menu);
+                else
+                    F3DiscardMenu_AskToConfirm(menu);
+            }
+            else
+                F3DiscardMenu_AskToConfirm(menu);
+        }
+    }
+}
