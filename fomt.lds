@@ -1308,6 +1308,7 @@ SECTIONS
         src/f3_menu_message_dma_08079DC0.o(.text.f3_08079DC0);
         asm/code_0803EE94.o(.text.f3_after_08079DC0);
         src/f3_7xxx_wave4.o(.text.f3_0807A2AC);
+        src/f3_message_row_dma_0807A554.o(.text.f3_0807A554);
         asm/code_0803EE94.o(.text.f3_after_0807A2AC);
         src/f3_mid_wave1.o(.text.f3_0807A708);
         src/f3_7xxx_wave2.o(.text.f3_0807A878);
