@@ -108534,6 +108534,7 @@ func_080989DC: @ 0x080989DC
 
 	.endif
 
+.ifndef NONMATCHING
 thumb_func_start func_08098CE8
 func_08098CE8: @ 0x08098CE8
 	push {r4, r5, r6, r7, lr}
@@ -108906,7 +108907,9 @@ func_08098CE8: @ 0x08098CE8
 .L08098FF8: .4byte 0x05000204
 .L08098FFC: .4byte 0x00004218
 
-	.section .text.f3_after_08099000, "ax", %progbits
+	.endif
+
+.section .text.f3_after_08099000, "ax", %progbits
 
 	thumb_func_start func_08099144
 func_08099144: @ 0x08099144
