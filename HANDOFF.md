@@ -87,4 +87,12 @@ Progress on PR #334 so far: 380+ routines decompiled with byte-exact matching (`
 - **Recommended next decomp order:**
   1. Continue exact-match decompilation on PR #334 (parallel waves when quota returns, manual otherwise).
   2. Fix `NONMATCHING=1` background corruption in mGBA.
-  3. Remaining hard routines: bitfield-heavy calendar/state machines (func_08045638 analysis in progress) and straight-line constructors (func_08078E40 shelved: pure allocation noise).
+  3. CORE gameplay routines to prioritize (user request: farming, relations, events):
+     - func_080A0B18 (g1_npc, ~5.8K): NPC interaction — friendship/love/gifting — relationships core
+     - func_080A6660 (code_809E804, ~3.6K): ApplyFieldPlotToMap — farming core
+     - func_0802F0EC / func_080204CC (entities): farmer item/collection events and movement
+     - func_080A220C (g1_npc, 932b): proposal-candidate scene constructor
+     - func_080A25B0 (g1_npc, 912b): calendar scene state machine (jump-table switch, key input)
+     - func_08045638 (code_0803EE94, 724b): bachelorette rival-event calendar scheduling
+     - F1 script-command dispatchers (giant switches in code_0803EE94): the event system's content
+  4. Validated exact-match techniques in session memory notes (division idiom for signed rounding, switch-case source ordering, pool-fold defeat via base-then-+=, asm("memcpy") aliasing).
