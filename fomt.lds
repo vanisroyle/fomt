@@ -1240,6 +1240,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0807565C);
         src/f3_small_helpers.o(.text.f3_080756B0);
         src/f3_7xxx_wave2.o(.text.f3_080756D0);
+        src/f3_sprite_cache_loader_080757E8.o(.text.f3_080757E8);
         asm/code_0803EE94.o(.text.f3_after_080756B0);
         src/f3_inventory_task_helpers.o(.text.f3_08075A14);
         src/f3_inventory_task_helpers.o(.text.f3_08075A7C);
