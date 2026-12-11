@@ -1163,6 +1163,7 @@ SECTIONS
         src/f3_inventory_task_helpers.o(.text.f3_08069EB4);
         src/f3_inventory_task_helpers.o(.text.f3_08069ED4);
         src/f3_inventory_task_helpers.o(.text.f3_08069EF4);
+        src/f3_scene_constructor_08069F14.o(.text.f3_08069F14);
         asm/code_0803EE94.o(.text.f3_after_08069E98);
         src/f3_constructor_wrappers.o(.text.f3_0806D8C8);
         asm/code_0803EE94.o(.text.f3_after_0806D8C8);
