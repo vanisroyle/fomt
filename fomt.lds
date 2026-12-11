@@ -2040,6 +2040,7 @@ SECTIONS
         src/g1_calendar_scene.o(.text.g1_080A25B0);
         src/g1_calendar_message.o(.text.g1_080A2940);
         asm/g1_npc.o(.text.g1_after_b18_080A2940);
+        src/g1_calendar_scene.o(.text.g1_080A2BA4);
         src/g1npc_wave4.o(.text.g1_080A303C);
         src/g1npc_wave4.o(.text.g1_080A32A4);
         src/g1_calendar_numbers.o(.text.g1_080A3588);

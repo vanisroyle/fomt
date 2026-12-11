@@ -478,4 +478,167 @@ EC SECTION(".text.g1_080A220C") void * func_080A220C(void * object_, void * inpu
     return object;
 }
 
+
+// func_080A2BA4 is the calendar scene graphics loader: clears the windowing
+// display registers, fills/unpacks the background tilemaps and tile data,
+// writes the BG control registers, then walks the sprite animator clips and
+// DMA-copies tile and palette data for the digit, marker and cursor sprites.
+//
+// The frame info struct returned by the animator clip query is 0x20 bytes:
+//   +0x08  tile data pointer        +0x0c  u16 tile byte count
+//   +0x10  palette data pointer     +0x14  u16 palette byte count
+
+EC void * HardwareContext_GetDisplayRegisters2(void *) asm("HardwareContext_GetDisplayRegisters");
+EC void Dma3_Fill2(u32, void *, u32) asm("Dma3_Fill");
+EC void Dma3_Copy2(void const *, void *, u32) asm("Dma3_Copy");
+EC void Unpack2(void const *, void *) asm("Unpack");
+EC void func_0805E790(void *, void *, u32);
+EC u32 ResourceHandle_GetIndex2(void *, u32) asm("ResourceHandle_GetIndex");
+EC u32 TileHandle_GetTileIndex2(void *, u32) asm("TileHandle_GetTileIndex");
+EC void SetSpriteAnimatorClip(void *, u32);
+EC void * memcpy(void *, void const *, size_t);
+extern char gUnk_0874EF14[];
+extern char gUnk_0874EF3C[];
+extern char gUnk_0874EFEC[];
+extern char gUnk_0874F050[];
+extern char gUnk_0874F2EC[];
+
+typedef void (*CalendarClipQueryMethod)(void *, void *, u32);
+
+static inline void QueryCalendarClip(void * work, u8 * animator)
+{
+    u8 * data = *reinterpret_cast<u8 **>(animator);
+    CalendarClipQueryMethod method = *reinterpret_cast<CalendarClipQueryMethod *>(*reinterpret_cast<u8 **>(data) + 0x10);
+    u32 tableIndex = *reinterpret_cast<u16 *>(animator + 0xc) << 2;
+    u8 * table = *reinterpret_cast<u8 **>(animator + 4);
+    u32 frame = *reinterpret_cast<u16 *>(table + tableIndex);
+    method(work, data, frame);
+}
+
+static inline void CopyCalendarClipPalette(u8 * object, u32 handleOffset, u32 const * frameCopy)
+{
+    u8 * handleOwner = object + handleOffset;
+    u32 handle = *reinterpret_cast<u32 *>(handleOwner + 4);
+    u32 index = ResourceHandle_GetIndex2(reinterpret_cast<void *>(handleOwner), handle);
+    u32 byteOffset = index << 5;
+    u8 * paletteDest = reinterpret_cast<u8 *>(0x05000200 + byteOffset);
+    void const * source = reinterpret_cast<void const *>(frameCopy[4]);
+    u32 size = 0;
+    if (frameCopy[4] != 0)
+        size = *reinterpret_cast<u16 const *>(reinterpret_cast<u8 const *>(frameCopy) + 0x14);
+    Dma3_Copy2(source, paletteDest, size);
+}
+
+static inline void CopyCalendarClipTiles(u8 * object, u32 handleOffset, u32 const * frameCopy)
+{
+    u8 * handleOwner = object + handleOffset;
+    u32 handle = *reinterpret_cast<u32 *>(handleOwner + 4);
+    u32 index = TileHandle_GetTileIndex2(reinterpret_cast<void *>(handleOwner), handle);
+    u32 byteOffset = index << 5;
+    u8 * tileDest = reinterpret_cast<u8 *>(0x06010000 + byteOffset);
+    void const * source = reinterpret_cast<void const *>(frameCopy[2]);
+    u32 size = 0;
+    if (frameCopy[2] != 0)
+        size = *reinterpret_cast<u16 const *>(reinterpret_cast<u8 const *>(frameCopy) + 0xc);
+    Dma3_Copy2(source, tileDest, size);
+}
+
+EC SECTION(".text.g1_080A2BA4") void func_080A2BA4(u8 * object)
+{
+    u32 frameCopy[8];
+    u32 frameWork[8];
+    u16 zeroHalf = 0;
+
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0x14) = zeroHalf;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0x16) = zeroHalf;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0x18) = zeroHalf;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0x1a) = zeroHalf;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0x1c) = zeroHalf;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0x1e) = zeroHalf;
+    Dma3_Fill2(0, reinterpret_cast<void *>(0x06007FE0), 0x20);
+    u32 fill = (u32)-1;
+    Dma3_Fill2(fill, reinterpret_cast<void *>(0x0600E000), 0x800);
+    Dma3_Fill2(fill, reinterpret_cast<void *>(0x0600E800), 0x800);
+    Dma3_Fill2(fill, reinterpret_cast<void *>(0x0600F000), 0x800);
+    Unpack2(gUnk_0874EF14, reinterpret_cast<void *>(0x0600E000));
+    Unpack2(gUnk_0874EF3C, reinterpret_cast<void *>(0x0600E800));
+    Unpack2(gUnk_0874EFEC, reinterpret_cast<void *>(0x0600F000));
+    Unpack2(gUnk_0874F050, reinterpret_cast<void *>(0x06000000));
+    Dma3_Copy2(gUnk_0874F2EC, reinterpret_cast<void *>(0x05000000), 0x200);
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0) = 0x1e40;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0xe) = 0x1c43;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0xc) = 0x1d41;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(HardwareContext_GetDisplayRegisters2(object)) + 0xa) = 0x1e42;
+
+    frameCopy[0] = 0;
+    *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(frameCopy) + 4) = 0;
+    frameCopy[2] = 0;
+    *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(frameCopy) + 0x10) = 0;
+    frameCopy[4] = 0;
+    *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(frameCopy) + 0x18) = 0;
+    frameCopy[6] = 0;
+    *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(frameCopy) + 0x20) = 0;
+
+    // Initial frame info comes from the cursor sprite data (object+0x80);
+    // its graphics go to the cursor handles.
+    func_0805E790(frameWork, object + 0x80, 0);
+    memcpy(frameCopy, frameWork, 0x20);
+    CopyCalendarClipPalette(object, 0x1ac, frameCopy);
+    CopyCalendarClipTiles(object, 0x1a4, frameCopy);
+
+    u8 * digitAnimator = object + 0xb0;
+    u8 * markerAnimator = object + 0xe0;
+
+    // Digit sprite palettes for the season/headers (clips 0, 0xf, 0x15).
+    SetSpriteAnimatorClip(digitAnimator, 0);
+    QueryCalendarClip(frameWork, digitAnimator);
+    memcpy(frameCopy, frameWork, 0x20);
+    CopyCalendarClipPalette(object, 0x17c, frameCopy);
+    SetSpriteAnimatorClip(digitAnimator, 0xf);
+    QueryCalendarClip(frameWork, digitAnimator);
+    memcpy(frameCopy, frameWork, 0x20);
+    CopyCalendarClipPalette(object, 0x184, frameCopy);
+    SetSpriteAnimatorClip(digitAnimator, 0x15);
+    QueryCalendarClip(frameWork, digitAnimator);
+    memcpy(frameCopy, frameWork, 0x20);
+    CopyCalendarClipPalette(object, 0x18c, frameCopy);
+
+    // Copy every digit clip's tiles contiguously into VRAM and record each
+    // clip's running tile offset at object+0x140[clip].
+    u32 tileCount = 0;
+    for (u32 clip = 0; clip <= 0x15; clip++)
+    {
+        SetSpriteAnimatorClip(digitAnimator, clip);
+        QueryCalendarClip(frameWork, digitAnimator);
+        memcpy(frameCopy, frameWork, 0x20);
+        *reinterpret_cast<u16 *>(object + 0x140 + clip * 2) = tileCount;
+        CopyCalendarClipTiles(object, 0x174, frameCopy);
+        u32 size = 0;
+        if (frameCopy[2] != 0)
+            size = *reinterpret_cast<u16 const *>(reinterpret_cast<u8 const *>(frameCopy) + 0xc);
+        tileCount += size >> 5;
+    }
+
+    // Marker sprite palette.
+    SetSpriteAnimatorClip(markerAnimator, 0);
+    QueryCalendarClip(frameWork, markerAnimator);
+    memcpy(frameCopy, frameWork, 0x20);
+    CopyCalendarClipPalette(object, 0x19c, frameCopy);
+
+    // Cursor clips 0..3, tiles contiguous, offsets at object+0x16c[clip].
+    u32 cursorTiles = 0;
+    for (u32 clip = 0; clip <= 3; clip++)
+    {
+        SetSpriteAnimatorClip(markerAnimator, clip);
+        QueryCalendarClip(frameWork, markerAnimator);
+        memcpy(frameCopy, frameWork, 0x20);
+        *reinterpret_cast<u16 *>(object + 0x16c + clip * 2) = cursorTiles;
+        CopyCalendarClipTiles(object, 0x194, frameCopy);
+        u32 size = 0;
+        if (frameCopy[2] != 0)
+            size = *reinterpret_cast<u16 const *>(reinterpret_cast<u8 const *>(frameCopy) + 0xc);
+        cursorTiles += size >> 5;
+    }
+}
+
 #endif
