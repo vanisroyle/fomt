@@ -297,4 +297,185 @@ EC SECTION(".text.g1_080A25B0") G1SceneOwner func_080A25B0(void * game)
     return G1SceneOwner(static_cast<AUnk_0800080C *>(nullptr));
 }
 
+
+// func_080A220C constructs the 0x228-byte calendar message scene object:
+// hardware context base with key repeat, message window, three audio players,
+// three sprite animators with identical zeroed parameter blocks, tile heap /
+// resource handle pairs for the digit/marker/cursor graphics, and the packed
+// calendar state derived from the input data:
+//   +0x1de  packed byte: bits 0-1 tag, bits 2-6 group, written from input[0x11]
+//   +0x1e0  u16 cursor index derived from input[0x10] packed column/row
+//   +0x1e2  u16 low two bits of +0x1de
+//   +0x1e6/+0x1e8/+0x1ea  u16 proposal-candidate schedule copy, or -1 when
+//           the roster has no proposal candidate
+
+EC void HardwareContext_InitializeWithKeyRepeat(void *, void const *);
+EC void TilePool_Initialize(void *);
+EC void ResourcePool_Initialize(void *);
+EC void CreateMessageWindow(void *, u32, u32, u32, u32, void *, void *);
+EC void ResourcePool_Destroy(void *, u32);
+EC void TilePool_Destroy(void *, u32);
+EC void AudioPlayer_Initialize(void *, u32);
+EC void func_0805E6CC(void *, void const *);
+EC void func_0805E824(void *, void const *, u32, u32);
+EC void TileHeapOwner_Initialize(void *);
+EC u32 TileHandle_Allocate(void *, u32);
+EC void ResourceHandles_Initialize(void *);
+EC u32 ResourceHandle_Allocate(void *);
+EC u32 GetRosterProposalCandidate(void *);
+EC void * GetNpcScheduleContext(void *);
+extern const u32 vtable_unk_080E825C[];
+extern const u32 vtable_unk_080E8268[];
+extern char gUnk_0874F34C[];
+extern char gUnk_087506E0[];
+extern char gUnk_08728208[];
+
+static inline void ZeroCalendarSpriteBlock(u8 * block)
+{
+    *reinterpret_cast<u16 *>(block + 0) = 0;
+    *reinterpret_cast<u16 *>(block + 2) = 0;
+    *reinterpret_cast<u16 *>(block + 4) = 0;
+    *reinterpret_cast<u16 *>(block + 6) = 0;
+    *reinterpret_cast<u16 *>(block + 8) = 0;
+    *reinterpret_cast<u32 *>(block + 0xc) = 0;
+    *(block + 0x10) = 0;
+    *(block + 0x11) = 0;
+    *reinterpret_cast<u32 *>(block + 0x14) = 0;
+    *(block + 0x18) = 0;
+}
+
+EC SECTION(".text.g1_080A220C") void * func_080A220C(void * object_, void * input_)
+{
+    u32 storage[8];
+    u16 keyRepeat[2];
+    u8 * object = static_cast<u8 *>(object_);
+    u8 * data = static_cast<u8 *>(input_);
+    keyRepeat[0] = 0x1e;
+    keyRepeat[1] = 1;
+    HardwareContext_InitializeWithKeyRepeat(object, keyRepeat);
+    *reinterpret_cast<const u32 **>(object + 4) = vtable_unk_080E825C;
+    *reinterpret_cast<u8 **>(object + 8) = data;
+    *reinterpret_cast<u32 *>(object + 0xc) = 0;
+    u8 * window = static_cast<u8 *>(__builtin_new(4));
+    TilePool_Initialize(storage + 3);
+    ResourcePool_Initialize(storage + 4);
+    *reinterpret_cast<u32 *>(storage + 0) = *reinterpret_cast<u32 *>(object + 0xc);
+    *reinterpret_cast<u32 *>(storage + 1) = reinterpret_cast<u32>(storage + 3);
+    *reinterpret_cast<u32 *>(storage + 2) = reinterpret_cast<u32>(storage + 4);
+    CreateMessageWindow(window, 0, 0x1f, 0xf, storage[0], (void *)storage[1], (void *)storage[2]);
+    *reinterpret_cast<u32 *>(object + 0x10) = reinterpret_cast<u32>(window);
+    ResourcePool_Destroy(storage + 4, 2);
+    TilePool_Destroy(storage + 3, 2);
+    AudioPlayer_Initialize(object + 0x14, 1);
+    AudioPlayer_Initialize(object + 0x18, 0);
+    AudioPlayer_Initialize(object + 0x1c, 2);
+    u8 * spriteA = object + 0x20;
+    func_0805E6CC(spriteA, gUnk_0874F34C);
+    u8 * spriteB = object + 0x50;
+    func_0805E6CC(spriteB, gUnk_087506E0);
+    u8 * spriteC = object + 0x80;
+    func_0805E6CC(spriteC, gUnk_08728208);
+    func_0805E824(object + 0xb0, spriteA, 0, 0x100);
+    ZeroCalendarSpriteBlock(object + 0xc4);
+    func_0805E824(object + 0xe0, spriteB, 0, 0x100);
+    ZeroCalendarSpriteBlock(object + 0xf4);
+    func_0805E824(object + 0x110, spriteC, 0, 0x100);
+    ZeroCalendarSpriteBlock(object + 0x124);
+    u8 * heapA = object + 0x174;
+    TileHeapOwner_Initialize(heapA);
+    *reinterpret_cast<u32 *>(heapA + 4) = TileHandle_Allocate(heapA, 7);
+    u8 * resA = object + 0x17c;
+    ResourceHandles_Initialize(resA);
+    *reinterpret_cast<u32 *>(resA + 4) = ResourceHandle_Allocate(resA);
+    u8 * resB = object + 0x184;
+    ResourceHandles_Initialize(resB);
+    *reinterpret_cast<u32 *>(resB + 4) = ResourceHandle_Allocate(resB);
+    u8 * resC = object + 0x18c;
+    ResourceHandles_Initialize(resC);
+    *reinterpret_cast<u32 *>(resC + 4) = ResourceHandle_Allocate(resC);
+    u8 * heapB = object + 0x194;
+    TileHeapOwner_Initialize(heapB);
+    *reinterpret_cast<u32 *>(heapB + 4) = TileHandle_Allocate(heapB, 6);
+    u8 * resD = object + 0x19c;
+    ResourceHandles_Initialize(resD);
+    *reinterpret_cast<u32 *>(resD + 4) = ResourceHandle_Allocate(resD);
+    u8 * heapC = object + 0x1a4;
+    TileHeapOwner_Initialize(heapC);
+    *reinterpret_cast<u32 *>(heapC + 4) = TileHandle_Allocate(heapC, 4);
+    u8 * resE = object + 0x1ac;
+    ResourceHandles_Initialize(resE);
+    *reinterpret_cast<u32 *>(resE + 4) = ResourceHandle_Allocate(resE);
+    u8 * flags = object + 0x1de;
+    *flags &= ~3;
+    *flags &= ~0x7c;
+    u8 * sub = object + 0x21c;
+    *reinterpret_cast<const u32 **>(sub) = vtable_unk_080E8268;
+    *(sub + 4) = 0;
+    *(sub + 5) = 0;
+    *reinterpret_cast<u32 *>(sub + 8) = 0;
+    *flags = data[0x11];
+    {
+        u32 packed = data[0x10];
+        u32 low = (packed << 0x1d) >> 0x1d;
+        u32 high = packed >> 3;
+        u32 index = low + high * 7 - 1;
+        *reinterpret_cast<u16 *>(object + 0x1e0) = index;
+    }
+    {
+        u32 kind = (data[0x12] << 0x1b) >> 0x1b;
+        if (kind <= 5)
+        {
+            u32 fb = *flags;
+            u32 group = (fb << 0x19) >> 0x1b;
+            u32 value;
+            if (group == 0)
+            {
+                u32 tag = ((fb << 0x1e) >> 0x1e) - 1;
+                tag &= 3;
+                *flags = (fb & ~3) | tag;
+                value = 0x1d;
+            }
+            else
+            {
+                value = group - 1;
+            }
+            value = (value & 0x1f) << 2;
+            *flags = (*flags & ~0x7c) | value;
+        }
+    }
+    {
+        u32 fb2 = *(object + 0x1de);
+        if (((fb2 << 0x1e) >> 0x1e) == 3)
+        {
+            if (((fb2 << 0x19) >> 0x1b) == 0x1d)
+            {
+                u16 * count = reinterpret_cast<u16 *>(object + 0x1e0);
+                *count = *count - 1;
+            }
+        }
+    }
+    *reinterpret_cast<u16 *>(object + 0x1e2) = (*(object + 0x1de) << 0x1e) >> 0x1e;
+    if (GetRosterProposalCandidate(data + 0x1cd4) == 0)
+    {
+        *reinterpret_cast<u16 *>(object + 0x1e6) = 0xffff;
+        *reinterpret_cast<u16 *>(object + 0x1e8) = 0xffff;
+        *reinterpret_cast<u16 *>(object + 0x1ea) = 0xffff;
+    }
+    else
+    {
+        u8 * roster = data + 0x1cd4;
+        u8 * schedule = static_cast<u8 *>(GetNpcScheduleContext(roster));
+        u32 cap = 200;
+        u32 packed = schedule[0];
+        u32 low = packed & 7;
+        u32 high = packed >> 3;
+        u32 total = high * 7 + low;
+        u32 first = cap < total ? cap : total;
+        *reinterpret_cast<u16 *>(object + 0x1e6) = first - 1;
+        *reinterpret_cast<u16 *>(object + 0x1e8) = (schedule[1] << 0x1e) >> 0x1e;
+        *reinterpret_cast<u16 *>(object + 0x1ea) = ((schedule[1] << 0x19) >> 0x1b) + 1;
+    }
+    return object;
+}
+
 #endif

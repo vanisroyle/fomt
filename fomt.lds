@@ -2036,6 +2036,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_b4_080A1EF4);
         src/g1_map_counts.o(.text.g1_080A1FC4);
         asm/g1_npc.o(.text.g1_after_b4_080A1FC4);
+        src/g1_calendar_scene.o(.text.g1_080A220C);
         src/g1_calendar_scene.o(.text.g1_080A25B0);
         src/g1_calendar_message.o(.text.g1_080A2940);
         asm/g1_npc.o(.text.g1_after_b18_080A2940);
