@@ -45,7 +45,12 @@ All active work has stopped to preserve quota.
 
 ## To-Do (Next Steps on the Cheaper Plan)
 
-### 1. Remaining Assembly Files on PR #334 branch (139 labeled functions total)
+### 1. Scope: core gameplay only (user direction 2026-12-11)
+The user has scoped the remaining work: ONLY core gameplay code needs decompiling — farming, relationships, events, scenes, entities, menus. Low-level routines do NOT need decompilation: libc/syscall glue, DMA/IRQ/interrupt wrappers, SRAM proxies, `Unpack` custom-ABI helpers in `asm/code_080D102C.s`, `asm/code_lib_*.s`, `asm/interrupt.s`, `asm/hardware.s` (pure hw), and `asm/code_linkonce.s` template glue may remain in assembly permanently.
+
+Core files in scope: `asm/code_0803EE94.s` (F1 event script dispatchers + menu/scene routines), `asm/code_809E804.s` (farming/field), `asm/g1_npc.s` (NPC relations), `asm/code_entities*.s` (farmer entity), `asm/game_scene.s`, `asm/game_state.s`, `asm/new_game.s`, `asm/intro_scene.s` (core scenes), `asm/more_items.s`.
+
+### 1a. Remaining Assembly Files on PR #334 branch (139 labeled functions total)
 | File | Remaining Asm Funcs | Notes |
 |---|---:|---|
 | `asm/code_0803EE94.s` | 88 | F1 script dispatchers plus F3-F9 menu/scene routines; all are 650+ bytes now (small ones done) |
