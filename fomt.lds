@@ -1143,6 +1143,7 @@ SECTIONS
         src/f3_menu_logic_helpers.o(.text.f3_08045584);
         asm/code_0803EE94.o(.text.f3_after_08045584);
         src/f3_batch_helpers.o(.text.f3_080455D8);
+        src/f1_rival_event_schedule.o(.text.f1_08045638);
         asm/code_0803EE94.o(.text.f3_after_080455D8);
         *(SORT_BY_NAME(.text.item_storage_ui.*));
         *(SORT_BY_NAME(.text.message_rendering.*));
