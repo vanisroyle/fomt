@@ -3565,6 +3565,7 @@ func_080A220C: @ 0x080A220C
 	pop {r1}
 	bx r1
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080A25B0
 func_080A25B0: @ 0x080A25B0
 	push {r4, r5, r6, r7, lr}
@@ -4017,6 +4018,8 @@ func_080A25B0: @ 0x080A25B0
 	pop {r4, r5, r6, r7}
 	pop {r1}
 	bx r1
+
+	.endif
 
     .section .text.g1_after_b18_080A2940, "ax", %progbits
 
