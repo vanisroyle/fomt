@@ -59196,7 +59196,8 @@ func_08077490: @ 0x08077490
 
 	.section .text.f3_after_080779B4, "ax", %progbits
 
-	thumb_func_start func_08077A1C
+	.ifndef NONMATCHING
+thumb_func_start func_08077A1C
 func_08077A1C: @ 0x08077A1C
 	push {r4, r5, r6, r7, lr}
 	mov r7, sl
@@ -59488,7 +59489,9 @@ func_08077A1C: @ 0x08077A1C
 	pop {r0}
 	bx r0
 
-	.section .text.f3_after_08077C40, "ax", %progbits
+	.endif
+
+.section .text.f3_after_08077C40, "ax", %progbits
 
 
 	.section .text.f3_after_08077CE0, "ax", %progbits
@@ -99924,7 +99927,8 @@ func_0809152C: @ 0x0809152C
 
 	.section .text.f3_after_08092940, "ax", %progbits
 
-	thumb_func_start func_08092A70
+	.ifndef NONMATCHING
+thumb_func_start func_08092A70
 func_08092A70: @ 0x08092A70
 	push {r4, r5, r6, lr}
 	sub sp, #0x18
@@ -100209,7 +100213,9 @@ func_08092A70: @ 0x08092A70
 .L08092CC8: .4byte gUnk_08100430
 .L08092CCC: .4byte gUnk_08100434
 
-	.section .text.f3_after_08092CD0, "ax", %progbits
+	.endif
+
+.section .text.f3_after_08092CD0, "ax", %progbits
 
 	thumb_func_start func_08092D64
 func_08092D64: @ 0x08092D64
