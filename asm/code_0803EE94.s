@@ -73403,7 +73403,8 @@ func_08080540: @ 0x08080540
 
 	.section .text.f3_after_08080E54, "ax", %progbits
 
-	thumb_func_start func_08080E68
+	.ifndef NONMATCHING
+thumb_func_start func_08080E68
 func_08080E68: @ 0x08080E68
 	push {r4, r5, r6, r7, lr}
 	mov r7, sl
@@ -73733,7 +73734,9 @@ func_08080E68: @ 0x08080E68
 .L08081100: .4byte gUnk_08753608
 .L08081104: .4byte vtable_unk_080E5A28
 
-	.section .text.f3_after_08081108, "ax", %progbits
+	.endif
+
+.section .text.f3_after_08081108, "ax", %progbits
 
 	thumb_func_start func_0808114C
 func_0808114C: @ 0x0808114C

@@ -1415,6 +1415,7 @@ SECTIONS
         src/f3_scene_initializers.o(.text.f3_08080E20);
         asm/code_0803EE94.o(.text.f3_after_08080E20);
         src/f3_menu_wrappers.o(.text.f3_08080E54);
+        src/f3_inventory_icon_list_08080E68.o(.text.f3_08080E68);
         asm/code_0803EE94.o(.text.f3_after_08080E54);
         src/f3_menu_logic_helpers.o(.text.f3_08081108);
         asm/code_0803EE94.o(.text.f3_after_08081108);
