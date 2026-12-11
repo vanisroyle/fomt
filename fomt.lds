@@ -1795,6 +1795,7 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_08096EE8);
         src/f3_9xxx_wave2.o(.text.f3_08096FB4);
         src/f3_9xxx_wave2.o(.text.f3_08097114);
+        src/f3_inventory_menu_runner_080972AC.o(.text.f3_080972AC);
         asm/code_0803EE94.o(.text.f3_after_08097114);
         src/f3_9xxx_wave3.o(.text.f3_080975F4);
         src/f3_batch_helpers.o(.text.f3_080977A0);
