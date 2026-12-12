@@ -53,19 +53,21 @@ EC void SECTION(".text.f3_080BA7E4") func_080BA7E4(void * object, u32 tileBase)
     // Tile data banks: DMA each bank's tiles into its sprite VRAM
     // destination. Bank sources live at obj+0x7dc/0x7e4/... with stride
     // 0x20 per bank; destinations step through the sprite tile area.
-    static u32 const vramBanks[3] = {0x06010000, 0x06010960, 0x06010D20};
-    u32 const bankOffsets[3] = {0x7dc, 0x894, 0x8d4};
     for (u32 bank = 0; bank < 3; bank++)
     {
+        // gcc2 has no usable .rodata in nonmatching TUs, so the bank
+        // tables are computed rather than kept in a const array.
+        u32 vramTarget = 0x06010000 + bank * 0x960;
+        u32 bankOffset = bank == 0 ? 0x7dc : (bank == 1 ? 0x894 : 0x8d4);
         void * dmaQueue = HardwareContext_GetDmaQueue(object);
-        u8 * sourceBase = self + bankOffsets[bank];
+        u8 * sourceBase = self + bankOffset;
         for (u32 slot = 0; slot < 4; slot++)
         {
             void const * tiles = *reinterpret_cast<void * const *>(sourceBase + slot * 0x20 + 8);
             if (tiles != 0)
             {
                 DmaCommand_InitializeCopy(dmaQueue, tiles,
-                                          reinterpret_cast<void *>(vramBanks[bank] + slot * 0x200),
+                                          reinterpret_cast<void *>(vramTarget + slot * 0x200),
                                           0x200 >> 1);
             }
         }
