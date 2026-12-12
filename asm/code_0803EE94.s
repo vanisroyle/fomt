@@ -97487,7 +97487,8 @@ func_0808F784: @ 0x0808F784
 
 	.section .text.f3_after_080908CC, "ax", %progbits
 
-	thumb_func_start func_08090960
+	.ifndef NONMATCHING
+thumb_func_start func_08090960
 func_08090960: @ 0x08090960
 	push {r4, r5, r6, r7, lr}
 	mov r7, sl
@@ -98062,7 +98063,9 @@ func_08090960: @ 0x08090960
 	pop {r0}
 	bx r0
 
-	.section .text.f3_after_08090E54, "ax", %progbits
+	.endif
+
+.section .text.f3_after_08090E54, "ax", %progbits
 
 	.section .text.f3_after_08090E84, "ax", %progbits
 

@@ -1569,6 +1569,7 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_0808EF68);
         asm/code_0803EE94.o(.text.f3_after_0808EF68);
         src/f3_batch_helpers.o(.text.f3_080908CC);
+        src/f3_paged_inventory_runner_08090960.o(.text.f3_08090960);
         asm/code_0803EE94.o(.text.f3_after_080908CC);
         src/f3_object_lifecycle.o(.text.f3_08090E54);
         asm/code_0803EE94.o(.text.f3_after_08090E54);
