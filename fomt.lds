@@ -1526,6 +1526,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0808BCD0);
         src/f3_8xxx_wave4.o(.text.f3_0808BDA0);
         src/f3_high_wave1.o(.text.f3_0808BF8C);
+        src/f3_inventory_swap_runner_0808C0BC.o(.text.f3_0808C0BC);
         asm/code_0803EE94.o(.text.f3_after_0808BF8C);
         src/f3_object_lifecycle.o(.text.f3_0808C56C);
         asm/code_0803EE94.o(.text.f3_after_0808C56C);
