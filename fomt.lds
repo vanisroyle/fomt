@@ -1578,6 +1578,7 @@ SECTIONS
         src/f3_menu_wrappers.o(.text.f3_0808EF4C);
         asm/code_0803EE94.o(.text.f3_after_0808EF4C);
         src/f3_batch_helpers.o(.text.f3_0808EF68);
+        src/f3_inventory_equip_interact_0808F080.o(.text.f3_0808F080);
         asm/code_0803EE94.o(.text.f3_after_0808EF68);
         src/f3_batch_helpers.o(.text.f3_080908CC);
         src/f3_paged_inventory_runner_08090960.o(.text.f3_08090960);
