@@ -1222,6 +1222,7 @@ SECTIONS
         src/f3_small_wrappers.o(.text.f3_08070C88);
         asm/code_0803EE94.o(.text.f3_after_08070C88);
         src/f3_7xxx_wave3.o(.text.f3_08070CA4);
+        src/f3_shipping_list_render_08070DE4.o(.text.f3_08070DE4);
         asm/code_0803EE94.o(.text.f3_after_08070CA4);
         src/f3_small_helpers.o(.text.f3_080713AC);
         asm/code_0803EE94.o(.text.f3_after_080713AC);
