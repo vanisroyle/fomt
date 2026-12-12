@@ -1153,6 +1153,7 @@ SECTIONS
         *(SORT_BY_NAME(.text.horse_race.*));
         *(SORT_BY_NAME(.text.f3.*));
         asm/code_0803EE94.o(.text.after_f3);
+        src/f3_player_stats_render_08068344.o(.text.f3_08068344);
         src/f3_batch_helpers.o(.text.f3_08069C34);
         src/f3_batch_helpers.o(.text.f3_08069D84);
         src/f3_constructor_helpers.o(.text.f3_08069E14);
