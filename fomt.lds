@@ -1212,6 +1212,7 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_080700B8);
         asm/code_0803EE94.o(.text.f3_after_080700B8);
         src/f3_batch_helpers.o(.text.f3_08070140);
+        src/f3_farm_scene_constructor_080701BC.o(.text.f3_080701BC);
         asm/code_0803EE94.o(.text.f3_after_08070140);
         src/f3_object_lifecycle.o(.text.f3_080709D8);
         asm/code_0803EE94.o(.text.f3_after_080709D8);
