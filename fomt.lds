@@ -1554,6 +1554,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0808C8F4);
         src/f3_8xxx_wave4.o(.text.f3_0808E444);
         src/f3_batch_helpers.o(.text.f3_0808E65C);
+        src/f3_storage_menu_runner_0808E6FC.o(.text.f3_0808E6FC);
         asm/code_0803EE94.o(.text.f3_after_0808E65C);
         src/f3_object_lifecycle.o(.text.f3_0808ECD8);
         asm/code_0803EE94.o(.text.f3_after_0808ECD8);
