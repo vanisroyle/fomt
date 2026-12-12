@@ -1227,6 +1227,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08070CA4);
         src/f3_small_helpers.o(.text.f3_080713AC);
         asm/code_0803EE94.o(.text.f3_after_080713AC);
+        src/f3_fishing_records_render_080713B8.o(.text.f3_080713B8);
         src/f3_small_helpers.o(.text.f3_080722D0);
         asm/code_0803EE94.o(.text.f3_after_080722D0);
         src/f3_batch_helpers.o(.text.f3_08075220);
