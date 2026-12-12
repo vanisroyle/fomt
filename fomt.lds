@@ -1277,6 +1277,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08076BEC);
         src/f3_message_window_init_08076BFC.o(.text.f3_08076BFC);
         src/f3_batch_helpers.o(.text.f3_08076E0C);
+        src/f3_list_viewport_render_08076EA8.o(.text.f3_08076EA8);
         asm/code_0803EE94.o(.text.f3_after_08076E0C);
         src/f3_inventory_task_helpers.o(.text.f3_080773C4);
         src/f3_inventory_task_helpers.o(.text.f3_080773D0);
