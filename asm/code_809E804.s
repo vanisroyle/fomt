@@ -6111,6 +6111,7 @@ sub_080A9122: @ 0x080A9122
 	.align 2, 0
 .L080A95A0: .4byte vtable_unk_080E5A28
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080A95A4
 func_080A95A4: @ 0x080A95A4
 	push {r4, r5, r6, r7, lr}
@@ -7697,6 +7698,7 @@ func_080A95A4: @ 0x080A95A4
 .L080AA268: .4byte gUnk_08107230
 .L080AA26C: .4byte vtable_unk_080E5A28
 
+	.endif
 	.section .text.080AA6D0, "ax", %progbits
 
 	.section .text.080AAF9C, "ax", %progbits

@@ -2242,6 +2242,7 @@ SECTIONS
         asm/g1_npc.o(.text.g1_after_080A6640);
         src/g1_farm_map_builder_080A6660.o(.text.g1_080A6660);
         asm/code_809E804.o(.text);
+        src/g1_map_tileset_load_080A95A4.o(.text.g1_080A95A4);
         src/g_a_wave3.o(.text.080AA270);
         src/g1_map_buffers.o(.text.080AA540);
         src/game_state_part2.o(.text.080AA6D0);
