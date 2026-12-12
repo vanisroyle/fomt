@@ -1362,6 +1362,7 @@ SECTIONS
         src/f3_scene_helpers.o(.text.f3_0807DDC4);
         src/f3_inventory_task_helpers.o(.text.f3_0807DDF8);
         src/f3_inventory_task_helpers.o(.text.f3_0807DE0C);
+        src/f3_store_food_scene_0807DE3C.o(.text.f3_0807DE3C);
         asm/code_0803EE94.o(.text.f3_after_0807DDC4);
         src/f3_batch_helpers.o(.text.f3_0807E438);
         src/f3_inventory_task_helpers.o(.text.f3_0807E478);
