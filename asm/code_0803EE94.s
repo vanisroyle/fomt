@@ -62840,6 +62840,7 @@ func_0807A554: @ 0x0807A554
 .section .text.f3_after_0807A708, "ax", %progbits
 
 	.global func_0807A98C
+	.ifndef NONMATCHING
 	thumb_func_start func_0807A98C
 func_0807A98C: @ 0x0807A98C
 	push {r4, r5, r6, r7, lr}
@@ -63585,6 +63586,7 @@ func_0807A98C: @ 0x0807A98C
 .L0807AF74: .4byte 0x00000838
 
 
+	.endif
 	.section .text.f3_after_0807AFF4, "ax", %progbits
 
 	.section .text.f3_after_0807B038, "ax", %progbits
