@@ -1821,6 +1821,7 @@ SECTIONS
         src/f3_object_lifecycle.o(.text.f3_0809A518);
         asm/code_0803EE94.o(.text.f3_after_0809A518);
         src/f3_misc_wrappers.o(.text.f3_0809A558);
+        src/f3_item_group_classify_0809A58C.o(.text.f3_0809A58C);
         asm/code_0803EE94.o(.text.f3_after_0809A558);
         src/f3_high_wave1.o(.text.f3_0809A8AC);
         src/f3_text_copy_helpers.o(.text.f3_0809A970);
