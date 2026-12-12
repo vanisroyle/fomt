@@ -1644,6 +1644,7 @@ SECTIONS
         src/f3_constructor_helpers.o(.text.f3_0809323C);
         src/f3_tool_helpers.o(.text.f3_08093308);
         asm/code_0803EE94.o(.text.f3_after_08093308);
+        src/f3_dialogue_result_scene_08093364.o(.text.f3_08093364);
         src/f3_object_lifecycle.o(.text.f3_08093A58);
         asm/code_0803EE94.o(.text.f3_after_08093A58);
         src/f3_object_lifecycle.o(.text.f3_08093A88);
