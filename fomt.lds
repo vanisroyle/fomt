@@ -1311,6 +1311,7 @@ SECTIONS
         src/f3_scene_constructor_08078E40.o(.text.f3_08078E40);
         asm/code_0803EE94.o(.text.f3_after_08078AE8);
         src/f3_graphics_init_08079860.o(.text.f3_08079860);
+        src/f3_farmhouse_menu_08079A64.o(.text.f3_08079A64);
         asm/code_0803EE94.o(.text.f3_after_08079860);
         src/f3_menu_message_dma_08079DC0.o(.text.f3_08079DC0);
         asm/code_0803EE94.o(.text.f3_after_08079DC0);
