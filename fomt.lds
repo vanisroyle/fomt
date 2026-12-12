@@ -1794,6 +1794,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08094A3C);
         src/f3_inventory_menu_state_08094F6C.o(.text.f3_08094F6C);
         src/f3_item_name_list_08095580.o(.text.f3_08095580);
+        src/f3_item_list_runner_080951B4.o(.text.f3_080951B4);
         asm/code_0803EE94.o(.text.f3_after_08094F6C);
         src/f3_batch_helpers.o(.text.f3_08096EE8);
         src/f3_9xxx_wave2.o(.text.f3_08096FB4);
