@@ -33030,6 +33030,7 @@ func_080BDF40: @ 0x080BDF40
 
 	.section .text.g3_after_080BEA34, "ax", %progbits
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080BEAD4
 func_080BEAD4: @ 0x080BEAD4
 	push {r4, r5, r6, r7, lr}
@@ -33773,6 +33774,7 @@ func_080BEAD4: @ 0x080BEAD4
 	bx r0
 	.align 2, 0
 
+	.endif
 	.section .text.g4_after_080BF2EC, "ax", %progbits
 
 	thumb_func_start func_080BF348

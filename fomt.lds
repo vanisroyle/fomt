@@ -2506,6 +2506,7 @@ SECTIONS
         asm/code_809E804.o(.text.g3_after_080BE954);
         src/g4_harvesting_scene.o(.text.g4_080BEA34);
         asm/code_809E804.o(.text.g3_after_080BEA34);
+        src/f3_harvesting_dialogue_scene_080BEAD4.o(.text.f3_080BEAD4);
         src/g_b_wave2.o(.text.gb_080BF0EC);
         src/g4_harvesting_scene.o(.text.g4_080BF2EC);
         asm/code_809E804.o(.text.g4_after_080BF2EC);
