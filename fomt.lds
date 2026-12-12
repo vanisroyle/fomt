@@ -2359,6 +2359,7 @@ SECTIONS
         src/chicken_feeding.o(.text.080AE6CC);
         src/chicken_feeding.o(.text.080AE7D0);
         asm/code_809E804.o(.text.080AE894);
+        src/f3_feeding_sprites_update_080AF814.o(.text.f3_080AF814);
         src/g_low_wave1.o(.text.g_low_080B0708);
         src/chicken_feeding.o(.text.080B0934);
         src/chicken_feeding.o(.text.080B0970);

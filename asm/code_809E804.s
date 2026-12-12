@@ -10678,6 +10678,7 @@ func_080AE894: @ 0x080AE894
 .L080AF80C: .4byte 0x000006F4
 .L080AF810: .4byte 0x000008C8
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080AF814
 func_080AF814: @ 0x080AF814
 	push {r4, r5, r6, r7, lr}
@@ -12666,6 +12667,7 @@ func_080AF814: @ 0x080AF814
 .L080B0700: .4byte 0x0000092B
 .L080B0704: .4byte 0x000007EC
 
+	.endif
 	.section .text.080B0BB8, "ax", %progbits
 
 	.ifndef NONMATCHING
