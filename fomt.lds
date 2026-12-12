@@ -1358,6 +1358,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0807D194);
         src/f3_scene_helpers.o(.text.f3_0807D1DC);
         asm/code_0803EE94.o(.text.f3_after_0807D1DC);
+        src/f3_tool_market_scene_0807D218.o(.text.f3_0807D218);
         src/f3_object_lifecycle.o(.text.f3_0807DD38);
         asm/code_0803EE94.o(.text.f3_after_0807DD38);
         src/f3_object_lifecycle.o(.text.f3_0807DD68);
