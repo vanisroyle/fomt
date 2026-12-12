@@ -2418,6 +2418,7 @@ SECTIONS
         src/f3_festival_dialogue_render_080B7164.o(.text.f3_080B7164);
         src/g3_chicken_festival.o(.text.g3_080B757C);
         asm/code_809E804.o(.text.g3_after_080B757C);
+        src/f3_chicken_sumo_scene_080B7648.o(.text.f3_080B7648);
         src/g_b_wave2.o(.text.gb_080B8578);
         src/g3_festival_scene_init.o(.text.g3_080B87C4);
         asm/code_809E804.o(.text.g3_after_080B87C4);

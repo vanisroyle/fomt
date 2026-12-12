@@ -22585,6 +22585,7 @@ func_080B7164: @ 0x080B7164
 	.endif
 	.section .text.g3_after_080B757C, "ax", %progbits
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080B7648
 func_080B7648: @ 0x080B7648
 	push {r4, r5, r6, r7, lr}
@@ -24558,6 +24559,7 @@ func_080B7648: @ 0x080B7648
 .L080B8570: .4byte 0x00000AA8
 .L080B8574: .4byte 0x00000B14
 
+	.endif
 	.section .text.g3_after_080B87C4, "ax", %progbits
 
 	.ifndef NONMATCHING
