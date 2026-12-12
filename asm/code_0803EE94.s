@@ -102666,7 +102666,8 @@ func_080951B4: @ 0x080951B4
 	.align 2, 0
 .L0809557C: .4byte 0x00000362
 
-	thumb_func_start func_08095580
+	.ifndef NONMATCHING
+thumb_func_start func_08095580
 func_08095580: @ 0x08095580
 	push {r4, r5, r6, r7, lr}
 	mov r7, sl
@@ -103087,7 +103088,9 @@ func_08095580: @ 0x08095580
 .L080958B8: .4byte 0x00000367
 .L080958BC: .4byte 0x0000036D
 
-	thumb_func_start func_080958C0
+	.endif
+
+thumb_func_start func_080958C0
 func_080958C0: @ 0x080958C0
 	push {r4, r5, r6, r7, lr}
 	mov r7, sl
