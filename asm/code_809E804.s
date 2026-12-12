@@ -1,6 +1,7 @@
     .INCLUDE "asm/macro.inc"
     .SYNTAX UNIFIED
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080A6660
 func_080A6660: @ 0x080A6660
 	push {r4, r5, r6, r7, lr}
@@ -1675,6 +1676,8 @@ func_080A6660: @ 0x080A6660
 	.align 2, 0
 .L080A7484: .4byte gUnk_08106CA4
 .L080A7488: .4byte gUnk_08106D64
+
+	.endif
 
 	thumb_func_start func_080A748C
 func_080A748C: @ 0x080A748C
