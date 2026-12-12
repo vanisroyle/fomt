@@ -2291,6 +2291,7 @@ SECTIONS
         src/map_scene.o(.text.080AC9EC);
         src/map_scene.o(.text.080ACAF0);
         asm/code_809E804.o(.text.080ACC10);
+        src/g1_map_sprite_palettes_080ACC10.o(.text.g1_080ACC10);
         src/map_scene.o(.text.080AD3B0);
         src/map_scene.o(.text.080AD49C);
         src/map_scene.o(.text.080AD5D8);
