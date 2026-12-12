@@ -69187,6 +69187,7 @@ func_0807DE3C: @ 0x0807DE3C
 
 	.section .text.f3_after_0807E51C, "ax", %progbits
 
+	.ifndef NONMATCHING
 	thumb_func_start func_0807E558
 func_0807E558: @ 0x0807E558
 	push {r4, r5, r6, r7, lr}
@@ -70238,6 +70239,7 @@ func_0807E558: @ 0x0807E558
 	.align 2, 0
 .L0807EE10: .4byte vtable_unk_080E5A28
 
+	.endif
 	.section .text.f3_after_0807EE14, "ax", %progbits
 
 	.section .text.f3_after_0807EE44, "ax", %progbits

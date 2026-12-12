@@ -1379,6 +1379,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0807E508);
         src/f3_scene_helpers.o(.text.f3_0807E51C);
         asm/code_0803EE94.o(.text.f3_after_0807E51C);
+        src/f3_shop_purchase_scene_0807E558.o(.text.f3_0807E558);
         src/f3_object_lifecycle.o(.text.f3_0807EE14);
         asm/code_0803EE94.o(.text.f3_after_0807EE14);
         src/f3_object_lifecycle.o(.text.f3_0807EE44);
