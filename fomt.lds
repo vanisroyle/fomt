@@ -1800,6 +1800,7 @@ SECTIONS
         src/f3_storage_helpers.o(.text.f3_08094A00);
         asm/code_0803EE94.o(.text.f3_after_08094A00);
         src/f3_batch_helpers.o(.text.f3_08094A3C);
+        src/f3_kitchen_scene_init_08094AC0.o(.text.f3_08094AC0);
         asm/code_0803EE94.o(.text.f3_after_08094A3C);
         src/f3_inventory_menu_state_08094F6C.o(.text.f3_08094F6C);
         src/f3_item_name_list_08095580.o(.text.f3_08095580);
