@@ -44354,6 +44354,7 @@ func_0806EC94: @ 0x0806EC94
 
 .section .text.f3_after_0806EFC0, "ax", %progbits
 
+	.ifndef NONMATCHING
 	thumb_func_start func_0806F168
 func_0806F168: @ 0x0806F168
 	push {r4, r5, r6, r7, lr}
@@ -45652,6 +45653,7 @@ func_0806F168: @ 0x0806F168
 	adds r0, r7, r5
 	str r5, [r6]
 
+	.endif
 	non_word_aligned_thumb_func_start sub_0806FB8E
 sub_0806FB8E: @ 0x0806FB8E
 	str r4, [r6, #4]
