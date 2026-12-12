@@ -1465,6 +1465,7 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_08082C14);
         asm/code_0803EE94.o(.text.f3_after_08082C14);
         src/f3_batch_helpers.o(.text.f3_08082C74);
+        src/f3_sprite_hire_menu_08082CEC.o(.text.f3_08082CEC);
         asm/code_0803EE94.o(.text.f3_after_08082C74);
         src/f3_batch_helpers.o(.text.f3_08083A7C);
         src/f3_object_lifecycle.o(.text.f3_08083AEC);
