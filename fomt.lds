@@ -1619,6 +1619,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08091420);
         src/f3_tool_helpers.o(.text.f3_080914A0);
         asm/code_0803EE94.o(.text.f3_after_080914A0);
+        src/f3_inventory_item_scene_0809152C.o(.text.f3_0809152C);
         src/f3_constructor_wrappers.o(.text.f3_08092570);
         asm/code_0803EE94.o(.text.f3_after_08092570);
         src/f3_object_lifecycle.o(.text.f3_080925C4);
