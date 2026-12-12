@@ -1499,6 +1499,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08085EC4);
         src/f3_misc_wrappers.o(.text.f3_08085EEC);
         asm/code_0803EE94.o(.text.f3_after_08085EEC);
+        src/f3_animal_status_text_08085F08.o(.text.f3_08085F08);
         src/f3_batch_helpers.o(.text.f3_080868E4);
         src/f3_batch_helpers.o(.text.f3_080869A0);
         asm/code_0803EE94.o(.text.f3_after_080869A0);
