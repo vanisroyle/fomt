@@ -1317,6 +1317,7 @@ SECTIONS
         src/f3_inventory_task_helpers.o(.text.f3_08078AE8);
         src/f3_scene_constructor_08078E40.o(.text.f3_08078E40);
         asm/code_0803EE94.o(.text.f3_after_08078AE8);
+        src/f3_farmhouse_menu_runner_080790E4.o(.text.f3_080790E4);
         src/f3_graphics_init_08079860.o(.text.f3_08079860);
         src/f3_farmhouse_menu_08079A64.o(.text.f3_08079A64);
         asm/code_0803EE94.o(.text.f3_after_08079860);
