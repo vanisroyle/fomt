@@ -1832,6 +1832,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08097AE4);
         src/f3_9xxx_wave3.o(.text.f3_08099000);
         src/f3_inventory_screen_init_0809964C.o(.text.f3_0809964C);
+        src/f3_slot_highlight_render_08099144.o(.text.f3_08099144);
         asm/code_0803EE94.o(.text.f3_after_08099000);
         src/f3_scene_helpers.o(.text.f3_0809A3E0);
         src/f3_constructor_helpers.o(.text.f3_0809A4D4);
