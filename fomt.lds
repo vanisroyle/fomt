@@ -1338,6 +1338,7 @@ SECTIONS
         src/f3_inventory_task_helpers.o(.text.f3_0807B174);
         asm/code_0803EE94.o(.text.f3_after_0807B0F0);
         src/f3_icon_menu_0807B188.o(.text.f3_0807B188);
+        src/f3_chicken_status_render_0807B3B0.o(.text.f3_0807B3B0);
         asm/code_0803EE94.o(.text.f3_after_0807B188);
         src/f3_small_wrappers.o(.text.f3_0807B8F4);
         src/f3_status_text_build_0807B920.o(.text.f3_0807B920);
