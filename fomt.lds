@@ -2537,6 +2537,7 @@ SECTIONS
         src/g4_watering_scene.o(.text.g4_080C14C8);
         src/g4_watering_scene.o(.text.g4_080C160C);
         asm/code_809E804.o(.text.g4_after_080C160C);
+        src/f3_festival_sprites_update_080C2D54.o(.text.f3_080C2D54);
         src/g_c_wave2.o(.text.g4_080C38E4);
         src/g4_watering_scene.o(.text.g4_080C3B18);
         asm/code_809E804.o(.text.g4_after_080C3B18);
