@@ -1315,6 +1315,7 @@ SECTIONS
         src/f3_farmhouse_menu_08079A64.o(.text.f3_08079A64);
         asm/code_0803EE94.o(.text.f3_after_08079860);
         src/f3_menu_message_dma_08079DC0.o(.text.f3_08079DC0);
+        src/f3_storage_menu_render_08079F8C.o(.text.f3_08079F8C);
         asm/code_0803EE94.o(.text.f3_after_08079DC0);
         src/f3_7xxx_wave4.o(.text.f3_0807A2AC);
         src/f3_message_row_dma_0807A554.o(.text.f3_0807A554);
