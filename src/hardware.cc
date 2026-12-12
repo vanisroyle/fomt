@@ -256,6 +256,18 @@ EC u32 SECTION(".text.handle_count") ResourceHandle_GetRefCount(ResourceHandleOw
     return 0;
 }
 
+// 0x08007564
+EC u32 SECTION(".text.handle_allocated_count") func_08007564()
+{
+    return gResourceHandleRegistry->allocated_count;
+}
+
+// 0x08007574
+EC u32 SECTION(".text.handle_capacity") func_08007574()
+{
+    return 0x10;
+}
+
 struct ResourceHandleValue
 {
     ResourceHandleOwner owner;
@@ -581,6 +593,18 @@ EC void SECTION(".text.AllocationTree_FreeBlock") AllocationTree_FreeBlock(Alloc
         AllocationTree_MarkEmpty(self);
 }
 
+// 0x080080EC
+EC u32 SECTION(".text.AllocationTree_GetEmptyFlag") AllocationTree_GetEmptyFlag(AllocationTree * self)
+{
+    return self->empty;
+}
+
+// 0x080080F0
+EC u32 SECTION(".text.AllocationTree_GetFullFlag") AllocationTree_GetFullFlag(AllocationTree * self)
+{
+    return self->full;
+}
+
 union TileHeapEntry
 {
     TileHeapEntry * next_free;
@@ -679,6 +703,31 @@ EC SECTION(".text.TileHeapOwner_Initialize") TileHeapOwner * TileHeapOwner_Initi
         gTileHeapState = new TileHeapState;
     gTileHeapState->owner_count += owner_increment;
     return self;
+}
+
+// 0x080079D0
+EC void SECTION(".text.TileHeapOwner_Copy") TileHeapOwner_Copy(TileHeapOwner *)
+{
+    register TileHeapState ** globalSlot asm("r1") = &gTileHeapState;
+    register TileHeapState * heap asm("r2") = *globalSlot;
+    register u32 offset asm("r1") = 0x924;
+    asm volatile("" : "+r"(offset));
+    register u32 address asm("r2") = reinterpret_cast<u32>(heap) + offset;
+    register u32 count asm("r1") = *reinterpret_cast<u32 *>(address);
+    count += 1;
+    *reinterpret_cast<u32 *>(address) = count;
+}
+
+// 0x08007E8C
+EC u32 SECTION(".text.TileHeap_GetAllocatedCount") TileHeap_GetAllocatedCount()
+{
+    return gTileHeapState->allocated_count;
+}
+
+// 0x08007EA0
+EC u32 SECTION(".text.TileHeap_GetCapacity") TileHeap_GetCapacity()
+{
+    return 0x100;
 }
 
 union TileHandle
@@ -1082,7 +1131,70 @@ EC SECTION(".text.VBlankDispatcher_GetTasks") void * VBlankDispatcher_GetTasks(v
     return static_cast<u8 *>(*self) + 0xC;
 }
 
+EC void KeyRepeat_SetDelay(KeyRepeatState *, u16);
+EC void KeyRepeat_SetPeriod(KeyRepeatState *, u32);
+
+// 0x080088E0
+EC void SECTION(".text.HardwareContext_SetKeyRepeatDelay") HardwareContext_SetKeyRepeatDelay(HardwareContext * self, u16 delay)
+{
+    KeyRepeat_SetDelay(reinterpret_cast<KeyRepeatState *>(self->state), delay);
+}
+
+// 0x080088F0
+EC void SECTION(".text.HardwareContext_SetKeyRepeatPeriod") HardwareContext_SetKeyRepeatPeriod(HardwareContext * self, u16 period)
+{
+    KeyRepeat_SetPeriod(reinterpret_cast<KeyRepeatState *>(self->state), period);
+}
+
+// 0x08008900
+EC u16 SECTION(".text.HardwareContext_GetKeyRepeatDelay") HardwareContext_GetKeyRepeatDelay(HardwareContext * self)
+{
+    return *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(self->state) + 0x0A);
+}
+
+// 0x08008908
+EC u16 SECTION(".text.HardwareContext_GetKeyRepeatPeriod") HardwareContext_GetKeyRepeatPeriod(HardwareContext * self)
+{
+    return *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(self->state) + 0x0C);
+}
+
+// 0x08008928
+EC SECTION(".text.HardwareContext_AccessDmaQueue") void * HardwareContext_AccessDmaQueue(HardwareContext * self)
+{
+    return self->state->dma_queue;
+}
+
+// 0x08008930
+EC SECTION(".text.HardwareContext_AccessDisplayRegisters") void * HardwareContext_AccessDisplayRegisters(HardwareContext * self)
+{
+    return self->state->display_registers;
+}
+
+// 0x08008938
+EC SECTION(".text.HardwareContext_AccessOamBuffer") void * HardwareContext_AccessOamBuffer(HardwareContext * self)
+{
+    return self->state->oam_buffer;
+}
+
+// 0x08008960
+EC SECTION(".text.HardwareContext_AccessFrameTasks") void * HardwareContext_AccessFrameTasks(HardwareContext * self)
+{
+    return self->state->frame_tasks;
+}
+
+// 0x0800896C
+EC SECTION(".text.HardwareContext_AccessVBlankTasks") void * HardwareContext_AccessVBlankTasks(HardwareContext * self)
+{
+    return VBlankDispatcher_GetTasks(reinterpret_cast<void **>(self->state->vblank_dispatcher));
+}
+
 EC void Irq_Wait(u16 irq_mask);
+
+// 0x08008AE8
+EC SECTION(".text.VBlankDispatcher_AccessTasks") void * VBlankDispatcher_AccessTasks(void ** self)
+{
+    return static_cast<u8 *>(*self) + 0xC;
+}
 
 // 0x08008AF0
 EC void SECTION(".text.VBlankDispatcher_Wait") VBlankDispatcher_Wait(void * self)
@@ -1119,6 +1231,10 @@ struct AudioPlayer
 EC MusicPlayer * Audio_GetPlayerByIndex(u32 index);
 
 extern u8 const _M4aNumMusicPlayers[];
+extern u8 const _UnkAudioConstantD3[];
+EC void m4aSongNumStartOrContinue(u16);
+EC void m4aSongNumContinue(u16);
+EC void m4aMPlayAllContinue(void);
 
 // 0x08008B24
 EC SECTION(".text.Audio_GetPlayerByIndex") MusicPlayer * Audio_GetPlayerByIndex(u32 index)
@@ -1168,10 +1284,28 @@ EC void SECTION(".text.AudioPlayer_Stop") AudioPlayer_Stop(AudioPlayer * self)
     m4aMPlayStop(self->player);
 }
 
+// 0x08008BEC
+EC void SECTION(".text.AudioPlayer_Continue") AudioPlayer_Continue(AudioPlayer * self)
+{
+    m4aMPlayContinue(self->player);
+}
+
 // 0x08008BF8
 EC void SECTION(".text.AudioPlayer_FadeOut") AudioPlayer_FadeOut(AudioPlayer * self, u16 speed)
 {
     m4aMPlayFadeOut(self->player, speed);
+}
+
+// 0x08008C08
+EC void SECTION(".text.AudioPlayer_FadeOutTemporarily") AudioPlayer_FadeOutTemporarily(AudioPlayer * self, u16 speed)
+{
+    m4aMPlayFadeOutTemporarily(self->player, speed);
+}
+
+// 0x08008C18
+EC void SECTION(".text.AudioPlayer_FadeIn") AudioPlayer_FadeIn(AudioPlayer * self, u16 speed)
+{
+    m4aMPlayFadeIn(self->player, speed);
 }
 
 // 0x08008C28
@@ -1222,12 +1356,76 @@ EC bool SECTION(".text.AudioPlayer_IsPlaying") AudioPlayer_IsPlaying(AudioPlayer
     return (self->player->status >> 31) ^ 1;
 }
 
+// 0x08008CDC
+EC u16 SECTION(".text.AudioPlayer_GetStatus") AudioPlayer_GetStatus(AudioPlayer * self)
+{
+    return self->player->status;
+}
+
+// 0x08008CE4
+EC u8 SECTION(".text.AudioPlayer_GetTrackCount") AudioPlayer_GetTrackCount(AudioPlayer * self)
+{
+    return self->player->track_count;
+}
+
+// 0x08008CEC
+EC u8 SECTION(".text.AudioPlayer_GetPriority") AudioPlayer_GetPriority(AudioPlayer * self)
+{
+    return self->player->priority;
+}
+
+// 0x08008CF4
+EC u32 SECTION(".text.AudioPlayer_GetClock") AudioPlayer_GetClock(AudioPlayer * self)
+{
+    return self->player->clock;
+}
+
+// 0x08008CFC
+EC SECTION(".text.Audio_GetPlayerZero") MusicPlayer * Audio_GetPlayerZero()
+{
+    AudioPlayer player;
+    AudioPlayer_Initialize(&player, 0);
+    return player.player;
+}
+
+// 0x08008D10
+EC SECTION(".text.Audio_GetDefaultPlayer") MusicPlayer * Audio_GetDefaultPlayer()
+{
+    AudioPlayer player;
+    AudioPlayer_Initialize(&player, u32(_M4aNumMusicPlayers));
+    return player.player;
+}
+
+// 0x08008D2C
+EC void SECTION(".text.AudioPointer_Advance") func_08008D2C(void ** self)
+{
+    *self = static_cast<u8 *>(*self) + 0x40;
+}
+
+// 0x08008D34
+EC void SECTION(".text.AudioPointer_Rewind") func_08008D34(void ** self)
+{
+    *self = static_cast<u8 *>(*self) - 0x40;
+}
+
 // 0x08008D3C
 EC SECTION(".text.Audio_GetSongPlayer") MusicPlayer * Audio_GetSongPlayer(u16 song_id)
 {
     AudioPlayer song_player;
     AudioPlayer_Initialize(&song_player, gSongTable[song_id].ms);
     return song_player.player;
+}
+
+// 0x08008D5C
+EC u8 SECTION(".text.Audio_GetSongHeaderByte0") Audio_GetSongHeaderByte0(u16 song_id)
+{
+    return *reinterpret_cast<u8 const *>(gSongTable[song_id].song);
+}
+
+// 0x08008D70
+EC u8 SECTION(".text.Audio_GetSongHeaderByte2") Audio_GetSongHeaderByte2(u16 song_id)
+{
+    return *(reinterpret_cast<u8 const *>(gSongTable[song_id].song) + 2);
 }
 
 // 0x08008D84
@@ -1260,10 +1458,61 @@ EC void SECTION(".text.Audio_StartOrChangeSong") Audio_StartOrChangeSong(u16 son
     m4aSongNumStartOrChange(song_id);
 }
 
+// 0x08008DC8
+EC void SECTION(".text.Audio_StartOrContinueSong") Audio_StartOrContinueSong(u16 song_id)
+{
+    m4aSongNumStartOrContinue(song_id);
+}
+
+// 0x08008DD8
+EC void SECTION(".text.Audio_StopSong") Audio_StopSong(u16 song_id)
+{
+    m4aSongNumStop(song_id);
+}
+
 // 0x08008DE8
 EC void SECTION(".text.Audio_StopAllPlayers") Audio_StopAllPlayers()
 {
     m4aMPlayAllStop();
+}
+
+// 0x08008DF4
+EC void SECTION(".text.Audio_ContinueSong") Audio_ContinueSong(u16 song_id)
+{
+    m4aSongNumContinue(song_id);
+}
+
+// 0x08008E04
+EC void SECTION(".text.Audio_ContinueAllPlayers") Audio_ContinueAllPlayers()
+{
+    m4aMPlayAllContinue();
+}
+
+// 0x08008E10
+EC u8 SECTION(".text.Audio_GetMusicPlayerCount") Audio_GetMusicPlayerCount()
+{
+    return u32(_M4aNumMusicPlayers);
+}
+
+// 0x08008E1C
+EC u8 SECTION(".text.Audio_GetConstantD3") Audio_GetConstantD3()
+{
+    return u32(_UnkAudioConstantD3);
+}
+
+// 0x08008E28
+EC u32 SECTION(".text.Dma_BuildCopyControlFunction") Dma_BuildCopyControlFunction(u32 source, u32 destination, u32 byte_count)
+{
+    if (byte_count != 0 && ((source | destination | byte_count) & 1) == 0)
+    {
+        if (((source | destination | byte_count) & 3) == 0)
+            byte_count = u16(byte_count / 4) | 0x84000000;
+        else
+            byte_count = u16(byte_count / 2) | 0x80000000;
+    }
+    else
+        byte_count = 0;
+    return byte_count;
 }
 
 inline u32 Dma_BuildCopyControl(u32 source, u32 destination, u32 byte_count)
@@ -1299,6 +1548,19 @@ EC void SECTION(".text.Dma3_Fill") Dma3_Fill(u32 fill_value, void * destination,
         Dma_ExecuteTransfer(&fill_value, destination, control_flags,
             reinterpret_cast<void volatile *>(0x040000D4));
     }
+}
+
+// 0x08008FB8
+EC void SECTION(".text.DmaCommand_Execute") DmaCommand_Execute(DmaCommand const * command)
+{
+    void const * source = reinterpret_cast<void const *>(command->source_or_fill_value);
+    u32 fill_value;
+    if (command->is_fill == 1)
+    {
+        fill_value = u32(source);
+        source = &fill_value;
+    }
+    Dma_ExecuteTransfer(source, command->destination, command->control_flags, reinterpret_cast<void volatile *>(0x040000D4));
 }
 
 // 0x08008FE4
@@ -1414,6 +1676,18 @@ EC SECTION(".text.KeyRepeat_InitializeWithHeldKeys") KeyRepeatState * KeyRepeat_
     self->repeated_keys = self->pressed_keys;
     self->repeat_delay = 30;
     self->repeat_period = 4;
+    fill_inl(self->repeat_counters, self->repeat_counters + 10, 0);
+    return self;
+}
+
+// 0x08009224
+EC SECTION(".text.KeyRepeat_InitializeWithHeldKeysAndTiming") KeyRepeatState * KeyRepeat_InitializeWithHeldKeysAndTiming(
+    KeyRepeatState * self, u16 delay, u16 period, u32 keys)
+{
+    KeyEdges_Initialize(self, keys);
+    self->repeated_keys = self->pressed_keys;
+    self->repeat_delay = delay;
+    self->repeat_period = period;
     fill_inl(self->repeat_counters, self->repeat_counters + 10, 0);
     return self;
 }
@@ -1561,7 +1835,82 @@ EC i16 SECTION(".text.DisplayFade_GetSpeed") DisplayFade_GetSpeed(DisplayFade * 
     return self->state->step;
 }
 
-EC bool DisplayFade_Update(DisplayFade *);
+// 0x080093AC
+EC bool SECTION(".text.DisplayFade_Update") DisplayFade_Update(DisplayFade * self)
+{
+    DisplayFadeState * state = self->state;
+    int step = state->step;
+    if (step != 0)
+    {
+        register u32 intensity asm("r4") = state->intensity;
+        if (state->blend_mode != 0)
+        {
+            u32 coefficients = 0;
+            coefficients = state->blend_mode == 1 ? 0x80 : state->blend_mode == 2 ? 0xc0 : coefficients;
+            register u8 * registers asm("r3") = static_cast<u8 *>(state->register_buffer);
+            register volatile u16 * blend_control asm("r2");
+            if (registers != nullptr)
+            {
+                blend_control = reinterpret_cast<volatile u16 *>(registers);
+                blend_control = reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(blend_control) + 0x50);
+            }
+            else
+                blend_control = reinterpret_cast<volatile u16 *>(0x04000050);
+            *blend_control = (*blend_control & 0xff3f) | coefficients;
+            register volatile u16 * blend_alpha asm("r1");
+            if (registers != nullptr)
+            {
+                blend_alpha = reinterpret_cast<volatile u16 *>(registers);
+                blend_alpha = reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(blend_alpha) + 0x54);
+            }
+            else
+                blend_alpha = reinterpret_cast<volatile u16 *>(0x04000054);
+            u32 alpha;
+            if (intensity > 0xfffe)
+                alpha = 0x10;
+            else if (intensity == 0)
+                alpha = 0;
+            else
+                alpha = ((intensity * 15) >> 16) + 1;
+            *blend_alpha = alpha;
+        }
+        if (state->mosaic_enabled)
+        {
+            u32 mosaic;
+            if (intensity > 0xfffe)
+                mosaic = 0xf;
+            else if (intensity == 0)
+                mosaic = 0;
+            else
+                mosaic = ((intensity * 14) >> 16) + 1;
+            mosaic |= mosaic << 4;
+            mosaic |= mosaic << 8;
+            register u8 * mosaic_registers asm("r0") = static_cast<u8 *>(state->register_buffer);
+            register volatile u16 * mosaic_register asm("r0");
+            if (mosaic_registers != nullptr)
+            {
+                mosaic_register = reinterpret_cast<volatile u16 *>(mosaic_registers);
+                mosaic_register = reinterpret_cast<volatile u16 *>(reinterpret_cast<volatile u8 *>(mosaic_register) + 0x4c);
+            }
+            else
+                mosaic_register = reinterpret_cast<volatile u16 *>(0x0400004c);
+            *mosaic_register = mosaic;
+        }
+        if ((step >= 0 && intensity == 0xffff) || (step < 0 && intensity == 0))
+        {
+            state->step = 0;
+            return false;
+        }
+        register int next asm("r0") = intensity + step;
+        if (next < 0)
+            next = 0;
+        else if (next > 0xffff)
+            next = 0xffff;
+        state->intensity = next;
+        return true;
+    }
+    return false;
+}
 
 // 0x080094AC
 EC bool SECTION(".text.DisplayFadeTask_Update") DisplayFadeTask_Update(u8 * self)
@@ -1601,6 +1950,14 @@ EC void SECTION(".text.DisplayRegisters_Commit") DisplayRegisters_Commit(Display
 {
     Dma3_Copy(self, reinterpret_cast<void *>(0x04000000), 0x54);
     *reinterpret_cast<u16 volatile *>(0x04000054) = self->register_halfwords[0x54 / 2];
+}
+
+// 0x08009710
+EC void SECTION(".text.DisplayRegisters_CommitShadow") DisplayRegisters_CommitShadow(DisplayRegisterBuffer * self)
+{
+    CpuFastSet(self, reinterpret_cast<void *>(0x04000000), 0x10);
+    CpuSet(reinterpret_cast<u8 *>(self) + 0x40, reinterpret_cast<void *>(0x04000040), 0x04000005);
+    *reinterpret_cast<u16 volatile *>(0x04000014) = *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(self) + 0x14);
 }
 
 struct OamEntry
@@ -1654,6 +2011,12 @@ EC SECTION(".text.OamBuffer_Initialize") OamBuffer * OamBuffer_Initialize(OamBuf
 EC void SECTION(".text.OamBuffer_Commit") OamBuffer_Commit(OamBuffer * self)
 {
     Dma3_Copy(self->sprites, reinterpret_cast<void *>(0x07000000), 0x400);
+}
+
+// 0x08009790
+EC void SECTION(".text.OamBuffer_CommitFast") OamBuffer_CommitFast(OamBuffer * self)
+{
+    CpuFastSet(self->sprites, reinterpret_cast<void *>(0x07000000), 0x100);
 }
 
 // 0x080097A4
@@ -1726,6 +2089,20 @@ EC void SECTION(".text.OamBuffer_CommitAndReset") OamBuffer_CommitAndReset(OamBu
     OamBuffer_Reset(self);
 }
 
+// 0x08009878
+EC void SECTION(".text.OamBuffer_CommitFastAndReset") OamBuffer_CommitFastAndReset(OamBuffer * self)
+{
+    CpuFastSet(self->sprites, reinterpret_cast<void *>(0x07000000), 0x100);
+    OamBuffer_Reset(self);
+}
+
+// 0x08009898
+EC void SECTION(".text.OamBuffer_CommitByPriorityAndReset") OamBuffer_CommitByPriorityAndReset(OamBuffer * self)
+{
+    OamBuffer_CommitByPriority(self);
+    OamBuffer_Reset(self);
+}
+
 struct TaskNode;
 struct TaskList;
 
@@ -1742,6 +2119,7 @@ struct TaskVtable
 extern TaskVtable gTaskNodeVtable; // 0x080E5BE8
 extern TaskVtable gTaskListVtable; // 0x080E5BB4
 extern TaskVtable gIrqTaskListVtable; // 0x080E5B90
+extern TaskVtable vtable_unk_080E5BD8;
 
 struct TaskNode
 {
@@ -1775,6 +2153,53 @@ EC void TaskNode_Destroy(TaskNode *, u32);
 EC void TaskList_Destroy(TaskList *, u32);
 EC u16 Irq_Disable(u16);
 EC u16 Irq_Enable(u16);
+
+// 0x080098D8
+EC u32 SECTION(".text.TaskNode_RunDefault") TaskNode_RunDefault(TaskNode *)
+{
+    return 1;
+}
+
+// 0x080099EC
+EC u32 SECTION(".text.TaskList_IsEmpty") TaskList_IsEmpty(TaskList * self)
+{
+    u32 empty = 0;
+    if (self->first == &self->sentinel)
+        empty = 1;
+    return empty;
+}
+
+// 0x08009A04
+EC SECTION(".text.TaskList_InitializeCopy") TaskList * TaskList_InitializeCopy(TaskList * self)
+{
+    register u32 zero asm("r3") = 0;
+    self->node.previous_link = reinterpret_cast<TaskNode **>(zero);
+    self->node.next = reinterpret_cast<TaskNode *>(zero);
+    self->node.vtable = &gTaskListVtable;
+    register TaskNode * sentinel asm("r2") = &self->sentinel;
+    self->first = sentinel;
+    sentinel->next = reinterpret_cast<TaskNode *>(zero);
+    asm volatile("" : "+m"(sentinel->next));
+    sentinel->vtable = &vtable_unk_080E5BD8;
+    self->sentinel.previous_link = &self->first;
+    self->sentinel.next = sentinel;
+    return self;
+}
+
+// 0x08009A2C
+EC bool SECTION(".text.TaskNode_IsLinked") TaskNode_IsLinked(TaskNode * self)
+{
+    return self->previous_link != nullptr;
+}
+
+// 0x08009A38
+EC SECTION(".text.TaskNode_InitializeCopy") TaskNode * TaskNode_InitializeCopy(TaskNode * self)
+{
+    self->vtable = &gTaskNodeVtable;
+    self->previous_link = nullptr;
+    self->next = nullptr;
+    return self;
+}
 
 struct ScopedIrqDisable
 {
@@ -2181,6 +2606,27 @@ EC void SECTION(".text.HardwareContext_ForceBlank") HardwareContext_ForceBlank(H
     TaskNode_Destroy(&task.node, 2);
 }
 
+// 0x08008774
+EC void SECTION(".text.HardwareContext_ClearForceBlank") HardwareContext_ClearForceBlank(HardwareContext * self)
+{
+    HardwareRuntime * state = reinterpret_cast<HardwareRuntime *>(self->state);
+    DisplayRegisterBuffer * registers = &state->display;
+    u32 unlinked = 0;
+    register u32 display_control asm("r1") = DisplayRegisters_ReadHalfword(registers->register_halfwords, 0);
+    register u32 display_control_mask asm("r0") = 0xFF7F;
+    state->display.register_halfwords[0] = display_control_mask & display_control;
+    HardwareDisplayCommitTask task;
+    task.node.previous_link = reinterpret_cast<TaskNode **>(unlinked);
+    task.node.next = reinterpret_cast<TaskNode *>(unlinked);
+    task.node.vtable = &vtable_unk_080E5AF0;
+    task.registers = registers;
+    VBlankDispatcher * dispatcher = &state->vblank;
+    TaskList * tasks = static_cast<TaskList *>(VBlankDispatcher_GetTasks(reinterpret_cast<void **>(dispatcher)));
+    tasks->node.vtable->append(tasks, &task.node);
+    VBlankDispatcher_Wait(dispatcher);
+    TaskNode_Destroy(&task.node, 2);
+}
+
 struct HardwareOamCommitTask
 {
     TaskNode node;
@@ -2338,6 +2784,46 @@ EC void SECTION(".text.VBlankDispatcher_Destroy") VBlankDispatcher_Destroy(VBlan
         delete self;
 }
 
+// 0x08008618
+EC SECTION(".text.HardwareContext_InitializeWithKeyRepeatAndOamReservation") HardwareContext * HardwareContext_InitializeWithKeyRepeatAndOamReservation(
+    HardwareContext * self, HardwareKeyRepeatConfig const * key_repeat, HardwareOamConfig const * oam)
+{
+    TaskList * task_list;
+    TaskList * frame_tasks;
+    u16 * display_registers;
+    HardwareContextState * initialized_state;
+    volatile u32 stack_padding;
+    self->vtable = gHardwareContextVtable;
+    HardwareRuntime * state = new HardwareRuntime;
+    KeyRepeat_Initialize(&state->keys, key_repeat->delay, key_repeat->period);
+    state->dma_storage.begin = nullptr;
+    state->dma_storage.end = nullptr;
+    HardwareDmaAllocation_Initialize(&state->dma_storage.allocation);
+    DisplayRegisters_Initialize(&state->display);
+    OamBuffer_Initialize(&state->oam, oam->reserved_sprites, oam->reserved_affines);
+    VBlankDispatcher_Initialize(&state->vblank);
+    TaskList * tasks = &state->frame_tasks;
+    frame_tasks = tasks;
+    task_list = tasks;
+    frame_tasks->node.previous_link = nullptr;
+    frame_tasks->node.next = nullptr;
+    tasks->node.vtable = &gTaskListVtable;
+    frame_tasks->first = &task_list->sentinel;
+    TaskNode * sentinel = &frame_tasks->sentinel;
+    sentinel->previous_link = nullptr;
+    display_registers = state->display.register_halfwords;
+    sentinel->next = nullptr;
+    sentinel->vtable = &vtable_unk_080E5BD8;
+    frame_tasks->sentinel.previous_link = &frame_tasks->first;
+    task_list->sentinel.next = &frame_tasks->sentinel;
+    u16 display_status = DisplayRegisters_ReadHalfword(display_registers, 2) | 8;
+    state->display.register_halfwords[2] = display_status;
+    initialized_state = reinterpret_cast<HardwareContextState *>(state);
+    *reinterpret_cast<u16 volatile *>(0x04000004) = display_status;
+    self->state = initialized_state;
+    return self;
+}
+
 // 0x080086BC
 EC void SECTION(".text.HardwareContext_Destroy") HardwareContext_Destroy(HardwareContext * self, u32 destructor_flags)
 {
@@ -2366,10 +2852,50 @@ struct DisplayFadeTask
     DisplayFade fade;
 };
 
+// 0x080094E0
+EC bool SECTION(".text.DisplayFadeTask_IsActive") DisplayFadeTask_IsActive(DisplayFadeTask * self)
+{
+    return DisplayFade_GetSpeed(&self->fade) != 0;
+}
+
+// 0x080094F8
+EC i16 SECTION(".text.DisplayFadeTask_GetSpeed") DisplayFadeTask_GetSpeed(DisplayFadeTask * self)
+{
+    return DisplayFade_GetSpeed(&self->fade);
+}
+
 // 0x08009508
 EC i16 SECTION(".text.DisplayFadeTask_SetSpeed") DisplayFadeTask_SetSpeed(DisplayFadeTask * self, i16 step)
 {
     return DisplayFade_SetSpeed(&self->fade, step);
+}
+
+// 0x0800951C
+EC void SECTION(".text.DisplayFadeTask_StartOut") DisplayFadeTask_StartOut(DisplayFadeTask * self, i16 step, u32 blend_mode, u32 mosaic_enabled)
+{
+    DisplayFade_StartOut(&self->fade, step, blend_mode, mosaic_enabled);
+}
+
+// 0x0800952C
+EC void SECTION(".text.DisplayFadeTask_StartIn") DisplayFadeTask_StartIn(DisplayFadeTask * self, i16 step, u32 blend_mode, u32 mosaic_enabled)
+{
+    DisplayFade_StartIn(&self->fade, step, blend_mode, mosaic_enabled);
+}
+
+// 0x0800953C
+EC SECTION(".text.DisplayFadeTask_SetRegisterBuffer") void * DisplayFadeTask_SetRegisterBuffer(DisplayFadeTask * self, void * register_buffer)
+{
+    return DisplayFade_SetRegisterBuffer(&self->fade, register_buffer);
+}
+
+// 0x08009548
+EC SECTION(".text.DisplayFadeTask_Initialize") DisplayFadeTask * DisplayFadeTask_Initialize(DisplayFadeTask * self, void * register_buffer)
+{
+    self->node.previous_link = nullptr;
+    self->node.next = nullptr;
+    self->node.vtable = &gDisplayFadeTaskVtable;
+    DisplayFade_Initialize(&self->fade, register_buffer);
+    return self;
 }
 
 // 0x080094B8
@@ -2378,6 +2904,38 @@ EC void SECTION(".text.DisplayFadeTask_Destroy") DisplayFadeTask_Destroy(Display
     self->node.vtable = &gDisplayFadeTaskVtable;
     DisplayFade_Destroy(&self->fade, 2);
     TaskNode_Destroy(&self->node, destructor_flags);
+}
+
+// 0x0800901C
+EC void SECTION(".text.DmaCommand_ExecuteCpu") DmaCommand_ExecuteCpu(DmaCommand const * command)
+{
+    u8 const * source = reinterpret_cast<u8 const *>(command->source_or_fill_value);
+    u32 fill_value;
+    if (command->is_fill == 1)
+    {
+        fill_value = u32(source);
+        source = reinterpret_cast<u8 const *>(&fill_value);
+    }
+    u32 control = command->control_flags;
+    u8 * destination = static_cast<u8 *>(command->destination);
+    if (control & 0x04000000)
+    {
+        u32 count = control & 0xFFFF;
+        u32 tail = count & 7;
+        count -= tail;
+        if (count != 0 || tail == 0)
+        {
+            CpuFastSet(source, destination, control - tail);
+            u32 byte_count = count * 4;
+            destination += byte_count;
+            if (!(control & 0x01000000))
+                source += byte_count;
+        }
+        if (tail != 0)
+            CpuSet(source, destination, control - count);
+    }
+    else
+        CpuSet(source, destination, control);
 }
 
 // 0x08009094

@@ -158,6 +158,58 @@ CREATE_CONTEXT_SCENE(".text.linkonce.before_npc_wrappers.080DC42C", CreateNested
 
 #undef CREATE_CONTEXT_SCENE
 
+
+struct ScriptEntrySceneFactory
+{
+    enum Mode { LoadSavedScene, LoadAlternateScene, LoadPackedLocation };
+    void const * methods;
+    u8 map;
+    u16 packedPosition;
+    u32 packedArguments;
+    u8 * saveData;
+    i32 mode;
+};
+
+// 0x080DB238
+EC SceneResult * CreateScriptSceneFromEntryMode(SceneResult *, ScriptEntrySceneFactory const *) asm("func_080DB238");
+EC SECTION(".text.linkonce.before_npc_wrappers.080DB238") SceneResult * CreateScriptSceneFromEntryMode(SceneResult * input_result, ScriptEntrySceneFactory const * input_factory)
+{
+    register SceneResult * result asm("r6") = input_result;
+    register ScriptEntrySceneFactory const * factory asm("r5") = input_factory;
+    GameSceneEntrySpec spec(42);
+    switch (factory->mode)
+    {
+    case ScriptEntrySceneFactory::LoadSavedScene:
+        spec = GameSceneEntrySpec(1);
+        break;
+    case ScriptEntrySceneFactory::LoadAlternateScene:
+        spec = GameSceneEntrySpec(5);
+        break;
+    case ScriptEntrySceneFactory::LoadPackedLocation:
+        register u8 * map_spec asm("r1") = reinterpret_cast<u8 *>(&spec);
+        register u8 map asm("r0") = factory->map;
+        map_spec[4] = map;
+        if (i8(map) != 0)
+        {
+            u32 packed_position = (u32(factory->packedPosition) << 22) >> 14;
+            u32 * location = reinterpret_cast<u32 *>(spec.arguments);
+            *location = (*location & 0xFF0000FF) | packed_position;
+            u8 * spec_bytes = reinterpret_cast<u8 *>(&spec);
+            register u32 high_position asm("r2") = reinterpret_cast<u8 const *>(factory)[7] >> 2;
+            register u32 low_arguments asm("r0") = reinterpret_cast<u16 const *>(factory)[4];
+            low_arguments &= 0x3FF;
+            low_arguments <<= 6;
+            *reinterpret_cast<u16 *>(spec_bytes + 8) = low_arguments | high_position;
+            *reinterpret_cast<u16 *>(reinterpret_cast<u8 *>(&spec) + 10) = factory->packedArguments >> 10;
+        }
+        break;
+    }
+    SmartPtr<AScene> scene(GameScript_InitializeWithSceneSpec(__builtin_new(8), factory->saveData, &spec));
+    new (result) SceneResult(static_cast<SceneResult::MoveReference>(scene));
+    return result;
+}
+LINKONCE_END(".text.linkonce.before_npc_wrappers.080DB238")
+
 EC SECTION(".text.linkonce.before_npc_wrappers.080DB1E4") SceneResult* CreateGameStateModeFlagScene(SceneResult * result, OwnedScriptSceneWithContextFactory * factory)
 {
     bool specialMode = factory->mode == 2;

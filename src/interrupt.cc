@@ -55,6 +55,12 @@ EC u16 SECTION(".text.set") Irq_SetHandlerFlags(u32 irq_index, u16 irq_mask)
     return Irq_SetDispatchFlags(irq_index, irq_mask);
 }
 
+// 0x08000554
+EC void SECTION(".text.wait_no_reset") Irq_WaitNoReset(u16 irq_mask)
+{
+    IntrWait(false, irq_mask);
+}
+
 // 0x08000568
 EC void SECTION(".text.wait") Irq_Wait(u16 irq_mask)
 {

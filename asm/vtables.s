@@ -2889,6 +2889,8 @@ vtable_unk_080E82B8:
 	.incbin "baserom.gba", 0xE82B8, 0x8
 	.4byte DestroyChickenFestivalScene
 	.4byte RunChickenFestivalScene
+	.global vtable_unk_080E82C8
+vtable_unk_080E82C8:
 	.incbin "baserom.gba", 0xE82C8, 0x8
 	.4byte DestroyAnimalNamingScene
 	.4byte RunAnimalNamingScene
@@ -3001,7 +3003,9 @@ vtable_unk_080E8440:
 	.incbin "baserom.gba", 0xE844C, 0xB4
 
 	.global vtable_unk_080E8500
+	.global __vt_27ChickenFeedingMinigameScene
 vtable_unk_080E8500:
+__vt_27ChickenFeedingMinigameScene:
 	.incbin "baserom.gba", 0xE8500, 0x8
 	.4byte DestroyResourcePack11Scene
 
@@ -3034,10 +3038,12 @@ vtable_unk_080E8538:
 	.global vtable_unk_080E8544
 vtable_unk_080E8544:
 	.incbin "baserom.gba", 0xE8544, 0x8
-	.4byte func_080C0D44
-	.4byte func_080C0D90
+	.4byte DestroySpriteHarvestingWrapper
+	.4byte RunSpriteHarvestingWrapper
 
 	.global vtable_unk_080E8554
+	.global __vt_19SpriteWateringScene
+__vt_19SpriteWateringScene:
 vtable_unk_080E8554:
 	.incbin "baserom.gba", 0xE8554, 0x8
 	.4byte DestroyResourcePack12Scene
@@ -3045,9 +3051,11 @@ vtable_unk_080E8554:
 	.global vtable_unk_080E8560
 vtable_unk_080E8560:
 	.incbin "baserom.gba", 0xE8560, 0x8
-	.4byte func_080C7ED0
-	.4byte func_080C7F1C
+	.4byte DestroySpriteWateringWrapper
+	.4byte RunSpriteWateringWrapper
 
+	.global __vt_20InventoryMenuContext
+__vt_20InventoryMenuContext:
 	.global vtable_unk_080E8570
 vtable_unk_080E8570:
 	.incbin "baserom.gba", 0xE8570, 0x8

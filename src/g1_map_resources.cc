@@ -129,3 +129,40 @@ EC SECTION(".text.g1_080A4A00") G1AnimatedMapSpriteResource * InitializeAnimated
     self->dirty = false;
     return self;
 }
+
+EC u32 func_030004DC(void *, i32, i32, u32, u32, void const *, G1MapGraphics *, u32, void const *);
+
+EC SECTION(".text.g1_080A4A4C") u32 QueueMapSpriteResourceFrame(
+    G1MapSpriteResource * input_self, void * input_object, i32 input_x, i32 input_y, u32 mask, u32 clip,
+    void const * frame, G1MapGraphics * graphics)
+{
+    register G1MapSpriteResource * self asm("r4") = input_self;
+    register void * object asm("r5") = input_object;
+    register i32 x asm("r6") = input_x;
+    bool valid = self->tiles.handle != 0;
+    if (valid)
+    {
+        u32 outgoing[5];
+        {
+            register u32 tile_index asm("r1") = self->tile_index;
+            register void const * palette_info asm("r2") = &self->palette_count;
+            outgoing[0] = clip;
+            outgoing[1] = reinterpret_cast<u32>(frame);
+            outgoing[2] = reinterpret_cast<u32>(graphics);
+            outgoing[3] = tile_index;
+            outgoing[4] = reinterpret_cast<u32>(palette_info);
+        }
+        register u32 result asm("r0") = reinterpret_cast<u32>(object);
+        register i32 queued_x asm("r1") = x;
+        register i32 queued_y asm("r2") = input_y;
+        register u32 queued_mask asm("r3") = mask;
+        asm volatile(
+            "ldr r4,=func_030004DC\n\t"
+            "bl _call_via_r4"
+            : "+r"(result)
+            : "r"(queued_x), "r"(queued_y), "r"(queued_mask)
+            : "r4", "lr", "cc", "memory");
+        return result;
+    }
+    return 0;
+}

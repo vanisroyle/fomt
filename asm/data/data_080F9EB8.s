@@ -16,6 +16,12 @@ gUnk_080F9EE0:
 
 	.global gUnk_080F9EF4
 gUnk_080F9EF4:
+	.global gDigitGlyphBase
+	.set gDigitGlyphBase, gUnk_080F9EF4 - 0x7c
+	.global gGlyphSpace
+	.set gGlyphSpace, gUnk_080F9EF4 + 0x34
+	.global gGlyphMinus
+	.set gGlyphMinus, gUnk_080F9EF4 + 0x38
 	.incbin "baserom.gba", 0xF9EF4, 0x48
 
 	.global gUnk_080F9F3C

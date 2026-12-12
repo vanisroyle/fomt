@@ -231,6 +231,144 @@ struct MessagePortraitAnimationMethods
 
 EC void * CopyMessagePortraitFrameBytes(void *, void const *, unsigned) asm("memcpy");
 
+EC i32 __divsi3(i32, i32);
+EC i32 __modsi3(i32, i32);
+EC void FormatDecimalDigits(u32 number, char * buffer);
+EC u8 gDigitGlyphBase[];
+EC u8 gGlyphSpace[];
+EC u8 gGlyphMinus[];
+EC u32 TileHandle_GetTileIndex(void *, u32);
+EC u8 vtable_unk_080E78E0[];
+
+EC SECTION(".text.message_rendering.0804EB64") void func_0804EB64(i32 valueArg, u8 * outputArg, u32 widthArg)
+{
+    register i32 value asm("r6");
+    register u8 * output asm("r9");
+    u32 width;
+    asm("add %0, %1, #0" : "=r"(value) : "r"(valueArg));
+    asm("mov %0, %1" : "=r"(output) : "r"(outputArg));
+    asm("add %0, %1, #0" : "=r"(width) : "r"(widthArg));
+    char formatted[11];
+    char digits[12];
+    if (width != 0)
+    {
+        register u32 negative asm("sl") = 0;
+        if (value < 0)
+        {
+            value = -value;
+            asm("movs r1, #1\n\tmov %0, r1" : "+r"(negative));
+        }
+        register u32 count asm("r5") = 0;
+        register u32 scratch4 asm("r4");
+        register u32 scratch8 asm("r8");
+        asm volatile(
+            "mov r0, sp\n"
+            "\tadd r0, r0, r7\n"
+            "\tstr r0, [sp, #0x18]\n"
+            "\tcmp r5, r7\n"
+            "\tbcs 3f\n"
+            "\tadd r1, sp, #0xc\n"
+            "\tmov r8, r1\n"
+            "1:\n"
+            "\tmov r0, r8\n"
+            "\tadd r4, r0, r5\n"
+            "\tmov r0, r6\n"
+            "\tmov r1, #0xa\n"
+            "\tbl __modsi3\n"
+            "\tadd r0, r0, #0x30\n"
+            "\tstrb r0, [r4]\n"
+            "\tmov r0, r6\n"
+            "\tmov r1, #0xa\n"
+            "\tbl __divsi3\n"
+            "\tmov r6, r0\n"
+            "\tcmp r6, #0\n"
+            "\tbne 2f\n"
+            "\tadd r5, r5, #1\n"
+            "\tcmp r5, r7\n"
+            "\tbcs 3f\n"
+            "\tmov r4, r8\n"
+            "\tmov r1, #0x20\n"
+            "4:\n"
+            "\tadd r0, r4, r5\n"
+            "\tstrb r1, [r0]\n"
+            "\tadd r5, r5, #1\n"
+            "\tcmp r5, r7\n"
+            "\tbcc 4b\n"
+            "\tb 3f\n"
+            "2:\n"
+            "\tadd r5, r5, #1\n"
+            "\tcmp r5, r7\n"
+            "\tbcc 1b\n"
+            "3:"
+            : "+r"(width), "+r"(value), "+r"(count), "+r"(scratch4), "+r"(scratch8) : : "r0", "r1", "r2", "r3");
+        u8 * volatile end;
+        asm("" : "+m"(end));
+        register u32 negativeCheck asm("r1") = negative;
+        asm("" : "+r"(negativeCheck));
+        if (negativeCheck != 0)
+            digits[count] = '-';
+        u32 index = 0;
+        while (index < width)
+        {
+            formatted[width - 1 - index] = digits[index];
+            index++;
+        }
+        asm volatile("movs r0, #0\n\tldr r6, [sp, #0x18]\n\tstrb r0, [r6]");
+    }
+    else
+    {
+        register i32 number asm("r2") = value;
+        char * write = formatted;
+        if (number < 0)
+        {
+            *write = '-';
+            write++;
+            number = -number;
+        }
+        FormatDecimalDigits(number, write);
+        formatted[10] = width;
+    }
+    register char * scan asm("r2") = formatted;
+    register u8 * digitGlyphs asm("r5") = gDigitGlyphBase;
+    register u8 * spaceGlyph asm("r4") = gGlyphSpace;
+    register u8 * minusGlyph asm("r3") = gGlyphMinus;
+    register u32 current asm("r1");
+    register u8 * copyOut asm("r6");
+    goto test;
+copy:
+    {
+        u32 first = reinterpret_cast<u8 *>(current)[0];
+        copyOut = output;
+        copyOut[0] = first;
+        copyOut[1] = reinterpret_cast<u8 *>(current)[1];
+    }
+    asm("movs r0, #2\n\tadd %0, %0, r0" : "+r"(output));
+    scan++;
+test:
+    current = *reinterpret_cast<u8 *>(scan);
+    if (current == 0)
+        goto done;
+    if (static_cast<u8>(current - '0') <= 9)
+    {
+        current = current * 3 + reinterpret_cast<u32>(digitGlyphs);
+        goto copy;
+    }
+    if (current == ' ')
+    {
+        current = reinterpret_cast<u32>(spaceGlyph);
+        goto copy;
+    }
+    if (current == '-')
+    {
+        current = reinterpret_cast<u32>(minusGlyph);
+        goto copy;
+    }
+done:
+    register u32 finalZero asm("r0") = 0;
+    register u8 * finalOut asm("r1") = output;
+    *finalOut = finalZero;
+}
+
 EC SECTION(".text.080ADCA4") void LoadMessagePortraitAnimationFrame(MessagePortraitClips & owner, u32 portraitId)
 {
     struct PortraitFrameLookup
@@ -313,6 +451,30 @@ EC SECTION(".text.080ADD08") MessagePortraitClipSet & CopyMessagePortraitClips(M
     return *original;
 }
 
+// 0x080ADC30
+EC SECTION(".text.080ADC30") SpriteFrameView ** CreateMessagePortraitFrame(SpriteFrameView ** output, u32 clip_id)
+{
+    struct PortraitFrameLookup
+    {
+        MessagePortraitResources resources;
+        SpriteKeyframe const * keyframes;
+        u16 length;
+    } lookup;
+    register SpriteFrameView ** result asm("r8") = output;
+    register u32 clip asm("r5") = clip_id;
+    SpriteFrameView * frame = static_cast<SpriteFrameView *>(operator new(sizeof(SpriteFrameView)));
+    func_0805E6CC(&lookup.resources, gUnk_0852D984);
+    MessagePortraitAnimationMethods const * methods = reinterpret_cast<MessagePortraitAnimationMethods const *>(lookup.resources.vtable);
+    methods->getClip(reinterpret_cast<SpriteAnimationClip *>(&lookup.keyframes), &lookup.resources, clip);
+    u32 frame_id = lookup.keyframes->frame;
+    register SpriteFrameView * frame_arg asm("r0") = frame;
+    register void (*get_frame)(SpriteFrameView *, MessagePortraitResources const *, u32) asm("r3") = methods->getFrame;
+    get_frame(frame_arg, &lookup.resources, frame_id);
+    lookup.resources.vtable = reinterpret_cast<u32 const *>(vtable_unk_080E5A28);
+    *result = frame;
+    return result;
+}
+
 EC SECTION(".text.080ADC84") void DestroyMessagePortraitClips(MessagePortraitClips * clips, unsigned flags)
 {
     __builtin_delete(clips->entries);
@@ -327,6 +489,201 @@ EC SECTION(".text.080ADD20") u32 GetMessagePortraitCount()
     u32 count = resources.clipCount;
     resources.vtable = reinterpret_cast<u32 const *>(vtable_unk_080E5A28);
     return count;
+}
+
+
+EC SECTION(".text.message_window.080510E8") void func_080510E8(void * self)
+{
+    register u8 * object asm("r8") = static_cast<u8 *>(self);
+    register i32 row asm("r1") = 0;
+    do
+    {
+        i32 slot = 0;
+        register u32 rowOffset asm("r0") = static_cast<u32>(row) << 2;
+        row++;
+        register u32 rowCopy asm("r9") = row;
+        register u8 * rowPointer asm("r6") = reinterpret_cast<u8 *>(rowOffset + reinterpret_cast<u32>(object));
+        rowPointer += 8;
+        do
+        {
+            asm("" : "+r"(slot));
+            u8 * entries = static_cast<u8 *>(*reinterpret_cast<void * volatile *>(rowPointer));
+            u8 * entry = entries + (static_cast<u32>(slot) << 4);
+            if (entry[12] != 0)
+            {
+                register u8 * handle asm("r2") = entry + 4;
+                register u32 sourceWord asm("r1") = *reinterpret_cast<u32 *>(handle + 4);
+                u32 nonzero = sourceWord | -sourceWord;
+                if (static_cast<i32>(nonzero) < 0)
+                {
+                    u8 * sourcePixels = *reinterpret_cast<u8 **>(entry) + 4;
+                    u32 index = TileHandle_GetTileIndex(handle, sourceWord);
+                    index <<= 5;
+                    void * destination = reinterpret_cast<void *>(index + 0x06010000);
+                    CpuFastSet(sourcePixels, destination, 64);
+                }
+                entry[12] = 0;
+            }
+            slot++;
+        } while (slot <= 6);
+        row = rowCopy;
+    } while (row <= 2);
+    register u8 * flagPointer asm("r1") = object;
+    if (*reinterpret_cast<volatile u8 *>(flagPointer + 25) != 0)
+        *reinterpret_cast<volatile u8 *>(flagPointer + 25) = 0;
+    flagPointer = object;
+    if (*reinterpret_cast<volatile u8 *>(flagPointer + 26) != 0)
+        *reinterpret_cast<volatile u8 *>(flagPointer + 26) = 0;
+}
+
+EC SECTION(".text.message_window.080512B8") u32 func_080512B8(void * self, u32 row)
+{
+    i32 value = row + *(static_cast<u8 *>(self) + 24);
+    if (value > 2)
+        value -= 3;
+    return value;
+}
+
+EC SECTION(".text.message_window.080512C8") void * func_080512C8(void * self, u32 row)
+{
+    return *reinterpret_cast<void **>(static_cast<u8 *>(self) + row * 4 + 8);
+}
+
+EC SECTION(".text.message_window.080512D0") void * func_080512D0(void * self, u32 row)
+{
+    return *reinterpret_cast<void **>(static_cast<u8 *>(self) + row * 4 + 8);
+}
+
+struct MessageWindowPackedThird
+{
+    u16 third : 14;
+    u16 unused : 2;
+};
+
+struct MessageWindowPackedFlag
+{
+    u8 unused : 6;
+    u8 clear : 1;
+    u8 flag : 1;
+};
+
+EC SECTION(".text.message_window.080512D8") void * func_080512D8(void * self, u32 first, u32 second, u32 third, u32 unusedFlag)
+{
+    u8 * object = static_cast<u8 *>(self);
+    register u32 flagValue asm("r5");
+    asm volatile("add r4, sp, #0xc\n\tldrb %0, [r4]" : "=r"(flagValue));
+    u32 zero = 0;
+    *reinterpret_cast<u32 *>(object) = zero;
+    *reinterpret_cast<u32 *>(object + 4) = zero;
+    *reinterpret_cast<u32 *>(object + 8) = reinterpret_cast<u32>(vtable_unk_080E78E0);
+    *reinterpret_cast<u32 *>(object + 12) = first;
+    *reinterpret_cast<u32 *>(object + 16) = second;
+    reinterpret_cast<MessageWindowPackedThird *>(object + 20)->third = third;
+    MessageWindowPackedFlag * packedFlag = reinterpret_cast<MessageWindowPackedFlag *>(object + 21);
+    packedFlag->clear = 0;
+    packedFlag->flag = flagValue;
+    return self;
+}
+
+EC SECTION(".text.message_window.08050C70") void * func_08050C70(void * output)
+{
+    u8 data[9];
+    u8 * end = data + 8;
+    *end = 0;
+    memset(data, 0, end - data);
+    asm volatile("mov r0, sp\n\tadd r0, r0, #2\n\tmov r2, #1\n\tstrb r2, [r0]\n\tmov r1, sp\n\tadd r1, r1, #3\n\tmov r0, #0x15\n\tstrb r0, [r1]\n\tmov r0, sp\n\tadd r0, r0, #7\n\tstrb r2, [r0]");
+    register u8 * copyOut asm("r1") = static_cast<u8 *>(output);
+    register u8 * copyIn asm("r0") = data;
+    register u32 first asm("r2");
+    register u32 second asm("r3");
+    asm volatile("ldmia %0!, {%2, %3}\n\tstmia %1!, {%2, %3}" : "+r"(copyIn), "+r"(copyOut), "=r"(first), "=r"(second));
+    return output;
+}
+
+EC SECTION(".text.message_window.08050CB0") u32 func_08050CB0(u32 first, u32 second, u32 flags)
+{
+    register u32 value asm("r2") = flags;
+    register u32 three asm("r1") = 3;
+    value &= 0xffffff00;
+    value |= three;
+    return value;
+}
+
+
+EC u8 vtable_unk_080E7878[];
+EC u8 vtable_unk_080E78A8[];
+EC u32 __umodsi3(u32, u32);
+
+struct PackedMessageCommandFields
+{
+    u32 first : 5;
+    u32 second : 10;
+    u32 third : 4;
+    u32 fourth : 4;
+    u32 unused : 9;
+};
+
+EC SECTION(".text.message_window.08050EE4") void * func_08050EE4(void * self, u32 first, u32 second, u32 third, u32 fourth)
+{
+    u8 * object = static_cast<u8 *>(self);
+    u32 zero = 0;
+    *reinterpret_cast<u32 *>(object) = zero;
+    *reinterpret_cast<u32 *>(object + 4) = zero;
+    *reinterpret_cast<u32 *>(object + 8) = reinterpret_cast<u32>(vtable_unk_080E7878);
+    PackedMessageCommandFields * packed = reinterpret_cast<PackedMessageCommandFields *>(object + 12);
+    packed->first = first;
+    packed->second = second;
+    packed->third = third;
+    {
+        register u32 mask15 asm("r1") = 15;
+        fourth &= mask15;
+        fourth <<= 3;
+    }
+    register u32 high asm("r2") = object[14];
+    register u32 masked asm("r1");
+    asm("mov %0, #0x79\n\tneg %0, %0" : "=r"(masked));
+    masked &= high;
+    masked |= fourth;
+    object[14] = masked;
+    return self;
+}
+
+EC SECTION(".text.message_window.08050F4C") u32 func_08050F4C(void * self)
+{
+    u8 value = *(static_cast<u8 *>(self) + 4);
+    register u32 result asm("r1") = value;
+    if (value != 0)
+        result = 1;
+    return result;
+}
+asm(".section .text.message_window.08050F4C\n\t.short 0");
+
+EC SECTION(".text.message_window.08050F60") void func_08050F60(void * self, void * input, u8 value)
+{
+    u8 * object = static_cast<u8 *>(self);
+    *reinterpret_cast<u8 **>(object) = vtable_unk_080E78A8;
+    *reinterpret_cast<u32 *>(object + 4) = *reinterpret_cast<u32 *>(input);
+    object[8] = value;
+}
+
+EC SECTION(".text.message_window.08050F70") u32 func_08050F70(void * self)
+{
+    return *(static_cast<u8 *>(self) + 26);
+}
+
+EC SECTION(".text.message_window.08050F74") void func_08050F74(void * self, u32 second, u32 third)
+{
+    register u8 * object asm("r4") = static_cast<u8 *>(self);
+    register u32 row asm("r5") = second;
+    register u32 value asm("r0") = third;
+    if (value > 2)
+        value = __umodsi3(value, 3);
+    *reinterpret_cast<u16 *>(object + 22) = value;
+    value = row;
+    if (value > 27)
+        value = __umodsi3(value, 28);
+    *reinterpret_cast<u16 *>(object + 20) = value;
+    object[25] = 0;
 }
 
 EC SECTION(".text.message_window.08050D34") i32 GetMessageWindowPhase(MessageWindow * handle)

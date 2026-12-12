@@ -66,6 +66,21 @@ EC SECTION(".text.g1_080A01F8") Bachelorette * GetRosterBacheloretteById(G1NpcRo
     }
 }
 
+EC SECTION(".text.g1_080A02B0") HarvestSprite * GetRosterHarvestSpriteById(G1NpcRoster * self, u32 id)
+{
+    switch (id)
+    {
+    default: return nullptr;
+    case 36: return &self->sprites[0];
+    case 37: return &self->sprites[1];
+    case 38: return &self->sprites[2];
+    case 39: return &self->sprites[3];
+    case 40: return &self->sprites[4];
+    case 41: return &self->sprites[5];
+    case 42: return &self->sprites[6];
+    }
+}
+
 EC SECTION(".text.g1_080A031C") HarvestSprite * GetRosterHarvestSpriteByIndex(G1NpcRoster * self, u32 index)
 {
     switch (index)
