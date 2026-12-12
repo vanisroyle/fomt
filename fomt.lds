@@ -1505,6 +1505,7 @@ SECTIONS
         src/f3_menu_wrappers.o(.text.f3_08088590);
         asm/code_0803EE94.o(.text.f3_after_08088590);
         src/f3_batch_helpers.o(.text.f3_080885AC);
+        src/f3_fridge_interact_08088688.o(.text.f3_08088688);
         asm/code_0803EE94.o(.text.f3_after_080885AC);
         src/f3_8xxx_wave4.o(.text.f3_0808A2F4);
         src/f3_batch_helpers.o(.text.f3_0808A4C0);
