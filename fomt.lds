@@ -1530,6 +1530,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0808ABC4);
         src/f3_menu_wrappers.o(.text.f3_0808AC14);
         src/f3_toolbox_interact_0808AC28.o(.text.f3_0808AC28);
+        src/f3_inventory_grid_interact_0808B16C.o(.text.f3_0808B16C);
         asm/code_0803EE94.o(.text.f3_after_0808AC14);
         src/f3_8xxx_wave2.o(.text.f3_0808BA60);
         src/f3_batch_helpers.o(.text.f3_0808BC14);
