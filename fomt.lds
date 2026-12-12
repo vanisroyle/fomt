@@ -1419,6 +1419,7 @@ SECTIONS
         src/f3_scene_initializers.o(.text.f3_080804F8);
         asm/code_0803EE94.o(.text.f3_after_080804F8);
         src/f3_menu_wrappers.o(.text.f3_0808052C);
+        src/f3_fridge_food_scene_08080540.o(.text.f3_08080540);
         asm/code_0803EE94.o(.text.f3_after_0808052C);
         src/f3_object_lifecycle.o(.text.f3_08080D94);
         asm/code_0803EE94.o(.text.f3_after_08080D94);
