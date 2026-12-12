@@ -2414,6 +2414,7 @@ SECTIONS
         src/g_high_wave1.o(.text.g3_080B55D0);
         src/g3_chicken_festival.o(.text.g3_080B5788);
         asm/code_809E804.o(.text.g3_after_080B5788);
+        src/f3_festival_dialogue_render_080B7164.o(.text.f3_080B7164);
         src/g3_chicken_festival.o(.text.g3_080B757C);
         asm/code_809E804.o(.text.g3_after_080B757C);
         src/g_b_wave2.o(.text.gb_080B8578);
