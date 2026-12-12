@@ -1464,6 +1464,7 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_08083BD4);
         asm/code_0803EE94.o(.text.f3_after_08083BD4);
         src/f3_menu_wrappers.o(.text.f3_08083C50);
+        src/f3_farm_memo_build_08083C64.o(.text.f3_08083C64);
         asm/code_0803EE94.o(.text.f3_after_08083C50);
         src/f3_batch_helpers.o(.text.f3_08084050);
         asm/code_0803EE94.o(.text.f3_after_08084050);
