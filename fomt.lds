@@ -1601,6 +1601,7 @@ SECTIONS
         src/f3_inventory_discard_08092A70.o(.text.f3_08092A70);
         asm/code_0803EE94.o(.text.f3_after_08092940);
         src/f3_batch_helpers.o(.text.f3_08092CD0);
+        src/f3_rucksack_menu_runner_08092D64.o(.text.f3_08092D64);
         asm/code_0803EE94.o(.text.f3_after_08092CD0);
         src/f3_object_lifecycle.o(.text.f3_080931B0);
         asm/code_0803EE94.o(.text.f3_after_080931B0);
