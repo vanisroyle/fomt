@@ -1930,6 +1930,7 @@ SECTIONS
 
         src/g1_sprite_location.o(.text.g1_0809E804);
         src/g1_events.o(.text.g1_0809E8E4);
+        src/g1_npc_roster_constructor_0809EEE8.o(.text.g1_0809EEE8);
         asm/g1_npc.o(.text.g1_after_b2_0809E8E4);
         src/g1_schedule_extra.o(.text.g1_0809E968);
         asm/g1_npc.o(.text.g1_after_b4_0809E968);
