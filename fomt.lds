@@ -1348,6 +1348,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_0807B8F4);
         src/f3_mode_helpers.o(.text.f3_0807BE74);
         asm/code_0803EE94.o(.text.f3_after_0807BE74);
+        src/f3_chicken_shop_scene_0807BEC8.o(.text.f3_0807BEC8);
         src/f3_constructor_helpers.o(.text.f3_0807D070);
         asm/code_0803EE94.o(.text.f3_after_0807D070);
         src/f3_inventory_task_helpers.o(.text.f3_0807D0B4);
