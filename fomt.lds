@@ -1230,6 +1230,7 @@ SECTIONS
         src/f3_fishing_records_render_080713B8.o(.text.f3_080713B8);
         src/f3_small_helpers.o(.text.f3_080722D0);
         asm/code_0803EE94.o(.text.f3_after_080722D0);
+        src/f3_animal_status_render_080722DC.o(.text.f3_080722DC);
         src/f3_batch_helpers.o(.text.f3_08075220);
         src/f3_small_helpers.o(.text.f3_08075328);
         src/f3_mid_wave1.o(.text.f3_08075334);
