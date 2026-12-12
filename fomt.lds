@@ -1511,6 +1511,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_080885AC);
         src/f3_8xxx_wave4.o(.text.f3_0808A2F4);
         src/f3_batch_helpers.o(.text.f3_0808A4C0);
+        src/f3_fridge_menu_runner_0808A55C.o(.text.f3_0808A55C);
         asm/code_0803EE94.o(.text.f3_after_0808A4C0);
         src/f3_object_lifecycle.o(.text.f3_0808AB38);
         asm/code_0803EE94.o(.text.f3_after_0808AB38);
