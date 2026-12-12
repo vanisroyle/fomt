@@ -28642,6 +28642,7 @@ func_08048FFC: @ 0x08048FFC
 	bx r1
 	.align 2, 0
 
+	.ifndef NONMATCHING
 	thumb_func_start func_0806644C
 func_0806644C: @ 0x0806644C
 	push {r4, r5, r6, r7, lr}
@@ -32786,6 +32787,7 @@ func_0806644C: @ 0x0806644C
 .L0806833C: .4byte 0x00001BA4
 .L08068340: .4byte 0x00001AA8
 
+	.endif
 	.ifndef NONMATCHING
 	thumb_func_start func_08068344
 func_08068344: @ 0x08068344
