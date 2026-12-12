@@ -1524,6 +1524,7 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_080885AC);
         src/f3_fridge_interact_08088688.o(.text.f3_08088688);
         asm/code_0803EE94.o(.text.f3_after_080885AC);
+        src/f3_fridge_transfer_interact_08089AD8.o(.text.f3_08089AD8);
         src/f3_8xxx_wave4.o(.text.f3_0808A2F4);
         src/f3_batch_helpers.o(.text.f3_0808A4C0);
         src/f3_fridge_menu_runner_0808A55C.o(.text.f3_0808A55C);
