@@ -45663,7 +45663,8 @@ sub_0806FB8E: @ 0x0806FB8E
 	bx r0
 	.align 2, 0
 
-	thumb_func_start func_0806FBA4
+	.ifndef NONMATCHING
+thumb_func_start func_0806FBA4
 func_0806FBA4: @ 0x0806FBA4
 	push {r4, r5, r6, r7, lr}
 	mov r7, sl
@@ -46373,7 +46374,9 @@ func_0806FBA4: @ 0x0806FBA4
 	bx r0
 	.align 2, 0
 
-	.section .text.f3_after_080700B8, "ax", %progbits
+	.endif
+
+.section .text.f3_after_080700B8, "ax", %progbits
 
 	.section .text.f3_after_08070140, "ax", %progbits
 

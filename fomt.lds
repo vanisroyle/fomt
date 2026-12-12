@@ -1207,6 +1207,7 @@ SECTIONS
         src/f3_farm_map_renderer_0806EC94.o(.text.f3_0806EC94);
         asm/code_0803EE94.o(.text.f3_after_0806EC28);
         src/f3_early_wave4.o(.text.f3_0806EFC0);
+        src/f3_display_records_build_0806FBA4.o(.text.f3_0806FBA4);
         asm/code_0803EE94.o(.text.f3_after_0806EFC0);
         src/f3_batch_helpers.o(.text.f3_080700B8);
         asm/code_0803EE94.o(.text.f3_after_080700B8);
