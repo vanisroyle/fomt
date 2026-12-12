@@ -2515,6 +2515,7 @@ SECTIONS
         src/g_b_wave2.o(.text.gb_080BF0EC);
         src/g4_harvesting_scene.o(.text.g4_080BF2EC);
         asm/code_809E804.o(.text.g4_after_080BF2EC);
+        src/f3_harvesting_scene_runner_080BF348.o(.text.f3_080BF348);
         src/g4_minigame_input.o(.text.g4_080C0910);
         src/g_high_wave1.o(.text.g4_080C09D8);
         src/g4_minigame_results.o(.text.g4_080C0B58);
