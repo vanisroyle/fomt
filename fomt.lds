@@ -1437,6 +1437,7 @@ SECTIONS
         asm/code_0803EE94.o(.text.f3_after_08080E54);
         src/f3_menu_logic_helpers.o(.text.f3_08081108);
         asm/code_0803EE94.o(.text.f3_after_08081108);
+        src/f3_mail_order_scene_0808114C.o(.text.f3_0808114C);
         src/f3_object_lifecycle.o(.text.f3_08081A40);
         asm/code_0803EE94.o(.text.f3_after_08081A40);
         src/f3_object_lifecycle.o(.text.f3_08081A70);
