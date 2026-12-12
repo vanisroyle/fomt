@@ -1820,6 +1820,7 @@ SECTIONS
         src/f3_item_list_display_0809800C.o(.text.f3_0809800C);
         asm/code_0803EE94.o(.text.f3_after_08097AE4);
         src/f3_9xxx_wave3.o(.text.f3_08099000);
+        src/f3_inventory_screen_init_0809964C.o(.text.f3_0809964C);
         asm/code_0803EE94.o(.text.f3_after_08099000);
         src/f3_scene_helpers.o(.text.f3_0809A3E0);
         src/f3_constructor_helpers.o(.text.f3_0809A4D4);
