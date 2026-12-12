@@ -2530,6 +2530,7 @@ SECTIONS
         asm/code_809E804.o(.text.g4_after_080C3B18);
         src/g4_watering_scene.o(.text.g4_080C3C18);
         asm/code_809E804.o(.text.g4_after_080C3C18);
+        src/f3_sprite_watering_dialogue_080C3D04.o(.text.f3_080C3D04);
         src/g_high_wave1.o(.text.g4_080C516C);
         src/g_c_wave3.o(.text.g4_080C5378);
         src/g4_watering_scene.o(.text.g4_080C5648);
