@@ -1809,6 +1809,7 @@ SECTIONS
         src/f3_menu_choice_config_08097D38.o(.text.f3_08097D38);
         src/f3_inventory_menu_init_080989DC.o(.text.f3_080989DC);
         src/f3_inventory_menu_init_08098CE8.o(.text.f3_08098CE8);
+        src/f3_item_list_display_0809800C.o(.text.f3_0809800C);
         asm/code_0803EE94.o(.text.f3_after_08097AE4);
         src/f3_9xxx_wave3.o(.text.f3_08099000);
         asm/code_0803EE94.o(.text.f3_after_08099000);
