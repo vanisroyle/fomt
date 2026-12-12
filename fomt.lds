@@ -1508,6 +1508,7 @@ SECTIONS
         src/f3_batch_helpers.o(.text.f3_080868E4);
         src/f3_batch_helpers.o(.text.f3_080869A0);
         asm/code_0803EE94.o(.text.f3_after_080869A0);
+        src/f3_animal_shop_scene_08086A08.o(.text.f3_08086A08);
         src/f3_constructor_helpers.o(.text.f3_08088168);
         asm/code_0803EE94.o(.text.f3_after_08088168);
         src/f3_object_lifecycle.o(.text.f3_080881AC);
