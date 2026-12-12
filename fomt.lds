@@ -2056,6 +2056,7 @@ SECTIONS
         src/g1_npc.o(.text.g1_080A0B10);
         asm/g1_npc.o(.text.g1_after_080A0B10);
         src/g1_npc.o(.text.g1_080A0B14);
+        src/g1_npc_day_update_080A0B18.o(.text.g1_080A0B18);
         asm/g1_npc.o(.text.g1_after_080A0B14);
         src/g1_npc.o(.text.g1_080A1478);
         asm/g1_npc.o(.text.g1_after_080A1478);
