@@ -31,14 +31,14 @@ EC void FillMessageTilemapRect(void *, u32, u32, u32, u32, u32);
 EC u8 gUnk_086678A0[];
 EC u8 gUnk_080FF6A8[];
 
-static SECTION(".text.f3_08083C64") void PushMemoEntry08083C64(u8 * object, u32 id)
+static SECTION(".text.f3_08083C64") void PushMemoEntry08083C64(void * object, u32 id)
 {
-    u32 * count = reinterpret_cast<u32 *>(object + 0x2a4);
+    u32 * count = reinterpret_cast<u32 *>(static_cast<u8 *>(object) + 0x2a4);
     if (*count > 0x27)
     {
         return;
     }
-    u32 * slot = reinterpret_cast<u32 *>(object + 0x2a8 + *count * 4);
+    u32 * slot = reinterpret_cast<u32 *>(static_cast<u8 *>(object) + 0x2a8 + *count * 4);
     if (slot != 0)
     {
         *slot = id;
@@ -54,7 +54,7 @@ EC SECTION(".text.f3_08083C64") u32 func_08083C64(void * object)
     *reinterpret_cast<u32 *>(self + 0x2a4) = 0;
     PushMemoEntry08083C64(object, 0);
 
-    if (GetUnk10__C4Farm(gameState + 0x14) == 0x3e7)
+    if (GetUnk10__C4Farm(static_cast<void *>(gameState + 0x14)) == 0x3e7)
     {
         PushMemoEntry08083C64(object, 1);
     }
