@@ -1679,6 +1679,7 @@ func_080A6660: @ 0x080A6660
 
 	.endif
 
+	.ifndef NONMATCHING
 	thumb_func_start func_080A748C
 func_080A748C: @ 0x080A748C
 	push {r4, r5, r6, r7, lr}
@@ -5503,6 +5504,7 @@ func_080A748C: @ 0x080A748C
 	cmp r1, r0
 	beq .L080A9140
 
+	.endif
 	non_word_aligned_thumb_func_start sub_080A9122
 sub_080A9122: @ 0x080A9122
 	cmp r1, #0
