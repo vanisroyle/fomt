@@ -1068,6 +1068,45 @@ EC SECTION(".text.080AD724") MapSceneOwner * InitializeMapSceneOwner(MapSceneOwn
     return owner;
 }
 
+EC SECTION(".text.080AD774") u32 func_080AD774(void * self)
+{
+    return *reinterpret_cast<u32 *>(static_cast<u8 *>(self) + 4);
+}
+
+EC SECTION(".text.080AD778") u32 func_080AD778(void * self)
+{
+    return *reinterpret_cast<u32 *>(static_cast<u8 *>(self) + 4);
+}
+
+EC void Dma3_Copy(void const *, void *, u32);
+
+// 0x080AAF9C
+EC void SECTION(".text.080AAF9C") func_080AAF9C(void * self, void * destination)
+{
+    u8 * object = static_cast<u8 *>(self);
+    if (destination != nullptr && *reinterpret_cast<u32 *>(object) == 2)
+        Dma3_Copy(*reinterpret_cast<void **>(object + 0x2C), destination, 0xB000);
+}
+
+// 0x080AAFB8
+EC bool SECTION(".text.080AAFB8") func_080AAFB8(void * self)
+{
+    return GetMapData(*reinterpret_cast<u32 *>(static_cast<u8 *>(self) + 4))->is_interior;
+}
+
+EC SECTION(".text.080ADB3C") u32 func_080ADB3C(void * self, u32 index)
+{
+    u8 * object = static_cast<u8 *>(self) + 8;
+    return *reinterpret_cast<u32 *>(object + (index << 2));
+}
+
+EC SECTION(".text.080ADB48") u32 func_080ADB48(void * self, u32 index)
+{
+    u8 * object = static_cast<u8 *>(self) + 8;
+    return *reinterpret_cast<u32 *>(object + (index << 2));
+}
+asm(".section .text.080ADB48\n\t.short 0");
+
 EC SECTION(".text.080AD8C4") void QueueMapSceneTileEffect(MapScene & scene, int tileX, int tileY, u32 effectId)
 {
     register MapScene * state asm("r5") = &scene;

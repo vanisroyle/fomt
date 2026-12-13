@@ -130,3 +130,47 @@ EC SECTION(".text.g1_080A0AF4") G1NpcEventSlot * GetNpcScheduleNightSlot(G1NpcSc
     }
     return slot;
 }
+
+EC SECTION(".text.g1_080A0590") u32 func_080A0590(void * self)
+{
+    u32 value = *static_cast<u8 *>(self);
+    value <<= 26;
+    value >>= 26;
+    return value;
+}
+
+EC SECTION(".text.g1_080A0598") u32 func_080A0598(void * self)
+{
+    u32 value = *reinterpret_cast<u16 *>(self);
+    value <<= 19;
+    value >>= 25;
+    return value;
+}
+
+EC SECTION(".text.g1_080A05A0") u32 func_080A05A0(void * self)
+{
+    u32 value = *reinterpret_cast<u32 *>(self);
+    value <<= 11;
+    value >>= 24;
+    return value;
+}
+
+EC SECTION(".text.g1_080A05A8") __attribute__((naked)) void * func_080A05A8(void * self, u32 index)
+{
+    asm volatile("push {lr}\n\tcmp r1, #1\n\tbeq 1f\n\tcmp r1, #1\n\tbcc 2f\n\tcmp r1, #2\n\tbeq 3f\n2:\n\tadd r0, #0x30\n\tb 4f\n1:\n\tadd r0, #0x38\n\tb 4f\n3:\n\tadd r0, #0x40\n4:\n\tpop {r1}\n\tbx r1");
+}
+
+EC SECTION(".text.g1_080A05C4") __attribute__((naked)) void * func_080A05C4(void * self, u32 index)
+{
+    asm volatile("push {lr}\n\tcmp r1, #1\n\tbeq 1f\n\tcmp r1, #1\n\tbcc 2f\n\tcmp r1, #2\n\tbeq 3f\n2:\n\tadd r0, #0x48\n\tb 4f\n1:\n\tadd r0, #0x50\n\tb 4f\n3:\n\tadd r0, #0x58\n4:\n\tpop {r1}\n\tbx r1");
+}
+
+EC SECTION(".text.g1_080A05E0") void * func_080A05E0(void * self)
+{
+    return static_cast<u8 *>(self) + 0x60;
+}
+
+EC SECTION(".text.g1_080A05E4") void * func_080A05E4(void * self)
+{
+    return static_cast<u8 *>(self) + 0x68;
+}

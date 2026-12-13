@@ -541,6 +541,12 @@ EC u8 NewGameChoiceDialogScene_GetResult(NewGameChoiceDialogScene * self)
     return self->task->accepted;
 }
 
+EC u8 NewGameChoiceDialogTask_GetAccepted(NewGameChoiceDialogTask * self) SECTION(".text.func_08005A4C");
+EC u8 NewGameChoiceDialogTask_GetAccepted(NewGameChoiceDialogTask * self)
+{
+    return self->accepted;
+}
+
 EC void NameEntryScene_Reset(NameEntrySceneTask * self) SECTION(".text.func_08006334");
 EC void NameEntryScene_Reset(NameEntrySceneTask * self)
 {

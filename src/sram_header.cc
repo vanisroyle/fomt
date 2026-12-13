@@ -64,3 +64,15 @@ EC void SECTION(".text.flags") SaveHeader_MarkSlotUsed(void * proxy, u32 slot_in
         SramProxy_Write(proxy, 32, &used_slot_mask, 4);
     }
 }
+
+// 0x0800042C
+EC void SECTION(".text.tail") SaveHeader_MarkSlotUnused(void * proxy, u32 slot_index)
+{
+    u32 used_slot_mask = 0;
+    SramProxy_Read(proxy, &used_slot_mask, 32, 4);
+    if (gSramErrorFlags == 0)
+    {
+        used_slot_mask &= ~(1 << slot_index);
+        SramProxy_Write(proxy, 32, &used_slot_mask, 4);
+    }
+}

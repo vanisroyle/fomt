@@ -135,3 +135,12 @@ EC SECTION(".text.g1_0809E8E4") bool NpcEventSlotsEqual(G1NpcEventSlot const * l
     }
     return false;
 }
+
+EC SECTION(".text.g1_0809EEC4") void func_0809EEC4(void * self, u32 bit)
+{
+    register u32 mask asm("r2") = 1;
+    mask <<= bit;
+    register u32 value asm("r1") = *reinterpret_cast<u16 *>(static_cast<u8 *>(self) + 0x14);
+    value = mask | value;
+    *reinterpret_cast<u16 *>(static_cast<u8 *>(self) + 0x14) = value;
+}

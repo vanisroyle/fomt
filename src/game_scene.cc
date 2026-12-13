@@ -59,6 +59,48 @@ EC SECTION(".text.GameScene_RunScript") SmartPtr<AUnk_0800080C> GameScene_RunScr
     return SmartPtr<AUnk_0800080C>();
 }
 
+// 0x080100F0
+EC SECTION(".text.GameScene_Access0524") void * func_080100F0()
+{
+    return reinterpret_cast<u8 *>(gActiveGameScene) + 0x524;
+}
+
+// 0x08010104
+EC SECTION(".text.GameScene_Access04DC") void * func_08010104()
+{
+    return reinterpret_cast<u8 *>(gActiveGameScene) + 0x4dc;
+}
+
+// 0x08010118
+EC SECTION(".text.GameScene_Access0378") void * func_08010118()
+{
+    return reinterpret_cast<u8 *>(gActiveGameScene) + 0x378;
+}
+
+// 0x08010128
+EC SECTION(".text.GameScene_Access036C") void * func_08010128()
+{
+    return reinterpret_cast<u8 *>(gActiveGameScene) + 0x36c;
+}
+
+// 0x08010138
+EC SECTION(".text.GameScene_Access0368") void * func_08010138()
+{
+    return reinterpret_cast<u8 *>(gActiveGameScene) + 0x368;
+}
+
+// 0x08010148
+EC u32 SECTION(".text.GameScene_AccessCount") func_08010148()
+{
+    return 25;
+}
+
+// 0x0801014C
+EC SECTION(".text.GameScene_AccessScript") void * func_0801014C()
+{
+    return reinterpret_cast<u8 *>(gActiveGameScene) + 8;
+}
+
 // 0x08010158
 EC void GameScene_Destroy(GameSceneLayout * self, int destructor_flags)
 {

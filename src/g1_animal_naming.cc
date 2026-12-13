@@ -3,6 +3,7 @@
 #include "farm.hh"
 #include "new_game.hh"
 
+EC char const vtable_unk_080E82C8[];
 EC char gUnk_08104E0C[], gUnk_08104E14[], gUnk_08104E1C[], gUnk_08104E24[], gUnk_08104E30[], gUnk_08104E38[];
 EC G1SceneOwner RunNameEntryScene(NameEntryScene *) asm("NameEntryScene_Run");
 EC G1NamedNpcState * GetActiveScheduleNpc(G1NpcSchedule *);
@@ -71,4 +72,18 @@ EC SECTION(".text.g1_080A3CF4") G1SceneOwner RunAnimalNamingScene(G1AnimalNaming
     AUnk_0800080C * next = self->next_scene;
     self->next_scene = nullptr;
     return G1SceneOwner(next);
+}
+
+EC SECTION(".text.g1_080A3E70") void * InitializeAnimalNamingScene(void * storage, void * factory, void * context, u32 argument, u8 extra)
+{
+    u8 * output = static_cast<u8 *>(storage);
+    u8 * source = static_cast<u8 *>(factory);
+    *reinterpret_cast<char const **>(output) = vtable_unk_080E82C8;
+    void * next = *reinterpret_cast<void **>(source);
+    *reinterpret_cast<void **>(source) = 0;
+    *reinterpret_cast<void **>(output + 4) = next;
+    *reinterpret_cast<void **>(output + 8) = context;
+    *reinterpret_cast<u32 *>(output + 12) = argument;
+    output[16] = extra;
+    return storage;
 }

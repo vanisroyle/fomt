@@ -10,6 +10,33 @@
 
 extern std::new_handler __new_handler;
 
+EC void * __builtin_new(u32);
+EC void __builtin_delete(void *);
+
+// 0x0800057C
+EC SECTION(".text.placement_new") void * func_0800057C(u32, void * placement)
+{
+    return placement;
+}
+
+// 0x08000580
+EC SECTION(".text.placement_vec_new") void * func_08000580(u32, void * placement)
+{
+    return placement;
+}
+
+// 0x08000584
+EC SECTION(".text.new_forward") void * func_08000584(u32 size)
+{
+    return __builtin_new(size);
+}
+
+// 0x08000590
+EC SECTION(".text.delete_forward") void func_08000590(void * ptr)
+{
+    __builtin_delete(ptr);
+}
+
 static void * alloc(size_t size)
 {
     for (;;)
