@@ -11754,6 +11754,7 @@ func_08045638: @ 0x08045638
 
 	.endif
 
+	.ifndef NONMATCHING
 thumb_func_start func_0804590C
 func_0804590C: @ 0x0804590C
 	push {r4, r5, lr}
@@ -14955,6 +14956,7 @@ func_0804590C: @ 0x0804590C
 	adds r0, r0, r2
 	ldrb r0, [r0]
 
+	.endif
 	non_word_aligned_thumb_func_start sub_08047766
 sub_08047766: @ 0x08047766
 	lsls r0, r0, #0x1b
