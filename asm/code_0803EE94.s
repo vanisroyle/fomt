@@ -85651,6 +85651,7 @@ func_08088688: @ 0x08088688
 
 	.endif
 
+	.ifndef NONMATCHING
 thumb_func_start func_08088BA0
 func_08088BA0: @ 0x08088BA0
 	push {r4, r5, r6, r7, lr}
@@ -86802,6 +86803,7 @@ func_08088BA0: @ 0x08088BA0
 	bl GetFood__C12RucksackItem
 	adds r0, r6, #0
 
+	.endif
 	non_word_aligned_thumb_func_start sub_080895C2
 sub_080895C2: @ 0x080895C2
 	bl GetIconId__C4Food
