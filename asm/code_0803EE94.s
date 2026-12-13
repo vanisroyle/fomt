@@ -91777,6 +91777,7 @@ func_0808C9D0: @ 0x0808C9D0
 
 	.endif
 
+	.ifndef NONMATCHING
 thumb_func_start func_0808CEC4
 func_0808CEC4: @ 0x0808CEC4
 	push {r4, r5, r6, r7, lr}
@@ -93405,6 +93406,7 @@ func_0808CEC4: @ 0x0808CEC4
 .L0808DD50: .4byte gUnk_086678A0
 
 	.ifndef NONMATCHING
+	.endif
 thumb_func_start func_0808DD54
 func_0808DD54: @ 0x0808DD54
 	push {r4, r5, r6, r7, lr}

@@ -1586,6 +1586,7 @@ SECTIONS
         src/f3_storage_interact_0808C9D0.o(.text.f3_0808C9D0);
         src/f3_shelf_interact_0808DD54.o(.text.f3_0808DD54);
         asm/code_0803EE94.o(.text.f3_after_0808C8F4);
+        src/f3_shelf_grid_transfer_0808CEC4.o(.text.f3_0808CEC4);
         src/f3_8xxx_wave4.o(.text.f3_0808E444);
         src/f3_batch_helpers.o(.text.f3_0808E65C);
         src/f3_storage_menu_runner_0808E6FC.o(.text.f3_0808E6FC);
