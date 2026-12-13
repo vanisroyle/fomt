@@ -1,0 +1,27 @@
+# Vietnamese-mode overlay: sparse CODE = SLOT rows merged over the base map
+# (double-byte entries are tagged 0x4000|slot = narrow halfwidth glyph)
+7F = 12
+80 = 13
+A0 = 14
+EB = 18
+EC = 19
+ED = 20
+EE = 21
+EF = 22
+F0 = 23
+F1 = 24
+F2 = 25
+F3 = 26
+F4 = 29
+F5 = 31
+F6 = 32
+F7 = 33
+F8 = 35
+F9 = 36
+FA = 39
+FB = 43
+FC = 44
+FD = 49
+FE = 50
+# split digit 0 from letter O (originally shared slot 142)
+30 = 243
