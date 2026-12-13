@@ -6,6 +6,7 @@
 
 
     .section .text.entities_part1.080204CC, "ax", %progbits
+	.ifndef NONMATCHING
     thumb_func_start func_080204CC
 func_080204CC: @ 0x080204CC
     push {r4, r5, r6, r7, lr}
@@ -1596,6 +1597,7 @@ func_080204CC: @ 0x080204CC
 
 
 
+	.endif
     .section .text.entities_part1.080213B0.tail, "ax", %progbits
     .align 2
 .L080213B0:
