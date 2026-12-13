@@ -88,12 +88,12 @@ gUnk_080E8704:
 	.include "build/assets/text-tables-0E8878.s" @ slot 0xe8878, 0x50
 
 	.global gUnk_080E88C8
-gUnk_080E88C8:
-	.incbin "baserom.gba", 0xE88C8, 0x10
+.set gUnk_080E88C8, gNonScriptText_0E88C8
+	.include "build/assets/text-tables-0E88C8.s" @ slot 0xe88c8, 0x10
 
 	.global gUnk_080E88D8
-gUnk_080E88D8:
-	.incbin "baserom.gba", 0xE88D8, 0x34
+.set gUnk_080E88D8, gNonScriptText_0E88D8
+	.include "build/assets/text-tables-0E88D8.s" @ slot 0xe88d8, 0x34
 
 	.global gUnk_080E890C
 .set gUnk_080E890C, gNonScriptText_0E890C
@@ -104,16 +104,16 @@ gUnk_080E88D8:
 	.include "build/assets/text-tables-0E8914.s" @ slot 0xe8914, 0x20
 
 	.global gUnk_080E8934
-gUnk_080E8934:
-	.incbin "baserom.gba", 0xE8934, 0x8
+.set gUnk_080E8934, gNonScriptText_0E8934
+	.include "build/assets/text-tables-0E8934.s" @ slot 0xe8934, 0x8
 
 	.global gUnk_080E893C
-gUnk_080E893C:
-	.incbin "baserom.gba", 0xE893C, 0x8
+.set gUnk_080E893C, gNonScriptText_0E893C
+	.include "build/assets/text-tables-0E893C.s" @ slot 0xe893c, 0x8
 
 	.global gUnk_080E8944
-gUnk_080E8944:
-	.incbin "baserom.gba", 0xE8944, 0x14
+.set gUnk_080E8944, gNonScriptText_0E8944
+	.include "build/assets/text-tables-0E8944.s" @ slot 0xe8944, 0x14
 
 	.global gUnk_080E8958
 .set gUnk_080E8958, gNonScriptText_0E8958

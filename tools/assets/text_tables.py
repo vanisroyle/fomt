@@ -133,6 +133,11 @@ def extract(rom, assets, force=False):
 def edited(rom, assets):
     records = extract(rom, assets)
     relocatable = set(entries(rom)[1].values())
+    # Label-referenced strings (asm literal pools and C++ symbol references)
+    # relocate safely through the linker; verify() rejects any raw-pointer
+    # reference a move would break.
+    relocatable.update(getattr(catalog, "EXTRACTED", ()))
+    relocatable.update(getattr(catalog, "EXTRACTED2", ()))
     path = assets / "text_tables/strings.txt"
     values = fa.read_text(path, fa.charmap(assets / "charmap.txt"))
     if len(values) != len(records):
