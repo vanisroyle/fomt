@@ -149,6 +149,7 @@ SECTIONS
         asm/new_game.o(.text.after_08005254);
         src/new_game.o(.text.func_08005260);
         asm/new_game.o(.text.after_08005260);
+        src/g1_new_game_screen_08005278.o(.text.g1_08005278);
         src/new_game.o(.text.func_08005800);
         asm/new_game.o(.text.after_08005800);
         src/new_game.o(.text.func_0800598C);

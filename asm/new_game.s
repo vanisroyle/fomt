@@ -22,6 +22,7 @@
 
     .section .text.after_08005254,"ax",%progbits
     .section .text.after_08005260,"ax",%progbits
+	.ifndef NONMATCHING
     thumb_func_start func_08005278
 func_08005278: @ 0x08005278
     push {r4, r5, r6, r7, lr}
@@ -728,6 +729,7 @@ func_08005278: @ 0x08005278
 .L080057F8: .4byte 0x00001A2C
 .L080057FC: .4byte 0x00001A30
 
+	.endif
     .section .text.after_08005800,"ax",%progbits
     .section .text.after_0800598C,"ax",%progbits
     .section .text.after_080059D0,"ax",%progbits
