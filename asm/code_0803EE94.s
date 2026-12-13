@@ -18057,6 +18057,7 @@ sub_08048FEC: @ 0x08048FEC
 	bx r1
 	.align 2, 0
 
+	.ifndef NONMATCHING
 	thumb_func_start func_08048FFC
 func_08048FFC: @ 0x08048FFC
 	push {r4, r5, r6, r7, lr}
@@ -27378,6 +27379,7 @@ func_08048FFC: @ 0x08048FFC
 
 
 
+	.endif
 	.section .text.message_rendering.0804E5AC
 
 	.section .text.message_rendering.0804EA94
