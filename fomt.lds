@@ -1855,6 +1855,7 @@ SECTIONS
         src/f3_inventory_slots_refresh_08096B88.o(.text.f3_08096B88);
         src/f3_inventory_organize_080958C0.o(.text.f3_080958C0);
         src/f3_slot_selector_08095D80.o(.text.f3_08095D80);
+        src/f3_storage_picker_scene_080962F0.o(.text.f3_080962F0);
         asm/code_0803EE94.o(.text.f3_after_08094F6C);
         src/f3_batch_helpers.o(.text.f3_08096EE8);
         src/f3_9xxx_wave2.o(.text.f3_08096FB4);
