@@ -1,5 +1,6 @@
     .INCLUDE "asm/macro.inc"
     .SYNTAX UNIFIED
+	.ifndef NONMATCHING
 	thumb_func_start func_0803F8DC
 func_0803F8DC: @ 0x0803F8DC
 	push {r4, r5, r6, r7, lr}
@@ -11371,6 +11372,7 @@ func_0803F8DC: @ 0x0803F8DC
 	pop {r1}
 	bx r1
 
+	.endif
 	.section .text.f3_after_08045584, "ax", %progbits
 
 	.section .text.f3_after_080455D8, "ax", %progbits

@@ -1140,6 +1140,7 @@ SECTIONS
         src/code_0803A8A4.o(.text.0803EDCC);
         src/script_engine.o(.text);
         asm/code_0803EE94.o(.text);
+        src/g1_script_vm_0803F8DC.o(.text.g1_0803F8DC);
         src/f3_menu_logic_helpers.o(.text.f3_08045584);
         asm/code_0803EE94.o(.text.f3_after_08045584);
         src/f3_batch_helpers.o(.text.f3_080455D8);
