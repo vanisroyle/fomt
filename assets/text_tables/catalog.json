@@ -6265,6 +6265,246 @@
     "fixed": 0
   },
   {
+    "address": 1023882,
+    "length": 5,
+    "groups": [
+      "pet_names/000"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1023896,
+    "length": 4,
+    "groups": [
+      "pet_names/001"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1023910,
+    "length": 4,
+    "groups": [
+      "pet_names/002"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1023924,
+    "length": 7,
+    "groups": [
+      "pet_names/003"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1023938,
+    "length": 11,
+    "groups": [
+      "pet_names/004"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1023952,
+    "length": 11,
+    "groups": [
+      "pet_names/005"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1023966,
+    "length": 12,
+    "groups": [
+      "pet_names/006"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1023980,
+    "length": 8,
+    "groups": [
+      "pet_names/007"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1023994,
+    "length": 6,
+    "groups": [
+      "pet_names/008"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024008,
+    "length": 13,
+    "groups": [
+      "pet_names/009"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024022,
+    "length": 8,
+    "groups": [
+      "pet_names/010"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024036,
+    "length": 10,
+    "groups": [
+      "pet_names/011"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024050,
+    "length": 4,
+    "groups": [
+      "pet_names/012"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024064,
+    "length": 8,
+    "groups": [
+      "pet_names/013"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024078,
+    "length": 12,
+    "groups": [
+      "pet_names/014"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024092,
+    "length": 9,
+    "groups": [
+      "pet_names/015"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024106,
+    "length": 13,
+    "groups": [
+      "pet_names/016"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024120,
+    "length": 13,
+    "groups": [
+      "pet_names/017"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024134,
+    "length": 7,
+    "groups": [
+      "pet_names/018"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024148,
+    "length": 9,
+    "groups": [
+      "pet_names/019"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024162,
+    "length": 7,
+    "groups": [
+      "pet_names/020"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024176,
+    "length": 10,
+    "groups": [
+      "pet_names/021"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024190,
+    "length": 8,
+    "groups": [
+      "pet_names/022"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024204,
+    "length": 14,
+    "groups": [
+      "pet_names/023"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024218,
+    "length": 9,
+    "groups": [
+      "pet_names/024"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024232,
+    "length": 13,
+    "groups": [
+      "pet_names/025"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024246,
+    "length": 4,
+    "groups": [
+      "pet_names/026"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024260,
+    "length": 7,
+    "groups": [
+      "pet_names/027"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024274,
+    "length": 6,
+    "groups": [
+      "pet_names/028"
+    ],
+    "fixed": 14
+  },
+  {
+    "address": 1024288,
+    "length": 11,
+    "groups": [
+      "pet_names/029"
+    ],
+    "fixed": 14
+  },
+  {
     "address": 1024302,
     "length": 26,
     "kind": "glyph16",
@@ -6402,6 +6642,326 @@
     "fixed": 0
   },
   {
+    "address": 1025942,
+    "length": 13,
+    "groups": [
+      "horse_names/000"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1025955,
+    "length": 13,
+    "groups": [
+      "horse_names/001"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1025968,
+    "length": 13,
+    "groups": [
+      "horse_names/002"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1025981,
+    "length": 13,
+    "groups": [
+      "horse_names/003"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1025994,
+    "length": 13,
+    "groups": [
+      "horse_names/004"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026007,
+    "length": 13,
+    "groups": [
+      "horse_names/005"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026020,
+    "length": 13,
+    "groups": [
+      "horse_names/006"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026033,
+    "length": 13,
+    "groups": [
+      "horse_names/007"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026046,
+    "length": 13,
+    "groups": [
+      "horse_names/008"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026059,
+    "length": 13,
+    "groups": [
+      "horse_names/009"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026072,
+    "length": 13,
+    "groups": [
+      "horse_names/010"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026085,
+    "length": 13,
+    "groups": [
+      "horse_names/011"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026098,
+    "length": 13,
+    "groups": [
+      "horse_names/012"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026111,
+    "length": 13,
+    "groups": [
+      "horse_names/013"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026124,
+    "length": 13,
+    "groups": [
+      "horse_names/014"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026137,
+    "length": 13,
+    "groups": [
+      "horse_names/015"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026150,
+    "length": 13,
+    "groups": [
+      "horse_names/016"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026163,
+    "length": 13,
+    "groups": [
+      "horse_names/017"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026176,
+    "length": 13,
+    "groups": [
+      "horse_names/018"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026189,
+    "length": 13,
+    "groups": [
+      "horse_names/019"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026202,
+    "length": 13,
+    "groups": [
+      "horse_names/020"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026215,
+    "length": 13,
+    "groups": [
+      "horse_names/021"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026228,
+    "length": 13,
+    "groups": [
+      "horse_names/022"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026241,
+    "length": 13,
+    "groups": [
+      "horse_names/023"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026254,
+    "length": 13,
+    "groups": [
+      "horse_names/024"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026267,
+    "length": 13,
+    "groups": [
+      "horse_names/025"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026280,
+    "length": 13,
+    "groups": [
+      "horse_names/026"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026293,
+    "length": 13,
+    "groups": [
+      "horse_names/027"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026306,
+    "length": 13,
+    "groups": [
+      "horse_names/028"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026319,
+    "length": 13,
+    "groups": [
+      "horse_names/029"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026332,
+    "length": 13,
+    "groups": [
+      "horse_names/030"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026345,
+    "length": 13,
+    "groups": [
+      "horse_names/031"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026358,
+    "length": 13,
+    "groups": [
+      "horse_names/032"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026371,
+    "length": 13,
+    "groups": [
+      "horse_names/033"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026384,
+    "length": 13,
+    "groups": [
+      "horse_names/034"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026397,
+    "length": 13,
+    "groups": [
+      "horse_names/035"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026410,
+    "length": 13,
+    "groups": [
+      "horse_names/036"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026423,
+    "length": 13,
+    "groups": [
+      "horse_names/037"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026436,
+    "length": 13,
+    "groups": [
+      "horse_names/038"
+    ],
+    "fixed": 13
+  },
+  {
+    "address": 1026449,
+    "length": 13,
+    "groups": [
+      "horse_names/039"
+    ],
+    "fixed": 13
+  },
+  {
     "address": 1026624,
     "length": 25,
     "groups": [
@@ -6412,6 +6972,14 @@
   {
     "address": 1026652,
     "length": 4,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1026656,
+    "length": 3,
     "groups": [
       "ui"
     ],
@@ -6763,8 +7331,24 @@
     "fixed": 0
   },
   {
+    "address": 1028853,
+    "length": 10,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
     "address": 1028864,
     "length": 8,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1028873,
+    "length": 140,
     "groups": [
       "ui"
     ],
@@ -6811,6 +7395,14 @@
     "fixed": 0
   },
   {
+    "address": 1029333,
+    "length": 68,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
     "address": 1029404,
     "length": 4,
     "groups": [
@@ -6851,6 +7443,14 @@
     "fixed": 0
   },
   {
+    "address": 1029589,
+    "length": 93,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
     "address": 1029684,
     "length": 140,
     "groups": [
@@ -6861,6 +7461,14 @@
   {
     "address": 1029824,
     "length": 79,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1029905,
+    "length": 36,
     "groups": [
       "ui"
     ],
@@ -7552,6 +8160,142 @@
   {
     "address": 1033960,
     "length": 6,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1035800,
+    "length": 53,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1035856,
+    "length": 27,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1035884,
+    "length": 49,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1035936,
+    "length": 15,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1035952,
+    "length": 40,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1035992,
+    "length": 12,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036004,
+    "length": 65,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036072,
+    "length": 14,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036088,
+    "length": 81,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036172,
+    "length": 27,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036200,
+    "length": 41,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036244,
+    "length": 7,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036252,
+    "length": 56,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036308,
+    "length": 22,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036332,
+    "length": 67,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1036400,
+    "length": 14,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1037648,
+    "length": 51,
     "groups": [
       "ui"
     ],
@@ -9840,6 +10584,14 @@
     "fixed": 0
   },
   {
+    "address": 1051190,
+    "length": 98,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
     "address": 1051346,
     "length": 17,
     "groups": [
@@ -11370,6 +12122,14 @@
     "fixed": 0
   },
   {
+    "address": 1078736,
+    "length": 3,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
     "address": 1078740,
     "length": 49,
     "groups": [
@@ -11444,6 +12204,14 @@
   {
     "address": 1079364,
     "length": 10,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1079376,
+    "length": 44,
     "groups": [
       "ui"
     ],
@@ -11866,6 +12634,14 @@
     "fixed": 0
   },
   {
+    "address": 1081220,
+    "length": 44,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
     "address": 1081376,
     "length": 28,
     "groups": [
@@ -11876,6 +12652,14 @@
   {
     "address": 1081404,
     "length": 4,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1081408,
+    "length": 3,
     "groups": [
       "ui"
     ],
@@ -11956,6 +12740,14 @@
   {
     "address": 1081904,
     "length": 10,
+    "groups": [
+      "ui"
+    ],
+    "fixed": 0
+  },
+  {
+    "address": 1081916,
+    "length": 43,
     "groups": [
       "ui"
     ],

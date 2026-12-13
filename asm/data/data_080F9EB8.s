@@ -42,7 +42,7 @@ gUnk_080F9F78:
 
 	.global gUnk_080F9F7C
 gUnk_080F9F7C:
-	.incbin "baserom.gba", 0xF9F7C, 0x1B2
+	.include "build/assets/text-tables-0F9F7C.s" @ slot 0xf9f7c, 0x1b2
 
 	.global gUnk_080FA12E
 .set gUnk_080FA12E, gNonScriptText_0FA12E
@@ -150,7 +150,7 @@ gUnk_080FA728:
 
 	.global gHorseRaceOpponentNames
 gHorseRaceOpponentNames:
-	.incbin "baserom.gba", 0xFA796, 0x208
+	.include "build/assets/text-tables-0FA796.s" @ slot 0xfa796, 0x208
 
 	.global gUnk_080FA99E
 gUnk_080FA99E:
@@ -165,8 +165,8 @@ gUnk_080FA99E:
 	.include "build/assets/text-tables-0FAA5C.s" @ slot 0xfaa5c, 0x4
 
 	.global gUnk_080FAA60
-gUnk_080FAA60:
-	.incbin "baserom.gba", 0xFAA60, 0x4
+.set gUnk_080FAA60, gNonScriptText_0FAA60
+	.include "build/assets/text-tables-0FAA60.s" @ slot 0xfaa60, 0x4
 
 	.global gUnk_080FAA64
 .set gUnk_080FAA64, gNonScriptText_0FAA64
@@ -372,7 +372,7 @@ gUnk_080FB1E4:
 
 	.global gChildhoodMemoryLostChildReaction
 gChildhoodMemoryLostChildReaction:
-	.incbin "baserom.gba", 0xFB2F4, 0xC
+	.include "build/assets/text-tables-0FB2F4.s" @ slot 0xfb2f4, 0xc
 
 	.global gChildhoodMemorySpeakerOldMan
 .set gChildhoodMemorySpeakerOldMan, gNonScriptText_0FB300
@@ -380,7 +380,7 @@ gChildhoodMemoryLostChildReaction:
 
 	.global gChildhoodMemoryFoundChild
 gChildhoodMemoryFoundChild:
-	.incbin "baserom.gba", 0xFB308, 0x90
+	.include "build/assets/text-tables-0FB308.s" @ slot 0xfb308, 0x90
 
 	.global gChildhoodMemoryThankYou
 .set gChildhoodMemoryThankYou, gNonScriptText_0FB398
@@ -404,7 +404,7 @@ gChildhoodMemoryFoundChild:
 
 	.global gChildhoodMemoryFarmPlay
 gChildhoodMemoryFarmPlay:
-	.incbin "baserom.gba", 0xFB4D4, 0x48
+	.include "build/assets/text-tables-0FB4D4.s" @ slot 0xfb4d4, 0x48
 
 	.global gChildhoodMemorySpeakerUnseenGirl
 .set gChildhoodMemorySpeakerUnseenGirl, gNonScriptText_0FB51C
@@ -432,7 +432,7 @@ gChildhoodMemorySurprise:
 
 	.global gChildhoodMemoryTellMeAboutYourself
 gChildhoodMemoryTellMeAboutYourself:
-	.incbin "baserom.gba", 0xFB5D4, 0x60
+	.include "build/assets/text-tables-0FB5D4.s" @ slot 0xfb5d4, 0x60
 
 	.global gChildhoodMemoryFarmFarewell
 .set gChildhoodMemoryFarmFarewell, gNonScriptText_0FB634
@@ -444,7 +444,7 @@ gChildhoodMemoryTellMeAboutYourself:
 
 	.global gChildhoodMemoryFarmAddress
 gChildhoodMemoryFarmAddress:
-	.incbin "baserom.gba", 0xFB710, 0x28
+	.include "build/assets/text-tables-0FB710.s" @ slot 0xfb710, 0x28
 
 	.global gChildhoodMemoryLeavingReaction
 .set gChildhoodMemoryLeavingReaction, gNonScriptText_0FB738
@@ -870,7 +870,7 @@ gUnk_080FC6C2:
 
 	.global gUnk_080FCE14
 gUnk_080FCE14:
-	.incbin "baserom.gba", 0xFCE14, 0x26C
+	.include "build/assets/text-tables-0FCE14.s" @ slot 0xfce14, 0x26c
 
 	.global gUnk_080FD080
 gUnk_080FD080:
@@ -897,8 +897,8 @@ gUnk_080FD548:
 	.incbin "baserom.gba", 0xFD548, 0x8
 
 	.global gUnk_080FD550
-gUnk_080FD550:
-	.incbin "baserom.gba", 0xFD550, 0x3D0
+.set gUnk_080FD550, gNonScriptText_0FD550
+	.include "build/assets/text-tables-0FD550.s" @ slot 0xfd550, 0x3d0
 
 	.global gUnk_080FD920
 gUnk_080FD920:
@@ -1929,8 +1929,8 @@ gUnk_08100A04:
 	.incbin "baserom.gba", 0x100A04, 0x32
 
 	.global gUnk_08100A36
-gUnk_08100A36:
-	.incbin "baserom.gba", 0x100A36, 0x62
+.set gUnk_08100A36, gNonScriptText_100A36
+	.include "build/assets/text-tables-100A36.s" @ slot 0x100a36, 0x62
 
 	.global gUnk_08100A98
 gUnk_08100A98:
@@ -2942,8 +2942,8 @@ gUnk_0810759C:
 	.include "build/assets/text-tables-1075CC.s" @ slot 0x1075cc, 0x4
 
 	.global gUnk_081075D0
-gUnk_081075D0:
-	.incbin "baserom.gba", 0x1075D0, 0x4
+.set gUnk_081075D0, gNonScriptText_1075D0
+	.include "build/assets/text-tables-1075D0.s" @ slot 0x1075d0, 0x4
 
 	.global gUnk_081075D4
 .set gUnk_081075D4, gNonScriptText_1075D4
@@ -2990,8 +2990,8 @@ gUnk_0810782C:
 	.include "build/assets/text-tables-107844.s" @ slot 0x107844, 0xc
 
 	.global gUnk_08107850
-gUnk_08107850:
-	.incbin "baserom.gba", 0x107850, 0x2C
+.set gUnk_08107850, gNonScriptText_107850
+	.include "build/assets/text-tables-107850.s" @ slot 0x107850, 0x2c
 
 	.global gUnk_0810787C
 gUnk_0810787C:
@@ -3194,8 +3194,8 @@ gUnk_08107F60:
 	.include "build/assets/text-tables-107F78.s" @ slot 0x107f78, 0xc
 
 	.global gUnk_08107F84
-gUnk_08107F84:
-	.incbin "baserom.gba", 0x107F84, 0x2C
+.set gUnk_08107F84, gNonScriptText_107F84
+	.include "build/assets/text-tables-107F84.s" @ slot 0x107f84, 0x2c
 
 	.global gUnk_08107FB0
 gUnk_08107FB0:
@@ -3226,8 +3226,8 @@ gUnk_08108004:
 	.include "build/assets/text-tables-10803C.s" @ slot 0x10803c, 0x4
 
 	.global gUnk_08108040
-gUnk_08108040:
-	.incbin "baserom.gba", 0x108040, 0x4
+.set gUnk_08108040, gNonScriptText_108040
+	.include "build/assets/text-tables-108040.s" @ slot 0x108040, 0x4
 
 	.global gUnk_08108044
 .set gUnk_08108044, gNonScriptText_108044
@@ -3274,8 +3274,8 @@ gUnk_08108218:
 	.include "build/assets/text-tables-108230.s" @ slot 0x108230, 0xc
 
 	.global gUnk_0810823C
-gUnk_0810823C:
-	.incbin "baserom.gba", 0x10823C, 0x2C
+.set gUnk_0810823C, gNonScriptText_10823C
+	.include "build/assets/text-tables-10823C.s" @ slot 0x10823c, 0x2c
 
 	.global gUnk_08108268
 gUnk_08108268:

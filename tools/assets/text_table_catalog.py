@@ -207,3 +207,21 @@ FIXED = FIXED + (
     ("stamina_ratings", 0x100AD2, 9, 29),
     ("fatigue_ratings", 0x100BD7, 18, 29),
 )
+
+# phase 3: remaining individual strings + fixed name tables
+EXTRACTED3 = tuple(
+    int(value, 16) for value in
+    """
+0FAA60 0FB2F5 0FB309 0FB4D5 0FB5D5 0FB711 0FCE18 0FCE50
+0FCE6C 0FCEA0 0FCEB0 0FCED8 0FCEE4 0FCF28 0FCF38 0FCF8C
+0FCFA8 0FCFD4 0FCFDC 0FD014 0FD02C 0FD070 0FD550 100A36
+1075D0 107850 107F84 108040 10823C
+    """.split()
+)
+
+ROOTS = ROOTS + EXTRACTED3
+
+FIXED = FIXED + (
+    ("pet_names", 0xF9F8A, 30, 0xE),
+    ("horse_names", 0xFA796, 40, 0xD),
+)
