@@ -1,0 +1,8782 @@
+# Non-script text; IDs/addresses and consumers are in catalog.json
+=== 0
+|Diary
+=== 1
+|Save
+=== 2
+|Load
+=== 3
+|
+=== 4
+|Data 1
+=== 5
+|Data 2
+=== 6
+|Buttons
+=== 7
+|1
+=== 8
+|2
+=== 9
+|Clock
+=== 10
+|Yes
+=== 11
+|No
+=== 12
+|Face
+=== 13
+|Name
+=== 14
+|Years
+=== 15
+| 
+=== 16
+| Day
+=== 17
+| (
+=== 18
+|)
+=== 19
+| Farm
+=== 20
+|Read diary.
+=== 21
+|Write in diary.
+=== 22
+|There is no saved data.
+=== 23
+|Controls        1       2
+|Control Pad     Walk    Run
+|R Button        Run     Walk
+=== 24
+|Show or hide the Clock 
+|in the Map Window
+=== 25
+|Show or hide the face of 
+|the person you're talking
+|to in the Message Window{W}
+=== 26
+|Show or hide the name of 
+|the person you're talking
+|to in the Message Window{W}
+=== 27
+|Save failed.{W}
+=== 28
+|Load failed.
+|The saved data may
+|be corrupted.{W}
+=== 29
+|Load?
+=== 30
+|Overwrite?
+=== 31
+|Your  
+=== 32
+|Farm's
+=== 33
+|Dog's 
+=== 34
+|Your name     
+=== 35
+|Your birthday 
+=== 36
+|Farm name     
+=== 37
+|Dog's name    
+=== 38
+|
+=== 39
+|Is this OK?
+=== 40
+|Yes
+=== 41
+|No
+=== 42
+|A B C D E F G H I J K L M N O 
+=== 43
+|P Q R S T U V W X Y Z o ｶ ｷ % 
+=== 44
+|a b c d e f g h i j k l m n o 
+=== 45
+|p q r s t u v w x y z ' . ･ * 
+=== 46
+|0 1 2 3 4 5 6 7 8 9 + - x ~ / 
+=== 47
+|< > ( ) ｢ ｣ & ! ? ｱ ｲ ｳ ｴ     
+=== 48
+|ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯ
+=== 49
+|ＰＱＲＳＴＵＶＷＸＹＺ○☆★％
+=== 50
+|ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏ
+=== 51
+|ｐｑｒｓｔｕｖｗｘｙｚ’．・＊
+=== 52
+|０１２３４５６７８９＋－×～／
+=== 53
+|＜＞（）「」＆！？♀♂♪∀　　
+=== 54
+|ＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯ
+=== 55
+|ＰＱＲＳＴＵＶＷＸＹＺ○☆★％
+=== 56
+|ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏ
+=== 57
+|ｐｑｒｓｔｕｖｗｘｙｚ’．・＊
+=== 58
+|０１２３４５６７８９＋－×～／
+=== 59
+|＜＞（）「」＆！？♀♂♪∀　　
+=== 60
+|____________
+=== 61
+|Name  
+=== 62
+|                    End
+=== 63
+|　　　　　　　　　　End
+=== 64
+|Is this name correct?
+=== 65
+|Yes
+=== 66
+|No
+=== 67
+|Broken Tool
+=== 68
+|No Explanation
+=== 69
+|Broken Food
+=== 70
+|Broken Article
+=== 71
+|Broken Shipment
+=== 72
+|Iron Sickle
+=== 73
+|Sickle
+|Good for cutting grass or
+|weeds. Also cuts crops!
+=== 74
+|Copper Sickle
+=== 75
+|Copper Sickle
+|Good for cutting grass or
+|weeds. Also cuts crops!
+=== 76
+|Silver Sickle
+=== 77
+|Silver Sickle
+|Good for cutting grass or
+|weeds. Also cuts crops!
+=== 78
+|Gold Sickle
+=== 79
+|Gold Sickle
+|Good for cutting grass or
+|weeds. Also cuts crops!
+=== 80
+|Mystrile Sickle
+=== 81
+|Mystrile Sickle
+|Good for cutting grass or
+|weeds. Also cuts crops!
+=== 82
+|Cursed Sickle
+=== 83
+|Cursed Sickle
+|Once equipped, go to church
+|to remove it.
+=== 84
+|Blessed Sickle
+=== 85
+|Blessed Sickle
+|A Sickle whose curse has
+|been removed!
+=== 86
+|Mythic Sickle
+=== 87
+|Mythic Sickle
+|Good for cutting grass or
+|weeds. Also cuts crops!
+=== 88
+|Iron Hoe
+=== 89
+|Hoe
+|Till earth, sown fields,
+|or grass right after mown.
+=== 90
+|Copper Hoe
+=== 91
+|Copper Hoe
+|Till earth, sown fields,
+|or grass right after mown.
+=== 92
+|Silver Hoe
+=== 93
+|Silver Hoe
+|Till earth, sown fields,
+|or grass right after mown.
+=== 94
+|Gold Hoe
+=== 95
+|Gold Hoe
+|Till earth, sown fields,
+|or grass right after mown.
+=== 96
+|Mystrile Hoe
+=== 97
+|Mystrile Hoe
+|Till earth, sown fields,
+|or grass after mown.
+=== 98
+|Cursed Hoe
+=== 99
+|Cursed Hoe
+|Once equipped, go to church
+|to remove it.
+=== 100
+|Blessed Hoe
+=== 101
+|Blessed Hoe
+|A Hoe whose curse has
+|been removed!
+=== 102
+|Mythic Hoe
+=== 103
+|Mythic Hoe
+|Till earth, sown fields,
+|or grass after mown.
+=== 104
+|Iron Axe
+=== 105
+|Axe
+|Chop Branches into Lumber.
+|Can't break apart Stumps.
+=== 106
+|Copper Axe
+=== 107
+|Copper Axe
+|Chop Branches
+|or Stumps into Lumber.
+=== 108
+|Silver Axe
+=== 109
+|Silver Axe
+|Chop Branches or Stumps 
+|into Lumber.
+=== 110
+|Gold Axe
+=== 111
+|Gold Axe
+|Chop Branches or Stumps 
+|into Lumber.
+=== 112
+|Mystrile Axe
+=== 113
+|Mystrile Axe
+|Chop Branches or Stumps 
+|into Lumber.
+=== 114
+|Cursed Axe
+=== 115
+|Cursed Axe
+|Once equipped, go to church
+|remove it.
+=== 116
+|Blessed Axe
+=== 117
+|Blessed Axe
+|An Axe whose curse has
+|been removed!
+=== 118
+|Mythic Axe
+=== 119
+|Mythic Axe
+|Chop Branches or Stumps 
+|into Lumber.
+=== 120
+|Iron Hammer
+=== 121
+|Hammer
+|Smash Stones or fences.
+|Prepare fields for tilling.
+=== 122
+|Copper Hammer
+=== 123
+|Copper Hammer
+|Smash Stones, large Stones, 
+|or fences. Prepare  fields.
+=== 124
+|Silver Hammer
+=== 125
+|Silver Hammer
+|large, huge Stones, or 
+|fields for tilling.
+=== 126
+|Gold Hammer
+=== 127
+|Gold Hammer
+|Smash Stones of all sizes
+|and fences. Prepare fields.
+=== 128
+|Mystrile Hammer
+=== 129
+|Mystrile Hammer
+|Smash Stones of all sizes
+|and fences. Prepare fields.
+=== 130
+|Cursed Hammer
+=== 131
+|Cursed Hammer
+|Once equipped, go to Church
+|to remove it.
+=== 132
+|Blessed Hammer
+=== 133
+|Blessed Hammer
+|A Hammer whose curse 
+|has been removed!
+=== 134
+|Mythic Hammer
+=== 135
+|Mythic Hammer
+|Smash Stones of all sizes
+|and fences. Prepare fields.
+=== 136
+|Watering Can
+=== 137
+|Watering Can
+|Water crops.
+|
+=== 138
+|Copper Watering Can
+=== 139
+|Copper Watering Can
+|Water crops.
+|
+=== 140
+|Silver Watering Can
+=== 141
+|Silver Watering Can
+|Water crops.
+|
+=== 142
+|Gold Watering Can
+=== 143
+|Gold Watering Can
+|Water crops.
+|
+=== 144
+|Mystrile Watering Can
+=== 145
+|Mystrile Watering Can
+|Water crops.
+|
+=== 146
+|Cursed Watering Can
+=== 147
+|Cursed Watering Can
+|Once equipped, go to Church
+|to remove it.
+=== 148
+|Blessed Watering Can
+=== 149
+|Blessed Watering Can
+|Curse has been removed!
+|
+=== 150
+|Mythic Watering Can
+=== 151
+|Mythic Watering Can
+|Water crops.
+|
+=== 152
+|Fishing Rod
+=== 153
+|Fishing RodFor fishing.
+=== 154
+|Copper Fishing Rod
+=== 155
+|Copper Fishing Rod
+|For fishing.
+|
+=== 156
+|Silver Fishing Rod
+=== 157
+|Silver Fishing Rod
+|For fishing.
+|
+=== 158
+|Gold Fishing Rod
+=== 159
+|Gold Fishing Rod
+|For fishing.
+|
+=== 160
+|Mystrile Fishing Rod
+=== 161
+|Mystrile Fishing Rod
+|For fishing.
+|
+=== 162
+|Cursed Fishing Rod
+=== 163
+|Cursed Fishing Rod
+|Once equipped, go to Church
+|to remove it.
+=== 164
+|Blessed Fishing Rod
+=== 165
+|Blessed Fishing Rod
+|A Fishing Rod whose curse 
+|has been removed!
+=== 166
+|Mythic Fishing Rod
+=== 167
+|Mythic Fishing Rod
+|For fishing.
+|
+=== 168
+|Cow Miracle Potion
+=== 169
+|Cow Miracle Potion
+|Use to impregnate adult 
+|Cows.
+=== 170
+|Sheep Miracle Potion
+=== 171
+|Sheep Miracle Potion
+|Use to impregnate adult 
+|Sheep.
+=== 172
+|Turnip Seeds
+=== 173
+|Turnip Seeds
+|Plant in Spring.
+|
+=== 174
+|Potato Seeds
+=== 175
+|Potato Seeds
+|Plant in Spring.
+|
+=== 176
+|Cucumber Seeds
+=== 177
+|Cucumber Seeds
+|Plant in Spring.
+|
+=== 178
+|Strawberry Seeds
+=== 179
+|Strawberry Seeds
+|Plant in Spring.
+|
+=== 180
+|Cabbage Seeds
+=== 181
+|Cabbage Seeds
+|Plant in Spring.
+|
+=== 182
+|Tomato Seeds
+=== 183
+|Tomato Seeds
+|Plant in Summer.
+|
+=== 184
+|Corn Seeds
+=== 185
+|Corn Seeds
+|Plant in Summer.
+|
+=== 186
+|Onion Seeds
+=== 187
+|Onion Seeds
+|Plant in Summer.
+|
+=== 188
+|Pumpkin Seeds
+=== 189
+|Pumpkin Seeds
+|Plant in Summer.
+|
+=== 190
+|Pineapple Seeds
+=== 191
+|Pineapple Seeds
+|Plant in Summer.
+|
+=== 192
+|Eggplant Seeds
+=== 193
+|Eggplant Seeds
+|Plant in Fall.
+|
+=== 194
+|Carrot Seeds
+=== 195
+|Carrot Seeds
+|Plant in Fall.
+|
+=== 196
+|Sweet Potato Seeds
+=== 197
+|Sweet Potato Seeds
+|Plant in Fall.
+|
+=== 198
+|Spinach Seeds
+=== 199
+|Spinach Seeds
+|Plant in Fall.
+|
+=== 200
+|Green Pepper Seeds
+=== 201
+|Green Pepper Seeds
+|Plant in Fall.
+|
+=== 202
+|Grass Seeds
+=== 203
+|Grass Seeds
+|Plant any season but Winter.
+|
+=== 204
+|Moon Drop Seeds
+=== 205
+|Moon Drop Seeds
+|Plant in Spring or Fall
+|
+=== 206
+|Pink Cat Seeds
+=== 207
+|Pink Cat Seeds
+|Plant in Summer or Fall.
+|
+=== 208
+|Magic Seeds
+=== 209
+|Magic Seeds
+|Plant in Fall.
+|
+=== 210
+|Toy Flower Seeds
+=== 211
+|Toy Flower Seeds
+|Plant in Spring.
+|
+=== 212
+|Brush
+=== 213
+|Brush
+|A Tool for brushing Cows, 
+|Sheep, or Horses.
+=== 214
+|Milker
+=== 215
+|Milker
+|A Tool for milking adult
+|female cows. 
+=== 216
+|Clipper
+=== 217
+|A Tool for shearing Wool
+|from adult Sheep.
+|
+=== 218
+|Bell
+=== 219
+|Bell
+|Ring the Bell to call Cows
+|and Sheep to you.
+=== 220
+|Animal Medicine
+=== 221
+|Animal Medicine
+|Use to cure sick livestock.
+|
+=== 222
+|Blue Feather
+=== 223
+|Blue Feather
+|Use it to propose to that
+|special girl.
+=== 224
+|Pedometer
+=== 225
+|Pedometer
+|
+=== 226
+|Teleport Stone
+=== 227
+|Teleport Stone
+|Teleport to a location of
+|your choice.
+=== 228
+|Gem of the Goddess
+=== 229
+|Gem of the Goddess
+|Recuperate Stamina 
+|over time.
+=== 230
+|Gem of the Kappa
+=== 231
+|Gem of the Kappa
+|Recuperate Fatigue 
+|over time.
+=== 232
+|Gem of Truth
+=== 233
+|Gem of Truth
+|Displays your Stamina
+|and Fatigue.
+=== 234
+|Turnip
+=== 235
+|Turnip
+|Can be eaten or shipped.
+|
+=== 236
+|Potato
+=== 237
+|Potato
+|Can be eaten or shipped.
+|
+=== 238
+|Cucumber
+=== 239
+|Cucumber
+|Can be eaten or shipped.
+|
+=== 240
+|Strawberry
+=== 241
+|Strawberry
+|Can be eaten or shipped.
+|
+=== 242
+|Cabbage
+=== 243
+|Cabbage
+|Can be eaten or shipped.
+|
+=== 244
+|Tomato
+=== 245
+|Tomato
+|Can be eaten or shipped.
+|
+=== 246
+|Corn
+=== 247
+|Corn
+|Can be eaten or shipped.
+|
+=== 248
+|Onion
+=== 249
+|Onion
+|Can be eaten or shipped.
+|
+=== 250
+|Pumpkin
+=== 251
+|Pumpkin
+|Can be eaten or shipped.
+|
+=== 252
+|Pineapple
+=== 253
+|Pineapple
+|Can be eaten or shipped.
+|
+=== 254
+|Eggplant
+=== 255
+|Eggplant
+|Can be eaten or shipped.
+|
+=== 256
+|Carrot
+=== 257
+|Carrot
+|Can be eaten or shipped.
+|
+=== 258
+|Sweet Potato
+=== 259
+|Sweet Potato
+|Can be eaten or shipped.
+|
+=== 260
+|Spinach
+=== 261
+|Spinach
+|Can be eaten or shipped.
+|
+=== 262
+|Green Pepper
+=== 263
+|Green Pepper
+|Can be eaten or shipped.
+|
+=== 264
+|Regular Quality Egg
+=== 265
+|Regular Quality Egg
+|Can be eaten or shipped.
+|
+=== 266
+|Good Quality Egg
+=== 267
+|Good Quality Egg
+|Can be eaten or shipped.
+|
+=== 268
+|High Quality Egg
+=== 269
+|High Quality Egg
+|Can be eaten or shipped.
+|
+=== 270
+|Golden Egg
+=== 271
+|Golden Egg
+|Can be eaten or shipped.
+|
+=== 272
+|P Egg
+=== 273
+|P Egg
+|Can be eaten or shipped.
+|
+=== 274
+|X Egg
+=== 275
+|X Egg
+|Can be eaten or shipped.
+|
+=== 276
+|Spa-Boiled Egg
+=== 277
+|Spa-Boiled Egg
+|Put an Egg in Hot Spring.
+|Can be eaten or shipped.
+=== 278
+|Mayonnaise (S)
+=== 279
+|Mayonnaise (S)
+|Place Eggs in the 
+|Mayonnaise Maker.
+=== 280
+|Mayonnaise (M)
+=== 281
+|Mayonnaise (M)
+|Place Eggs in the 
+|Mayonnaise Maker.
+=== 282
+|Mayonnaise (L)
+=== 283
+|Mayonnaise (L)
+|Place Eggs in the 
+|Mayonnaise Maker.
+=== 284
+|Mayonnaise (G)
+=== 285
+|Mayonnaise (G)
+|Place Eggs in the 
+|Mayonnaise Maker.
+=== 286
+|Mayonnaise (P)
+=== 287
+|Mayonnaise (P)
+|Place Eggs in the 
+|Mayonnaise Maker.
+=== 288
+|Mayonnaise (X)
+=== 289
+|Mayonnaise (X)
+|Place Eggs in the 
+|Mayonnaise Maker.
+=== 290
+|Milk (S)
+=== 291
+|Milk (S)
+|Milk from a Cow.
+|Can be drunk or shipped.
+=== 292
+|Milk (M)
+=== 293
+|Milk (M)
+|Milk from a Cow.
+|Can be drunk or shipped.
+=== 294
+|Milk (L)
+=== 295
+|Milk (L)
+|Milk from a Cow.
+|Can be drunk or shipped.
+=== 296
+|Milk (G)
+=== 297
+|Milk (G)
+|Milk from a Cow.
+|Can be drunk or shipped.
+=== 298
+|Milk (P)
+=== 299
+|Milk (P)
+|Milk from a Cow.
+|Can be drunk or shipped.
+=== 300
+|Milk (X)
+=== 301
+|Milk (X)
+|Milk from a Cow.
+|Can be drunk or shipped.
+=== 302
+|Cheese (S)
+=== 303
+|Cheese (S)
+|Place Milk in the Cheese 
+|Maker. 
+=== 304
+|Cheese (M)
+=== 305
+|Cheese (M)
+|Place Milk in the Cheese 
+|Maker. 
+=== 306
+|Cheese (L)
+=== 307
+|Cheese (L)
+|Place Milk in the Cheese 
+|Maker. 
+=== 308
+|Cheese (G)
+=== 309
+|Cheese (G)
+|Place Milk in the Cheese 
+|Maker. 
+=== 310
+|Cheese (P)
+=== 311
+|Cheese (P)
+|Place Milk in the Cheese 
+|Maker. 
+=== 312
+|Cheese (X)
+=== 313
+|Cheese (X)
+|Place Milk in the Cheese 
+|Maker. 
+=== 314
+|Apple
+=== 315
+|Apple
+|Grows on Apple Trees
+|Can be eated or shipped.
+=== 316
+|Honey
+=== 317
+|Honey
+|Made by Honey Bees.
+|Can be eaten or shipped.
+=== 318
+|Bamboo Shoot
+=== 319
+|Bamboo Shoot
+|Find them in the mountains.
+|Can be eaten or shipped.
+=== 320
+|Wild Grapes
+=== 321
+|Wild Grapes
+|Find them in the mountains.
+|Can be eaten or shipped.
+=== 322
+|Mushroom
+=== 323
+|Mushroom
+|Find them in the mountains.
+|Can be eaten or shipped.
+=== 324
+|Poisonous Mushroom
+=== 325
+|Poisonous Mushroom
+|Find them in the mountains.
+|Dangerous if eaten.
+=== 326
+|Truffle
+=== 327
+|Truffle
+|Find them in the mountains.
+|Very rare.
+=== 328
+|Blue Grass
+=== 329
+|Blue Grass
+|Find them in the mountains.
+|Eat to recover some Stamina.
+=== 330
+|Green Grass
+=== 331
+|Green Grass
+|Find them in the mountains.
+|Eat to recover some Fatigue.
+=== 332
+|Red Grass
+=== 333
+|Red Grass
+|Find them in the mountains.
+|Dangerous if eaten.
+=== 334
+|Yellow Grass
+=== 335
+|Yellow Grass
+|Decreases Stamina,
+|but recovers some Fatigue.
+=== 336
+|Orange Grass
+=== 337
+|Orange Grass
+|Does not affect
+|Stamina or Fatigue.
+=== 338
+|Purple Grass
+=== 339
+|Purple Grass
+|Eat to recover some
+|Stamina and Fatigue.
+=== 340
+|Indigo Grass
+=== 341
+|Indigo Grass
+|Find them on the beach.
+|Eat to recover Stamina.
+=== 342
+|Black Grass
+=== 343
+|Black Grass
+|Eat to recover some
+|Stamina and Fatigue.
+=== 344
+|White Grass
+=== 345
+|White Grass
+|Eat to recover some
+|Stamina and Fatigue.
+=== 346
+|Queen of the Night
+=== 347
+|Queen of the Night
+|Blooms on Summer nights. 
+|Brings good luck.
+=== 348
+|Bodigizer
+=== 349
+|Bodigizer
+|Helps recuperate Stamina.
+|
+=== 350
+|Bodigizer XL
+=== 351
+|Bodigizer XL
+|Helps recuperate 
+|lots of Stamina.
+=== 352
+|Turbojolt
+=== 353
+|Turbojolt
+|Helps recuperate Fatigue.
+|
+=== 354
+|Turbojolt XL
+=== 355
+|Turbojolt XL
+|Helps recuperate 
+|lots of Fatigue.
+=== 356
+|Wine
+=== 357
+|Wine
+|Made with Grapes from the 
+|winery or the mountain.
+=== 358
+|Grape Juice
+=== 359
+|Grape Juice
+|Made with Grapes from the 
+|winery or the mountain.
+=== 360
+|Rice Ball
+=== 361
+|Rice Ball
+|May be eaten as is,
+|or used for cooking.
+=== 362
+|Bread
+=== 363
+|Bread
+|May be eaten as is,
+|or used for cooking.
+|
+=== 364
+|Oil
+=== 365
+|Oil
+|May be eaten as is,
+|or used for cooking.
+=== 366
+|Flower
+=== 367
+|Flower
+|May be eaten as is,
+|or used for cooking.
+=== 368
+|Curry Powder
+=== 369
+|Curry Powder
+|May be eaten as is,
+|or used for cooking.
+=== 370
+|Muffin Mix
+=== 371
+|Muffin Mix
+|May be eaten as is,
+|or used for cooking.
+=== 372
+|Chocolate
+=== 373
+|Chocolate
+|May be eaten as is,
+|or used for cooking.
+=== 374
+|Relax Tea Leaves
+=== 375
+|Relaxation Tea Leaves
+|Present from the Harvest
+|Sprite's Tea Party.
+=== 376
+|SUGDW Apple
+=== 377
+|SUGDW Apple
+|Full name: Super Ultra Great
+|Delicious Wonderful Apple.
+=== 378
+|HMSGB Apple
+=== 379
+|HMSGB Apple
+|Stands for Hyper-Miracle 
+|Sweet-Gorgeous-Beautiful.
+=== 380
+|AEPFE Apple
+=== 381
+|AEPFE Apple
+|Stands for Angelic-Eternal-
+|Pure-Fresh-Elegant.
+=== 382
+|Buckwheat Flour
+=== 383
+|Buckwheat Flour
+|May be eaten as is,
+|or used for cooking.
+=== 384
+|Wild Grape Juice
+=== 385
+|A wine made with 
+|Wild Grapes.
+|
+=== 386
+|Salad
+=== 387
+|Salad
+|Made with fresh vegetables.
+|To eat or use as a gift.
+=== 388
+|Curry Rice
+=== 389
+|Curry Rice
+|Curry eaten with Rice.
+|To eat or use as a gift.
+=== 390
+|Stew
+=== 391
+|Stew
+|Stewed vegetables.
+|To eat or use as a gift.
+=== 392
+|Miso Soup
+=== 393
+|Miso Soup
+|A delicious soup.
+|To drink or use as a gift.
+=== 394
+|Stir Fry
+=== 395
+|Stir Fry
+|Healthy veggy stir fry.
+|To eat or use as a gift.
+=== 396
+|Fried Rice
+=== 397
+|Fried Rice
+|A yummy rice dish.
+|To eat or use as a gift.
+=== 398
+|Savory Pancake
+=== 399
+|Savory Pancake
+|Made with flour and veggies.
+|To eat or use as a gift.
+=== 400
+|Sandwich
+=== 401
+|Sandwich
+|An old favorite.
+|To eat or use as a gift.
+=== 402
+|Fruit Juice
+=== 403
+|Fruit Juice
+|A drink made with fruits.
+|To drink or use as a gift.
+=== 404
+|Vegetable Juice
+=== 405
+|Vegetable Juice
+|A drink made with veggies.
+|To drink or use as a gift.
+=== 406
+|Mixed Juice
+=== 407
+|Mixed Juice
+|A drink made with fruits.
+|To drink or use as a gift.
+=== 408
+|Fruit Latte
+=== 409
+|Fruit Latte
+|Made with fruits and Milk.
+|To eat or use as a gift.
+=== 410
+|Vegetable Latte
+=== 411
+|Vegetable Latte
+|A drink made with  
+|vegetables and Milk.
+=== 412
+|Mixed Latte
+=== 413
+|Mixed Latte
+|A drink made with fruit, 
+|vegetables and Milk.
+=== 414
+|Strawberry Milk
+=== 415
+|A drink made with
+|Strawberries and Milk.
+|To drink or use as a gift.
+=== 416
+|Strawberry Jam
+=== 417
+|Strawberry Jam
+|Jam made with Strawberries.
+|To eat or use as a gift.
+=== 418
+|Tomato Juice
+=== 419
+|Tomato Juice
+|A juice made from Tomatoes.
+|To drink or use as a gift.
+=== 420
+|Pickled Turnip
+=== 421
+|Pickled Turnip
+|A Turnip dish.
+|To eat or use as a gift.
+=== 422
+|French Fries
+=== 423
+|French Fries
+|Everyone's favorite.
+|To eat or use as a gift.
+=== 424
+|Pickles
+=== 425
+|Pickles
+|A Pickled Cucumber.
+|To eat or use as a gift.
+=== 426
+|Ketchup
+=== 427
+|Ketchup
+|Made with fresh Tomatoes.
+|To eat or use as a gift.
+=== 428
+|Popcorn
+=== 429
+|Popcorn
+|Made with fresh Corn.
+|To eat or use as a gift.
+=== 430
+|Corn Flakes
+=== 431
+|Corn Flakes
+|Great in the morning.
+|To eat or use as a gift.
+=== 432
+|Baked Corn
+=== 433
+|Baked Corn
+|Made with fresh Corn.
+|To eat or use as a gift.
+=== 434
+|Pineapple Juice
+=== 435
+|Pineapple Juice
+|Freshly squeezed Pinapple.
+|To drink or use as a gift.
+=== 436
+|Pumpkin Pudding
+=== 437
+|Pumpkin Pudding
+|A delicious dessert.
+|To eat or use as a gift.
+=== 438
+|Pumpkin Stew
+=== 439
+|Pumpkin Stew
+|Savory Pumpkin dish.
+|To eat or use as a gift.
+=== 440
+|Happy Eggplant
+=== 441
+|Happy Eggplant
+|Using Eggplant and Miso.
+|To eat or use as a gift.
+=== 442
+|Sweet Potatoes
+=== 443
+|Sweet Potatoes
+|Sweet and yummy.
+|To eat or use as a gift.
+=== 444
+|Baked Sweet Potato
+=== 445
+|Baked Sweet Potato
+|Sweet and delicious.
+|To eat or use as a gift.
+=== 446
+|Greens
+=== 447
+|Greens
+|Healthy and delicious.
+|To eat or use as a gift.
+=== 448
+|Scrambled Eggs
+=== 449
+|Scrambled Eggs
+|Made with fresh Eggs.
+|To eat or use as a gift.
+=== 450
+|Omelet
+=== 451
+|Omelet
+|Made with fresh Eggs.
+|To eat or use as a gift.
+=== 452
+|Omelet Rice
+=== 453
+|Omelet Rice
+|Made with fresh Eggs.
+|To eat or use as a gift.
+=== 454
+|Boiled Egg
+=== 455
+|Boiled Egg
+|Made with a fresh Egg.
+|To eat or use as a gift.
+=== 456
+|Hot Milk
+=== 457
+|Hot Milk
+|Made with fresh Milk.
+|To eat or use as a gift.
+=== 458
+|Butter
+=== 459
+|Butter
+|Made with fresh Milk.
+|To eat or use as a gift.
+=== 460
+|Cheese Cake
+=== 461
+|Cheese Cake
+|Made with fresh Cheese.
+|To eat or use as a gift.
+=== 462
+|Cheese Fondue
+=== 463
+|Cheese Fondue
+|Made with fresh Cheese.
+|To eat or use as a gift.
+=== 464
+|Apple Pie
+=== 465
+|Apple Pie
+|A traditional dessert.
+|To eat or use as a gift.
+=== 466
+|Apple Jam
+=== 467
+|Apple Jam
+|Made with fresh Apples.
+|To eat or use as a gift.
+=== 468
+|Apple Souffl?
+=== 469
+|Apple Souffl?
+|Made with fresh Apples.
+|To eat or use as a gift.
+=== 470
+|Mushroom Rice
+=== 471
+|Mushroom Rice
+|Mushroom-mixed Rice.
+|To eat or use as a gift.
+=== 472
+|Bamboo Rice
+=== 473
+|Bamboo Rice
+|Bamboo Shoots-mixed Rice.
+|To eat or use as a gift.
+=== 474
+|Truffle Rice
+=== 475
+|Truffle Rice
+|Truffle-mixed Rice.
+|To eat or use as a gift.
+=== 476
+|Sushi
+=== 477
+|Sushi
+|Made with Sashimi, Rice,
+|and Vinegar.
+=== 478
+|Jam Bun
+=== 479
+|Jam Bun
+|Made with Jam and Bread.
+|To eat or use as a gift.
+=== 480
+|Dinner Role
+=== 481
+|Dinner Role
+|Made with Bread and Butter.
+|To eat or use as a gift.
+=== 482
+|Raisin Bread
+=== 483
+|Raisin Bread
+|Made with Wild Grapes.
+|To eat or use as a gift.
+=== 484
+|Grape Jam
+=== 485
+|Grape Jam
+|Made with Wild Grapes.
+|To eat or use as a gift.
+=== 486
+|Curry Bread
+=== 487
+|Curry Bread
+|Made with Curry and Bread.
+|To eat or use as a gift.
+=== 488
+|Sashimi
+=== 489
+|Sashimi
+|Thinly sliced raw fish.
+|To eat or use as a gift.
+=== 490
+|Grilled Fish
+=== 491
+|Grilled Fish
+|Made with fresh fish.
+|To eat or use as a gift.
+=== 492
+|Chirashi Sushi
+=== 493
+|Sashimi and other goodies
+|on top of Rice.
+|To eat or use as a gift.
+=== 494
+|Pizza
+=== 495
+|Pizza
+|Savory Italian Pizza.
+|To eat or use as a gift.
+=== 496
+|Noodles
+=== 497
+|Noodles
+|Made with Flour.
+|To eat or use as a gift.
+=== 498
+|Curry Noodles
+=== 499
+|Curry Noodles
+|Made with Curry and Noodles.
+|To eat or use as a gift.
+=== 500
+|Tempura Noodles
+=== 501
+|Tempura Noodles
+|Made with Noodles.
+|To eat or use as a gift.
+=== 502
+|Fried Noodles
+=== 503
+|Fried Noodles
+|Made with Noodles.
+|To eat or use as a gift.
+=== 504
+|Buckwheat Noodles
+=== 505
+|Buckwheat Noodles
+|Noodles made with 
+|Buckwheat flour. 
+=== 506
+|Noodles w/ Tempura
+=== 507
+|Tempura Buckwheat Noodles
+|Made with Tempura.
+|To eat or use as a gift.
+=== 508
+|Buckwheat Chips
+=== 509
+|Buckwheat Chips
+|Made with Buckwheat Flour.
+|To eat or use as a gift.
+=== 510
+|Cookies
+=== 511
+|Cookies
+|A delicious treat.
+|To eat or use as a gift.
+=== 512
+|Chocolate Cookies
+=== 513
+|Chocolate Cookies
+|A delicious treat.
+|To eat or use as a gift.
+=== 514
+|Tempura
+=== 515
+|Tempura
+|Deep-fried.
+|To eat or use as a gift.
+=== 516
+|Ice Cream
+=== 517
+|Ice Cream
+|Cold and sweet.
+|To eat or use as a gift.
+=== 518
+|Cake
+=== 519
+|Cake
+|A sweet treat.
+|To eat or use as a gift.
+=== 520
+|Chocolate Cake
+=== 521
+|Chocolate Cake
+|A delicious treat.
+|To eat or use as a gift.
+=== 522
+|Relaxation Tea
+=== 523
+|Relaxation Tea 
+|An English Tea.
+|To drink or use as a gift.
+=== 524
+|Toast
+=== 525
+|Toast
+|Toasted Bread.
+|To eat or use as a gift.
+=== 526
+|French Toast
+=== 527
+|French Toast
+|Made with fresh Bread.
+|To eat or use as a gift.
+=== 528
+|Pudding
+=== 529
+|Pudding
+|A delicious dessert.
+|To eat or use as a gift.
+=== 530
+|Mountain Stew
+=== 531
+|Mountain Stew
+|A very healthy dish.
+|To eat or use as a gift.
+=== 532
+|Moon Dumplings
+=== 533
+|Moon Dumplings
+|Roasted veggies on a stick.
+|To eat or use as a gift.
+=== 534
+|Rice Cake
+=== 535
+|Rice Cake
+|Eaten on New Year’s day.
+|To eat or use as a gift.
+=== 536
+|Roasted Rice Cake
+=== 537
+|Roasted Rice Cake
+|Made with Rice Cakes.
+|To eat or use as a gift.
+=== 538
+|Elli Leaves
+=== 539
+|Elli Leaves
+|Recover Stamina and Fatigue.
+|To eat or use as a gift.
+=== 540
+|Failed Dish
+=== 541
+|Failure
+|Too bad the recipe didn't
+|work out...
+=== 542
+|Failed Drink
+=== 543
+|Failed Pot Dish
+=== 544
+|Failed Dessert
+=== 545
+|Failed Bread
+=== 546
+|Failed Noodles
+=== 547
+|Small Fish
+=== 548
+|Small Fish
+|Caught in ocean or river.
+|Can be eaten or shipped.
+=== 549
+|Medium Fish
+=== 550
+|Medium Fish
+|Caught in ocean or river.
+|Can be eaten or shipped.
+=== 551
+|Large Fish
+=== 552
+|Large Fish
+|Caught in ocean or river.
+|Can be eaten or shipped.
+=== 553
+|Toasted Rice Ball
+=== 554
+|Toasted Rice Ball
+|Made with Rice.
+|To eat or use as a gift.
+=== 555
+|Tempura Rice
+=== 556
+|Tempura Rice
+|Tempura with Rice.
+|To eat or use as a gift.
+=== 557
+|Egg Over Rice
+=== 558
+|Egg Over Rice
+|Made with Eggs and Rice.
+|To eat or use as a gift.
+=== 559
+|Rice Gruel
+=== 560
+|Rice Gruel
+|A soft Rice soup.
+|To eat or use as a gift.
+=== 561
+|Pancakes
+=== 562
+|Pancakes
+|Made with Flour.
+|To eat or use as a gift.
+=== 563
+|Fish Sticks
+=== 564
+|Fish Sticks
+|Made with Fish.
+|To eat or use as a gift.
+=== 565
+|Candied Potato
+=== 566
+|Candied Potato
+|Potato with sweet glaze.
+|To eat or use as a gift.
+=== 567
+|Potato Pancakes
+=== 568
+|Potato Pancakes
+|Made with Potatoes.
+|To eat or use as a gift.
+=== 569
+|Moon Drop Grass
+=== 570
+|Moon Drop Grass
+|Flowers in Spring.
+|Cannot be shipped.
+=== 571
+|Pink Cat Grass
+=== 572
+|Pink Cat Grass
+|Flowers in Summer.
+|Cannot be shipped.
+=== 573
+|Blue Magic Grass
+=== 574
+|Blue Magic Grass
+|Flowers in Fall.
+|Cannot be shipped.
+=== 575
+|Red Magic Grass
+=== 576
+|Red Magic Grass
+|Flowers in Fall.
+|Cannot be shipped.
+=== 577
+|Toy Flower
+=== 578
+|Toy Flower
+|Flowers in Spring.
+|Cannot be shipped.
+=== 579
+|Wool (S)
+=== 580
+|Wool (S)
+|Shorn from Sheep.
+|
+=== 581
+|Wool (M)
+=== 582
+|Wool (M)
+|Shorn from Sheep.
+|
+=== 583
+|Wool (L)
+=== 584
+|Wool (L)
+|Shorn from Sheep.
+|
+=== 585
+|Wool (G)
+=== 586
+|Wool (G)
+|Shorn from Sheep.
+|
+=== 587
+|Wool (P)
+=== 588
+|Wool (P)
+|Shorn from Sheep.
+|
+=== 589
+|Yarn (S)
+=== 590
+|Yarn (S)
+|Made by putting Wool 
+|in a Yarn Maker.
+=== 591
+|Yarn (M)
+=== 592
+|Yarn (M)
+|Made by putting Wool 
+|in a Yarn Maker.
+=== 593
+|Yarn (L)
+=== 594
+|Yarn (L)
+|Made by putting Wool 
+|in a Yarn Maker.
+=== 595
+|Yarn (G)
+=== 596
+|Yarn (G)
+|Made by putting Wool 
+|in a Yarn Maker.
+=== 597
+|Yarn (P)
+=== 598
+|Yarn (P)
+|Made by putting Wool 
+|in a Yarn Maker.
+=== 599
+|Yarn (X)
+=== 600
+|Yarn (X)
+|Made by putting Wool 
+|in a Yarn Maker.
+=== 601
+|Junk Ore
+=== 602
+|Junk Ore
+|Found in mines. Not very
+|valuable so it's cheap.
+=== 603
+|Copper
+=== 604
+|Copper
+|Found in mines. Used to 
+|upgrade Tools.
+=== 605
+|Silver
+=== 606
+|Silver
+|Found in mines. Used to 
+|upgrade Tools.
+=== 607
+|Gold
+=== 608
+|Gold
+|Found in mines. Used to 
+|upgrade Tools.
+=== 609
+|Mystrile
+=== 610
+|Mystrile
+|Found in mines. Used to 
+|upgrade Tools.
+=== 611
+|Orichalc
+=== 612
+|Orichalc
+|Found in mines. Used to 
+|make jewelry.
+=== 613
+|Adamantite
+=== 614
+|Adamantite
+|Found in mines. Used to
+|create Makers.
+=== 615
+|Moon Stone
+=== 616
+|Moon Stone
+|Found in mines, and 
+|relatively valuable.
+=== 617
+|Sand Rose
+=== 618
+|Sand Rose
+|Found in mines, and 
+|relatively valuable.
+=== 619
+|Pink Diamond
+=== 620
+|Pink Diamond
+|Found in mines. Very 
+|rare and valuable.
+=== 621
+|Alexandrite
+=== 622
+|Alexandrite
+|Found in mines. Very 
+|rare and valuable.
+=== 623
+|Mythic Stone
+=== 624
+|Mythic Stone
+|Found rarely in mines. 
+|Used to upgrade Tools.
+=== 625
+|Diamond
+=== 626
+|Diamond
+|Found in mines. 
+|Rare and valuable.
+=== 627
+|Emerald
+=== 628
+|Emerald
+|Found in mines. 
+|Rare and valuable.
+=== 629
+|Ruby
+=== 630
+|Ruby
+|Found in mines, and 
+|relatively valuable.
+=== 631
+|Topaz
+=== 632
+|Ruby
+|Topaz in mines, and 
+|relatively valuable.
+=== 633
+|Peridot
+=== 634
+|Peridot
+|Found in mines, and 
+|relatively valuable.
+=== 635
+|Fluorite
+=== 636
+|Fluorite
+|Found in mines, and 
+|relatively valuable.
+=== 637
+|Agate
+=== 638
+|Agate
+|Found in mines, and 
+|relatively valuable.
+=== 639
+|Amethyst
+=== 640
+|Amethyst
+|Found in mines, and 
+|relatively valuable.
+=== 641
+|Harvest Goddess Jewel
+=== 642
+|Harvest Goddess Jewel
+|Found in mines. Collect 9
+|and see what happens.
+=== 643
+|Kappa Jewel
+=== 644
+|Kappa Jewel
+|Found in mines. Collect 9
+|and see what happens.
+=== 645
+|Jewel of Truth
+=== 646
+|Jewel of Truth
+|Collect 9 and see what
+|happens.
+=== 647
+|The Spring Sun
+=== 648
+|Unused Item
+|You can cook it.
+|
+=== 649
+|The Summer Sun
+=== 650
+|The Autumn Sun
+=== 651
+|The Winter Sun
+=== 652
+|Bracelet
+=== 653
+|Bracelet
+|Jewelry that the blacksmith
+|can make.
+=== 654
+|Necklace
+=== 655
+|Necklace
+|Jewelry that the blacksmith
+|can make.
+=== 656
+|Earrings
+=== 657
+|Earrings
+|Jewelry that the blacksmith
+|can make.
+=== 658
+|Broach
+=== 659
+|Broach
+|Jewelry that the blacksmith
+|can make.
+=== 660
+|Weeds
+=== 661
+|Weeds
+|Grow in Spring and Fall.
+|Should be removed.
+=== 662
+|Stones
+=== 663
+|Stones
+|Can be smashed with Hammer.
+|or placed on tillable land.
+=== 664
+|Branches
+=== 665
+|Branches
+|Material for Lumber. Can be
+|placed on tillable land.
+=== 666
+|Lithograph
+=== 667
+|Recipe for French Fries
+|Ingredients: Potato, Oil
+|Utensils: Frying Pan, Knife
+=== 668
+|Message in a Bottle
+=== 669
+|Recipe for Ketchup
+|Tomato, Onion, Sugar, Salt,
+|Vinegar and Mixer.
+=== 670
+|Ball
+=== 671
+|Ball
+|A dog toy.
+|
+=== 672
+|Pirate Treasure
+=== 673
+|Pirate Treasure
+|Very valuable Pirate 
+|Treasure from long ago.
+=== 674
+|Fossil of Fish
+=== 675
+|Fossil of Ancient Fish
+|A very valuable fossil.
+|
+=== 676
+|Empty Can
+=== 677
+|Empty Can
+|Garbage.
+|
+=== 678
+|Boots
+=== 679
+|Boots
+|Garbage
+|
+=== 680
+|Fish Bones
+=== 681
+|Fish Bones
+|Garbage
+|
+=== 682
+|Karen's Wine
+=== 683
+|Karen's Wine
+|Wine received from Karen.
+|The label has her name.
+=== 684
+|Popuri's Mud Ball
+=== 685
+|Popuri's Mud Ball
+|A ball of mud made by 
+|Popuri.
+=== 686
+|Ann's Music Box
+=== 687
+|A Music Box received from 
+|Ann. It's broken, so it 
+|plays no music.
+=== 688
+|Mary's Great Book
+=== 689
+|Mary's Great Book
+|A fabulous novel received
+|from Mary.
+=== 690
+|Elli's Pressed Flwr
+=== 691
+|Elli's Pressed Flower
+|A pressed flower made by
+|Elli. Quite pretty.
+=== 692
+|Album 1
+=== 693
+|Album 1
+|Spring song for SFC Map
+|
+=== 694
+|Album 2
+=== 695
+|Album 2
+|Song for SFC Event
+|
+=== 696
+|Album 3
+=== 697
+|Album 3
+|Fall song for N64 Map
+|
+=== 698
+|Album 4
+=== 699
+|Album 4
+|N64 opening song 
+|
+=== 700
+|Album 5
+=== 701
+|Album 5
+|PS girl opening song 
+|
+=== 702
+|Album 6
+=== 703
+|Album 6
+|PS girl love event song 
+|
+=== 704
+|Album 7
+=== 705
+|Album 7
+|Summer song for PS2 map
+|
+=== 706
+|Album 8
+=== 707
+|Album 8
+|Fall song for PS2 forest
+|
+=== 708
+|Album 9
+=== 709
+|Album 9
+|GC farm Fall/Winter song
+|
+=== 710
+|Album 10
+=== 711
+|Album 10
+|GC bar night song
+|
+=== 712
+|Album 11
+=== 713
+|Unused item
+|Received after 90 straight
+|Rock-Papers-Scissors wins.
+=== 714
+|Album 12
+=== 715
+|Unused item
+|Received after 80 straight
+|Rock-Papers-Scissors wins.
+=== 716
+|Album 13
+=== 717
+|Unused item
+|Received after 70 straight
+|Rock-Papers-Scissors wins.
+=== 718
+|Album 14
+=== 719
+|Unused item
+|Received after 60 straight
+|Rock-Papers-Scissors wins.
+=== 720
+|Album 15
+=== 721
+|Unused item
+|Received after 50 straight
+|Rock-Papers-Scissors wins.
+=== 722
+|Band-Aid
+=== 723
+|Band-Aid
+|Always a good idea to
+|keep one around!
+=== 724
+|Book
+=== 725
+|Guess if the number is small
+|or large. Win 100 times and
+|get this book from H.G.
+=== 726
+|Perfume
+=== 727
+|Perfume
+|This elegant perfume is a 
+|perfect gift for women.
+=== 728
+|Photo
+=== 729
+|Photo
+|A photo fallen next to 
+|Cliff. A family picture?
+=== 730
+|Plant Encyclopedia
+=== 731
+|Plant Encyclopedia
+|This book from the Library
+|contains every plant ever.
+=== 732
+|Invitation
+=== 733
+|Invitation
+|An invitation to the Harvest
+|Sprites' Tea party.
+=== 734
+|Dress
+=== 735
+|Dress
+|Sure to please girls, and
+|wrapped in a pretty box.
+=== 736
+|Facial Pack
+=== 737
+|Facial Pack
+|Makes skin silky smooth,
+|but looks silly when on.
+=== 738
+|Skin Lotion
+=== 739
+|Skin Lotion 
+|This special lotion is great
+|for skin. Girls like it.
+=== 740
+|Sunblock
+=== 741
+|Sunblock
+|Helps avoid sunburn in
+|the summertime.
+=== 742
+|Lumber
+=== 743
+|Lumber
+|Use for construction, fire-
+|wood, or Fences.
+=== 744
+|Golden Lumber
+=== 745
+|Golden Lumber
+|Can be used to build Fences.
+|Won't rot ever.
+=== 746
+|Animal Fodder
+=== 747
+|Animal Fodder
+|Feed for Cows and Sheep.
+|Place in Feed Boxes.
+=== 748
+|Chicken Feed
+=== 749
+|Chicken Feed
+|Place in the Feed Bin in 
+|the Chicken Coop.
+=== 750
+|Lottery
+=== 751
+|Certificate of Rock-Papers-
+|Scissors Mastery. Win after
+|100 straight wins over H.G.
+=== 752
+|Frisbee
+=== 753
+|Frisbee
+|Use to play with your Dog
+|on Mineral Beach.
+=== 754
+|Spring
+=== 755
+|Summer
+=== 756
+|Fall  
+=== 757
+|Winter
+=== 758
+|Sun.
+=== 759
+|Mon.
+=== 760
+|Tue.
+=== 761
+|Wed.
+=== 762
+|Thu.
+=== 763
+|Fri.
+=== 764
+|Sat.
+=== 765
+|Load failed.
+=== 766
+|Crops
+=== 767
+|Animals
+=== 768
+|Useful Tips
+=== 769
+|Exit
+=== 770
+|
+|
+=== 771
+|{W}
+=== 772
+|{CLEAR}
+=== 773
+|Today, an animal/animals
+=== 774
+|from 
+=== 775
+| Farm
+=== 776
+|passed away.
+=== 777
+|These are their names.
+=== 778
+|Let us all pray for their
+=== 779
+|everlasting peace.
+=== 780
+|Error
+=== 781
+|Fido
+=== 782
+|Sox
+=== 783
+|Sam
+=== 784
+|Lady　
+=== 785
+|Princess　
+=== 786
+|Ginger　　
+=== 787
+|Max　　　　
+=== 788
+|Sam　　
+=== 789
+|Rocky
+=== 790
+|Buster　　　
+=== 791
+|Charlie
+=== 792
+|Rusty　　
+=== 793
+|Zoe
+=== 794
+|Daisy　
+=== 795
+|Molly　　　
+=== 796
+|Jess　　
+=== 797
+|Tricky　　　
+=== 798
+|Brewster　　
+=== 799
+|Isis　
+=== 800
+|Myst　　
+=== 801
+|Amanda
+=== 802
+|Amber　　
+=== 803
+|Panda　
+=== 804
+|Angel　　　　
+=== 805
+|Fifi　　
+=== 806
+|Echo　　　　
+=== 807
+|Nic
+=== 808
+|Quartz
+=== 809
+|Betty
+=== 810
+|Gertrude　
+=== 811
+|0123456789.m#
+=== 812
+|Frisbee Contest　Scoreboard
+=== 813
+|Do you want an explanation?
+=== 814
+|Yes
+=== 815
+|No
+=== 816
+|{CLEAR}The cursor on the gauge
+|to the left will start to 
+|move when the game starts.{W}
+|Press the A Button to stop
+|the cursor with the 
+|correct timing.{W}
+=== 817
+|{CLEAR}The green zone shows how
+|far your dog can catch 
+|the frisbee.{W}
+=== 818
+|{CLEAR}The red zone shows where
+|the frisbee can't be 
+|caught.{W}
+|Be sure to catch the 
+|frisbee inside the green
+|zone.{W}
+=== 819
+|{CLEAR}The more you practice,
+|the greater your dog's 
+|range becomes{W}
+|However, if you practice
+|too much at once, your
+|dog will get bored.{W}
+|If this happens he won't
+|play any more. The higher
+|your dog's affection is{W}
+|toward you, the more he
+|will practice.{W}
+=== 820
+|{CLEAR}In the Frisbee Tournament,
+|you get two tries. The
+|better throw is used.{W}
+=== 821
+|Explain again?
+=== 822
+|{CLEAR}Now throw again.{W}
+=== 823
+|{CLEAR}The Tournament is over.{W}
+=== 824
+|Play again?
+=== 825
+|{CLEAR}Your dog doesn't seem to
+|want to play anymore.{W}
+=== 826
+|{CLEAR}You found a
+|{FF21}{W}
+=== 827
+|{CLEAR}You didn't find anything.{W}
+=== 828
+|Midnight    
+=== 829
+|Harmony     
+=== 830
+|Dustball    
+=== 831
+|Ivy League  
+=== 832
+|Achilles    
+=== 833
+|Holiday     
+=== 834
+|Don Quixote 
+=== 835
+|Io          
+=== 836
+|Zydeco      
+=== 837
+|Zanzibar    
+=== 838
+|Napoleon    
+=== 839
+|Victory     
+=== 840
+|Gambler     
+=== 841
+|Killroy     
+=== 842
+|Bullseye    
+=== 843
+|Triumph     
+=== 844
+|Summer Wind 
+=== 845
+|Marionette  
+=== 846
+|Insider     
+=== 847
+|Blazer      
+=== 848
+|Azafar      
+=== 849
+|Seaman      
+=== 850
+|Tachyon     
+=== 851
+|Mangrove    
+=== 852
+|Bandolier   
+=== 853
+|Warp Zone   
+=== 854
+|Sea King    
+=== 855
+|Emperor     
+=== 856
+|Triton      
+=== 857
+|Symphony    
+=== 858
+|Valkyrie    
+=== 859
+|Missile     
+=== 860
+|Lucky Run   
+=== 861
+|Zeus        
+=== 862
+|Lion King   
+=== 863
+|Success Tale
+=== 864
+|Glory       
+=== 865
+|Pericles    
+=== 866
+|Cowboy      
+=== 867
+|Astronaut   
+=== 868
+|Sure you don't want one?
+=== 869
+|Yes
+=== 870
+|No
+=== 871
+|{CLEAR}Come again.{W}
+=== 872
+|{CLEAR}Take your time.{W}
+=== 873
+|So this is what you want?
+=== 874
+|{CLEAR}Here you go.
+|Best of luck to you!{W}
+=== 875
+|{CLEAR}Change your mind?{W}
+=== 876
+|Need to hear how to do it?
+=== 877
+|{CLEAR}OK, listen carefully.{W}
+|Use the A Button to spur
+|your horse on faster.{W}
+|Remember, though, that your
+|horse only has a certain
+|amount of stamina.{W}
+=== 878
+|{CLEAR}When your horse is still in
+|the green, it has plenty of
+|stamina left.{W}
+=== 879
+|{CLEAR}If you speed up even more,
+|your horse will go into
+|the yellow.{W}
+=== 880
+|{CLEAR}Speed up even more,
+|and you'll enter the red.{W}
+|Once you're in the red you
+|can't speed up any more.{W}
+=== 881
+|{CLEAR}Hold off on the A Button to
+|allow your horse to regain
+|Stamina.{W}
+|Pace your horse judiciously
+|and you have a chance!{W}
+=== 882
+|Everything understood?
+=== 883
+|Got it.
+=== 884
+|Come again?
+=== 885
+|{CLEAR}Let's get started, then!{W}
+=== 886
+|{CLEAR}No.1 {FC}
+|No.2 {W}
+|No.3 
+|No.4 {FF05}
+|On your marks...{W}{CLEAR}Get set....{W}
+=== 887
+|{CLEAR}Race Results:
+|1st place {FC}
+|2nd place {W}
+|3rd place 
+|4th place {FF05}
+|{W}
+=== 888
+|{CLEAR}Race {FA} payouts
+|are as follows:{W}
+=== 889
+|{CLEAR}Come to me if you want to
+|exchange your medal
+|for a prize.{W}
+|Just remember, you can
+|only do it here.{W}
+=== 890
+|Control Pad Up/Down:
+=== 891
+|  Select a horse to bet on.
+=== 892
+|Control Pad Left/Right:
+=== 893
+|  Change number of tickets.
+=== 894
+|L/R Buttons:
+=== 895
+|  Change number of tickets
+=== 896
+|  by ten.
+=== 897
+|Move the cursor to OK.
+=== 898
+|Buy with the A Button.
+=== 899
+|Cancel with the B Button.
+=== 900
+|Exchange for a prize?
+=== 901
+|Yes
+=== 902
+|No
+=== 903
+|{CLEAR}Come again any time.{W}
+=== 904
+|{CLEAR}Take your time now.{W}
+=== 905
+|So want {FF3F}
+=== 906
+|{CLEAR}So you want to leave?{W}
+=== 907
+|{CLEAR}You don't have enough
+|medals for this.{W}
+=== 908
+|0123456789 xGYour medals
+=== 909
+|Mother
+=== 910
+|{CLEAR}What about it, {FF3F}
+|Aren't you glad you came 
+|on the trip?{W}
+=== 911
+|Father
+=== 912
+|{CLEAR}I'm glad for the vacation,
+|too.  Hey, want to go 
+|fishing in the river?{W}
+=== 913
+|{CLEAR}{FF3F}{W}{CLEAR}Oh, dear! I can't find 
+|{FF21}{W}
+=== 914
+|What...?{W}
+=== 915
+|Old Man
+=== 916
+|Hey, young man. 
+|Why are you crying?
+|Did you get lost?{W}
+|What's this? Is that your
+|phone number on your bag?{W}
+|Let's call your parents.{W}
+=== 917
+|{CLEAR}Thank you so much for 
+|helping us find our son!{W}
+=== 918
+|{CLEAR}We live in the city, but we
+|wanted to show our son the
+|country on this trip.{W}
+=== 919
+|{CLEAR}Is that so? {W}{CLEAR}In that case, why not come
+|spend a few days 
+|on my farm?{W}
+=== 920
+|{CLEAR}You really mean it?{W}
+=== 921
+|{CLEAR}Sure! I live alone, so you
+|wouldn't bother anybody.
+|I'd love the company.{W}
+=== 922
+|Isn't this great, 
+|{FF3F}{W}
+|Now you'll have a whole
+|farm to play on!{W}
+=== 923
+|???
+=== 924
+|{CLEAR}y...{W}{CLEAR}ey...{W}{CLEAR}Hey.{W}
+=== 925
+|Girl
+=== 926
+|{CLEAR}You were so quiet that
+|I thought you were dead!{W}
+=== 927
+|{CLEAR}This is perfect. I was 
+|looking for someone to
+|play together. {W}
+|I guess you'll do. {W}
+=== 928
+|It's no fun if you just sit
+|there and say nothing!{W}{CLEAR}Why don't you tell me about
+|yourself?{W}
+=== 929
+|{CLEAR}Did you have fun?{W}{CLEAR}I sure had fun with you.
+|I don't have any grandkids 
+|of my own, you know...{W}{CLEAR}Well, you have to go now.
+|Farewell!...{W}
+=== 930
+|{CLEAR}Is there any chance of you
+|writing an old man a letter
+|once in a while...?{W}
+=== 931
+|Really? 
+|Here's my address, then.{W}
+=== 932
+|{CLEAR}You're leaving already?{W}
+=== 933
+|{CLEAR}If you go, I'll be bored
+|and lonely again...{W}{CLEAR}You HAVE to come back, OK?{W}
+=== 934
+|{CLEAR}Looks like you've made 
+|a friend! Just one more 
+|reason to return, I guess.{W}
+=== 935
+|{CLEAR}I'll be waiting for 
+|your letter...{W}
+=== 936
+|Earnings Report 
+=== 937
+|+ 
+=== 938
+|- 
+=== 939
+|Year
+=== 940
+|Income
+=== 941
+|Expenses
+=== 942
+|Tool Level List 
+=== 943
+|Shop  
+=== 944
+|Upgrade?
+=== 945
+|% 
+=== 946
+|0123456789
+=== 947
+|Healthy 
+=== 948
+|Unhappy 
+=== 949
+|Sick    
+=== 950
+|Spring
+=== 951
+|Summer
+=== 952
+|Fall  
+=== 953
+|Winter
+=== 954
+|Y 
+=== 955
+|D 
+=== 956
+|Is this Chicken OK?
+=== 957
+|Yes
+=== 958
+|No
+=== 959
+|Is this Cow OK?
+=== 960
+|Is this Sheep OK?
+=== 961
+|Baby Chicks can't compete.
+|Choose another one?{W}
+=== 962
+|Only adults can enter.
+|Please select another Cow.{W}
+=== 963
+|Only adults can enter.
+|Please select another Sheep.{W}
+=== 964
+|Sorry, but this Chicken is 
+|sick. Choose another one?{W}
+=== 965
+|Sorry, but this Cow is 
+|sick. Choose another one?{W}
+=== 966
+|Sorry, but this Sheep is 
+|sick. Choose another one?{W}
+=== 967
+|Pregnant Cows can't enter.
+|Please select another.{W}
+=== 968
+|Pregnant Sheep can't enter.
+|Please select another.{W}
+=== 969
+|Shorn Sheep can't enter.
+|Please select another.{W}
+=== 970
+|It's a deal, then. I'll
+|bring it to you.{W}
+=== 971
+|In that case, select a 
+|Chicken to compete.{W}
+=== 972
+|In that case, select a 
+|Cow to enter.{W}
+=== 973
+|In that case, select a 
+|Sheep to enter.{W}
+=== 974
+|So you don't want to enter?
+=== 975
+|Alright. Think about
+|it next time.{W}
+=== 976
+|Alright. Think about
+|competing next time.{W}
+=== 977
+|Are you sure?
+=== 978
+|Yes
+=== 979
+|No
+=== 980
+|0123456789SpringSummerFall  Winter_Birthday
+=== 981
+|Number shipped
+=== 982
+|  
+=== 983
+|Fishing 
+=== 984
+|Name
+=== 985
+|Maximum size
+=== 986
+|Results 
+=== 987
+|fish
+=== 988
+|m 
+=== 989
+|cm  
+=== 990
+| 
+=== 991
+|Other 
+=== 992
+|Mini-Game Records ■■■■
+=== 993
+|Harvest 
+=== 994
+|Animal Husbandry
+=== 995
+|Watering
+=== 996
+|Frisbee 
+=== 997
+|sec.
+=== 998
+|Income/Expenses ■■■■■
+=== 999
+|Highest amount
+=== 1000
+|earned  
+=== 1001
+|used    
+=== 1002
+|G 
+=== 1003
+|Longest living animal ■■
+=== 1004
+|Chicken 
+=== 1005
+|Cow 
+=== 1006
+|Sheep 
+=== 1007
+|years 
+=== 1008
+|M 
+=== 1009
+|D 
+=== 1010
+|Lowest Level in Mine■■■
+=== 1011
+|    
+=== 1012
+|levels below ground 
+=== 1013
+|Number of moles whacked 
+=== 1014
+|0123456789
+=== 1015
+| Farm
+|
+=== 1016
+|This is your house.
+=== 1017
+| Farm
+=== 1018
+|North Side of Mineral Town
+|Lots of shops and homes.
+=== 1019
+|North Side of Mineral Town
+=== 1020
+|Rear of Church
+|Harvest Sprites' home 
+|is here.
+=== 1021
+|Rear of Church
+=== 1022
+|Rose Square
+|Many events are held here.
+=== 1023
+|Rose Square
+=== 1024
+|Mineral Beach
+|Beach House is open 
+|in Summer. Zack lives here.
+=== 1025
+|Mineral Beach
+=== 1026
+|South Side of Mineral Town
+|Yodel Farm, Poultry Farm, 
+|and Blacksmith are here.
+=== 1027
+|South Side of Mineral Town
+=== 1028
+|Forest
+|The Woodcutter's House
+|is here.
+=== 1029
+|Forest
+=== 1030
+|Peak of Mother's Hill
+|There's a great view
+|from here.
+=== 1031
+|Peak of Mother's Hill
+=== 1032
+|Mother's Hill
+|The Harvest Goddess is said
+|to live in the spring.
+=== 1033
+|Mother's Hill
+=== 1034
+|Mary's Library
+|Hours: 10AM-4PM
+|Closed: Thursdays
+=== 1035
+|Books      
+=== 1036
+|Letters    
+=== 1037
+|
+=== 1038
+|Buy Chicken 
+=== 1039
+|Sell Chicken
+=== 1040
+|{CLEAR}
+=== 1041
+|　　　Sick 
+=== 1042
+|　　　Unhealthy 
+=== 1043
+|　　　Healthy 
+=== 1044
+| 
+=== 1045
+|years old
+|              
+=== 1046
+|Spring
+=== 1047
+|Summer
+=== 1048
+|Fall
+=== 1049
+|Winter
+=== 1050
+|D
+|Selling Price　　 
+=== 1051
+|G
+=== 1052
+|I'm sorry...
+|You don't have enough gold.{W}
+=== 1053
+|So much Feed won't fit
+|in your Feed Bin!{W}
+=== 1054
+|
+|
+|
+=== 1055
+|It looks like you can't
+|hold anything more.{W}
+=== 1056
+|Your farm's Chicken Coop
+|is already full!{W}
+=== 1057
+|The Chickens like it if you
+|name them, you know.{W}
+=== 1058
+|You don't have any
+|Chickens you can sell...!{W}
+=== 1059
+|Are you sure you're not
+|interested?{W}
+=== 1060
+|So you're not going
+|to buy...?{W}
+=== 1061
+|I'll buy it for
+=== 1062
+|Yes
+=== 1063
+|No
+=== 1064
+|Thanks! Come again.{W}{CLEAR}I'll tell Rick to put the
+|Feed you purchased in
+|your Feed Bin.{W}
+=== 1065
+|Thanks! Come gain.{W}{CLEAR}Oh...it looks like you
+|can't hold that many. I'll
+|ask Rick to deliver them.{W}
+=== 1066
+|Thanks! Come again.
+|I'll have Rick deliver the
+|Medicine you bought.{W}
+=== 1067
+|Thanks! Come again.{W}
+=== 1068
+|I'll tell Rick to put the
+|Chicken you purchased
+|in your Chicken Coop.{W}
+=== 1069
+|Do you need anything else?{W}
+=== 1070
+|I'll ask Rick to bring the
+|Chickens you sold from
+|your Chicken Coop.{W}
+=== 1071
+|I'm afraid you
+|can't equip anything more...{W}
+=== 1072
+|
+|
+|
+=== 1073
+|Um...well...You don't
+|seem to have enough Gold...{W}
+=== 1074
+|Thank you very much!{W}
+=== 1075
+|Really?
+|Are you sure?{W}
+=== 1076
+|Do you need anything else?{W}
+=== 1077
+|Thank you very much.{W}{CLEAR}Wait a minute.
+|Your Rucksack is full.
+|I'll have it delivered.{W}
+=== 1078
+|Thank you very much.{W}{CLEAR}Wait.
+|You can't carry any more.
+|I'll have it delivered.{W}
+=== 1079
+|Thank you very much.{W}{CLEAR}Wait.
+|Your Rucksack is full.
+|I'll have it delivered.{W}
+=== 1080
+|Are you sure?{W}
+=== 1081
+|You can't seem to hold
+|anything else. Why don't
+|you lighten your load?{W}
+=== 1082
+|
+|
+|
+=== 1083
+|You don't have enough 
+|money for the Medicine.
+|I'm terribly sorry.{W}
+=== 1084
+|Sure you don't need
+|anything else?{W}
+=== 1085
+|Sure you don't need 
+|anything? It looks like
+|you should get more rest...{W}
+=== 1086
+|Do you need anything else?{W}
+=== 1087
+|Since you can't hold
+|anything else, I'll have
+|this delivered for you.{W}
+=== 1088
+|Looks like you can't 
+|hold all this. I'll have
+|the rest delivered for you.{W}
+=== 1089
+|Here you go.
+|Take care, now.{W}
+=== 1090
+|Water. Just plain old water.
+=== 1091
+|Box Lunch.
+|Sold only at the Hotel
+|in the afternoon.
+=== 1092
+|Milk. Freshly squeezed.
+=== 1093
+|You don't have enough
+|Gold. Come back later.{W}
+=== 1094
+|So you don't want
+|anything? You sure?
+|Come back any time now!{W}
+=== 1095
+|Thanks!
+|Wait one moment...
+|OK, here you are!{W}
+=== 1096
+|You can't hold more tools!
+|Why are you so greedy!?{W}
+=== 1097
+|You can't hold any more!
+|Why are you so greedy!?{W}
+=== 1098
+|
+|
+|
+=== 1099
+|Thanks any time!
+|Ach! You can't fit anything
+|more in your Rucksack!{W}{CLEAR}I'll send it along, though.
+|No worries, no worries!{W}
+=== 1100
+|Thanks any time!
+|Ach! Some won't fit into
+|your Rucksack!{W}{CLEAR}I'll send it along, though.
+|No worries, no worries!{W}
+=== 1101
+|Thanks very much now!
+|Do business any time!{W}
+=== 1102
+|Your Gold in insufficient!
+|Do these eyes look
+|blind to you!?...{W}
+=== 1103
+|Want to buy anything else?
+|Extra cheap for you...{W}
+=== 1104
+|...Are you playing games
+|with me?{W}
+=== 1105
+|Sure you don't want to
+|buy anything else?{W}
+=== 1106
+|I'd be glad to sell it to
+|you, but since you can't 
+|hold anything else...{W}
+=== 1107
+|
+|
+|
+=== 1108
+|Sorry to say this, but you
+|don't have enough Gold.{W}
+=== 1109
+|Thanks again. 
+|Come any time!{W}
+=== 1110
+|Just let me know if you
+|need any help.{W}
+=== 1111
+|Thanks again!
+|What's this? You can't seem
+|to hold anything else. {W}{CLEAR}Don't worry, though, I'll
+|have my husband deliver it!{W}
+=== 1112
+|Come any time now!{W}
+=== 1113
+|Are you looking to buy
+|something else now?{W}
+=== 1114
+|A Record Player.
+=== 1115
+|You don't have enough money!{W}
+=== 1116
+|You are holding too
+|much already.{W}
+=== 1117
+|
+|
+|
+=== 1118
+|Thanks very much!
+|Come again any time!{W}
+=== 1119
+|Thanks very much. The 
+|Record Player is old, so
+|I'll have it delivered.{W}
+=== 1120
+|Thanks again.{W}
+=== 1121
+|Thanks very much!{W}{CLEAR}Oh, it looks like you can't
+|carry it! No worries, I'll 
+|have it delivered.{W}
+=== 1122
+|Sure you don't need 
+|anythign else?{W}
+=== 1123
+|Water. Just plain old water.
+=== 1124
+|Some delicious-looking
+|spaghetti.
+=== 1125
+|Snow-cone. Crushed ice
+|with syrup.
+=== 1126
+|Hey, you don't have 
+|enough money!{W}
+=== 1127
+|If you get hungry again,
+|just come back, OK?!{W}
+=== 1128
+|Wait one second....
+|There you are. Enjoy!{W}
+=== 1129
+|            Upgrading 
+=== 1130
+|Upgrading Tools
+=== 1131
+|Make Mayonnaise Maker
+=== 1132
+|Cost to make this
+|Gold   20,000G
+|Ore     Adamantite
+=== 1133
+|Make Cheese Maker
+=== 1134
+|Make Yarn Maker
+=== 1135
+|Make Necklace
+=== 1136
+|Cost to make this
+|Gold   1,000G
+|Ore     Orichalc
+=== 1137
+|Make Earrings
+=== 1138
+|Make Bracelet
+=== 1139
+|Make Broach
+=== 1140
+|To make this, you need
+|Adamantite Ore and 20,000
+|gold pieces...{W}{CLEAR}So you don't have the 
+|money?...Too bad!{W}
+=== 1141
+|To make this, you need
+|Orichalc Ore and 1,000
+|gold pieces...{W}{CLEAR}So you don't have the 
+|money?...Too bad!{W}
+=== 1142
+|It will take me five days
+|to make. Are you sure?{W}
+=== 1143
+|It will take me one day
+|to make. Are you sure?{W}
+=== 1144
+|To make this, you need
+|Adamantite Ore and 20,000
+|gold pieces...{W}{CLEAR}So you don't have the 
+|Ore?...You can find it in 
+|the mine near the spring.{W}
+=== 1145
+|To make this, you need
+|Orichalc Ore and 1,000
+|gold pieces...{W}{CLEAR}So you don't have the 
+|Ore?...You can find it in 
+|the mine near the spring.{W}
+=== 1146
+|Select a Tool to upgrade
+|and an Ore to upgrade
+|it with.{W}
+=== 1147
+|Sorry, but you don't have
+|enough gold.{W}
+=== 1148
+|You can't hold anything 
+|else. {W}
+=== 1149
+|Do you need anything else?{W}
+=== 1150
+|You're sure you don't
+|need anything?{W}
+=== 1151
+|Thanks a lot!{W}
+=== 1152
+|Thanks a lot. You can't
+|anything else, though, so
+|I'll have Gray deliver it.{W}
+=== 1153
+|Looking for something else
+|as well?{W}
+=== 1154
+|Make it
+=== 1155
+|Don't make it
+=== 1156
+|OK, I have to get to work!
+|Quit bothering me!{W}
+=== 1157
+|A man doesn't change
+|his mind, you know.{W}
+=== 1158
+|Why don't you come back
+|when you have something
+|for me to upgrade for you!{W}
+=== 1159
+|You don't have any Ore for
+|me to use! You can find 
+|some in the mine by the {W}
+|spring, you know.{W}
+=== 1160
+|Lumber
+=== 1161
+|Golden Lumber
+=== 1162
+|House Extension
+=== 1163
+|Cost of upgrading your House
+|Gold      3,000G
+|Lumber    200 pieces
+=== 1164
+|Cost of upgrading your House
+|Gold    10,000G
+|Lumber  700 pieces
+=== 1165
+|Add a Bathtub
+=== 1166
+|Cost of upgrading your Bath
+|Gold    30,000G
+|Lumber  580 pieces
+=== 1167
+|Chicken Coop
+=== 1168
+|Cost of upgrading your 
+|Chicken Coop{W}{CLEAR}Gold    5,000G
+|Lumber  420 pieces
+=== 1169
+|Remodel Barn
+=== 1170
+|Cost of upgrading your Barn
+|Gold    6,800G
+|Lumber  500 pieces
+=== 1171
+|Vacation House
+=== 1172
+|Cost of building a Cottage
+|Gold    100,000,000G
+|Lumber  999 pieces
+=== 1173
+|Remodel Window
+=== 1174
+|Rebuild.
+=== 1175
+|Remodel Doghouse
+=== 1176
+|New Mailbox
+=== 1177
+|Sq. Window w/ Scr
+=== 1178
+|Gold    25,000G
+|Lumber  300 pieces
+=== 1179
+|Sq. Window w/o Scr
+=== 1180
+|Round Window
+=== 1181
+|Red Doghouse
+=== 1182
+|Gold    20,000G
+|Lumber  500 pieces
+=== 1183
+|Blue Doghouse
+=== 1184
+|Strange Doghouse
+=== 1185
+|Red Mailbox
+=== 1186
+|Gold    10,000G
+|Lumber  200 pieces
+=== 1187
+|Blue Mailbox
+=== 1188
+|Strange Mailbox
+=== 1189
+|{CLEAR}
+=== 1190
+|What you need to rebuild:
+|
+=== 1191
+|You don't have enough gold.{W}
+=== 1192
+|Your Woodbin is 
+|already full, you know.{W}
+=== 1193
+|You can't hold anything
+|more, you know.{W}
+=== 1194
+|Golden Lumber
+|
+|
+=== 1195
+|I won't take on another job
+|until I finish the first 
+|one. That's how I work.{W}
+=== 1196
+|You don't have enough 
+|Lumber.{W}
+=== 1197
+|It'll take 3 days to
+|complete. Are you sure?{W}
+=== 1198
+|Don't you need
+|anything else?{W}
+=== 1199
+|Are you sure now?{W}
+=== 1200
+|You sure you don't want
+|to change it?{W}
+=== 1201
+|I'll put the Lumber in the 
+|Wood bin, then!{W}
+=== 1202
+|Thanks. You can't hold
+|anything else, so I'll
+|deliver it to your home.{W}
+=== 1203
+|Thanks. You can't hold
+|some of these, so I'll
+|deliver them to your home.{W}
+=== 1204
+|Much obliged!{W}
+=== 1205
+|Build
+=== 1206
+|Don't build
+=== 1207
+|Upgrade
+=== 1208
+|Don't upgrade
+=== 1209
+|Alright, I'll start the 
+|upgrade tomorrow, then.{W}
+=== 1210
+|Are you sure?{W}
+=== 1211
+|Need anything more?{W}
+=== 1212
+|
+=== 1213
+|Buy Cow
+=== 1214
+|Buy Sheep
+=== 1215
+|Sell Cow
+=== 1216
+|Sell Sheep
+=== 1217
+|{CLEAR}
+=== 1218
+|　　　Sick　  
+=== 1219
+|　　　Unhappy 
+=== 1220
+|　　　Healthy 
+=== 1221
+| 
+=== 1222
+|years old
+|　　　　　    
+=== 1223
+|Spring
+=== 1224
+|Summer
+=== 1225
+|Fall
+=== 1226
+|Winter
+=== 1227
+|D
+|Selling Price　 
+=== 1228
+|G
+=== 1229
+|　　　Sick  　
+=== 1230
+|years old 
+|　　　　　    
+=== 1231
+|D 
+|Selling Price　　 
+=== 1232
+|You don't have enough gold!{W}
+=== 1233
+|The Feed Bin is already
+|full, don't you know...{W}
+=== 1234
+|
+|
+|
+=== 1235
+|You can't hold 
+|anything else! {W}
+=== 1236
+|The Barn is full...!{W}
+=== 1237
+|Will you do the naming
+|for me?{W}
+=== 1238
+|I don't have any cows
+|to sell at all...{W}
+=== 1239
+|I don't have any sheep
+|to sell at all...{W}
+=== 1240
+|Just let me know if you
+|want to buy anything, now.{W}
+=== 1241
+|You're sure now?{W}
+=== 1242
+|How about 
+=== 1243
+| G?
+=== 1244
+|Yes
+=== 1245
+|No
+=== 1246
+|I'll put this here Chicken
+|Feed in the Feed Bin, now.{W}
+=== 1247
+|Come any time.{W}{CLEAR}Since you can't hold
+|all of this, I'll deliver
+|it, OK?{W}
+=== 1248
+|Come any time.{W}{CLEAR}Since you can't hold
+|anything else, I'll deliver
+|it, OK?{W}
+=== 1249
+|Come any time.{W}
+=== 1250
+|I'll put 'er in the barn 
+|for you. Thanks!{W}
+=== 1251
+|Not interested in anything
+|else?{W}
+=== 1252
+|Alright...{W}{CLEAR}Then, 
+=== 1253
+| I'll take
+|it from the pastor's barn.{W}
+=== 1254
+|If you put it in the
+|Refrigerator, the wrapping
+|will come off. Are you sure?{W}
+=== 1255
+|Yes
+=== 1256
+|No
+=== 1257
+|Items 
+=== 1258
+|Fridge
+=== 1259
+|Yes
+=== 1260
+|No
+=== 1261
+|Tools
+=== 1262
+|Items
+=== 1263
+|If you put it in the
+|shelf, the wrapping will
+|come off. Are you sure?{W}
+=== 1264
+|Yes
+=== 1265
+|No
+=== 1266
+|Items
+=== 1267
+|Shelf
+=== 1268
+|Tools
+=== 1269
+|Tool Box
+=== 1270
+|Tools 
+=== 1271
+|Items 
+=== 1272
+|First, select a Tool to be
+|upgraded.{W}
+=== 1273
+|This is...c-cursed!
+|What are you thinking!!{W}
+=== 1274
+|Next, select an Ore to
+|upgrade that Tool with.{W}
+=== 1275
+|That can't be upgraded.{W}
+=== 1276
+|You can't use that to
+|upgrade Tools. You need
+|a better Ore instead.{W}
+=== 1277
+|A real man doesn't change
+|his mind, you know.{W}
+=== 1278
+|You don't have enough
+|experience to upgrade
+|that Tool.{W}
+=== 1279
+|That Tool has already been
+|improved with the same Ore.{W}
+=== 1280
+|Hmmph! What are you
+|trying to do, downgrade
+|your Tools?!{W}
+=== 1281
+|That Tool is 
+=== 1282
+|G, 
+|
+=== 1283
+|and It will take 
+=== 1284
+| days.
+|
+=== 1285
+|Is that okay?{W}
+=== 1286
+|{CLEAR}
+=== 1287
+|Hmm....You don't have
+|enough money!
+|I can't do it for that.{W}
+=== 1288
+|Yes
+=== 1289
+|No
+=== 1290
+|Sorry, but I don't think
+|I can wrap that!{W}
+=== 1291
+|How is this?
+=== 1292
+|Yes
+=== 1293
+|No
+=== 1294
+|But...your poor dog!{W}
+=== 1295
+|Tools
+=== 1296
+|Items
+=== 1297
+|I suggest wrapping for
+|your present! Bye now!{W}
+=== 1298
+|Just wait one second...
+|OK, here you go!{W}
+=== 1299
+|So which will it be?{W}
+=== 1300
+|Now communicating.
+|Is other player prepared?
+|(B Button to cancel)
+=== 1301
+|Sending game data now...
+=== 1302
+|Testing connection...
+=== 1303
+|You won't be able to send
+|previous game data.{W}
+=== 1304
+|OK?
+=== 1305
+|Yes
+=== 1306
+|No
+=== 1307
+|Waiting for other player
+|to respond.
+|Press B Button to cancel.{W}
+=== 1308
+|Now sending dgata.
+=== 1309
+|Data exchange failed.
+|Try again?{W}
+=== 1310
+|OK, I'll quit
+|communication, then.{W}
+=== 1311
+|What's the matter?
+|The other player seems
+|to have canceled.{W}
+=== 1312
+|Hmmm?
+|This data and A Wonderful
+|Life's data didn't{W}
+|go well together.{W}
+=== 1313
+|You can only exchange data
+|with Game Cube's Harvest
+|Moon, and only if you{W}
+|haven't shared data with
+|other games. {W}
+=== 1314
+|Shall I stop communication?
+=== 1315
+|So you don't want to
+|send data after all?
+|Too bad...{W}
+=== 1316
+|Communication complete.{W}
+=== 1317
+|ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!%&ｿ()~｢｣<>.?･+-x*/oｶｷｳｲｱﾀｻｼｽｾﾁﾂﾃ ｴ
+=== 1318
+|SR: Greatly down
+=== 1319
+|SR: Fairly down
+=== 1320
+|SR: Somewhat down
+=== 1321
+|SR: Slightly down
+=== 1322
+|SR: No change
+=== 1323
+|SR: Slightly up
+=== 1324
+|SR: Somewhat up
+=== 1325
+|SR: Fairly up
+=== 1326
+|SR: Greatly up
+=== 1327
+|FR: Also greatly down
+=== 1328
+|FR: Greatly down
+=== 1329
+|FR: Also fairly down
+=== 1330
+|FR: Fairly down
+=== 1331
+|FR: Also somewhat down
+=== 1332
+|FR: Somewhat down
+=== 1333
+|FR: Also slightly down
+=== 1334
+|FR: Slightly down
+=== 1335
+|FR: Also no change
+=== 1336
+|FR: No change
+=== 1337
+|FR: Also slightly up
+=== 1338
+|FR: Slightly up
+=== 1339
+|FR: Also somewhat up
+=== 1340
+|FR: Somewhat up
+=== 1341
+|FR: Also fairly up
+=== 1342
+|FR: Fairly up
+=== 1343
+|FR: Also greatly up
+=== 1344
+|FR: Greatly up
+=== 1345
+|Seasoning Set
+=== 1346
+|Complete utensil selection
+|and select Ingredients.
+=== 1347
+|A wrapped
+=== 1348
+|Follow the recipe.
+=== 1349
+|Improvise recipe.
+=== 1350
+|Make another recipe.
+=== 1351
+|Not enough Ingredients...
+=== 1352
+|Improvise anyway.
+=== 1353
+|Use these Ingredients.
+=== 1354
+|Restart from Ingredients.
+=== 1355
+|Restart from Utensils.
+=== 1356
+|It didn't work...{W}
+=== 1357
+|The {FF20}
+|is done!
+|Write down the recipe!{W}
+=== 1358
+|The {FF20}
+|is done!{W}
+=== 1359
+|Compared with what you've
+|made before...{W}
+|{F0}
+|{F1}{W}
+=== 1360
+|Make this the recipe.
+=== 1361
+|Leave recipe as is.
+=== 1362
+|View current recipe.
+=== 1363
+|Rewrite recipe.
+=== 1364
+|View new recipe.
+=== 1365
+|You must select Ingredients
+|to cook.{W}
+=== 1366
+|Recipe List           
+=== 1367
+|Utensils
+=== 1368
+|Elements
+=== 1369
+|Use what
+=== 1370
+|Frige       Item
+=== 1371
+|Sugar     
+=== 1372
+|Salt      
+=== 1373
+|Vinegar   
+=== 1374
+|Soy Sauce 
+=== 1375
+|Miso      
+=== 1376
+|名無し
+=== 1377
+|Pirate Fortune
+=== 1378
+|Fossil of Fish
+=== 1379
+|Power Berry
+=== 1380
+|Message Bottle
+=== 1381
+|Empty Can
+=== 1382
+|Branch
+=== 1383
+|Fish Bones
+=== 1384
+|Boots
+=== 1385
+|Rock Trout
+=== 1386
+|Scad
+=== 1387
+|Fatminnow
+=== 1388
+|Cherry Salmon
+=== 1389
+|Pigfish
+=== 1390
+|Sardine
+=== 1391
+|Mountain Trout
+=== 1392
+|Whitefish
+=== 1393
+|Eel
+=== 1394
+|Bitterling
+=== 1395
+|Bonito
+=== 1396
+|Fluke
+=== 1397
+|Filefish
+=== 1398
+|Golden Carp
+=== 1399
+|Silver Carp
+=== 1400
+|Kelp Bass
+=== 1401
+|Bighead
+=== 1402
+|Salmon
+=== 1403
+|Mackerel
+=== 1404
+|Needlefish
+=== 1405
+|Sp. Mackerel
+=== 1406
+|Saury Pike
+=== 1407
+|Dorado
+=== 1408
+|Red Snapper
+=== 1409
+|Cod
+=== 1410
+|Roach
+=== 1411
+|Brown Hakeling
+=== 1412
+|Rainbow Trout
+=== 1413
+|Herring
+=== 1414
+|Sandfish
+=== 1415
+|Flounder
+=== 1416
+|Blowfish
+=== 1417
+|Black Bass
+=== 1418
+|Yellowtail
+=== 1419
+|Bluegill
+=== 1420
+|Crucian Carp
+=== 1421
+|Greenling
+=== 1422
+|Tuna
+=== 1423
+|Ocean Sunfish
+=== 1424
+|Lionfish
+=== 1425
+|Rockfish
+=== 1426
+|L. Salmon
+=== 1427
+|Snakehead
+=== 1428
+|Lake smelt
+=== 1429
+|Jp. Huchen
+=== 1430
+|Monkfish
+=== 1431
+|Catfish
+=== 1432
+|Carp
+=== 1433
+|Coelacanth
+=== 1434
+|Squid
+=== 1435
+|
+=== 1436
+|Lillia
+=== 1437
+|Rick
+=== 1438
+|Popuri
+=== 1439
+|Barley
+=== 1440
+|May
+=== 1441
+|Saibara
+=== 1442
+|Gray
+=== 1443
+|Duke
+=== 1444
+|Manna
+=== 1445
+|Basil
+=== 1446
+|Anna
+=== 1447
+|Mary
+=== 1448
+|Thomas
+=== 1449
+|Harris
+=== 1450
+|Ellen
+=== 1451
+|Stu
+=== 1452
+|Jeff
+=== 1453
+|Sasha
+=== 1454
+|Karen
+=== 1455
+|Doctor
+=== 1456
+|Elli
+=== 1457
+|Carter
+=== 1458
+|Cliff
+=== 1459
+|Doug
+=== 1460
+|Ann
+=== 1461
+|Kai
+=== 1462
+|Gotz
+=== 1463
+|Zack
+=== 1464
+|Won
+=== 1465
+|Gourmet
+=== 1466
+|H. Goddess
+=== 1467
+|Kappa
+=== 1468
+|Lou
+=== 1469
+|Lu
+=== 1470
+|Staid
+=== 1471
+|Nappy
+=== 1472
+|Bold
+=== 1473
+|Chef
+=== 1474
+|Aqua
+=== 1475
+|Hoggy
+=== 1476
+|Timid
+=== 1477
+|Spring
+=== 1478
+|Summer
+=== 1479
+|Fall
+=== 1480
+|Winter
+=== 1481
+|{CLEAR}1st day of Spring
+|New Year Festival in Rose
+|Square. 6PM - Midnight{W}
+=== 1482
+|{CLEAR}14th day of Spring
+|Spring Thanksgiving Festival{W}
+=== 1483
+|{CLEAR}18th day of Spring
+|Spring Horse Racing
+|in Rose Square (10AM - 6PM){W}
+=== 1484
+|{CLEAR}22nd day of Spring
+|Cooking Festival
+|in Rose Square (10AM - 6PM){W}
+=== 1485
+|{CLEAR}1st day of Summer
+|Beach Day at Mineral Beach
+|(10AM - 6PM) {W}
+=== 1486
+|{CLEAR}7th day of Summer
+|Chicken Festival in 
+|Rose Square (10AM - 6PM){W}
+=== 1487
+|{CLEAR}20th day of Summer
+|Cow Festival 
+|in Rose Square (10AM - 6PM){W}
+=== 1488
+|{CLEAR}24th day of Summer
+|Fireworks Festival 
+|at Mineral Beach (6-9PM) {W}
+=== 1489
+|{CLEAR}3rd day of Fall
+|Music Festival in Church 
+|(6PM - Midnight) {W}
+=== 1490
+|{CLEAR}9th day of Fall
+|Harvest Festival 
+|in Rose Square (10AM - 6PM){W}
+=== 1491
+|{CLEAR}13th day of Fall 
+|Full Moon Festival
+|(6PM - Midnight) {W}
+=== 1492
+|{CLEAR}18th day of Fall
+|Fall Horse Racing in
+|Rose Square (10AM - 6PM) {W}
+=== 1493
+|{CLEAR}21st day of Fall 
+|Sheep Festival 
+|in Rose Square (10AM - 6PM){W}
+=== 1494
+|{CLEAR}30th day of Fall
+|Pumpkin Festival {W}
+=== 1495
+|{CLEAR}14th day of Winter
+|Thanksgiving{W}
+=== 1496
+|{CLEAR}24th day of Winter
+|Starry Night Festival {W}
+=== 1497
+|{CLEAR}30th day of Winter
+|Year End Gathering 
+|Year End Festival {W}
+=== 1498
+|{CLEAR}t day of {F0}
+|Marriage to {F2}{W}
+=== 1499
+|{CLEAR}t day of {F0}
+|Wedding Anniversary{W}
+=== 1500
+|{CLEAR}No plans...{W}
+=== 1501
+|Horse's
+=== 1502
+|Cow's
+=== 1503
+|Sheep's
+=== 1504
+|Chicken's
+=== 1505
+|Child's
+=== 1506
+|Your
+=== 1507
+|Wanna hear how to do it?
+=== 1508
+|Yes
+=== 1509
+|No
+=== 1510
+|{CLEAR}Now I will explain the
+|Animal Husbandry game.{W}
+=== 1511
+|{CLEAR}Use the Control Pad and the
+|A Button to help us feed the
+|Chickens. If you feed them{W}
+|when they don't need to be
+|fed, they'll get angry.
+|So, wait until their Feed{W}
+|starts to get low.{W}
+=== 1512
+|{CLEAR}Chickens will start to flap
+|their wings when Feed starts
+|getting low, and they'll go{W}
+|outside when Feed runs out.
+|If they leave the
+|Chicken Coop, they may not{W}
+|come back even when you
+|feed them, so be careful.{W}
+=== 1513
+|{CLEAR}Watch the Chickens closely
+|and feed them as best 
+|you can.{W}
+=== 1514
+|Do you understand?
+=== 1515
+|I understand.
+=== 1516
+|Tell me again.
+=== 1517
+|{CLEAR}OK, let's start!{W}
+=== 1518
+|Cleared with 
+=== 1519
+| points.{W}
+=== 1520
+|{CLEAR}Feed given
+|Misses
+|　　　　　　　　Total{W}
+=== 1521
+|Saber
+=== 1522
+|Homer
+=== 1523
+|Beowolf
+=== 1524
+|Bones
+=== 1525
+|Sarge
+=== 1526
+|Hawkeye
+=== 1527
+|Shamus
+=== 1528
+|Bruno
+=== 1529
+|Sharpy
+=== 1530
+|Buzz
+=== 1531
+|Junior
+=== 1532
+|Byron
+=== 1533
+|King
+=== 1534
+|Caesar
+=== 1535
+|Kellog
+=== 1536
+|Skip
+=== 1537
+|Cash
+=== 1538
+|Lioin
+=== 1539
+|Lance
+=== 1540
+|Spike
+=== 1541
+|{CLEAR}Now for the semi-finals!{W}
+=== 1542
+|{CLEAR}Now for the third round!
+|This will decide the
+|champion, so do your best! {W}
+=== 1543
+|Do you need an explanation?
+=== 1544
+|No, thanks.
+=== 1545
+|Yes, please.
+=== 1546
+|{CLEAR}Round 1. Get ready...{W}
+=== 1547
+|{CLEAR}Semi-finals. Get ready...{W}
+=== 1548
+|{CLEAR}Finals. Get ready...{W}
+=== 1549
+|{CLEAR}Go!{W}
+=== 1550
+|{CLEAR}Stop!{W}
+=== 1551
+| wins!{W}
+=== 1552
+|Do you understand?
+=== 1553
+|Got it.
+=== 1554
+|Come again?
+=== 1555
+|{CLEAR}Now I will explain about
+|the Chicken Festival.{W}
+=== 1556
+|{CLEAR}It's your job to root for
+|your Chicken by
+|pressing the A Button.{W}
+|Use it when your Chicken
+|looks like it needs help.
+|The object is to drive{W}
+|the other Chicken out
+|of the ring.{W}
+=== 1557
+|{CLEAR}If the rival Chicken
+|is in front of you,{W}
+|it will get scared and
+|run away.{W}
+|Do a good job of rooting
+|for your Chicken and
+|you'll be victorious!{W}
+=== 1558
+|{CLEAR}However, be careful not
+|not to run your own{W}
+=== 1559
+|{CLEAR}Chicken out of the ring!{W}
+=== 1560
+|Wanna hear how to do it?
+=== 1561
+|Yes
+=== 1562
+|No
+=== 1563
+|{CLEAR}Now I will explain the
+|Harvest game.{W}
+=== 1564
+|{CLEAR}Hit the A Button repeatedly
+|to help us harvest.{W}
+=== 1565
+|{CLEAR}If you make us work too 
+|fast, our faces get red.{W}
+|If you don't slow down,{W}
+|we'll start making mistakes.{W}
+=== 1566
+|{CLEAR}So, if you see our faces
+|getting red, slow down the
+|pace to give us a rest.{W}
+=== 1567
+|Do you understand?
+=== 1568
+|I understand.
+=== 1569
+|Tell me again.
+=== 1570
+|{CLEAR}OK, let's start!{W}
+=== 1571
+| Cleared with 
+=== 1572
+| points.{W}
+=== 1573
+|{CLEAR}Harvests
+|Misses
+|　　　　　　　　　Total{W}
+=== 1574
+|Do you need an explanation?
+=== 1575
+|Yes
+=== 1576
+|No
+=== 1577
+|{CLEAR}Now I will explain the
+|Watering game.{W}
+=== 1578
+|{CLEAR}Help us water the plants
+|following the patterns shown{W}
+|using the Control Pad and
+|the A Button.
+|There are three turns.{W}
+=== 1579
+|{CLEAR}If you follow the pattern,
+|we'll be happy and{W}
+|sprouts will come up.{W}
+|If you miss, though,
+|none will come up at all.{W}
+=== 1580
+|{CLEAR}Do your best to follow the
+|pattern, and don't 
+|repeat any places.{W}
+|If you make mistakes,
+|we'll get upset.{W}
+=== 1581
+|Understand?
+=== 1582
+|I understand.
+=== 1583
+|One more time.
+=== 1584
+|{CLEAR}OK, let's start!{W}
+=== 1585
+| Cleared with 
+=== 1586
+| points.{W}
+=== 1587
+|{CLEAR}Watered
+|Turns
+|Misses  　　　　　 Total{W}
+=== 1588
+|Harvest Sprite Mini-Game
+=== 1589
+|★Harvest
+=== 1590
+|Playing with Harvest Sprites
+=== 1591
+| 1
+=== 1592
+|
+=== 1593
+|Have you already met and
+=== 1594
+|played with the Sprites?
+=== 1595
+|If you haven't, I definitely
+=== 1596
+|recommend it.
+=== 1597
+|If you play with them and
+=== 1598
+|make them your friends,
+=== 1599
+|they will help you in
+=== 1600
+|many ways.
+=== 1601
+|Now I will tell you
+=== 1602
+|how to play one of the
+=== 1603
+|Sprites' games, called
+=== 1604
+|"Harvest." In this game
+=== 1605
+|the Sprites harvest Turnips
+=== 1606
+|as you press the A Button
+=== 1607
+|repeatedly. The key is the
+=== 1608
+|timing in pressing the
+=== 1609
+|button. If you press it too
+=== 1610
+|quickly, their faces will
+=== 1611
+|turn red, and they'll start
+=== 1612
+|to make mistakes, which will
+=== 1613
+|be deducted from your total
+=== 1614
+|score when the game ends.
+=== 1615
+|It's too late to stop 
+=== 1616
+|hitting the button after 
+=== 1617
+|they turn red. You have to
+=== 1618
+|adjust your speed just when
+=== 1619
+|their faces begin to turn.
+=== 1620
+|It might take a few tries
+=== 1621
+|until you get the knack of
+=== 1622
+|the timing.
+=== 1623
+|★Animal Husbandry
+=== 1624
+|Playing with the Sprites 2
+=== 1625
+|Have you made friends with
+=== 1626
+|the Sprites yet?
+=== 1627
+|They won't play with you
+=== 1628
+|unless you make friends,
+=== 1629
+|so try to go out and meet
+=== 1630
+|them as often as you can.
+=== 1631
+|Now I will teach you how to
+=== 1632
+|play with them in a game
+=== 1633
+|called "Animal Husbandry".
+=== 1634
+|In this game, the Sprites
+=== 1635
+|feed your Chickens as you
+=== 1636
+|move left and right and
+=== 1637
+|press the A Button.
+=== 1638
+|The most important thing
+=== 1639
+|in this game is to watch
+=== 1640
+|the movements of the
+=== 1641
+|Chickens very carefully.
+=== 1642
+|　　　　　　　　　　　　　　
+=== 1643
+|If you let down your guard,
+=== 1644
+|the Chickens will escape 
+=== 1645
+|the Coop. The Chickens
+=== 1646
+|will get mad if you try to
+=== 1647
+|feed them when they already
+=== 1648
+|have plenty of Feed, so
+=== 1649
+|be careful. If you make
+=== 1650
+|mistakes, points will be
+=== 1651
+|deducted from your 
+=== 1652
+|total score when the game
+=== 1653
+|ends. If their Feed
+=== 1654
+|begins to disappear, move
+=== 1655
+|quickly to give them more.
+=== 1656
+|Remember, you don't always
+=== 1657
+|have to fill all their Feed
+=== 1658
+|Boxes. Try out different
+=== 1659
+|strategies, instead.
+=== 1660
+|－－－－－－－－－－－－－－
+=== 1661
+|★Watering
+=== 1662
+|Playing with the Sprites 3
+=== 1663
+|Have you started getting
+=== 1664
+|the Sprites to do more
+=== 1665
+|work for you yet? You should
+=== 1666
+|play games with them and 
+=== 1667
+|give them presents to keep
+=== 1668
+|their mood good. Here is one
+=== 1669
+|game to play with them, 
+=== 1670
+|called "Watering." Use the
+=== 1671
+|Control Pad and the A Button
+=== 1672
+|to give water in the same
+=== 1673
+|pattern as the example you
+=== 1674
+|are shown. Each game
+=== 1675
+|is played 3 times.
+=== 1676
+|The secret to the game is
+=== 1677
+|memorizing the examples
+=== 1678
+|as quickly as you can.
+=== 1679
+|If you help the Sprites
+=== 1680
+|give water in the correct
+=== 1681
+|order, you'll gain points.
+=== 1682
+|If you make mistakes,
+=== 1683
+|though, the Sprites will
+=== 1684
+|get mad, and you will have
+=== 1685
+|points taken away from your
+=== 1686
+|total after the game.
+=== 1687
+|If you do make a mistake
+=== 1688
+|once, then that round is
+=== 1689
+|lost. 
+=== 1690
+|If you lose your place,
+=== 1691
+|the key is relax and recall
+=== 1692
+|the order as well as you
+=== 1693
+|can. You have 3 chances to
+=== 1694
+|do the pattern correctly.
+=== 1695
+|Mini-Game
+=== 1696
+|★"Local Horse Race Hints"
+=== 1697
+|Horse Racing Festival
+=== 1698
+|is held the 18th day of
+=== 1699
+|Fall and Spring in Rose
+=== 1700
+|Square.
+=== 1701
+|The Mayor will come let you
+=== 1702
+|know the day before, so if
+=== 1703
+|you have a Horse, you should
+=== 1704
+|enter the race. But, you
+=== 1705
+|can't enter with a pony.
+=== 1706
+|Use the A Button to whip
+=== 1707
+|your Horse to go faster.
+=== 1708
+|If you use it too much,
+=== 1709
+|though, the Horse will tire
+=== 1710
+|quickly, so you have to
+=== 1711
+|pace it well. Also, when
+=== 1712
+|betting on the race, don't
+=== 1713
+|always go for the sure
+=== 1714
+|winner. Sometimes it's good
+=== 1715
+|to take a chance!
+=== 1716
+|If you take good care of
+=== 1717
+|your Horse and practice
+=== 1718
+|riding it fast often, you'll
+=== 1719
+|do better in races.
+=== 1720
+|Good luck! 
+=== 1721
+|★ Chicken Festival Hints
+=== 1722
+|The Chicken Festival
+=== 1723
+|is held on the 7th day of
+=== 1724
+|every Summer in Rose Square.
+=== 1725
+|Rick will come around the
+=== 1726
+|day before to let you know,
+=== 1727
+|so if you have a Chicken,
+=== 1728
+|you can enter the Festival.
+=== 1729
+|However, sick Chickens and
+=== 1730
+|Chicks are not eligible.
+=== 1731
+|To win, press the A Button
+=== 1732
+|to help your Chicken
+=== 1733
+|intimidate the opposing
+=== 1734
+|Chicken to drive it out of
+=== 1735
+|the ring.
+=== 1736
+|The trick is to keep your
+=== 1737
+|Chicken's affection up.
+=== 1738
+|If the Chicken's affection
+=== 1739
+|is low, it won't do well.
+=== 1740
+|Increase affection by 
+=== 1741
+|treating your Chicken well
+=== 1742
+|and building up a good
+=== 1743
+|relationship with it.
+=== 1744
+|Enter your Chicken with
+=== 1745
+|the highest affection into 
+=== 1746
+|the competition. Good luck!
+=== 1747
+|Controls
+=== 1748
+|◆ Running
+=== 1749
+|→Hold down the R Button.
+=== 1750
+|Settings may be changed.
+=== 1751
+|◆ Lift Item in front.
+=== 1752
+|◆ Talk, investigate
+=== 1753
+|→A Button
+=== 1754
+|◆ Throw or give Item
+=== 1755
+|→Press the A Button when
+=== 1756
+|holding Item.
+=== 1757
+|◆ Place Item in Rucksack
+=== 1758
+|→Press the B Button when
+=== 1759
+|◆ Eat Item held
+=== 1760
+|→When holding an Item,
+=== 1761
+|press the B Button while
+=== 1762
+|holding down the L Button.
+=== 1763
+|◆ Use equipped Item
+=== 1764
+|→B Button
+=== 1765
+|Hold down to charge when
+=== 1766
+|Item has been upgraded.
+=== 1767
+|◆ Change Item equipped
+=== 1768
+|→When not holding an Item,
+=== 1769
+|◆ Whistle to call
+=== 1770
+|Dog or Horse
+=== 1771
+|push and release
+=== 1772
+|the L Button.
+=== 1773
+|Press Up at same time to
+=== 1774
+|call Dog only, or Down at
+=== 1775
+|same time to call Horse
+=== 1776
+|only.
+=== 1777
+|◆ Open Farm Property
+=== 1778
+|→Select
+=== 1779
+|◆ Open Menu Window
+=== 1780
+|→Start
+=== 1781
+|Television Controls
+=== 1782
+|→Use the Control Pad to
+=== 1783
+|change channels.
+=== 1784
+|The program depends on which
+=== 1785
+|direction you push.
+=== 1786
+|You can of course
+=== 1787
+|change channels in the
+=== 1788
+|middle of a program.
+=== 1789
+|However, there are some
+=== 1790
+|programs where you can't
+=== 1791
+|change the channel.
+=== 1792
+|Up: Weather forecast
+=== 1793
+|Down: Life on the Farm
+=== 1794
+|Right: News
+=== 1795
+|Left: Variety programs
+=== 1796
+|・B Button
+=== 1797
+|Turn off TV
+=== 1798
+|・A Button
+=== 1799
+|・Start
+=== 1800
+|・Select
+=== 1801
+|Fast forward messages.
+=== 1802
+|When the program ends,
+=== 1803
+|turn off TV.
+=== 1804
+|Message Window Controls
+=== 1805
+|Control Pad
+=== 1806
+|A Button
+=== 1807
+|B Button
+=== 1808
+|Start
+=== 1809
+|Select
+=== 1810
+|When there is a choice,
+=== 1811
+|use the Control Pad to
+=== 1812
+|move cursor.
+=== 1813
+|Diary Window Controls
+=== 1814
+|・Move pages with
+=== 1815
+|Left and Right
+=== 1816
+|on the Control Pad.
+=== 1817
+|・Scroll with Up and Down
+=== 1818
+|・L Button
+=== 1819
+|Press the L Button
+=== 1820
+|while holding Up or Down
+=== 1821
+|on the Control Pad to
+=== 1822
+|scroll slower.
+=== 1823
+|・R Button
+=== 1824
+|Press the R Button
+=== 1825
+|scroll faster.
+=== 1826
+|Exit window.
+=== 1827
+|Town Map Controls
+=== 1828
+|・Control Pad
+=== 1829
+|Move cursor.
+=== 1830
+|A message describing the
+=== 1831
+|cursor location will appear
+=== 1832
+|in the message window.
+=== 1833
+|Press the L Button while
+=== 1834
+|using the Control Pad to
+=== 1835
+|slow cursor speed.
+=== 1836
+|Press the R Button while
+=== 1837
+|increase cursor speed.
+=== 1838
+|Change message displayed.
+=== 1839
+|Store Explanation
+=== 1840
+|↓↑
+=== 1841
+|Store hours, day off
+=== 1842
+|Farm Map Controls
+=== 1843
+|Move the screen.
+=== 1844
+|slow scrolling speed.
+=== 1845
+|increase scrolling speed.
+=== 1846
+|Hide cursor for you or your
+=== 1847
+|animals while holding 
+=== 1848
+|down the A Button.
+=== 1849
+|Exit
+=== 1850
+|Tool and Item Controls
+=== 1851
+|Activate selection mode
+=== 1852
+|if no Item is selected.
+=== 1853
+|Move or switch items
+=== 1854
+|in the item boxes.
+=== 1855
+|Raising Crops
+=== 1856
+|Before planting crops, you
+=== 1857
+|must prepare your field.
+=== 1858
+|Do this by removing or
+=== 1859
+|breaking Weeds or Branches.
+=== 1860
+|Next, till the soil with
+=== 1861
+|your Hoe.
+=== 1862
+|Once the soil is tilled,
+=== 1863
+|you can plant Seeds on it.
+=== 1864
+|Each pack of Seeds covers
+=== 1865
+|a 3x3 area around you, but
+=== 1866
+|nothing will grow where you
+=== 1867
+|have not tilled, so be 
+=== 1868
+|careful how you use your
+=== 1869
+|precious Seeds. Seeds must
+=== 1870
+|also fit the season to grow.
+=== 1871
+|Spring:
+=== 1872
+|  Turnip
+=== 1873
+|  Potato
+=== 1874
+|  Cucumber
+=== 1875
+|  Strawberry
+=== 1876
+|  Cabbage
+=== 1877
+|  Grass
+=== 1878
+|  Moon Drop Grass
+=== 1879
+|  Toy Flower
+=== 1880
+|Summer:
+=== 1881
+|  Tomato
+=== 1882
+|  Corn
+=== 1883
+|  Pumpkin
+=== 1884
+|  Pineapple
+=== 1885
+|  Onion
+=== 1886
+|  Pink Cat Grass
+=== 1887
+|Fall
+=== 1888
+|  Eggplant
+=== 1889
+|  Pepper
+=== 1890
+|  Carrot
+=== 1891
+|  Spinach
+=== 1892
+|  Magic Grass
+=== 1893
+|Winter
+=== 1894
+|  Nothing
+=== 1895
+|Your crops will grow well
+=== 1896
+|if you give them water after
+=== 1897
+|planting. Watering them
+=== 1898
+|more than once a day
+=== 1899
+|has no effect.
+=== 1900
+|When your crops ripen,
+=== 1901
+|they are ready to be 
+=== 1902
+|harvested. Each crop ripens
+=== 1903
+|at a different rate. 
+=== 1904
+|Some crops will disappear
+=== 1905
+|entirely once you harvest
+=== 1906
+|them, but others will
+=== 1907
+|ripen again if you just
+=== 1908
+|give them water.
+=== 1909
+|Seasonal Crops
+=== 1910
+|☆Turnip
+=== 1911
+|Days:   2       2     
+=== 1912
+|Seeds  →  X  →  Ripe
+=== 1913
+|Can only harvest once.
+=== 1914
+|☆Potato
+=== 1915
+|Days:   3       4  
+=== 1916
+|☆Cucumber
+=== 1917
+|Days:  4     3      2   
+=== 1918
+|Seeds → X → Y → Ripe
+=== 1919
+|Returns to X after harvest.
+=== 1920
+|☆Strawberry
+=== 1921
+|Days:  3     3      2   
+=== 1922
+|Returns to Y after harvest.
+=== 1923
+|☆Cabbage
+=== 1924
+|Days:  4     5      5   
+=== 1925
+|☆Moon Drop Grass
+=== 1926
+|Days:  2     2      2   
+=== 1927
+|☆Toy Flower
+=== 1928
+|Days: 3   3    3   3 
+=== 1929
+|Seeds→X→Y→Z→Flowers
+=== 1930
+|☆Tomato
+=== 1931
+|Days: 2   2    2   3 
+=== 1932
+|Returns to Z after harvest.
+=== 1933
+|☆Corn
+=== 1934
+|Days: 3   4    4   3 
+=== 1935
+|☆Pumpkin
+=== 1936
+|☆Pineapple
+=== 1937
+|Days: 5   5    5   5 
+=== 1938
+|☆Onion
+=== 1939
+|☆Pink Cat
+=== 1940
+|☆Eggplant
+=== 1941
+|Days:  3     3      3   
+=== 1942
+|☆Sweet Potato
+=== 1943
+|Days:   3       2  
+=== 1944
+|☆Green Pepper
+=== 1945
+|Days: 2   1    2   2 
+=== 1946
+|☆Carrot
+=== 1947
+|☆Spinach
+=== 1948
+|Days:   2       3  
+=== 1949
+|☆Magic Red Grass
+=== 1950
+|Days: 3   2    2   2 
+=== 1951
+|☆Farm Grass
+=== 1952
+|Days:  3     4      4   
+=== 1953
+|Grows back no matter how
+=== 1954
+|many times you cut it.
+=== 1955
+|Mines
+=== 1956
+|☆ Necessary Tools
+=== 1957
+|Hoe: To dig the earth.
+=== 1958
+|Hammer: To break Stones.
+=== 1959
+|☆What you find when you dig
+=== 1960
+|the earth:
+=== 1961
+|  Coins
+=== 1962
+|  Black Grass
+=== 1963
+|  Power Berries
+=== 1964
+|  Stairs going down
+=== 1965
+|☆What you find when you
+=== 1966
+|break Stones:
+=== 1967
+|  Junk Ore
+=== 1968
+|  Copper
+=== 1969
+|  Silver
+=== 1970
+|  Gold
+=== 1971
+|  Amethyst
+=== 1972
+|  Diamond
+=== 1973
+|  Orichalc
+=== 1974
+|  Adamantite or other Ores
+=== 1975
+|☆ Effects of Various Items
+=== 1976
+|Coins:
+=== 1977
+|  Increases your Gold
+=== 1978
+|Black Grass:
+=== 1979
+|  Recuperation of Stamina
+=== 1980
+|and Fatigue
+=== 1981
+|Power Berries:
+=== 1982
+|  Increase maximum energy
+=== 1983
+|  Eat immediately!
+=== 1984
+|Junk Ore:
+=== 1985
+|  No particular use.
+=== 1986
+|Copper, Silver, Gold,
+=== 1987
+|Mystrile Ores: 
+=== 1988
+|  Necessary to upgrade
+=== 1989
+|  tools. 
+=== 1990
+|Orichalch Ore:
+=== 1991
+|  Necessary for making
+=== 1992
+|  jewelry.
+=== 1993
+|Adamantite Ore:
+=== 1994
+|  Necessary to make Yarn,
+=== 1995
+|  Cheese, or Mayonnaise 
+=== 1996
+|  Makers.
+=== 1997
+|Amethyst, Diamond, etc.:
+=== 1998
+|  Can be shipped and sold.
+=== 1999
+|  Also, if you climb UP
+=== 2000
+|  stairs, you will exit the
+=== 2001
+|  mine, so be careful.
+=== 2002
+|  If you climb DOWN stairs,
+=== 2003
+|  you will descend a level.
+=== 2004
+|How to Cook
+=== 2005
+|Investigate Kitchen
+=== 2006
+|↓
+=== 2007
+|Three choices will appear
+=== 2008
+|in the Message Window.
+=== 2009
+|Select "Cook"
+=== 2010
+|→Go to Utensil Window.
+=== 2011
+|Select "View Recipes"
+=== 2012
+|→Go to Recipe List.
+=== 2013
+|Select "Exit" to quit!
+=== 2014
+|☆Recipe List
+=== 2015
+|  Up/Down: Move cursor.
+=== 2016
+|  Left/Right: Flip pages.
+=== 2017
+|A Button: Select this dish.
+=== 2018
+|B Button: Return.
+=== 2019
+|↓Next goes to:
+=== 2020
+|☆Confirmation Screen
+=== 2021
+|Different messages are 
+=== 2022
+|shown depending on your
+=== 2023
+|ingredient selections.
+=== 2024
+|If you have all the
+=== 2025
+|ingredients:
+=== 2026
+|  "Follow the recipe."
+=== 2027
+|→Make dish by the book!
+=== 2028
+|  "Improvise on recipe."
+=== 2029
+|  "Start again."
+=== 2030
+|→Return to Recipe List.
+=== 2031
+|  "Start over."
+=== 2032
+|If you don't have all the
+=== 2033
+|ingredients called for:
+=== 2034
+|  "Make another recipe."
+=== 2035
+|☆Utensil Window
+=== 2036
+|Control Pad: Move cursor.
+=== 2037
+|A Button: Select/Deselect
+=== 2038
+|B Button: Cancel selection
+=== 2039
+|  and return to previous 
+=== 2040
+|  window.
+=== 2041
+|Start: Enter.
+=== 2042
+|Ingredient Window
+=== 2043
+|"Use these to make dish."
+=== 2044
+|→Use selected ingredients
+=== 2045
+|  and utensils to make dish.
+=== 2046
+|"Select ingredients."
+=== 2047
+|→Return to Ingredient
+=== 2048
+|  Window.
+=== 2049
+|"Select utensils."
+=== 2050
+|→Return to Utensil Window.
+=== 2051
+|Stamina and Fatigue
+=== 2052
+|★Stamina
+=== 2053
+|Necessary for using Items
+=== 2054
+|equipped. Amount of Stamina
+=== 2055
+|used depends on kind and
+=== 2056
+|level of Item used.
+=== 2057
+|To restore Stamina:
+=== 2058
+|  ・Sleep
+=== 2059
+|  ・Enter Hot Spring
+=== 2060
+|  (More time sleeping or in
+=== 2061
+|  Hot Spring will increase
+=== 2062
+|  rejuvenation.)
+=== 2063
+|  ・Eat food
+=== 2064
+|  (Rejuvenation depends on
+=== 2065
+|  kind of food eaten. Some
+=== 2066
+|  foods will deplete
+=== 2067
+|  Stamina.)
+=== 2068
+|  ・Put flowers in Vase
+=== 2069
+|  (Some flowers won't
+=== 2070
+|  have an effect.)
+=== 2071
+|Just handling objects
+=== 2072
+|will not deplete Stamina.
+=== 2073
+|★Fatigue
+=== 2074
+|・If you use Items outside
+=== 2075
+|  on rainy days, work 
+=== 2076
+|  until nighttime, or 
+=== 2077
+|  continue working when you
+=== 2078
+|  don't have any Stamina,
+=== 2079
+|  your Fatigue will 
+=== 2080
+|  increase. If you become
+=== 2081
+|  too Fatigued you will 
+=== 2082
+|  faint and wind up at the
+=== 2083
+|  Clinic, so be careful.
+=== 2084
+|To lower Fatigue:
+=== 2085
+|  ・Throw wood on the
+=== 2086
+|  fireplace. (Only in 
+=== 2087
+|  (Winter - in other 
+=== 2088
+|  seasons Fatigue 
+=== 2089
+|  will increase.)
+=== 2090
+|Sell Price
+=== 2091
+|Turnip  60G
+=== 2092
+|Potato  80G
+=== 2093
+|Cucumber  60G
+=== 2094
+|Strawberry  30G
+=== 2095
+|Cabbage  250G
+=== 2096
+|Tomato  60G
+=== 2097
+|Corn  100G
+=== 2098
+|Onion  80G
+=== 2099
+|Pumpkin  250G
+=== 2100
+|Pineapple  500G
+=== 2101
+|Eggplant  80G
+=== 2102
+|Carrot  60G
+=== 2103
+|Sweet Potato  120G
+=== 2104
+|Spinach  80G
+=== 2105
+|Pepper  40G
+=== 2106
+|Egg  50G
+=== 2107
+|Spa-Boiled Egg  80G
+=== 2108
+|Golden Egg  150G
+=== 2109
+|Mayonnaise (S)  100G
+=== 2110
+|Mayonnaise (M)  150G
+=== 2111
+|Mayonnaise (L)  200G
+=== 2112
+|Milk (S)  100G
+=== 2113
+|Milk (M)  150G
+=== 2114
+|Milk (L)  200G
+=== 2115
+|Cheese (S)  300G
+=== 2116
+|Cheese (M)  400G
+=== 2117
+|Cheese (L)  500G
+=== 2118
+|Wool (S)  100G
+=== 2119
+|Wool (M)  400G
+=== 2120
+|Wool (L)  500G
+=== 2121
+|Yarn (S)  300G
+=== 2122
+|Yarn (M)  700G
+=== 2123
+|Yarn (L)  800G
+=== 2124
+|Small Fish  50G
+=== 2125
+|Medium Fish  120G
+=== 2126
+|Large Fish  200G
+=== 2127
+|Apple  50G
+=== 2128
+|Honey  50G
+=== 2129
+|Bamboo Shoot  50G
+=== 2130
+|Wild Grape   50G
+=== 2131
+|Mushroom  70G
+=== 2132
+|Poisonous Mushroom  100G
+=== 2133
+|Truffle  500G
+=== 2134
+|Blue Grass  100G
+=== 2135
+|Green Grass  100G
+=== 2136
+|Red Grass  110G
+=== 2137
+|Yellow Grass  120G
+=== 2138
+|Orange Grass  100G
+=== 2139
+|Purple Grass  120G
+=== 2140
+|Indigo Grass  100G
+=== 2141
+|Black Grass  10G
+=== 2142
+|White Grass  150G
+=== 2143
+|Junk Ore  1G
+=== 2144
+|Copper  15G
+=== 2145
+|Silver  20G
+=== 2146
+|Gold  25G
+=== 2147
+|Mystrile  40G
+=== 2148
+|Orichalc  50G
+=== 2149
+|Adamantite  50G
+=== 2150
+|Amethyst  60G
+=== 2151
+|Agate  62G
+=== 2152
+|Fluorite  65G
+=== 2153
+|Peridot  68G
+=== 2154
+|Topaz  75G
+=== 2155
+|Ruby  78G
+=== 2156
+|Emerald  80G
+=== 2157
+|Diamond  100G
+=== 2158
+|Moon Stone  55G
+=== 2159
+|Sand Rose  60G
+=== 2160
+|Using Tools
+=== 2161
+|★Sickle
+=== 2162
+|・Cutting grass
+=== 2163
+|・Cutting weeds
+=== 2164
+|・Cut other crops
+=== 2165
+|At first, you can only cut
+=== 2166
+|one square, but if you
+=== 2167
+|upgrade your Sickle at the
+=== 2168
+|blacksmith's, you will be
+=== 2169
+|able to cut more at one
+=== 2170
+|time. If you use the 
+=== 2171
+|Mystrile Sickle, you can
+=== 2172
+|cut 5x5 squares around
+=== 2173
+|you at one time.
+=== 2174
+|★Hoe
+=== 2175
+|・Tilling soil.
+=== 2176
+|・Turning over soil after
+=== 2177
+| planting but before crops
+=== 2178
+| grow, or soil just after 
+=== 2179
+| grass has been harvested
+=== 2180
+|・Digging in mines
+=== 2181
+|At first, you can only till
+=== 2182
+|upgrade your Hoe at the
+=== 2183
+|able to till more at one
+=== 2184
+|Mystrile Hoe, you can
+=== 2185
+|till 6 squares in front of
+=== 2186
+|you at once.
+=== 2187
+|No matter how much you
+=== 2188
+|upgrade your Hoe, you can
+=== 2189
+|only dig up one square at a
+=== 2190
+|time in the mines.
+=== 2191
+|★Axe
+=== 2192
+|・Cut Branches and Stumps
+=== 2193
+|At first, you can cut only
+=== 2194
+|Branches, but if you upgrade
+=== 2195
+|your Axe at the 
+=== 2196
+|blacksmith's, you'll be able
+=== 2197
+|to chop up Stumps more and
+=== 2198
+|more easily. If you upgrade
+=== 2199
+|to the Copper Axe, you'll
+=== 2200
+|be able to chop up stumps,
+=== 2201
+|but it will take six 
+=== 2202
+|tries to do so.
+=== 2203
+|With a Mystrile Axe it will
+=== 2204
+|only take one try.
+=== 2205
+|★Hammer
+=== 2206
+|・Smash small, large, and
+=== 2207
+| huge Stones, fences, and
+=== 2208
+| broken fences. Also use 
+=== 2209
+| to prepare fields for 
+=== 2210
+| tilling or to smash 
+=== 2211
+| Stones in a mine.
+=== 2212
+|At first, you will only be
+=== 2213
+|able to smash small Stones,
+=== 2214
+|but if you upgrade your
+=== 2215
+|Hammer at the blacksmith's,
+=== 2216
+|you'll be able to smash
+=== 2217
+|Stones more easily. If you
+=== 2218
+|upgrade to the Copper
+=== 2219
+|Hammer, you'll be able to
+=== 2220
+|smash huge Stones with six
+=== 2221
+|tries and large Stones in
+=== 2222
+|only three tries. With a 
+=== 2223
+|Mystrile Hammer you'll be
+=== 2224
+|able to smash a large Stone
+=== 2225
+|in one try and a huge Stone
+=== 2226
+|in two tries.
+=== 2227
+|★Watering Can
+=== 2228
+|・Water fields
+=== 2229
+|・Use near water to fill.
+=== 2230
+|able to water one square at
+=== 2231
+|a time, but if you get it
+=== 2232
+|upgraded at the
+=== 2233
+|able to water more area
+=== 2234
+|at once, and to fill the
+=== 2235
+|Watering Can with more
+=== 2236
+|water. With a Mystrile 
+=== 2237
+|Watering Can, you will be
+=== 2238
+|able to fill up to 150
+=== 2239
+|units of water and water
+=== 2240
+|a 5x3 area at once.
+=== 2241
+|★Fishing Rod
+=== 2242
+|・Catch fish
+=== 2243
+|The fish you can catch
+=== 2244
+|depend on place, season,
+=== 2245
+|and level.
+=== 2246
+|★Seeds
+=== 2247
+|・Seed tilled fields
+=== 2248
+| in a 3x3 area.
+=== 2249
+|Seeds will only grow in
+=== 2250
+|areas you have tilled, so
+=== 2251
+|be careful not to waste
+=== 2252
+|Seeds.
+=== 2253
+|Seeds only grow in
+=== 2254
+|the correct season, so
+=== 2255
+|Seeds by planting them in
+=== 2256
+|the wrong season.
+=== 2257
+|  Moon Drop
+=== 2258
+|  Pink Cat
+=== 2259
+|Fall:
+=== 2260
+|  Sweet Potato
+=== 2261
+|  Magic
+=== 2262
+|Winter: Nothing
+=== 2263
+|★Pedometer
+=== 2264
+|・You can count your steps
+=== 2265
+|if you put a Pedometer in
+=== 2266
+|your Rucksack while you
+=== 2267
+|walk. It doesn't even have
+=== 2268
+|to be equipped, but it
+=== 2269
+|works equipped as well. 
+=== 2270
+|★Blue Feather
+=== 2271
+|・Use to propose to
+=== 2272
+| the girl of your dreams.
+=== 2273
+|Only use when you think a
+=== 2274
+|girl is ready for marriage.
+=== 2275
+|★Bell
+=== 2276
+|・Calls Cows or Sheep.
+=== 2277
+|* Cows or Sheep may not
+=== 2278
+|come depending on how far
+=== 2279
+|away they are or how high
+=== 2280
+|their affection is.
+=== 2281
+|★Brush
+=== 2282
+|・Use to take care of you 
+=== 2283
+| Cows, Sheep, or Horses.
+=== 2284
+|Using once a day is fine.
+=== 2285
+|More than once won't have
+=== 2286
+|an effect.
+=== 2287
+|★Milker
+=== 2288
+|・Use to milk mature, 
+=== 2289
+| healthy Cows.
+=== 2290
+|Can only be used once a
+=== 2291
+|day, and only on healthy, 
+=== 2292
+|adult, non-pregant Cows. 
+=== 2293
+|How much Milk comes out
+=== 2294
+|depends on the level of 
+=== 2295
+|affection your Cow has. 
+=== 2296
+|★Clippers
+=== 2297
+|・Use to shear Wool from 
+=== 2298
+| adult Sheep.
+=== 2299
+|After shearing, it takes
+=== 2300
+|7 days for a Sheep's
+=== 2301
+|coat to grow back. 
+=== 2302
+|You can only shear adult,
+=== 2303
+|nonpregnant Sheep. 
+=== 2304
+|How much Wool is obtained
+=== 2305
+|depends on the level of
+=== 2306
+|affection your Sheep has.
+=== 2307
+|★Animal Medicine
+=== 2308
+|・Use to cure Chicken, Cows,
+=== 2309
+| or Sheep.
+=== 2310
+|Has no effect on healthy or
+=== 2311
+|unhappy animals.
+=== 2312
+|Has no effect on Dog or 
+=== 2313
+|Horse, since they do not
+=== 2314
+|become sick. 
+=== 2315
+|★Cow Miracle Potion
+=== 2316
+|・Use to impregnate adult 
+=== 2317
+| Cows.
+=== 2318
+|Can only be used on healthy
+=== 2319
+|Cows.
+=== 2320
+|Cannot be used when the 
+=== 2321
+|Barn is already full. 
+=== 2322
+|Also cannot be used when 
+=== 2323
+|there is no room for 
+=== 2324
+|pregnant animals in 
+=== 2325
+|the Barn. 
+=== 2326
+|★Sheep Miracle Potion
+=== 2327
+| Sheep.
+=== 2328
+|Sheep.
+=== 2329
+|About Fishing
+=== 2330
+|Once you get a Fishing Rod,
+=== 2331
+|try some fishing!
+=== 2332
+|How to get the Fishing Rod
+=== 2333
+|One of Zack's friends likes
+=== 2334
+|fishing, so if you go visit
+=== 2335
+|Zack you might learn 
+=== 2336
+|something.
+=== 2337
+|How to Fish
+=== 2338
+|First go to where you think
+=== 2339
+|there might be some fish,
+=== 2340
+|then press the B Button
+=== 2341
+|to make your cast. After
+=== 2342
+|that, all you can do is wait
+=== 2343
+|for something to bite.
+=== 2344
+|The rod will shake when a
+=== 2345
+|fish takes the bait. If you
+=== 2346
+|press the B Button quickly
+=== 2347
+|enough, you might be able
+=== 2348
+|to reel him in.
+=== 2349
+|If you aren't fast enough,
+=== 2350
+|and let a fish get away, 
+=== 2351
+|all you can do is wait for
+=== 2352
+|the next one. Sometimes you
+=== 2353
+|just have hard luck, so be
+=== 2354
+|patient and make another 
+=== 2355
+|cast! However, if you fish
+=== 2356
+|in the wrong place, you
+=== 2357
+|could wait forever without
+=== 2358
+|getting a bite, so select
+=== 2359
+|your fishing spot carefully.
+=== 2360
+|Fishing Locations
+=== 2361
+|There are many locations
+=== 2362
+|to fish in Mineral Town.
+=== 2363
+|・Sea
+=== 2364
+|You can enjoy fishing from
+=== 2365
+|Mineral Beach.
+=== 2366
+|・Downstream
+=== 2367
+|This is the river south of
+=== 2368
+|town and your farm.
+=== 2369
+|・Spring
+=== 2370
+|The spring near the mine.
+=== 2371
+|・Upstream
+=== 2372
+|This is the river near the
+=== 2373
+|bridge close to the
+=== 2374
+|mountain. This spot is very
+=== 2375
+|narrow, so be careful.
+=== 2376
+|・Lake
+=== 2377
+|This is the large lake
+=== 2378
+|near the mountain.
+=== 2379
+|・Other places
+=== 2380
+|There might be other places
+=== 2381
+|to fish, so investigate
+=== 2382
+|on your own.
+=== 2383
+|Caring for Animals
+=== 2384
+|Animals such as Chickens,
+=== 2385
+|Cows, and Sheep are the
+=== 2386
+|heart and soul of a farm.
+=== 2387
+|They provide you with Eggs,
+=== 2388
+|Milk, and Wool. 
+=== 2389
+|If your animals are healthy
+=== 2390
+|and multiply, your farm will
+=== 2391
+|be bountiful.
+=== 2392
+|★Chickens
+=== 2393
+|If you take Eggs from your
+=== 2394
+|Chickens and put them in the
+=== 2395
+|Incubator, Chicks will be
+=== 2396
+|born in three days. Chicks
+=== 2397
+|grow into Chickens in
+=== 2398
+|one week. 
+=== 2399
+|★Cows
+=== 2400
+|Adult Cows will supply you
+=== 2401
+|with Milk. If you use a
+=== 2402
+|Cow Miracle Potion
+=== 2403
+|to impregnate a Cow, a 
+=== 2404
+|Baby Calf will be born in 
+=== 2405
+|three weeks. If you feed
+=== 2406
+|it every day, a Baby Calf
+=== 2407
+|will grow into a Calf in
+=== 2408
+|two weeks, then into an
+=== 2409
+|adult Cow in one 
+=== 2410
+|more week.
+=== 2411
+|★Sheep
+=== 2412
+|Sheep produce Wool you
+=== 2413
+|can sell. Wool takes one
+=== 2414
+|week to grow. If you use a
+=== 2415
+|Sheep Miracle Potion to
+=== 2416
+|impregnate a Sheep, a Lamb
+=== 2417
+|will be born in three 
+=== 2418
+|weeks. If you feed it
+=== 2419
+|every day, a Lamb will
+=== 2420
+|grow into an adult Sheep
+=== 2421
+|in two weeks.
+=== 2422
+|★Raising Animals
+=== 2423
+|It takes lots of work to 
+=== 2424
+|keep your animals healthy,
+=== 2425
+|but this is the core of what
+=== 2426
+|makes a farm successful.
+=== 2427
+|You have to brush them,
+=== 2428
+|talk to them, and feed them
+=== 2429
+|daily. If you forget to feed
+=== 2430
+|them one day, they will 
+=== 2431
+|be displeased with you,
+=== 2432
+|but brushing them and
+=== 2433
+|remembering their daily
+=== 2434
+|feeding can help make them
+=== 2435
+|happy and healthy again.
+=== 2436
+|Be careful not to hit 
+=== 2437
+|animals with your farm
+=== 2438
+|implements. It will harm 
+=== 2439
+|them and decrease their
+=== 2440
+|affection towards you.
+=== 2441
+|If animals stay unhealthy
+=== 2442
+|for an extended period,
+=== 2443
+|there is a chance they may
+=== 2444
+|get sick. If this happens,
+=== 2445
+|use Animal Medicine to
+=== 2446
+|heal them. If you don't make
+=== 2447
+|them better, they'll die.
+=== 2448
+|If you keep your animals as
+=== 2449
+|healthy as you can, their
+=== 2450
+|affection for you will
+=== 2451
+|rise and the quality of 
+=== 2452
+|their Eggs, Milk, and Wool
+=== 2453
+|will increase. 
+=== 2454
+|★Grazing
+=== 2455
+|You can let your animals
+=== 2456
+|graze outside the Barn on
+=== 2457
+|your farm. Chickens will
+=== 2458
+|start to find worms and
+=== 2459
+|other things to eat on
+=== 2460
+|the ground. Cows and Sheep
+=== 2461
+|will graze on mature Grass.
+=== 2462
+|Since they like it outside,
+=== 2463
+|letting animals graze also
+=== 2464
+|increases their affection
+=== 2465
+|towards you. The fresh air
+=== 2466
+|also improves the quality of
+=== 2467
+|their Eggs, Milk, and Wool,
+=== 2468
+|so graze them as often as
+=== 2469
+|possible when the weather is
+=== 2470
+|good. However, be careful of
+=== 2471
+|wild dogs at night
+=== 2472
+|Introducing Takakura
+=== 2473
+|Works on the farm with
+=== 2474
+|<cp>.
+=== 2475
+|He is said to have
+=== 2476
+|originally been a friend of
+=== 2477
+|<cp>'s father. 
+=== 2478
+|<001>
+=== 2479
+|There are rumors that he
+=== 2480
+|used to work in
+=== 2481
+|construction, but that he
+=== 2482
+|was involved in an accident
+=== 2483
+|or something.
+=== 2484
+|<002>
+=== 2485
+|He has a strange plant
+=== 2486
+|in his room. It's said
+=== 2487
+|to talk.
+=== 2488
+|Introducing Romana
+=== 2489
+|She used to be a wealthy
+=== 2490
+|woman in town, but she took 
+=== 2491
+|her butler Sebastian and her
+=== 2492
+|granddaughter Lumina to 
+=== 2493
+|Forget-me-not Valley so she
+=== 2494
+|could have a quiet
+=== 2495
+|retirement. 
+=== 2496
+|<011>
+=== 2497
+|She still likes to have fun,
+=== 2498
+|though, and it's her habit
+=== 2499
+|to hide things for 
+=== 2500
+|townspeople to find them.
+=== 2501
+|<012>
+=== 2502
+|She doesn't talk much about
+=== 2503
+|her past, but many years ago
+=== 2504
+|the cruise ship she was on
+=== 2505
+|with her husband sank, 
+=== 2506
+|leaving her a widow.
+=== 2507
+|Introducing Lumina
+=== 2508
+|Romana's spoiled but shy
+=== 2509
+|granddaughter. 
+=== 2510
+|<021>
+=== 2511
+|She often practices 
+=== 2512
+|piano in the mansion.
+=== 2513
+|<022>
+=== 2514
+|Her parents were killed in
+=== 2515
+|a train wreck when she was
+=== 2516
+|still very young, so her
+=== 2517
+|grandmother raised her.
+=== 2518
+|Introducing Sebastian
+=== 2519
+|Romana's kind butler.
+=== 2520
+|He is devoted and loyal
+=== 2521
+|to Romana. 
+=== 2522
+|<031>
+=== 2523
+|His family has served
+=== 2524
+|Romana's for generations,
+=== 2525
+|so they have known each
+=== 2526
+|other since they were kids.
+=== 2527
+|<032>
+=== 2528
+|He would prefer to always 
+=== 2529
+|be near her, but this gets
+=== 2530
+|on Manna's nerves, so he
+=== 2531
+|takes walks around the
+=== 2532
+|mansion once in a while.
+=== 2533
+|Introducing Wally
+=== 2534
+|He organizes a marathon
+=== 2535
+|in town, where he lives 
+=== 2536
+|with his wife Chris 
+=== 2537
+|and son Hugh. They came to
+=== 2538
+|Forget-me-not Valley because 
+=== 2539
+|it's a great place to run.
+=== 2540
+|<041>
+=== 2541
+|Introducing Chris
+=== 2542
+|Before marrying Wally, 
+=== 2543
+|she worked as a sports 
+=== 2544
+|announcer. 
+=== 2545
+|<051>
+=== 2546
+|She has a tendency to 
+=== 2547
+|daydream, and loves 
+=== 2548
+|fortune-telling.
+=== 2549
+|<052>
+=== 2550
+|Her dream is to work as an
+=== 2551
+|announcer at a competition
+=== 2552
+|where Hugh is running.
+=== 2553
+|Introducing Hugh
+=== 2554
+|Wally's only son, Hugh is
+=== 2555
+|rebellious but loves to
+=== 2556
+|run with his father.
+=== 2557
+|<061>
+=== 2558
+|Introducing Grant
+=== 2559
+|Grant is a typical 
+=== 2560
+|businessman who works at a
+=== 2561
+|company in town. He moved
+=== 2562
+|here for his daughter's
+=== 2563
+|health.
+=== 2564
+|<071>
+=== 2565
+|He is very conservative
+=== 2566
+|and always stressed, so he
+=== 2567
+|often takes it out on 
+=== 2568
+|people when he drinks.
+=== 2569
+|<072>
+=== 2570
+|He tries to make the best
+=== 2571
+|of things, but the truth 
+=== 2572
+|is that he hates his work.
+=== 2573
+|His marriage with
+=== 2574
+|Samantha was arranged.
+=== 2575
+|Introducing Samantha
+=== 2576
+|People call her "Sam", she
+=== 2577
+|is Grant’s wife and Kate's
+=== 2578
+|mother. She is reticent and
+=== 2579
+|responsible.
+=== 2580
+|Introducing Kate
+=== 2581
+|Grant and Sam's daughter.
+=== 2582
+|Kate has always rebelled
+=== 2583
+|against her conservative
+=== 2584
+|parents.
+=== 2585
+|<091>
+=== 2586
+|She teases Hugh mercilessly
+=== 2587
+|but never in front of her
+=== 2588
+|parents. She is very 
+=== 2589
+|calculating.
+=== 2590
+|<092>
+=== 2591
+|She has never been able to
+=== 2592
+|spend much time with her 
+=== 2593
+|busy father, and her mother
+=== 2594
+|is very strict. However, 
+=== 2595
+|she does enjoy life in 
+=== 2596
+|Forget-me-not Valley.
+=== 2597
+|Introducing Galen
+=== 2598
+|He moved to Forget-me-not
+=== 2599
+|Valley to spend his 
+=== 2600
+|retirement with his wife
+=== 2601
+|Nina. 
+=== 2602
+|He can be quite stubborn
+=== 2603
+|but is usually happy. 
+=== 2604
+|<101>
+=== 2605
+|When Nina died, he built a
+=== 2606
+|cottage near her grave 
+=== 2607
+|on a hill, where he spends
+=== 2608
+|all day watching the ocean.
+=== 2609
+|Introducing Nina
+=== 2610
+|Galen's loving wife.
+=== 2611
+|A warm and loving woman.
+=== 2612
+|She loves her stubborn old
+=== 2613
+|husband more than anything.
+=== 2614
+|<112>
+=== 2615
+|She wanted to take care of
+=== 2616
+|him always, but she died
+=== 2617
+|before her husband.
+=== 2618
+|Introducing Daryl
+=== 2619
+|A scientist who moved to 
+=== 2620
+|Forget-me-not Valley to 
+=== 2621
+|pursue his research.
+=== 2622
+|<121>
+=== 2623
+|Introducing Gustafa
+=== 2624
+|A wandering minstrel, 
+=== 2625
+|Gustafa devotes his life
+=== 2626
+|to seeking music, poetry,
+=== 2627
+|and nature. He has since
+=== 2628
+|settled in Forget-me-not 
+=== 2629
+|Valley.
+=== 2630
+|<131>
+=== 2631
+|He can play almost any 
+=== 2632
+|instrument and knows songs
+=== 2633
+|from around the world.
+=== 2634
+|He used to serve at the 
+=== 2635
+|court of a distant empire.
+=== 2636
+|<132>
+=== 2637
+|He is said to be in love 
+=== 2638
+|with a fellow traveler
+=== 2639
+|named Nami.
+=== 2640
+|Introducing Cody
+=== 2641
+|Cody makes mysterious 
+=== 2642
+|sculptures out of metal.
+=== 2643
+|During his travels he found
+=== 2644
+|Forget-me-not Valley, where
+=== 2645
+|he decided to settle to 
+=== 2646
+|pursue his craft.
+=== 2647
+|<141>
+=== 2648
+|He is introverted and shy,
+=== 2649
+|so he doesn't have many
+=== 2650
+|friends.
+=== 2651
+|<142>
+=== 2652
+|He makes most of his art 
+=== 2653
+|with his hands alone.
+=== 2654
+|Introducing Kassey
+=== 2655
+|An intriguing man who 
+=== 2656
+|makes fireworks. His 
+=== 2657
+|twin brother is Patrick.
+=== 2658
+|<151>
+=== 2659
+|He is stubborn and proud of
+=== 2660
+|his work, and is said to be
+=== 2661
+|part of a very old firework
+=== 2662
+|family. He likes Muffy at 
+=== 2663
+|the Bar. 
+=== 2664
+|<152>
+=== 2665
+|He's said to have settled in
+=== 2666
+|Forget-me-not Valley when a
+=== 2667
+|huge firework blew him 
+=== 2668
+|there from the next town.
+=== 2669
+|Introducing Patrick
+=== 2670
+|Kassey's twin brother, he is
+=== 2671
+|also a firework craftsman.
+=== 2672
+|<161>
+=== 2673
+|Unlike Kassey, Patrick is 
+=== 2674
+|outgoing and friendly. His
+=== 2675
+|brother ended up inheriting
+=== 2676
+|the family title, but
+=== 2677
+|Patrick still likes his 
+=== 2678
+|work.
+=== 2679
+|<162>
+=== 2680
+|All he thinks about is 
+=== 2681
+|work, but sometimes he 
+=== 2682
+|sneaks out to the Bar.
+=== 2683
+|Introducing Murray
+=== 2684
+|Murray left his home of 
+=== 2685
+|Green Valley when he saw
+=== 2686
+|a TV special about a great
+=== 2687
+|metropolis.
+=== 2688
+|<171>
+=== 2689
+|After leaving home for the
+=== 2690
+|big city, though, he soon
+=== 2691
+|got lost and ended up in
+=== 2692
+|<172>
+=== 2693
+|He's working there to save
+=== 2694
+|up enough money to go back
+=== 2695
+|home to Green Valley.
+=== 2696
+|Introducing Tim
+=== 2697
+|Tim runs the Inn, and is 
+=== 2698
+|loved by everyone.
+=== 2699
+|<181>
+=== 2700
+|He wound up in Forget-me-not 
+=== 2701
+|Valley in his travels, and 
+=== 2702
+|decided to open up an Inn
+=== 2703
+|so he could care for other
+=== 2704
+|travelers like himself.
+=== 2705
+|<182>
+=== 2706
+|He has many rare objects 
+=== 2707
+|he's collected all over the
+=== 2708
+|world in his Inn.
+=== 2709
+|Introducing Ruby
+=== 2710
+|Tim's wife Ruby is renowned
+=== 2711
+|as a famous chef.
+=== 2712
+|<191>
+=== 2713
+|She takes trips to research
+=== 2714
+|new cuisine. Sometimes she
+=== 2715
+|even comes to Mineral Town.
+=== 2716
+|<192>
+=== 2717
+|She fell in love with Tim
+=== 2718
+|on her travels, and found
+=== 2719
+|she couldn't leave 
+=== 2720
+|his side.
+=== 2721
+|Introducing Nami
+=== 2722
+|A traveler who has been 
+=== 2723
+|staying at the Inn.
+=== 2724
+|<201>
+=== 2725
+|She looks a little flaky,
+=== 2726
+|but she's actually very 
+=== 2727
+|intelligent. She's just not
+=== 2728
+|very good at relating to
+=== 2729
+|other people
+=== 2730
+|<202>
+=== 2731
+|She doesn't usually make
+=== 2732
+|long-term decisions, but
+=== 2733
+|for some reason she 
+=== 2734
+|decided to live in 
+=== 2735
+|Introducing Rock
+=== 2736
+|Tim and Ruby's son.
+=== 2737
+|He lives in the Lobby of
+=== 2738
+|the Inn.
+=== 2739
+|<211>
+=== 2740
+|He has no job, just spends
+=== 2741
+|all day loafing around.
+=== 2742
+|<212>
+=== 2743
+|He's very relaxed, and 
+=== 2744
+|doesn't have much 
+=== 2745
+|ambition, but his parents
+=== 2746
+|don't seem to mind. 
+=== 2747
+|Introducing Griffin
+=== 2748
+|Griffin runs the Bar. 
+=== 2749
+|He's usually very quiet,
+=== 2750
+|but when he plays guitar
+=== 2751
+|everything changes. 
+=== 2752
+|<221>
+=== 2753
+|He lets Muffy run things 
+=== 2754
+|during the day, and just
+=== 2755
+|comes to work at night,
+=== 2756
+|where he often plays. 
+=== 2757
+|He used to wander, but 
+=== 2758
+|love for his family caused 
+=== 2759
+|him to settle in 
+=== 2760
+|Forget-me-not Valley. 
+=== 2761
+|Introducing Muffy
+=== 2762
+|She stays and works part-
+=== 2763
+|time at the Bar. Pretty and
+=== 2764
+|cheerful, she's liked by 
+=== 2765
+|everybody.
+=== 2766
+|<231>
+=== 2767
+|She is popular, but 
+=== 2768
+|actually lonely. She's 
+=== 2769
+|looking for a friend she 
+=== 2770
+|can open up to. 
+=== 2771
+|<232>
+=== 2772
+|She used to work in the 
+=== 2773
+|city, but got caught up in
+=== 2774
+|a scandal at work, so she
+=== 2775
+|came to Forget-me-not 
+=== 2776
+|Introducing Carter
+=== 2777
+|An archaeologist who lives 
+=== 2778
+|in a tent at the dig. 
+=== 2779
+|<241>
+=== 2780
+|He believes than an ancient
+=== 2781
+|civilization used to live
+=== 2782
+|in Forget-me-not Valley. 
+=== 2783
+|It's his mission in life to 
+=== 2784
+|prove it.
+=== 2785
+|<242>
+=== 2786
+|He believes he's descended
+=== 2787
+|from the kings of that 
+=== 2788
+|civilization. He likes 
+=== 2789
+|everybody, but is a little
+=== 2790
+|unsure of his assistant 
+=== 2791
+|Flora. 
+=== 2792
+|Introducing Flora
+=== 2793
+|Flora lives with the 
+=== 2794
+|archaeologist Carter in a
+=== 2795
+|tent. 
+=== 2796
+|<251>
+=== 2797
+|She's absent-minded, so 
+=== 2798
+|her only jobs are to help 
+=== 2799
+|dig and make meals. 
+=== 2800
+|<252>
+=== 2801
+|She's an old student of 
+=== 2802
+|Carter's. She doesn't 
+=== 2803
+|particular care about the 
+=== 2804
+|dig, but was too lazy to 
+=== 2805
+|look for another job. 
+=== 2806
+|Introducing Vesta
+=== 2807
+|Vesta runs the farm along 
+=== 2808
+|the banks of Forget-me-not 
+=== 2809
+|Valley's river. 
+=== 2810
+|<261>
+=== 2811
+|She ships her produce to
+=== 2812
+|town, but will also give 
+=== 2813
+|away Seeds to those who
+=== 2814
+|need them. 
+=== 2815
+|<262>
+=== 2816
+|She lost her husband long 
+=== 2817
+|ago, so lives with her 
+=== 2818
+|brother Marlin and her
+=== 2819
+|distant relative Celia.
+=== 2820
+|Introducing Marlin
+=== 2821
+|Vesta's brother, Marlin 
+=== 2822
+|helps her out on the farm.
+=== 2823
+|<271>
+=== 2824
+|He's not very sociable, 
+=== 2825
+|but not a bad person.
+=== 2826
+|He's also actually not 
+=== 2827
+|much help on the farm.
+=== 2828
+|<272>
+=== 2829
+|The only person he really 
+=== 2830
+|seems to care for is
+=== 2831
+|Celia.
+=== 2832
+|Introducing Celia
+=== 2833
+|Celia works on Vesta's 
+=== 2834
+|farm. 
+=== 2835
+|<281>
+=== 2836
+|Bright and cheerful, Celia
+=== 2837
+|looks up to Vesta like 
+=== 2838
+|her own mother. 
+=== 2839
+|<282>
+=== 2840
+|She loves farming so much
+=== 2841
+|she left her family to 
+=== 2842
+|come to Forget-me-not Valley
+=== 2843
+|with Vesta. 
+=== 2844
+|Introducing Hardy
+=== 2845
+|Romana’s doctor who comes
+=== 2846
+|to her mansion from town.
+=== 2847
+|<291>
+=== 2848
+|He followed Galen to 
+=== 2849
+|Forget-me-not Valley after 
+=== 2850
+|Nina's death. 
+=== 2851
+|<292>
+=== 2852
+|Rumor has it that he 
+=== 2853
+|taught the doctor in 
+=== 2854
+|Mineral Town. 
+=== 2855
+|Introducing Van
+=== 2856
+|Van is a merchant who comes
+=== 2857
+|to Forget-me-not Valley
+=== 2858
+|regularly. 
+=== 2859
+|<301>
+=== 2860
+|He always has many rare 
+=== 2861
+|objects, and is willing to 
+=== 2862
+|bargain to a good price. 
+=== 2863
+|<302>
+=== 2864
+|He comes to Mineral Town 
+=== 2865
+|once in a while. It's not
+=== 2866
+|clear if he's Won's 
+=== 2867
+|friend or rival. 
+=== 2868
+|Introducing Mooky
+=== 2869
+|A strange being who appears
+=== 2870
+|once in a while from the 
+=== 2871
+|forest. 
+=== 2872
+|<311>
+=== 2873
+|He doesn't speak, but 
+=== 2874
+|somehow manages to 
+=== 2875
+|communicate. 
+=== 2876
+|<312>
+=== 2877
+|He was probably once human,
+=== 2878
+|but was transformed by 
+=== 2879
+|long life in the forest.
+=== 2880
+|Introducing <cs>
+=== 2881
+|<cp>'s son.
+=== 2882
+|<321>
+=== 2883
+|He takes after his mother.
+=== 2884
+|<322>
+=== 2885
+|What kind of man will he
+=== 2886
+|grow up to be?
+=== 2887
+|Introducing Nak
+=== 2888
+|One of the Harvest Sprites.
+=== 2889
+|<331>
+=== 2890
+|He sends information about
+=== 2891
+|Forget-me-not Valley to his
+=== 2892
+|friends in Mineral Town.
+=== 2893
+|He likes wearing yellow.
+=== 2894
+|He's the most relaxed of 
+=== 2895
+|the bunch, but has a 
+=== 2896
+|dirty mouth. 
+=== 2897
+|Introducing Nic
+=== 2898
+|One of the Harvest Sprites
+=== 2899
+|<341>
+=== 2900
+|Forget-me-not Valley to his 
+=== 2901
+|<342>
+=== 2902
+|He likes wearing blue.
+=== 2903
+|He's the youngest, so is
+=== 2904
+|very spoiled. 
+=== 2905
+|Introducing Flak
+=== 2906
+|<351>
+=== 2907
+|<352>
+=== 2908
+|He likes wearing red.
+=== 2909
+|He is a leader of the 
+=== 2910
+|Harvest Sprites.
+=== 2911
+|Introducing <cp>
+=== 2912
+|Works on a farm with 
+=== 2913
+|Takakura in Forget-me-not 
+=== 2914
+|Valley. 
+=== 2915
+|<361>
+=== 2916
+|He lives with his wife and
+=== 2917
+|3 sons.
+=== 2918
+|<362>
+=== 2919
+|He is said to raise 
+=== 2920
+|mysterious crops. 
+=== 2921
+|Cookbook I
+=== 2922
+|☆Curry Rice 
+=== 2923
+|・Necessary Ingredients
+=== 2924
+|  Curry Powder
+=== 2925
+|  Rice Ball
+=== 2926
+|・Necessary Utensils
+=== 2927
+|  Pot
+=== 2928
+|・Optional Ingredients
+=== 2929
+|  Anything you like
+=== 2930
+|・Optional Utensils
+=== 2931
+|  Knife
+=== 2932
+|  Seasoning: Sugar
+=== 2933
+|  Seasoning: Salt
+=== 2934
+|  Seasoning: Soy Sauce
+=== 2935
+|............................
+=== 2936
+|☆Miso Soup 
+=== 2937
+|  None
+=== 2938
+|  Miso
+=== 2939
+|☆Strawberry Jam
+=== 2940
+|  Honey
+=== 2941
+|  Wine
+=== 2942
+|☆Tomato Juice
+=== 2943
+|  Mixer
+=== 2944
+|☆Pineapple Juice
+=== 2945
+|Cookbook II
+=== 2946
+|☆Omelet
+=== 2947
+|  Egg
+=== 2948
+|  Milk
+=== 2949
+|  Oil
+=== 2950
+|  Frying Pan
+=== 2951
+|  Whisk
+=== 2952
+|☆Grilled Fish
+=== 2953
+|  Medium Fish
+=== 2954
+|☆Butter
+=== 2955
+|☆Butter Role
+=== 2956
+|  Bread
+=== 2957
+|  Butter
+=== 2958
+|☆Tempura Rice
+=== 2959
+|  Tempura
+=== 2960
+|Cookbook III
+=== 2961
+|☆Toasted Rice Ball
+=== 2962
+|  Oven
+=== 2963
+|  Seasoning: Miso
+=== 2964
+|☆Fish Sticks
+=== 2965
+|  Medium or Large Fish
+=== 2966
+|☆Rice Gruel
+=== 2967
+|  Any Grasses
+=== 2968
+|☆Bodigizer
+=== 2969
+|  Orange Grass
+=== 2970
+|  Red Magic Grass
+=== 2971
+|Cookbook IV
+=== 2972
+|☆Relaxation Tea
+=== 2973
+|  Relaxation Tea Leaves
+=== 2974
+|  Fruit, Mil, Grasses
+=== 2975
+|☆X Eggs
+=== 2976
+|  Regular Quality Egg
+=== 2977
+|  Good Quality Egg
+=== 2978
+|  High Quality Egg
+=== 2979
+|  Golden Egg
+=== 2980
+|  P Egg 
+=== 2981
+|☆SUGDW Apples
+=== 2982
+|  Apple
+=== 2983
+|  HMSGB Apple
+=== 2984
+|  AEPFE Apple
+=== 2985
+|☆Elli Grass
+=== 2986
+|  6 kinds of failures
+=== 2987
+|  Bodigizer XL
+=== 2988
+|  Turbojolt XL
+=== 2989
+|  Seasoning: Vinegar
+=== 2990
+|  ?
+=== 2991
+|Acquiring a Kitchen
+=== 2992
+|You must have a Kitchen to
+=== 2993
+|do any cooking. 
+=== 2994
+|There is no room for a 
+=== 2995
+|Kitchen in a small house, 
+=== 2996
+|so you'll have to wait 
+=== 2997
+|until you expand your 
+=== 2998
+|house. You will also need
+=== 2999
+|a place to hold your 
+=== 3000
+|Ingredients and Utensils,
+=== 3001
+|so you need to buy 
+=== 3002
+|Shelves and a Refrigerator
+=== 3003
+|as well. 
+=== 3004
+|After you have all of 
+=== 3005
+|these, you will be able to
+=== 3006
+|buy a Kitchen on the 
+=== 3007
+|TV Shopping Network.
+=== 3008
+|Next, you will be able to
+=== 3009
+|buy Utensils on the TV 
+=== 3010
+|Shopping Network. 
+=== 3011
+|The more Utensils you buy,
+=== 3012
+|the more kinds of dishes
+=== 3013
+|you will be able to cook.
+=== 3014
+|Help from the H. Sprites
+=== 3015
+|Have you met the Harvest
+=== 3016
+|Sprites who live in the 
+=== 3017
+|forest?
+=== 3018
+|If you make friends with 
+=== 3019
+|them, they will help you
+=== 3020
+|do work on your farm.
+=== 3021
+|There are 3 jobs they can
+=== 3022
+|help you with. 
+=== 3023
+|"Watering"
+=== 3024
+|They can help water crops.
+=== 3025
+|"Harvest"
+=== 3026
+|They will harvest and ship
+=== 3027
+|crops for you. 
+=== 3028
+|"Animal Husbandry"
+=== 3029
+|They can help take care
+=== 3030
+|of your animals by feeding
+=== 3031
+|and brushing them, or 
+=== 3032
+|ship Eggs, Milk, and Wool.
+=== 3033
+|The more the Harvest 
+=== 3034
+|Sprites help you, the 
+=== 3035
+|more they like their jobs,
+=== 3036
+|and the more efficient
+=== 3037
+|they get. 
+=== 3038
+|However, if you work them 
+=== 3039
+|too hard, they will stop 
+=== 3040
+|liking you. Give them 
+=== 3041
+|presents to help maintain
+=== 3042
+|good relations!
+=== 3043
+|Saibara the blacksmith
+=== 3044
+|・Saibara can upgrade sell,
+=== 3045
+| or upgrade farm Tools.
+=== 3046
+| He also sells jewelry and 
+=== 3047
+| various Makers. 
+=== 3048
+|・Store Hours:
+=== 3049
+| 10AM-4PM
+=== 3050
+|・Closed:
+=== 3051
+| Thursdays
+=== 3052
+|☆Upgrading Tools
+=== 3053
+|・When you upgrade Tools, 
+=== 3054
+| you will be able to 
+=== 3055
+| 'charge' their power by 
+=== 3056
+| holding down the button. 
+=== 3057
+| By charging Tools, you 
+=== 3058
+| can increase their range
+=== 3059
+| or strength.
+=== 3060
+|・To Upgrade Tools
+=== 3061
+| Put the tool you want to 
+=== 3062
+| upgrade in your Rucksack
+=== 3063
+| (no need to be equipped),
+=== 3064
+| then put an Ore equivalent
+=== 3065
+| to the level of upgrade 
+=== 3066
+| you want in your Rucksack
+=== 3067
+| as well. 
+=== 3068
+| Next, talk to Saibara, and
+=== 3069
+| select 'Upgrade Tool' when
+=== 3070
+| he asks what you want. 
+=== 3071
+| Next, select Tool to 
+=== 3072
+| upgrade and the Ore to do
+=== 3073
+| it with. You won't be able
+=== 3074
+| to use the Tool while it's
+=== 3075
+| being upgraded, so 
+=== 3076
+| you must plan well. 
+=== 3077
+| Saibara's will be closed 
+=== 3078
+| while he's working on your 
+=== 3079
+| Tool, and he'll open the 
+=== 3080
+| shop again when it's done.
+=== 3081
+| Just talk to him to 
+=== 3082
+| receive your Tool. Just
+=== 3083
+| make sure your hands 
+=== 3084
+| aren't full. 
+=== 3085
+|・Tools you can upgrade:
+=== 3086
+| Hoe
+=== 3087
+| Scythe
+=== 3088
+| Axe
+=== 3089
+| Hammer
+=== 3090
+| Watering Can
+=== 3091
+| Fishing Rod
+=== 3092
+|・The number of days 
+=== 3093
+| required to upgrade a Tool
+=== 3094
+| depends on the current 
+=== 3095
+| level and the level 
+=== 3096
+| upgraded to. 
+=== 3097
+| The greater the 
+=== 3098
+| difference, the longer 
+=== 3099
+| required. 
+=== 3100
+|・The upgrade price raises
+=== 3101
+| along with the level you
+=== 3102
+| want to upgrade to. 
+=== 3103
+|・A Tool's experience level
+=== 3104
+| determines whether or not
+=== 3105
+| you can upgrade it. 
+=== 3106
+| Check how high your Tools
+=== 3107
+| can be upgraded in the 
+=== 3108
+| Tool Level List in  
+=== 3109
+| Earnings. 
+=== 3110
+|☆Brush
+=== 3111
+|・Use to brush Cows, Sheep,
+=== 3112
+| and Horses. 
+=== 3113
+|☆Milker
+=== 3114
+|・Use to milk healthy 
+=== 3115
+| adult Cows. 
+=== 3116
+|☆Clippers
+=== 3117
+| adult Sheep. 
+=== 3118
+|・These 3 Tools may be 
+=== 3119
+| purchased only one 
+=== 3120
+| at a time.
+=== 3121
+|☆Bracelet
+=== 3122
+|☆Necklace
+=== 3123
+|☆Earrings
+=== 3124
+|☆Broach
+=== 3125
+|・These make great gifts
+=== 3126
+| for girls. 
+=== 3127
+|・These cost 1000G, and also
+=== 3128
+| require an Ore called 
+=== 3129
+| Orichalc. As with 
+=== 3130
+| upgrading Tools, all you
+=== 3131
+| need to do is put them in 
+=== 3132
+| your Rucksack and 
+=== 3133
+| approach Saibara. 
+=== 3134
+|・Jewelry requires 2 
+=== 3135
+| days to complete. 
+=== 3136
+|・The store will be closed
+=== 3137
+| until the jewelry is 
+=== 3138
+| finished. Just talk to him
+=== 3139
+| to receive your Tool. Just
+=== 3140
+|Supermarket
+=== 3141
+|・The Supermarket sells 
+=== 3142
+| Seeds, Ingredients for
+=== 3143
+| cooking, and Baskets and 
+=== 3144
+| Rucksacks for carrying 
+=== 3145
+| things. You can also have
+=== 3146
+| presents wrapped here. 
+=== 3147
+| 9AM-5PM
+=== 3148
+| Tuesdays & Sundays
+=== 3149
+|☆Seeds
+=== 3150
+|・Plant Seeds on tilled 
+=== 3151
+| earth, then water them 
+=== 3152
+| every day to grow crops.
+=== 3153
+| Be careful, some crops 
+=== 3154
+| only grow in some seasons.
+=== 3155
+|・Some Seeds are only sold
+=== 3156
+| seasonally. 
+=== 3157
+|・Here are some Ingredients:
+=== 3158
+|☆Rice Ball
+=== 3159
+|☆Bread
+=== 3160
+|☆Oil
+=== 3161
+|☆Flour
+=== 3162
+|☆Curry Powder
+=== 3163
+|☆Chocolate
+=== 3164
+|・You can also eat these
+=== 3165
+| straight, without cooking
+=== 3166
+| them. 
+=== 3167
+|・You can buy more at one
+=== 3168
+| time if you have a 
+=== 3169
+| Refrigerator. 
+=== 3170
+|・Some Ingredients are 
+=== 3171
+| only sold seasonally.
+=== 3172
+|☆Basket
+=== 3173
+|・Place up to 30 Items in 
+=== 3174
+| here to be shipped. 
+=== 3175
+| Once you put Items in,
+=== 3176
+| you cannot take them 
+=== 3177
+| out again. 
+=== 3178
+|・You cannot buy anything
+=== 3179
+| when you are holding 
+=== 3180
+| something, since you need
+=== 3181
+| your hand to hold it.
+=== 3182
+|☆Rucksack
+=== 3183
+|・Allows you to equip 
+=== 3184
+| 4 Items and hold 1 Item. 
+=== 3185
+|☆Large Rucksack
+=== 3186
+| 8 Items and hold 1 Item.
+=== 3187
+|・You need to have a
+=== 3188
+| Rucksack before a Large
+=== 3189
+| Rucksack goes on sale. 
+=== 3190
+|・Used immediately when 
+=== 3191
+| bought, so you may have 
+=== 3192
+| other Tools equipped 
+=== 3193
+| when you buy it.
+=== 3194
+|☆Blue Feather
+=== 3195
+|・Use to propose to girls.
+=== 3196
+|・Only goes on sale when 
+=== 3197
+| there's a girl who will
+=== 3198
+| accept your proposal. 
+=== 3199
+|・Considered a Tool.
+=== 3200
+|☆Gift Wrapping
+=== 3201
+|・People will appreciate 
+=== 3202
+| gifts even more when they
+=== 3203
+| are wrapped. However, 
+=== 3204
+| people will hate it even
+=== 3205
+| more when you give them 
+=== 3206
+| things they don't like 
+=== 3207
+| gift wrapped. 
+=== 3208
+|・Any Item that may be 
+=== 3209
+| given to a person may
+=== 3210
+| be wrapped.
+=== 3211
+|・Gift wrapping comes off 
+=== 3212
+| when Items are placed in 
+=== 3213
+| a Refrigerator or Shelves,
+=== 3214
+| so be careful. 
+=== 3215
+|Woodcutter's House
+=== 3216
+|・Here you can buy Lumber
+=== 3217
+| or ask for expansions.
+=== 3218
+| 11AM-4PM
+=== 3219
+| Saturdays
+=== 3220
+|☆Lumber
+=== 3221
+|・Lumber as well as gold for
+=== 3222
+| expansions. The amount of
+=== 3223
+| Lumber required depends
+=== 3224
+| on the expansion. 
+=== 3225
+|・Lumber is shipped to your
+=== 3226
+| Wood Bin as soon as 
+=== 3227
+| you buy it. 
+=== 3228
+|You can also get Lumber
+=== 3229
+|by chopping up Branches 
+=== 3230
+|and Stumps. 
+=== 3231
+|☆Expansions
+=== 3232
+|・Gotz will begin work on 
+=== 3233
+| your expansion the day 
+=== 3234
+| after you ask. You can't 
+=== 3235
+| buy anything from him 
+=== 3236
+| or ask for more expansions
+=== 3237
+| while he's working. 
+=== 3238
+|☆Expanding Your Home
+=== 3239
+|・You must expand your house
+=== 3240
+| to make room for a 
+=== 3241
+| Refrigerator and other 
+=== 3242
+| things. 
+=== 3243
+|・You can also build a 
+=== 3244
+| second floor. 
+=== 3245
+|・After expanding your home 
+=== 3246
+| twice, you will become 
+=== 3247
+| able to rebuild your 
+=== 3248
+| Window, Doghouse, and 
+=== 3249
+| Mailbox.
+=== 3250
+|☆Expanding Chicken Coop
+=== 3251
+|・Enables you to care for 
+=== 3252
+| 8 Chickens, up from 4. 
+=== 3253
+|・Enables you to buy 2 
+=== 3254
+| Incubators.
+=== 3255
+|・Enables you to buy a 
+=== 3256
+| Mayonnaise Maker.
+=== 3257
+|☆Expanding Your Barn
+=== 3258
+|・Enables you to care for
+=== 3259
+| 16 Cows and Sheep total,
+=== 3260
+| up from 8. 
+=== 3261
+|・Expands space for 2 
+=== 3262
+| pregnant animals, 
+=== 3263
+| up from 1. 
+=== 3264
+| Cheese or a Yarn Maker.
+=== 3265
+|☆Build a Cottage
+=== 3266
+|・Build a Cottage in town.
+=== 3267
+|Mineral Town Clinic
+=== 3268
+|・Talk to Elli to buy 
+=== 3269
+| medicine.
+=== 3270
+|Talk to the Doctor to have
+=== 3271
+| him examine you. 
+=== 3272
+| If you collapse from over-
+=== 3273
+| working, you'll be 
+=== 3274
+| brought to the Clinic.
+=== 3275
+| 9AM-4AM
+=== 3276
+| Wednesdays
+=== 3277
+|・Helps recuperate Stamina.
+=== 3278
+|☆Turbojolt
+=== 3279
+|・Helps recuperate Fatigue.
+=== 3280
+|・If you keep shipping the
+=== 3281
+| medicinal plants, Dr. will
+=== 3282
+| sell you stronger ones.
+=== 3283
+|・If you have a fridge, you
+=== 3284
+| can buy several at once.
+=== 3285
+|☆Examination
+=== 3286
+|・Check your stamina
+=== 3287
+| and fatigue.
+=== 3288
+|Aja Winery
+=== 3289
+|・The Winery sells Grape 
+=== 3290
+| Juice and Wine. Both are
+=== 3291
+| made from Grapes grown at
+=== 3292
+| the Winery. 
+=== 3293
+| 10AM-Noon
+=== 3294
+| ・Saturdays
+=== 3295
+|☆Grape Juice and Wine
+=== 3296
+| can be used for cooking,
+=== 3297
+| or for drinking as is.
+=== 3298
+|・You can keep more at once
+=== 3299
+| with a Refrigerator.
+=== 3300
+|Doug's Inn
+=== 3301
+|・This restaurant has very 
+=== 3302
+| good food. They don't 
+=== 3303
+| offer takeout, though.
+=== 3304
+|・Morning and night menus
+=== 3305
+| are different.
+=== 3306
+| 8AM-9PM
+=== 3307
+| Open all week
+=== 3308
+|Kai's Seaside Lodge
+=== 3309
+|・Kai makes great food,
+=== 3310
+| but no takeout.
+=== 3311
+|・Only open during Summer.
+=== 3312
+| Morning: 11AM-1PM
+=== 3313
+| Night: 5PM-7PM
+=== 3314
+| Sundays
+=== 3315
+|Poultry Farm
+=== 3316
+|・Here you can buy poultry 
+=== 3317
+| related goods, or sell 
+=== 3318
+| your Chickens.
+=== 3319
+|☆Chicken Feed
+=== 3320
+|・It will be placed in the
+=== 3321
+| Feed Bin as soon as you
+=== 3322
+| buy it. 
+=== 3323
+|You can also get Chicken 
+=== 3324
+|Feed by putting Corn in 
+=== 3325
+|the Water Wheel.
+=== 3326
+|☆Buy Chickens
+=== 3327
+|・They will be sent to your
+=== 3328
+| Chicken Coop as soon as
+=== 3329
+| you buy them.
+=== 3330
+|☆Sell Chickens
+=== 3331
+|・Base price for Chickens
+=== 3332
+| is 500G, but this rises
+=== 3333
+| if they lay Golden or 
+=== 3334
+| better Eggs.
+=== 3335
+|☆Animal Medicine
+=== 3336
+|・Use on sick animals to 
+=== 3337
+| cure them. 
+=== 3338
+|Yodel Farm
+=== 3339
+|・Here you can buy Cow and
+=== 3340
+| Sheep related products,
+=== 3341
+| or sell your Chickens.
+=== 3342
+| 10AM-3PM
+=== 3343
+| Monday
+=== 3344
+|☆Fodder
+=== 3345
+|・It will be placed in your
+=== 3346
+| Feed Bin as soon as 
+=== 3347
+|You can also make Fodder by
+=== 3348
+|cutting grass on your farm.
+=== 3349
+| 
+=== 3350
+|☆Buy a cow.
+=== 3351
+|☆Buy a sheep.
+=== 3352
+|・They will be delivered
+=== 3353
+| to your barn.
+=== 3354
+| You can buy both, or
+=== 3355
+| just cows or sheep.
+=== 3356
+|☆Cow Miracle Potion
+=== 3357
+|・Impregnates adult cows.
+=== 3358
+|☆Sheep Miracle Potion
+=== 3359
+|・Impregnates adult sheep.
+=== 3360
+|・Cures sick livestock
+=== 3361
+| including chickens.
+=== 3362
+|☆Bell
+=== 3363
+|・Calls cows and sheep.
+=== 3364
+|Cow/Sheep Miracle Potion,
+=== 3365
+|Animal Medicine and Bell
+=== 3366
+|are considered tools.
+=== 3367
+|☆Sell a cow.
+=== 3368
+|☆Sell a sheep.
+=== 3369
+|・Selling price depends on
+=== 3370
+| the quality of their
+=== 3371
+| milk and wool.
+=== 3372
+|Won's Shop
+=== 3373
+|・Won sells Seeds not 
+=== 3374
+| available at the Super-
+=== 3375
+| market and some Dog
+=== 3376
+| training Tools.
+=== 3377
+|・Location:
+=== 3378
+| Zack's house at Mineral 
+=== 3379
+| Beach
+=== 3380
+|・Plant Seeds and water 
+=== 3381
+|  different seasons.
+=== 3382
+|・Different Seeds are sold
+=== 3383
+| in different seasons.
+=== 3384
+|☆Dog Ball
+=== 3385
+|☆Frisbee
+=== 3386
+|・Toys to train 
+=== 3387
+| fully grown Dogs
+=== 3388
+| You can only buy one,
+=== 3389
+| but if you lose yours 
+=== 3390
+| Won will sell you another.
+=== 3391
+| Not sold at first, but 
+=== 3392
+| they go on sale after
+=== 3393
+| a while.
+=== 3394
+|☆Jewels of Truth
+=== 3395
+|・Collect 9 and something
+=== 3396
+| good is rumored to 
+=== 3397
+| happen. 
+=== 3398
+|Van's Shop
+=== 3399
+|Record Player Instructions
+=== 3400
+|Investigate the Record 
+=== 3401
+|Player while holding a 
+=== 3402
+|Record to change the 
+=== 3403
+|game music.
+=== 3404
+|This will change the Record
+=== 3405
+|if one is already playing.
+=== 3406
+|To stop the current Record
+=== 3407
+|playing, investigate the
+=== 3408
+|Record Player while not 
+=== 3409
+|holding anything.
+=== 3410
+|However, remember that the
+=== 3411
+|music only changes while
+=== 3412
+|on the farm or in the 
+=== 3413
+|forest. Bad weather or 
+=== 3414
+|night music does not 
+=== 3415
+|change at all.
+=== 3416
+|Taking a Bath
+=== 3417
+|Investigate the Bath door 
+=== 3418
+|to enter the Bath. You
+=== 3419
+|will get out automatically
+=== 3420
+|afterward. 
+=== 3421
+|Using the Vase
+=== 3422
+|Investigate the Vase while 
+=== 3423
+|holding flowers to put them
+=== 3424
+|in the Vase.
+=== 3425
+|If there are already 
+=== 3426
+|flowers in the Vase, the
+=== 3427
+|old flowers will be 
+=== 3428
+|thrown out first.
+=== 3429
+|Once you put flowers in
+=== 3430
+|the Vase, you cannot
+=== 3431
+|take them back out
+=== 3432
+|and use them again.
+=== 3433
+|Refrigerator
+=== 3434
+|This is where you can store
+=== 3435
+|your food Items.
+=== 3436
+|Unlike the Rucksack, the
+=== 3437
+|Refrigerator holds 99 
+=== 3438
+|Items in each space.
+=== 3439
+|Select Ingredients from 
+=== 3440
+|here when cooking.
+=== 3441
+|Shelf
+=== 3442
+|inedible Items.
+=== 3443
+|Shelf holds 99 
+=== 3444
+|You cannot select 
+=== 3445
+|Ingredients from the
+=== 3446
+|Shelf when cooking.
+=== 3447
+|Staff
+=== 3448
+|Coordinators
+=== 3449
+|Tatsuya Sako
+=== 3450
+|Ryou Fukutoyo
+=== 3451
+|Daisuke Kondoh
+=== 3452
+|Daisuke Kawabe
+=== 3453
+|Hitoya Yamasaki
+=== 3454
+|Shousaku Takeda
+=== 3455
+|Designers
+=== 3456
+|Tuyoshi Yamaue
+=== 3457
+|Masanobu Huchie
+=== 3458
+|Pochi Yanai
+=== 3459
+|Yoshiko Takeyama
+=== 3460
+|Marimo Kawabata
+=== 3461
+|Kayoko Isozaki
+=== 3462
+|Sound
+=== 3463
+|Ai Yamashita
+=== 3464
+|Programmers
+=== 3465
+|Kazutoshi Satoda
+=== 3466
+|Kazumasa Hirata
+=== 3467
+|Kouhichi Ohashi
+=== 3468
+|Itoki Tou
+=== 3469
+|Kousei
+=== 3470
+|Niseki Son
+=== 3471
+|Minkun Jyo
+=== 3472
+|Debuggers
+=== 3473
+|Rie Murao
+=== 3474
+|Anko Kitamura
+=== 3475
+|MAsaki Gamou
+=== 3476
+|Special Thanks
+=== 3477
+|Yasuo Ohno
+=== 3478
+|Hideyuki Mizutani
+=== 3479
+|Junichi Kutsuzawa
+=== 3480
+|Tomio Kanazawa
+=== 3481
+|Masato Mizushima
+=== 3482
+|Makoto Taniguchi
+=== 3483
+|Hisashi Urano
+=== 3484
+|Promotion
+=== 3485
+|Takuhiro Gotoh
+=== 3486
+|Design
+=== 3487
+|Miki Miyagi
+=== 3488
+|Assistant
+=== 3489
+|Mariko Ishikawa
+=== 3490
+|Assistant Producer
+=== 3491
+|Takeshi Ogura
+=== 3492
+|Test Play
+=== 3493
+|Digital Hearts
+=== 3494
+|Original Game Design
+=== 3495
+|Setsuko Miyakoshi
+=== 3496
+|Tomomi Yamatate
+=== 3497
+|Original Graphic
+=== 3498
+|Shinichi Hayakawa
+=== 3499
+|Shunosuke Ozaki
+=== 3500
+|Character Design
+=== 3501
+|Igusa Matsuyama
+=== 3502
+|Original Planning & Producer
+=== 3503
+|Yasuhiro Wada
+=== 3504
+|U.S. Executive Producer
+=== 3505
+|Hiro Maekawa
+=== 3506
+|Natsume Inc.
+=== 3507
+|U.S. Product Manager
+=== 3508
+|Graham Markay
+=== 3509
+|Localization Manager
+=== 3510
+|Sachiko Yamauchi
+=== 3511
+|Useful Controls
+=== 3512
+|Open Town Map
+=== 3513
+|Press Start while holding
+=== 3514
+|down the L Button.
+=== 3515
+|Open Farm Map
+=== 3516
+|Press Select while holding
+=== 3517
+|Switch Tools
+=== 3518
+|With empty hands,
+=== 3519
+|press the B Button while 
+=== 3520
+|Open Tools and Item Screen
+=== 3521
+|Press the B Button while
+=== 3522
+|holding down the A Button.
+=== 3523
+|Put Item Away
+=== 3524
+|Press the B Button
+=== 3525
+|when holding something,
+=== 3526
+| *Except when Rucksack
+=== 3527
+| is full.
+=== 3528
+|Call Out to Person
+=== 3529
+|Press L Button when 
+=== 3530
+|not holding anything.
+=== 3531
+|Cliff's New Year Card
+=== 3532
+|Happy New Year! 
+=== 3533
+|I'm happy working at the 
+=== 3534
+|Winery, so I hope you are
+=== 3535
+|just as happy on your 
+=== 3536
+|farm in the coming year.
+=== 3537
+|                 Cliff
+=== 3538
+|How is everybody at
+=== 3539
+|the Inn? I look forward
+=== 3540
+|to going again this year.
+=== 3541
+|Card From Cliff and Ann
+=== 3542
+|Wishing you all the best
+=== 3543
+|in the new year.
+=== 3544
+|       Cliff and Ann
+=== 3545
+|Doctor's New Year Card
+=== 3546
+|Happy new year!
+=== 3547
+|Elli and I promise to work
+=== 3548
+|hard in the coming year
+=== 3549
+|to make the Clinic  even
+=== 3550
+|better!
+=== 3551
+|     Doctor, Mineral Clinic
+=== 3552
+|Doctor and Elli's 
+=== 3553
+|   New Year Card
+=== 3554
+|Please take care of your
+=== 3555
+|health in the coming year!
+=== 3556
+|We're open on New Year's
+=== 3557
+|as well!
+=== 3558
+|       Doctor and Elli
+=== 3559
+|Card from Mineral Clinic
+=== 3560
+|       Mineral Clinic
+=== 3561
+|Card from the Poultry Farm
+=== 3562
+|We'll be happy to take 
+=== 3563
+|care of all your Chicken
+=== 3564
+|needs in the new year!
+=== 3565
+|    Lillia, Rick, Popuri
+=== 3566
+|       Lillia and Rick
+=== 3567
+|Dear <p> and
+=== 3568
+|Popuri,
+=== 3569
+| Come visit us soon
+=== 3570
+|in the new year!
+=== 3571
+|Remember us for all 
+=== 3572
+|your Chicken needs in 
+=== 3573
+|the new year!
+=== 3574
+|   Lillia, Rick, Karen
+=== 3575
+|Gray's New Year Card
+=== 3576
+|My grandpa told me
+=== 3577
+|to write this. Bye.
+=== 3578
+|                 Gray
+=== 3579
+|Hope you have a good
+=== 3580
+|new year.
+=== 3581
+|Kai's New Year Card
+=== 3582
+|How are things in Mineral
+=== 3583
+|Town? Things are good here.
+=== 3584
+|See you soon!
+=== 3585
+|                 Kai
+=== 3586
+|Card From Kai and Popuri's
+=== 3587
+|We're doing great! 
+=== 3588
+|How about you?
+=== 3589
+|       Kai and Popuri
+=== 3590
+|Jeff's New Year Card
+=== 3591
+|       Happy
+=== 3592
+|        New
+=== 3593
+|       Year!
+=== 3594
+|Look forward to seeing you
+=== 3595
+|at the Supermarket soon!
+=== 3596
+|                 Jeff
+=== 3597
+|Saibara's New Year Card
+=== 3598
+|Season's Greetings.
+=== 3599
+|My resolution every year
+=== 3600
+|is to improve myself as 
+=== 3601
+|much as I can.
+=== 3602
+|                 Saibara
+=== 3603
+|Doug's New Year Card
+=== 3604
+|Doug's Inn will be open on
+=== 3605
+|New Year's, so drop in
+=== 3606
+|morning or night!
+=== 3607
+|                 Doug
+=== 3608
+|Ann, don't bug 
+=== 3609
+|<p> too much. 
+=== 3610
+|<p>, look 
+=== 3611
+|after Ann for me.
+=== 3612
+|Carter's New Year Card
+=== 3613
+|May the Harvest Goddess
+=== 3614
+|give her blessings in 
+=== 3615
+|the new year.
+=== 3616
+|                 Carter
+=== 3617
+|Card From Basil and Ann
+=== 3618
+|Thank goodness Spring 
+=== 3619
+|is finally here!
+=== 3620
+|Don't be a stranger.
+=== 3621
+|       Basil and Anna
+=== 3622
+|Card From May and Barley 
+=== 3623
+|Come play with me 
+=== 3624
+|this year, too!
+=== 3625
+|                 May
+=== 3626
+|Be a good friend to May
+=== 3627
+|this year, too.
+=== 3628
+|                 Barley
+=== 3629
+|Card From Thomas and Harris
+=== 3630
+|Hope you have good luck on
+=== 3631
+|the farm this year. Don't
+=== 3632
+|forget to say "Hi"
+=== 3633
+|every now and then.
+=== 3634
+|       Thomas and Harris
+=== 3635
+|Help us in making Mineral
+=== 3636
+|Town a happier and safer
+=== 3637
+|place for everybody!
+=== 3638
+|Card From Manna and Duke's 
+=== 3639
+|Hope you have a good year.
+=== 3640
+|                 Manna
+=== 3641
+|Come and drink with me 
+=== 3642
+|again sometime soon.
+=== 3643
+|                 Duke
+=== 3644
+|Ellen's New Year Card
+=== 3645
+|I hope you have a great
+=== 3646
+|year this year, 
+=== 3647
+|<p>!
+=== 3648
+|                 Ellen
+=== 3649
+|Card from the H. Sprites
+=== 3650
+|Happy new year, budum!
+=== 3651
+|Hope to see you at next
+=== 3652
+|year's Tea Party.
+=== 3653
+|       Harvest Sprites
+=== 3654
+|Popuri's New Year Card
+=== 3655
+|Come hang out in the
+=== 3656
+|coming year, too.
+=== 3657
+|                Popuri
+=== 3658
+|Ann's New Year Card
+=== 3659
+|Come to Doug's Inn and 
+=== 3660
+|see me when you feel
+=== 3661
+|lonely!
+=== 3662
+|                 Ann
+=== 3663
+|Karen's New Year Card
+=== 3664
+|I'm sure life on the farm 
+=== 3665
+|is tough, but you can ask
+=== 3666
+|me for anything.
+=== 3667
+|                Karen
+=== 3668
+|Elli's New Year's Card
+=== 3669
+|Take good care of health
+=== 3670
+|                 Elli
+=== 3671
+|Mary's New Year Card
+=== 3672
+|Happy New Year! Looking 
+=== 3673
+|forward to seeing you in
+=== 3674
+|the Library in the new year.
+=== 3675
+|                 Mary
+=== 3676
+|Notice of Change of 
+=== 3677
+|    Store Hours
+=== 3678
+|We will close at 5PM on 
+=== 3679
+|the 5th of this month.
+=== 3680
+|Thank you for your 
+=== 3681
+|understanding.
+=== 3682
+|                Doug's Inn
+=== 3683
+|Happy Birthday from Popuri
+=== 3684
+|Happy birthday, 
+=== 3685
+|                 Popuri
+=== 3686
+|Happy Birthday from Ann
+=== 3687
+|Hoping you have a good
+=== 3688
+|birthday!
+=== 3689
+|Happy Birthday from Karen
+=== 3690
+|H A P P Y
+=== 3691
+|   B I R T H D A Y !!
+=== 3692
+|                 Karen
+=== 3693
+|Happy Birthday from Elli
+=== 3694
+|Here's wishing you a happy
+=== 3695
+|birthday. (Don't forget 
+=== 3696
+|your yearly checkup!)
+=== 3697
+|Happy Birthday from Mary
+=== 3698
+|Happy Birthday!
+=== 3699
+|My dad says that birthdays
+=== 3700
+|are the perfect time to 
+=== 3701
+|thank you parents for 
+=== 3702
+|bringing you into the 
+=== 3703
+|world.
+=== 3704
+|Happy Birthday from Kai
+=== 3705
+|HAPPY BIRTHDAY,
+=== 3706
+|<p>.
+=== 3707
+|{09}                Kai
+=== 3708
+|Happy Birthday from Cliff
+=== 3709
+|Happy Birthday. I wanted
+=== 3710
+|to say this in person, but
+=== 3711
+|I'm too busy. Sorry.
+=== 3712
+|B.day card from the Doctor
+=== 3713
+|Have a happy birthday,
+=== 3714
+|and don't overdo the
+=== 3715
+|celebrating.
+=== 3716
+|                 Doctor
+=== 3717
+|Congrats from Kai and Popuri
+=== 3718
+|Congratulations! We're 
+=== 3719
+|incredibly happy for 
+=== 3720
+|you two!
+=== 3721
+|Congrats from Cliff and Ann
+=== 3722
+|Congratulations on the 
+=== 3723
+|birth of your son!
+=== 3724
+|We're sure he'll grow up
+=== 3725
+|healthy and strong.
+=== 3726
+|Congrats from Rick and Karen
+=== 3727
+|Congratulations on 
+=== 3728
+|your new son!
+=== 3729
+|May <f> and
+=== 3730
+|the Poultry Farm be 
+=== 3731
+|friendly forever!
+=== 3732
+|       Rick and Karen
+=== 3733
+|Congrats from Dr. and Elli
+=== 3734
+|Congratulations on the safe
+=== 3735
+|birth of your son. Come 
+=== 3736
+|for a checkup any time.
+=== 3737
+|Congrats from Mary and Gray
+=== 3738
+|We're so happy to hear
+=== 3739
+|about the new addition
+=== 3740
+|to your family!
+=== 3741
+|       Mary and Gray
+=== 3742
+|From Thomas and Harris
+=== 3743
+|birth of your son! May
+=== 3744
+|he and <f>
+=== 3745
+|contribute great things
+=== 3746
+|to Mineral Town!
+=== 3747
+|News from the Supermarket
+=== 3748
+|We now have Strawberry
+=== 3749
+|Seeds in stock!
+=== 3750
+|A limited Spring item.
+=== 3751
+|       The Supermarket
+=== 3752
+|We now have Pumpkin
+=== 3753
+|A limited Summer item.
+=== 3754
+|We now have Spinach
+=== 3755
+|A limited Fall item.
+=== 3756
+|We now have a
+=== 3757
+|Blue Feather in stock!
+=== 3758
+|Large Rucksack in stock!
+=== 3759
+|News from Mineral Clinic
+=== 3760
+|new preparation of
+=== 3761
+|Bodigizer XL available.
+=== 3762
+|Turbojolt XL available.
+=== 3763
+|News from the blacksmith
+=== 3764
+|If you happen to have 
+=== 3765
+|a Horse, Sheep, or Cow,
+=== 3766
+|and still don't own a 
+=== 3767
+|Brush, may I suggest 
+=== 3768
+|this is the perfect time
+=== 3769
+|to get one?
+=== 3770
+|    Saibara the blacksmith
+=== 3771
+|an adult Cow, but still
+=== 3772
+|don't own a Milker, may I
+=== 3773
+|suggest that you procure
+=== 3774
+|one as soon as possible?
+=== 3775
+|a Sheep, but still
+=== 3776
+|don't own Clippers, may I
+=== 3777
+|Notice of Change of Day Off
+=== 3778
+|Our day off is changing
+=== 3779
+|from Thursday to Monday.
+=== 3780
+|Please make a note of it.
+=== 3781
+|       Mary's Library
+=== 3782
+|Invitation from the H.S.
+=== 3783
+|Spring is the season of
+=== 3784
+|Tea Parties, budum!
+=== 3785
+|You are hereby invited
+=== 3786
+|to ours, budum.
+=== 3787
+|Please bring this 
+=== 3788
+|Invitation when you come
+=== 3789
+|to our house, budum.
+=== 3790
+|The time is AM10-PM5.
+=== 3791
+|We'll be waiting, budum!
+=== 3792
+|0123456789
+=== 3793
+|G 
+=== 3794
+|{10}x{11}{08}You have    
+=== 3795
+|Gem of Truth
+|
+=== 3796
+|Energy 
+=== 3797
+|/
+=== 3798
+|
+|
+=== 3799
+|Fatigue 
+=== 3800
+|/100
+=== 3801
+|Pedometer
+|{0A}
+=== 3802
+| steps
+=== 3803
+| "
+=== 3804
+| squares left
+=== 3805
+|Dog
+|
+=== 3806
+|Puppy
+|
+=== 3807
+|Chicken
+|
+=== 3808
+|Chick
+|
+=== 3809
+|
+|Sick
+=== 3810
+|
+|Unhappy
+=== 3811
+|
+|Healthy
+=== 3812
+|Basket
+|
+=== 3813
+|Can store goods to ship.
+|
+=== 3814
+|Holding 
+=== 3815
+| items.
+=== 3816
+|
+|wrapped as a present.
+=== 3817
+|ｨz{11}{08}You can't throw this away.{W}
+=== 3818
+|ﾀz{11}{08}You can't let go of it
+|because it's cursed!{W}

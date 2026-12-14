@@ -1172,6 +1172,7 @@ SECTIONS
         src/f3_inventory_task_helpers.o(.text.f3_08069EF4);
         src/f3_scene_constructor_08069F14.o(.text.f3_08069F14);
         asm/code_0803EE94.o(.text.f3_after_08069E98);
+        src/f3_animal_memo_scene_0806A1F4.o(.text.f3_0806A1F4);
         src/f3_constructor_wrappers.o(.text.f3_0806D8C8);
         asm/code_0803EE94.o(.text.f3_after_0806D8C8);
         src/f3_object_lifecycle.o(.text.f3_0806D918);
@@ -1855,6 +1856,7 @@ SECTIONS
         src/f3_inventory_slots_refresh_08096B88.o(.text.f3_08096B88);
         src/f3_inventory_organize_080958C0.o(.text.f3_080958C0);
         src/f3_slot_selector_08095D80.o(.text.f3_08095D80);
+        src/f3_storage_picker_scene_080962F0.o(.text.f3_080962F0);
         asm/code_0803EE94.o(.text.f3_after_08094F6C);
         src/f3_batch_helpers.o(.text.f3_08096EE8);
         src/f3_9xxx_wave2.o(.text.f3_08096FB4);
@@ -2714,6 +2716,7 @@ SECTIONS
         src/g5_encoding.o(.text.g5_080D0CD4);
         asm/code_080D0C68.o(.text.g5_after_080D0CD4);
         src/g5_font.o(.text.g5_080D0D28);
+        src/g5_font_glyph_decoders.o(.text.g5_font_decoders);
         asm/code_080D0C68.o(.text.g5_after_080D0D28);
         src/g5_dma.o(.text.g5_080D0EBC);
         asm/code_080D0C68.o(.text.g5_after_080D0EBC);

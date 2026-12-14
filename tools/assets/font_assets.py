@@ -248,7 +248,7 @@ def extract(rom_path, assets, force=False):
         fa.write_missing(root / (kind + ".map"), map_text(kind, values).encode(), force)
 
 
-def build_data(assets):
+def build_data(assets, halfwidth=False):
     root = assets / "fonts"
     result = {}
     for name, (_, count, width) in FONTS.items():
@@ -261,11 +261,16 @@ def build_data(assets):
         values = read_map(root / (kind + ".map"), kind)
         result[kind] = struct.pack(
             f"<{len(values)}h", *(values[code] for code in codes(kind)))
+    if halfwidth:
+        single, double = vn_merged_maps(assets)
+        result["single"] = struct.pack(f"<{len(single)}h", *(single[code] for code in codes("single")))
+        result["double"] = struct.pack(f"<{len(double)}h", *(double[code] for code in codes("double")))
+        result["vnsmall"] = vn_small_font(assets, result["small"])
     return result
 
 
 def build(assets, output, halfwidth=False):
-    data = build_data(assets)
+    data = build_data(assets, halfwidth)
     if not halfwidth and any(value >= 0x4000 for value in struct.unpack("<7938h", data["double"])):
         raise ValueError("tagged small glyphs require make VIETNAMESE_FONT=1")
     fa.write_changed(output / "vietnamese-mode.inc", f".equ VIETNAMESE_FONT, {int(halfwidth)}\n".encode())
@@ -280,6 +285,95 @@ def safe_codes(single):
     return [code for code, index in single.items() if index == -1 and code > 0x1F
             and code != 0xFF and code not in SPECIAL_CODES
             and not 0x81 <= code <= 0x9F and not 0xE0 <= code <= 0xEA]
+
+
+VN_GLYPH_ROWS = 15
+
+
+def vn_chars(assets):
+    text = (assets / "fonts" / "vn-charset.txt").read_text(encoding="utf-8")
+    return list(dict.fromkeys(text.replace("\n", "")))
+
+
+def vn_bitmaps(assets):
+    """char -> 15 bitmap row bytes, parsed from the user's 16x16-cell sheet."""
+    rows = read_png((assets / "fonts" / "vn-font.png").read_bytes())
+    chars = vn_chars(assets)
+    if len(rows) != 256 or any(len(row) != 128 for row in rows):
+        raise ValueError("vn-font.png must be exactly 128x256 (16x16 grid of 8x16 cells)")
+    result = {}
+    for idx, char in enumerate(chars):
+        cx, cy = (idx % 16) * 8, (idx // 16) * 16
+        if any(rows[cy + 15][cx + x] for x in range(8)):
+            raise ValueError(f"vn-font.png: bottom row of cell {idx} ({char!r}) must stay blank; only rows 0-14 fit")
+        bitmap = []
+        for y in range(VN_GLYPH_ROWS):
+            byte = 0
+            for x in range(8):
+                if rows[cy + y][cx + x]:
+                    byte |= 0x80 >> x
+            bitmap.append(byte)
+        result[char] = bitmap
+    return result
+
+
+def read_overlay(path):
+    values = {}
+    for line, text in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
+        text = text.split("#", 1)[0].strip()
+        if not text:
+            continue
+        match = MAP_ROW.fullmatch(text)
+        if not match:
+            fa.fail(path, line, "expected HEX_CODE = DECIMAL_GLYPH_INDEX")
+        values[int(match[1], 16)] = int(match[2])
+    return values
+
+
+def vn_merged_maps(assets):
+    root = assets / "fonts"
+    single = read_map(root / "single.map", "single")
+    double = read_map(root / "double.map", "double")
+    for code, slot in read_overlay(root / "vn-single-overlay.map").items():
+        single[code] = slot
+    for code, slot in read_overlay(root / "vn-double-overlay.map").items():
+        double[code] = slot
+    return single, double
+
+
+def vn_small_font(assets, base):
+    """Composite the 15-row halfwidth small font: user art for charset chars,
+    original 12-row bitmaps placed at rows 2-13 everywhere else."""
+    single, double = vn_merged_maps(assets)
+    bitmaps = vn_bitmaps(assets)
+    try:
+        mapping = fa.charmap(assets / "charmap.txt")
+    except OSError:
+        mapping = {}
+    art = {}
+    for char, bitmap in bitmaps.items():
+        raw = mapping.get(char)
+        if raw is None:
+            try:
+                raw = char.encode("cp932")
+            except UnicodeEncodeError:
+                continue
+        index = glyph_for(raw, single, double)
+        if index < 0:
+            raise ValueError(f"vn charset char {char!r} has no assigned glyph slot; run the assignment step")
+        slot = index & 0x3FFF if index >= 0x4000 else index
+        if len(raw) == 1 or index >= 0x4000:
+            if slot in art and art[slot] != bitmap:
+                raise ValueError(f"vn charset chars share small slot {slot}; slots must be unique")
+            art[slot] = bitmap
+    output = bytearray(487 * VN_GLYPH_ROWS)
+    for slot in range(487):
+        if slot in art:
+            output[slot * VN_GLYPH_ROWS:slot * VN_GLYPH_ROWS + VN_GLYPH_ROWS] = bytes(art[slot])
+        else:
+            for y in range(12):
+                output[slot * VN_GLYPH_ROWS + 2 + y] = base[slot * 12 + y]
+    return bytes(output)
 
 
 def vietnamese_letters():

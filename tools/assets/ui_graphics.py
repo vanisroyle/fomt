@@ -307,7 +307,12 @@ def build(rom, assets, output, g):
         for offset in range(0, 44, 4):
             value = fa.word(rom, table + offset)
             target = value - fa.BASE
-            lines.append(f'.4byte {symbol(target)}' if offset in (4, 8, 12, 24, 32, 36) and target in streams else f'.4byte {value}')
+            if offset in (4, 8, 12, 24, 32, 36) and target in streams:
+                lines.append(f'.4byte {symbol(target)}')
+            elif 0x117BC8 <= target < 0x139A88:
+                lines.append(f'.4byte gMapMeta_{target:06X}')
+            else:
+                lines.append(f'.4byte {value}')
         data = ('\n'.join(lines) + '\n').encode()
         fa.write_changed(output / f"graphics-ui-patch-{table:06X}.s", data)
         digest.update(data)

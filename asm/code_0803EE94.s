@@ -36499,7 +36499,8 @@ func_08069F14: @ 0x08069F14
 
 	.endif
 
-thumb_func_start func_0806A1F4
+	.ifndef NONMATCHING
+	thumb_func_start func_0806A1F4
 func_0806A1F4: @ 0x0806A1F4
 	push {r4, r5, r6, r7, lr}
 	mov r7, sl
@@ -43629,6 +43630,8 @@ sub_0806C492: @ 0x0806C492
 	b .L0806D768
 .L0806D8AE:
 	bl sub_0806C492
+
+	.endif
 
 	non_word_aligned_thumb_func_start sub_0806D8B2
 sub_0806D8B2: @ 0x0806D8B2
@@ -104491,6 +104494,7 @@ func_08095D80: @ 0x08095D80
 
 	.endif
 
+	.ifndef NONMATCHING
 thumb_func_start func_080962F0
 func_080962F0: @ 0x080962F0
 	push {r4, r5, r6, r7, lr}
@@ -105545,6 +105549,8 @@ func_080962F0: @ 0x080962F0
 	pop {r1}
 	bx r1
 	.align 2, 0
+
+	.endif
 
 	.ifndef NONMATCHING
 thumb_func_start func_08096B88

@@ -72,11 +72,11 @@ LDS := $(BUILD_NAME).lds
 # a generated linker script with relaxed layout ASSERTs. Generated assets
 # still live under build/assets because asm sources include that path
 # literally.
-ifeq ($(NONMATCHING),0)
+ifeq ($(NONMATCHING)$(VIETNAMESE_FONT),00)
 ROM := $(BUILD_NAME).gba
 ROM_LDS := $(LDS)
 else
-ROM := $(BUILD_NAME)-nonmatching.gba
+ROM := $(BUILD_NAME)$(if $(filter 1,$(VIETNAMESE_FONT)),-vn,)$(if $(filter-out 0,$(NONMATCHING)),-nonmatching,).gba
 ROM_LDS := $(BUILD_DIR)/$(BUILD_NAME).lds
 endif
 ELF := $(ROM:.gba=.elf)
@@ -192,11 +192,11 @@ FORCE:
 # ROM from ELF
 %.gba: %.elf
 	$(OBJCOPY) -O binary $< $@
-ifeq ($(NONMATCHING),0)
+ifeq ($(NONMATCHING)$(VIETNAMESE_FONT),00)
 	@$(PYTHON) tools/assets/text_tables.py verify --built "$@" --elf "$<" || { rm -f "$@"; exit 1; }
 endif
 
-ifneq ($(NONMATCHING),0)
+ifneq ($(NONMATCHING)$(VIETNAMESE_FONT),00)
 $(ROM_LDS): $(LDS)
 	@sed 's/^\s*ASSERT(/ASSERT(1 || /' $(LDS) > $@
 	@sed -i 's|asm/data/data_0813B288.o(.rodata);|asm/data/data_0813B288.o(.rodata);\n        src/game_state_part1.o(.rodata);|' $@

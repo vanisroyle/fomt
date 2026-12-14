@@ -1,28 +1,14 @@
     .syntax unified
     .include "build/assets/vietnamese-mode.inc"
+    @ The gVietnameseGlyphLookup trampoline is superseded: Vietnamese-mode
+    @ Font_DecodeGlyph is now C++ in src/g5_font.cc and handles tagged
+    @ double-byte glyphs inline.
+    @ In Vietnamese mode this section carries the 15-row halfwidth small font;
+    @ the original 12-row font stays inline so the ROM body layout never moves.
     .if VIETNAMESE_FONT
     .section .vietnamese_font, "ax"
-    .thumb
     .align 2
-    .global gVietnameseGlyphLookup
-    .thumb_func
-gVietnameseGlyphLookup:
-    adds r0, r0, r1
-    movs r2, #0
-    ldrsh r5, [r0, r2]
-    movs r6, #2
-    cmp r5, #0
-    blt .LViReturn
-    movs r0, #0x40
-    lsls r0, r0, #8
-    tst r5, r0
-    beq .LViReturn
-    bics r5, r0
-    movs r6, #1
-.LViReturn:
-    ldr r0, .LViContinue
-    bx r0
-    .align 2
-.LViContinue:
-    .4byte 0x080D0E59
+    .global gVnFontSmall
+gVnFontSmall:
+    .incbin "build/assets/font-vnsmall.bin"
     .endif

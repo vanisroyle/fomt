@@ -24,14 +24,18 @@ func_030004DC:
     .global func_03000714
     .type func_03000714, function
     .arm
+	.ifndef NONMATCHING
 func_03000714:
     inc 0x03000714, 0x0300085C
+	.endif
 
     .global func_0300085C
     .type func_0300085C, function
     .arm
+	.ifndef NONMATCHING
 func_0300085C:
     inc 0x0300085C, 0x03000958
+	.endif
 
     .global Irq_Dispatch
     .type Irq_Dispatch, function

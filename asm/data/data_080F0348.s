@@ -5,16 +5,16 @@ gUnk_080F04E4:
 	.incbin "baserom.gba", 0xF04E4, 0xA
 
 	.global gUnk_080F04EE
-gUnk_080F04EE:
-	.incbin "baserom.gba", 0xF04EE, 0x1E
+.set gUnk_080F04EE, gNonScriptText_0F04EE
+	.include "build/assets/text-tables-0F04EE.s" @ slot 0xf04ee, 0x1e
 
 	.global gUnk_080F050C
 gUnk_080F050C:
 	.incbin "baserom.gba", 0xF050C, 0x3
 
 	.global gUnk_080F050F
-gUnk_080F050F:
-	.incbin "baserom.gba", 0xF050F, 0x25
+.set gUnk_080F050F, gNonScriptText_0F050F
+	.include "build/assets/text-tables-0F050F.s" @ slot 0xf050f, 0x25
 
 	.incbin "baserom.gba", 0xF0534, 0x32
 
@@ -23,8 +23,8 @@ gUnk_080F0566:
 	.incbin "baserom.gba", 0xF0566, 0x26
 
 	.global gUnk_080F058C
-gUnk_080F058C:
-	.incbin "baserom.gba", 0xF058C, 0x2C
+.set gUnk_080F058C, gNonScriptText_0F058C
+	.include "build/assets/text-tables-0F058C.s" @ slot 0xf058c, 0x2c
 
 	.global gUnk_080F05B8
 .set gUnk_080F05B8, gNonScriptText_0F05B8
@@ -39,8 +39,8 @@ gUnk_080F058C:
 	.include "build/assets/text-tables-0F05C8.s" @ slot 0xf05c8, 0xc
 
 	.global gUnk_080F05D4
-gUnk_080F05D4:
-	.incbin "baserom.gba", 0xF05D4, 0x5
+.set gUnk_080F05D4, gNonScriptText_0F05D4
+	.include "build/assets/text-tables-0F05D4.s" @ slot 0xf05d4, 0x5
 
 	.global gUnk_080F05D9
 gUnk_080F05D9:

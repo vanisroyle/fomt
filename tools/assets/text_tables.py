@@ -133,6 +133,12 @@ def extract(rom, assets, force=False):
 def edited(rom, assets):
     records = extract(rom, assets)
     relocatable = set(entries(rom)[1].values())
+    # Label-referenced strings (asm literal pools and C++ symbol references)
+    # relocate safely through the linker; verify() rejects any raw-pointer
+    # reference a move would break.
+    relocatable.update(getattr(catalog, "EXTRACTED", ()))
+    relocatable.update(getattr(catalog, "EXTRACTED2", ()))
+    relocatable.update(getattr(catalog, "EXTRACTED3", ()))
     path = assets / "text_tables/strings.txt"
     values = fa.read_text(path, fa.charmap(assets / "charmap.txt"))
     if len(values) != len(records):
@@ -161,7 +167,9 @@ def edited(rom, assets):
                     if len(codes) != 1 or codes[0] <= 255 or double[codes[0]] & 0x4000:
                         raise ValueError(f"{path}: full-width name-entry cells need untagged double-byte glyphs")
             elif any(code > 255 for code in glyph_codes(value, single, double)):
-                raise ValueError(f"{path}: {record['address']:#x}: byte-indexed text cannot contain double-byte glyphs")
+                original_codes = glyph_codes(original, single, double)
+                if any(code > 255 and code not in original_codes for code in glyph_codes(value, single, double)):
+                    raise ValueError(f"{path}: {record['address']:#x}: byte-indexed text cannot contain double-byte glyphs")
         record["moved"] = len(value) + (record.get("kind") != "glyph16") > record["length"]
         if record["moved"] and record["address"] not in relocatable:
             raise ValueError(f"{path}: cannot grow text {record['address']:#x}: no audited symbolic pointer table; keep its original byte capacity")
