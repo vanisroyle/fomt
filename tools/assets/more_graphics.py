@@ -290,7 +290,12 @@ def build(rom, assets, output, g):
         value = fa.word(rom, pos)
         field = (pos - TABLE) % STRIDE
         target = value - fa.BASE
-        lines.append(f".4byte {symbol(target)}" if field < 24 and target in streams else f".4byte {value}")
+        if field < 24 and target in streams:
+            lines.append(f".4byte {symbol(target)}")
+        elif 0x117BC8 <= target < 0x139A88:
+            lines.append(f".4byte gMapMeta_{target:06X}")
+        else:
+            lines.append(f".4byte {value}")
     table = ("\n".join(lines) + "\n").encode()
     fa.write_changed(output / "graphics-more-table.s", table)
     metadata = (json.dumps(layout, indent=2) + "\n").encode()

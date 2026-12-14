@@ -3487,7 +3487,487 @@ gUnk_08117BBC:
 
 	.global gUnk_08117BC8
 gUnk_08117BC8:
-	.incbin "baserom.gba", 0x117BC8, 0x21EC0
+	.incbin "baserom.gba", 0x117BC8, 0x118
+
+	.global gMapMeta_117CE0
+gMapMeta_117CE0:
+	.incbin "baserom.gba", 0x117CE0, 0x30
+
+	.global gMapMeta_117D10
+gMapMeta_117D10:
+	.incbin "baserom.gba", 0x117D10, 0x413C
+
+	.global gMapMeta_11BE4C
+gMapMeta_11BE4C:
+	.incbin "baserom.gba", 0x11BE4C, 0x20
+
+	.global gMapMeta_11BE6C
+gMapMeta_11BE6C:
+	.incbin "baserom.gba", 0x11BE6C, 0x348
+
+	.global gMapMeta_11C1B4
+gMapMeta_11C1B4:
+	.incbin "baserom.gba", 0x11C1B4, 0x34
+
+	.global gMapMeta_11C1E8
+gMapMeta_11C1E8:
+	.incbin "baserom.gba", 0x11C1E8, 0x18B0
+
+	.global gMapMeta_11DA98
+gMapMeta_11DA98:
+	.incbin "baserom.gba", 0x11DA98, 0x34
+
+	.global gMapMeta_11DACC
+gMapMeta_11DACC:
+	.incbin "baserom.gba", 0x11DACC, 0x348
+
+	.global gMapMeta_11DE14
+gMapMeta_11DE14:
+	.incbin "baserom.gba", 0x11DE14, 0x30
+
+	.global gMapMeta_11DE44
+gMapMeta_11DE44:
+	.incbin "baserom.gba", 0x11DE44, 0x370
+
+	.global gMapMeta_11E1B4
+gMapMeta_11E1B4:
+	.incbin "baserom.gba", 0x11E1B4, 0x28
+
+	.global gMapMeta_11E1DC
+gMapMeta_11E1DC:
+	.incbin "baserom.gba", 0x11E1DC, 0x78C
+
+	.global gMapMeta_11E968
+gMapMeta_11E968:
+	.incbin "baserom.gba", 0x11E968, 0x30
+
+	.global gMapMeta_11E998
+gMapMeta_11E998:
+	.incbin "baserom.gba", 0x11E998, 0x4D0
+
+	.global gMapMeta_11EE68
+gMapMeta_11EE68:
+	.incbin "baserom.gba", 0x11EE68, 0x48
+
+	.global gMapMeta_11EEB0
+gMapMeta_11EEB0:
+	.incbin "baserom.gba", 0x11EEB0, 0x3088
+
+	.global gMapMeta_121F38
+gMapMeta_121F38:
+	.incbin "baserom.gba", 0x121F38, 0x24
+
+	.global gMapMeta_121F5C
+gMapMeta_121F5C:
+	.incbin "baserom.gba", 0x121F5C, 0x2000
+
+	.global gMapMeta_123F5C
+gMapMeta_123F5C:
+	.incbin "baserom.gba", 0x123F5C, 0x30
+
+	.global gMapMeta_123F8C
+gMapMeta_123F8C:
+	.incbin "baserom.gba", 0x123F8C, 0x348
+
+	.global gMapMeta_1242D4
+gMapMeta_1242D4:
+	.incbin "baserom.gba", 0x1242D4, 0x40
+
+	.global gMapMeta_124314
+gMapMeta_124314:
+	.incbin "baserom.gba", 0x124314, 0x608
+
+	.global gMapMeta_12491C
+gMapMeta_12491C:
+	.incbin "baserom.gba", 0x12491C, 0x48
+
+	.global gMapMeta_124964
+gMapMeta_124964:
+	.incbin "baserom.gba", 0x124964, 0x6A8
+
+	.global gMapMeta_12500C
+gMapMeta_12500C:
+	.incbin "baserom.gba", 0x12500C, 0x44
+
+	.global gMapMeta_125050
+gMapMeta_125050:
+	.incbin "baserom.gba", 0x125050, 0x498
+
+	.global gMapMeta_1254E8
+gMapMeta_1254E8:
+	.incbin "baserom.gba", 0x1254E8, 0x2C
+
+	.global gMapMeta_125514
+gMapMeta_125514:
+	.incbin "baserom.gba", 0x125514, 0x348
+
+	.global gMapMeta_12585C
+gMapMeta_12585C:
+	.incbin "baserom.gba", 0x12585C, 0x24
+
+	.global gMapMeta_125880
+gMapMeta_125880:
+	.incbin "baserom.gba", 0x125880, 0x348
+
+	.global gMapMeta_125BC8
+gMapMeta_125BC8:
+	.incbin "baserom.gba", 0x125BC8, 0x38
+
+	.global gMapMeta_125C00
+gMapMeta_125C00:
+	.incbin "baserom.gba", 0x125C00, 0x7B4
+
+	.global gMapMeta_1263B4
+gMapMeta_1263B4:
+	.incbin "baserom.gba", 0x1263B4, 0x30
+
+	.global gMapMeta_1263E4
+gMapMeta_1263E4:
+	.incbin "baserom.gba", 0x1263E4, 0x7A0
+
+	.global gMapMeta_126B84
+gMapMeta_126B84:
+	.incbin "baserom.gba", 0x126B84, 0x30
+
+	.global gMapMeta_126BB4
+gMapMeta_126BB4:
+	.incbin "baserom.gba", 0x126BB4, 0x7B4
+
+	.global gMapMeta_127368
+gMapMeta_127368:
+	.incbin "baserom.gba", 0x127368, 0x3C
+
+	.global gMapMeta_1273A4
+gMapMeta_1273A4:
+	.incbin "baserom.gba", 0x1273A4, 0x7C4
+
+	.global gMapMeta_127B68
+gMapMeta_127B68:
+	.incbin "baserom.gba", 0x127B68, 0x2C
+
+	.global gMapMeta_127B94
+gMapMeta_127B94:
+	.incbin "baserom.gba", 0x127B94, 0x78C
+
+	.global gMapMeta_128320
+gMapMeta_128320:
+	.incbin "baserom.gba", 0x128320, 0x28
+
+	.global gMapMeta_128348
+gMapMeta_128348:
+	.incbin "baserom.gba", 0x128348, 0x348
+
+	.global gMapMeta_128690
+gMapMeta_128690:
+	.incbin "baserom.gba", 0x128690, 0x28
+
+	.global gMapMeta_1286B8
+gMapMeta_1286B8:
+	.incbin "baserom.gba", 0x1286B8, 0x348
+
+	.global gMapMeta_128A00
+gMapMeta_128A00:
+	.incbin "baserom.gba", 0x128A00, 0x34
+
+	.global gMapMeta_128A34
+gMapMeta_128A34:
+	.incbin "baserom.gba", 0x128A34, 0x348
+
+	.global gMapMeta_128D7C
+gMapMeta_128D7C:
+	.incbin "baserom.gba", 0x128D7C, 0x3C
+
+	.global gMapMeta_128DB8
+gMapMeta_128DB8:
+	.incbin "baserom.gba", 0x128DB8, 0x348
+
+	.global gMapMeta_129100
+gMapMeta_129100:
+	.incbin "baserom.gba", 0x129100, 0x28
+
+	.global gMapMeta_129128
+gMapMeta_129128:
+	.incbin "baserom.gba", 0x129128, 0x348
+
+	.global gMapMeta_129470
+gMapMeta_129470:
+	.incbin "baserom.gba", 0x129470, 0x2C
+
+	.global gMapMeta_12949C
+gMapMeta_12949C:
+	.incbin "baserom.gba", 0x12949C, 0x458
+
+	.global gMapMeta_1298F4
+gMapMeta_1298F4:
+	.incbin "baserom.gba", 0x1298F4, 0x34
+
+	.global gMapMeta_129928
+gMapMeta_129928:
+	.incbin "baserom.gba", 0x129928, 0x684
+
+	.global gMapMeta_129FAC
+gMapMeta_129FAC:
+	.incbin "baserom.gba", 0x129FAC, 0x34
+
+	.global gMapMeta_129FE0
+gMapMeta_129FE0:
+	.incbin "baserom.gba", 0x129FE0, 0x5E8
+
+	.global gMapMeta_12A5C8
+gMapMeta_12A5C8:
+	.incbin "baserom.gba", 0x12A5C8, 0x30
+
+	.global gMapMeta_12A5F8
+gMapMeta_12A5F8:
+	.incbin "baserom.gba", 0x12A5F8, 0x394
+
+	.global gMapMeta_12A98C
+gMapMeta_12A98C:
+	.incbin "baserom.gba", 0x12A98C, 0x14
+
+	.global gMapMeta_12A9A0
+gMapMeta_12A9A0:
+	.incbin "baserom.gba", 0x12A9A0, 0xC00
+
+	.global gMapMeta_12B5A0
+gMapMeta_12B5A0:
+	.incbin "baserom.gba", 0x12B5A0, 0x84
+
+	.global gMapMeta_12B624
+gMapMeta_12B624:
+	.incbin "baserom.gba", 0x12B624, 0x3C80
+
+	.global gMapMeta_12F2A4
+gMapMeta_12F2A4:
+	.incbin "baserom.gba", 0x12F2A4, 0x34
+
+	.global gMapMeta_12F2D8
+gMapMeta_12F2D8:
+	.incbin "baserom.gba", 0x12F2D8, 0x35C
+
+	.global gMapMeta_12F634
+gMapMeta_12F634:
+	.incbin "baserom.gba", 0x12F634, 0x28
+
+	.global gMapMeta_12F65C
+gMapMeta_12F65C:
+	.incbin "baserom.gba", 0x12F65C, 0x348
+
+	.global gMapMeta_12F9A4
+gMapMeta_12F9A4:
+	.incbin "baserom.gba", 0x12F9A4, 0xC
+
+	.global gMapMeta_12F9B0
+gMapMeta_12F9B0:
+	.incbin "baserom.gba", 0x12F9B0, 0x30C
+
+	.global gMapMeta_12FCBC
+gMapMeta_12FCBC:
+	.incbin "baserom.gba", 0x12FCBC, 0x8
+
+	.global gMapMeta_12FCC4
+gMapMeta_12FCC4:
+	.incbin "baserom.gba", 0x12FCC4, 0x1068
+
+	.global gMapMeta_130D2C
+gMapMeta_130D2C:
+	.incbin "baserom.gba", 0x130D2C, 0x8
+
+	.global gMapMeta_130D34
+gMapMeta_130D34:
+	.incbin "baserom.gba", 0x130D34, 0x4EC
+
+	.global gMapMeta_131220
+gMapMeta_131220:
+	.incbin "baserom.gba", 0x131220, 0x8
+
+	.global gMapMeta_131228
+gMapMeta_131228:
+	.incbin "baserom.gba", 0x131228, 0x30C
+
+	.global gMapMeta_131534
+gMapMeta_131534:
+	.incbin "baserom.gba", 0x131534, 0x10
+
+	.global gMapMeta_131544
+gMapMeta_131544:
+	.incbin "baserom.gba", 0x131544, 0x258
+
+	.global gMapMeta_13179C
+gMapMeta_13179C:
+	.incbin "baserom.gba", 0x13179C, 0xC
+
+	.global gMapMeta_1317A8
+gMapMeta_1317A8:
+	.incbin "baserom.gba", 0x1317A8, 0x30C
+
+	.global gMapMeta_131AB4
+gMapMeta_131AB4:
+	.incbin "baserom.gba", 0x131AB4, 0x8
+
+	.global gMapMeta_131ABC
+gMapMeta_131ABC:
+	.incbin "baserom.gba", 0x131ABC, 0x18
+
+	.global gMapMeta_131AD4
+gMapMeta_131AD4:
+	.incbin "baserom.gba", 0x131AD4, 0x28
+
+	.global gMapMeta_131AFC
+gMapMeta_131AFC:
+	.incbin "baserom.gba", 0x131AFC, 0xD20
+
+	.global gMapMeta_13281C
+gMapMeta_13281C:
+	.incbin "baserom.gba", 0x13281C, 0x8
+
+	.global gMapMeta_132824
+gMapMeta_132824:
+	.incbin "baserom.gba", 0x132824, 0x6C
+
+	.global gMapMeta_132890
+gMapMeta_132890:
+	.incbin "baserom.gba", 0x132890, 0x8
+
+	.global gMapMeta_132898
+gMapMeta_132898:
+	.incbin "baserom.gba", 0x132898, 0x14
+
+	.global gMapMeta_1328AC
+gMapMeta_1328AC:
+	.incbin "baserom.gba", 0x1328AC, 0x8
+
+	.global gMapMeta_1328B4
+gMapMeta_1328B4:
+	.incbin "baserom.gba", 0x1328B4, 0x90
+
+	.global gMapMeta_132944
+gMapMeta_132944:
+	.incbin "baserom.gba", 0x132944, 0x8
+
+	.global gMapMeta_13294C
+gMapMeta_13294C:
+	.incbin "baserom.gba", 0x13294C, 0x9C
+
+	.global gMapMeta_1329E8
+gMapMeta_1329E8:
+	.incbin "baserom.gba", 0x1329E8, 0x8
+
+	.global gMapMeta_1329F0
+gMapMeta_1329F0:
+	.incbin "baserom.gba", 0x1329F0, 0x288
+
+	.global gMapMeta_132C78
+gMapMeta_132C78:
+	.incbin "baserom.gba", 0x132C78, 0x20
+
+	.global gMapMeta_132C98
+gMapMeta_132C98:
+	.incbin "baserom.gba", 0x132C98, 0x348
+
+	.global gMapMeta_132FE0
+gMapMeta_132FE0:
+	.incbin "baserom.gba", 0x132FE0, 0x1C
+
+	.global gMapMeta_132FFC
+gMapMeta_132FFC:
+	.incbin "baserom.gba", 0x132FFC, 0x348
+
+	.global gMapMeta_133344
+gMapMeta_133344:
+	.incbin "baserom.gba", 0x133344, 0x28
+
+	.global gMapMeta_13336C
+gMapMeta_13336C:
+	.incbin "baserom.gba", 0x13336C, 0x348
+
+	.global gMapMeta_1336B4
+gMapMeta_1336B4:
+	.incbin "baserom.gba", 0x1336B4, 0x30
+
+	.global gMapMeta_1336E4
+gMapMeta_1336E4:
+	.incbin "baserom.gba", 0x1336E4, 0x360
+
+	.global gMapMeta_133A44
+gMapMeta_133A44:
+	.incbin "baserom.gba", 0x133A44, 0x64
+
+	.global gMapMeta_133AA8
+gMapMeta_133AA8:
+	.incbin "baserom.gba", 0x133AA8, 0xAB0
+
+	.global gMapMeta_134558
+gMapMeta_134558:
+	.incbin "baserom.gba", 0x134558, 0x3C
+
+	.global gMapMeta_134594
+gMapMeta_134594:
+	.incbin "baserom.gba", 0x134594, 0x6A4
+
+	.global gMapMeta_134C38
+gMapMeta_134C38:
+	.incbin "baserom.gba", 0x134C38, 0x30
+
+	.global gMapMeta_134C68
+gMapMeta_134C68:
+	.incbin "baserom.gba", 0x134C68, 0x348
+
+	.global gMapMeta_134FB0
+gMapMeta_134FB0:
+	.incbin "baserom.gba", 0x134FB0, 0x4C
+
+	.global gMapMeta_134FFC
+gMapMeta_134FFC:
+	.incbin "baserom.gba", 0x134FFC, 0x2C30
+
+	.global gMapMeta_137C2C
+gMapMeta_137C2C:
+	.incbin "baserom.gba", 0x137C2C, 0x10
+
+	.global gMapMeta_137C3C
+gMapMeta_137C3C:
+	.incbin "baserom.gba", 0x137C3C, 0xE10
+
+	.global gMapMeta_138A4C
+gMapMeta_138A4C:
+	.incbin "baserom.gba", 0x138A4C, 0x30
+
+	.global gMapMeta_138A7C
+gMapMeta_138A7C:
+	.incbin "baserom.gba", 0x138A7C, 0x348
+
+	.global gMapMeta_138DC4
+gMapMeta_138DC4:
+	.incbin "baserom.gba", 0x138DC4, 0x8
+
+	.global gMapMeta_138DCC
+gMapMeta_138DCC:
+	.incbin "baserom.gba", 0x138DCC, 0x258
+
+	.global gMapMeta_139024
+gMapMeta_139024:
+	.incbin "baserom.gba", 0x139024, 0x30
+
+	.global gMapMeta_139054
+gMapMeta_139054:
+	.incbin "baserom.gba", 0x139054, 0x348
+
+	.global gMapMeta_13939C
+gMapMeta_13939C:
+	.incbin "baserom.gba", 0x13939C, 0x38
+
+	.global gMapMeta_1393D4
+gMapMeta_1393D4:
+	.incbin "baserom.gba", 0x1393D4, 0x348
+
+	.global gMapMeta_13971C
+gMapMeta_13971C:
+	.incbin "baserom.gba", 0x13971C, 0x24
+
+	.global gMapMeta_139740
+gMapMeta_139740:
+	.incbin "baserom.gba", 0x139740, 0x348
 
 	.global gUnk_08139A88
 gUnk_08139A88:
